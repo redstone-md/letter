@@ -32,7 +32,6 @@ import:
     one: "%{count} postafiók bejelentkezés nélkül kerül át, és nem jön belőle levél"
     other: "%{count} postafiók bejelentkezés nélkül kerül át, és nem jön belőlük levél"
   scan: "Postafiókok keresése"
-  skipped: "%{account}: ez a fióktípus nem támogatott"
   title: "Importálás másik levelezőprogramból"
 sign_in:
   accepted: "A Letter megkapta a választ. Zárja be ezt az oldalt, és térjen vissza a Letterhez."

@@ -1,7 +1,7 @@
 //! The servers of the form and the names to sign in with there.
 
 use gpui::{App, Context, Div, Entity, div, prelude::*};
-use letter_accounts::{Account, Endpoint, Security};
+use letter_accounts::{Account, Endpoint, MailProvider, Security};
 use rust_i18n::t;
 
 use super::{AccountForm, hosting::domain};
@@ -14,7 +14,12 @@ pub struct ServerFields {
     imap_name: Proposed,
     smtp: Proposed,
     smtp_name: Proposed,
+    known: Known,
 }
+
+/// The servers that a known account brought, with an encryption that the port
+/// alone does not always tell.
+type Known = Option<(Endpoint, Endpoint)>;
 
 struct Proposed {
     field: Entity<TextField>,
@@ -57,6 +62,7 @@ impl ServerFields {
             imap_name: Proposed::new(field("account.imap_name")),
             smtp: Proposed::new(field("account.smtp")),
             smtp_name: Proposed::new(field("account.smtp_name")),
+            known: None,
         }
     }
 
@@ -71,18 +77,36 @@ impl ServerFields {
         (mut imap, mut smtp): (Endpoint, Endpoint),
         cx: &App,
     ) -> anyhow::Result<(Endpoint, Endpoint)> {
-        for (server, name, endpoint) in [
-            (&self.imap, &self.imap_name, &mut imap),
-            (&self.smtp, &self.smtp_name, &mut smtp),
+        let (known_imap, known_smtp) = self
+            .known
+            .as_ref()
+            .map_or((None, None), |(imap, smtp)| (Some(imap), Some(smtp)));
+        for (server, name, endpoint, known) in [
+            (&self.imap, &self.imap_name, &mut imap, known_imap),
+            (&self.smtp, &self.smtp_name, &mut smtp, known_smtp),
         ] {
             if let Some(server) = server.chosen(cx) {
-                *endpoint = parse_server(server, endpoint)?;
+                *endpoint = match known.filter(|it| written(it) == server) {
+                    Some(known) => Endpoint {
+                        username: endpoint.username.clone(),
+                        ..known.clone()
+                    },
+                    None => parse_server(server, endpoint)?,
+                };
             }
             if let Some(name) = name.chosen(cx) {
                 name.clone_into(&mut endpoint.username);
             }
         }
         Ok((imap, smtp))
+    }
+
+    /// Whether the server for receiving is chosen and none of that service.
+    pub fn is_elsewhere(&self, is_service: impl Fn(&MailProvider) -> bool, cx: &App) -> bool {
+        self.imap.chosen(cx).is_some_and(|server| {
+            let host = server.rsplit_once(':').map_or(server, |(host, _)| host);
+            !MailProvider::of_server(host).is_some_and(is_service)
+        })
     }
 
     /// Whether the user said under which name to sign in.
@@ -94,6 +118,7 @@ impl ServerFields {
     /// ones to sign in with.
     pub fn fill(&mut self, account: &Account, with_names: bool, cx: &mut Context<AccountForm>) {
         self.clear(cx);
+        self.known = Some((account.imap.clone(), account.smtp.clone()));
         for (server, name, endpoint) in [
             (&mut self.imap, &mut self.imap_name, &account.imap),
             (&mut self.smtp, &mut self.smtp_name, &account.smtp),
@@ -106,6 +131,7 @@ impl ServerFields {
     }
 
     pub fn clear(&mut self, cx: &mut Context<AccountForm>) {
+        self.known = None;
         for it in [
             &mut self.imap,
             &mut self.imap_name,
@@ -116,12 +142,17 @@ impl ServerFields {
         }
     }
 
-    pub fn part(&self, cx: &Context<AccountForm>) -> Div {
+    /// The fields, server beside name or, in a narrow card, one below another.
+    fn part(&self, is_narrow: bool, cx: &Context<AccountForm>) -> Div {
         let pair = |server: (&str, &Proposed), name: (&str, &Proposed)| {
-            div().flex().gap(dp(12.)).children(
-                [server, name]
-                    .map(|(key, it)| AccountForm::labelled(key, &it.field, cx).flex_1().min_w_0()),
-            )
+            div()
+                .flex()
+                .gap(dp(12.))
+                .when(is_narrow, Styled::flex_col)
+                .children([server, name].map(|(key, it)| {
+                    let part = AccountForm::labelled(key, &it.field, cx).min_w_0();
+                    part.when(!is_narrow, Styled::flex_1)
+                }))
         };
         div()
             .flex()
@@ -139,6 +170,13 @@ impl ServerFields {
 }
 
 impl AccountForm {
+    /// Both servers, and the password of the one for sending.
+    pub(super) fn servers_part(&self, cx: &Context<Self>) -> Div {
+        let own = Self::labelled("account.sending_password", &self.sending, cx);
+        let hint = Self::label(t!("account.sending_password_hint").into_owned(), cx);
+        self.servers.part(self.is_card, cx).child(own.child(hint))
+    }
+
     /// Writes into the server fields what follows from the address.
     pub(super) fn propose_servers(&mut self, cx: &mut Context<Self>) {
         let is_complete = domain(self.address.read(cx).text()).is_some();

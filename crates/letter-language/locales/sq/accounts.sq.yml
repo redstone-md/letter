@@ -32,7 +32,6 @@ import:
     one: "%{count} llogari vjen pa hyrje dhe nuk lexohet"
     other: "%{count} llogari vijnë pa hyrje dhe nuk lexohen"
   scan: "Kërko llogari"
-  skipped: "%{account}: ky lloj llogarie nuk mbështetet"
   title: "Importo nga një program tjetër"
 sign_in:
   accepted: "Letter e mori përgjigjen. Mbylleni këtë faqe dhe kthehuni te Letter."

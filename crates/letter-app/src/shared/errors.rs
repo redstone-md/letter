@@ -83,8 +83,15 @@ fn describe_credential(error: &CredentialError) -> Option<String> {
         CredentialError::Secret(error) => return Some(describe_secret(error)),
         CredentialError::NotRegistered => t!("error.not_registered"),
         CredentialError::SignInAgain => t!("error.sign_in_again"),
+        CredentialError::NoSendingPassword => t!("error.no_sending_password"),
         CredentialError::NoMailAccess => t!("error.no_mail_access"),
+        CredentialError::Declined => t!("error.sign_in_declined"),
+        CredentialError::UnknownProgram => t!("error.unknown_program"),
+        CredentialError::BlockedByAdministrator => t!("error.administrator"),
         CredentialError::OtherUser(user) => t!("error.other_user", user = user),
+        CredentialError::UnexpectedUser { user, expected } => {
+            t!("error.unexpected_user", user = user, expected = expected)
+        }
         CredentialError::SignInTimeout => t!("error.sign_in_timeout"),
         CredentialError::Refused(reason) => t!("error.sign_in_refused", reason = reason),
         CredentialError::Unreachable(reason) => {

@@ -6,8 +6,10 @@ use letter_accounts::SignIn;
 use rust_i18n::t;
 
 use super::{
+    browser::service_name,
     import_list::{EditByHand, ImportList, Search, Secrets},
     import_words::{note, plain, state_words},
+    waiting::waiting_buttons,
 };
 use crate::{
     session::Session,
@@ -25,6 +27,7 @@ impl ImportList {
         let address = known.account.address.clone();
         let is_connected = self.is_connected(known, cx);
         let is_open = known.is_chosen && !is_connected;
+        let is_back = self.session.read(cx).is_back_from_browser();
         let tick = Tick::new(
             ("bring-over", index),
             address.clone(),
@@ -57,7 +60,7 @@ impl ImportList {
                     .child(address),
             )
             .children(
-                state_words(known, is_connected)
+                state_words(known, is_connected, is_back)
                     .map(|words| div().flex_none().text_color(palette.muted).child(words)),
             )
             .children(
@@ -70,10 +73,10 @@ impl ImportList {
         let fault = is_open.then(|| self.fault(index, known, cx)).flatten();
         let id = &known.account.id;
         let cannot_send = self.session.read(cx).cannot_send.get(id);
-        let cannot_send = cannot_send.filter(|_| is_connected).map(|words| {
+        let cannot_send = cannot_send.filter(|_| is_connected).map(|fault| {
             note(cx)
                 .text_color(palette.signal)
-                .child(div().min_w_0().child(words.clone()))
+                .child(div().min_w_0().child(fault.short.clone()))
         });
         let help = is_open
             .then(|| self.app_password(index, known, cx))
@@ -100,16 +103,13 @@ impl ImportList {
         let rows = self.of_service(service);
         let first = self.candidates.get(*rows.first()?)?.account.clone();
         let session = self.session.read(cx);
-        let name = if service == SignIn::Google {
-            "Google"
-        } else {
-            "Microsoft"
-        };
+        let name = service_name(service);
         let is_open = rows.iter().any(|index| {
             let known = &self.candidates[*index];
             known.is_chosen && !self.is_connected(known, cx)
         });
-        let button = if session.is_signing_in() {
+        let is_waiting = rows.iter().any(|index| self.candidates[*index].is_checking);
+        let button = if is_waiting {
             Button::new(("stop", service as usize), t!("sign_in.cancel"))
                 .on_click(cx.listener(|this, _, _, cx| this.stop_sign_in(cx)))
         } else if self.is_registered(service, cx) {
@@ -123,7 +123,7 @@ impl ImportList {
         } else {
             // The form below explains the registration.
             Button::new(("set-up", service as usize), t!("import.set_up"))
-                .on_click(cx.listener(move |_, _, _, cx| cx.emit(EditByHand(first.clone()))))
+                .on_click(cx.listener(move |_, _, _, cx| cx.emit(EditByHand(first.clone(), None))))
         };
         let count = rows.len();
         let head = div()
@@ -145,8 +145,21 @@ impl ImportList {
                     }),
             )
             .child(button);
+        let help = is_waiting.then(|| {
+            let skip = self.can_skip().then(|| {
+                Button::new("skip-sign-in", t!("sign_in.skip"))
+                    .on_click(cx.listener(|this, _, _, cx| this.skip_sign_in(cx)))
+            });
+            div()
+                .flex()
+                .flex_wrap()
+                .gap(dp(8.))
+                .pt(dp(4.))
+                .children(waiting_buttons(&self.session, cx))
+                .children(skip)
+        });
         let rows = rows.into_iter().filter_map(|index| self.row(index, cx));
-        Some(div().pt(dp(8.)).child(head).children(rows))
+        Some(div().pt(dp(8.)).child(head).children(help).children(rows))
     }
 
     fn found_section(&self, section: Div, cx: &Context<Self>) -> Div {
@@ -166,7 +179,8 @@ impl ImportList {
         let left = self.not_signed_in(cx);
         let is_all_here = self.is_all_connected(cx);
         let reading = self.secrets == Secrets::Reading;
-        let first_try = self.secrets == Secrets::NotTried;
+        let first_try = self.secrets == Secrets::NotTried && !self.password_sources(cx).is_empty();
+        let primary = self.asks_primary(cx).then(|| self.primary_part(cx));
         let bar = div()
             .pt(dp(8.))
             .flex()
@@ -179,7 +193,7 @@ impl ImportList {
                     Button::new("import-passwords", t!("import.with_passwords"))
                         .primary()
                         .disabled(reading || !self.session.read(cx).services.is_online)
-                        .on_click(cx.listener(|this, _, _, cx| this.import_with_passwords(cx))),
+                        .on_click(cx.listener(|this, _, _, cx| this.bring_over(cx))),
                 )
             })
             .when(takes_passwords && !is_all_here && !first_try, |bar| {
@@ -223,6 +237,7 @@ impl ImportList {
             })
             .child(div().children(passwords).children(browser))
             .children(unreadable)
+            .children(primary)
             .child(bar)
     }
 }
@@ -249,14 +264,15 @@ impl Render for ImportList {
             }
             Search::Done => self.found_section(section, cx),
         };
-        let unusable = self.unusable.iter();
+        let skipped = self.not_taken().into_iter().map(|it| it.sentence());
+        let unusable: Vec<_> = self.unusable.iter().cloned().chain(skipped).collect();
         // Whoever begins on a new computer brings the file of the old one.
         let has_data = self.session.read(cx).has_own_data();
         let letter = Button::new("import-letter", t!("data.from_letter")).on_click(
             cx.listener(|this, _, _, cx| this.session.update(cx, Session::choose_import)),
         );
         section
-            .children(unusable.map(|words| plain(words.clone(), cx)))
+            .children(unusable.into_iter().map(|words| plain(words, cx)))
             .when(has_data, |this| this.child(div().flex().child(letter)))
     }
 }

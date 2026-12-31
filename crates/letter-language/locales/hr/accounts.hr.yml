@@ -33,7 +33,6 @@ import:
     few: "%{count} sandučića prenose se bez prijave i neće se provjeravati"
     other: "%{count} sandučića prenosi se bez prijave i neće se provjeravati"
   scan: "Potraži sandučiće"
-  skipped: "%{account}: ova vrsta sandučića nije podržana"
   title: "Uvoz iz drugog programa"
 sign_in:
   accepted: "Letter je dobio odgovor. Zatvorite ovu stranicu i vratite se u Letter."

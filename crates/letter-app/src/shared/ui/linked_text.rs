@@ -5,7 +5,7 @@ use gpui::{
 };
 use regex::Regex;
 
-use crate::shared::palette::Palette;
+use crate::shared::{palette::Palette, web_page::open_page};
 
 static LINK: LazyLock<Regex> = LazyLock::new(|| {
     #[allow(clippy::unwrap_used, reason = "the pattern is a constant")]
@@ -47,7 +47,7 @@ pub fn linked_text(
         .collect();
     InteractiveText::new(id, styled).on_click(ranges, move |index, _, cx| {
         if let Some(target) = targets.get(index) {
-            cx.open_url(target);
+            open_page(target, cx);
         }
     })
 }

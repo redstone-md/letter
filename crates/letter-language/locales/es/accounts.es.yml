@@ -32,7 +32,6 @@ import:
     one: "%{count} buzón se importa sin iniciar sesión y no se comprueba"
     other: "%{count} buzones se importan sin iniciar sesión y no se comprueban"
   scan: "Buscar cuentas"
-  skipped: "%{account}: este tipo de cuenta no es compatible"
   title: "Importar de otro programa"
 sign_in:
   accepted: "Letter ya tiene la respuesta. Cierra esta página y vuelve a Letter."

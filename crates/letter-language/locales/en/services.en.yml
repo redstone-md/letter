@@ -12,6 +12,12 @@ service:
       mailbox: "You have an iCloud Mail address. An Apple Account on a Gmail address, for example, may have none. On iPhone: Settings, your name, iCloud, iCloud Mail."
       address: "The address above is the one ending in @icloud.com, @me.com or @mac.com, without a typing mistake."
   gmail:
+    browser:
+      open: "Press “Sign in with Google”. The page of Google opens in your browser."
+      choose: "Choose the account of this mailbox."
+      unverified: "Google warns that it has not verified the program: its check of Letter is still to come. Press “Advanced”, then “Go to Letter”."
+      access: "Tick the access to Gmail and continue. Without it Letter cannot read or send mail."
+      back: "Come back to Letter. The mailbox is connected by itself."
     step:
       two_factor: "Turn on 2-Step Verification in your Google Account, if it is off."
       open: "Open the “App passwords” page."
@@ -45,8 +51,8 @@ service:
       plan: "For some mailboxes Mail.ru allows other programs only with a paid plan. It says so when you create the password."
   seznam:
     step:
-      need: "You need this only with two-factor authentication on. Without it, use your usual password."
-      open: "Sign in to your Seznam account and open the account security section."
+      need: "If two-factor authentication is off, type your usual password and skip the other steps."
+      open: "If it is on, sign in to your Seznam account and open the account security section."
       set: "At two-factor authentication (“Dvoufázové ověření”), find “Heslo pro aplikace” and set one. It must differ from your usual password."
       paste: "Enter the same password here."
     check:

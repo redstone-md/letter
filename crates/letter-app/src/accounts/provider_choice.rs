@@ -79,7 +79,7 @@ const SREALITY: ProviderChoice = ProviderChoice {
     hint: Some("connect.sreality"),
     ..choice(Name::Known("@sreality.cz"), "@sreality.cz", ("Sr", 2))
 };
-const ELSEWHERE: ProviderChoice = ProviderChoice {
+pub(super) const ELSEWHERE: ProviderChoice = ProviderChoice {
     hint: Some("connect.other_hint"),
     ..choice(Name::Text("welcome.where.other"), "", ("…", 7))
 };

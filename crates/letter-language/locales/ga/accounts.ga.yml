@@ -35,7 +35,6 @@ import:
     many: "Tagann %{count} mbosca poist isteach gan logáil isteach agus ní léitear iad"
     other: "Tagann %{count} bosca poist isteach gan logáil isteach agus ní léitear iad"
   scan: "Lorg cuntais"
-  skipped: "%{account}: ní thacaítear leis an gcineál seo cuntais"
   title: "Iompórtáil ó ríomhchlár ríomhphoist eile"
 sign_in:
   accepted: "Tá an freagra ag Letter. Dún an leathanach seo agus fill ar Letter."

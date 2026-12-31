@@ -2033,6 +2033,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "des"
+version = "0.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ffdd80ce8ce993de27e9f063a444a4d53ce8e8db4c1f00cc03af5ad5a9867a1e"
+dependencies = [
+ "cipher 0.4.4",
+]
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4819,6 +4828,7 @@ dependencies = [
  "letter-work",
  "mimalloc",
  "notify-rust",
+ "open",
  "pulldown-cmark",
  "regex",
  "rust-embed",
@@ -4836,6 +4846,7 @@ dependencies = [
  "tray-icon",
  "unicode-segmentation",
  "url",
+ "webbrowser",
  "whoami",
  "windows 0.62.2",
  "windows-registry 0.6.1",
@@ -4912,19 +4923,24 @@ version = "0.0.2"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm",
+ "asn1-rs",
  "base64 0.23.1",
  "cbc 0.1.2",
+ "des",
  "directories",
  "hmac 0.12.1",
  "keyring",
  "letter-accounts",
  "pbkdf2 0.12.2",
+ "psl",
  "regex",
+ "rusqlite",
  "rust-ini",
  "secrecy",
  "serde",
  "serde_json",
  "sha1",
+ "sha2 0.10.9",
  "tempfile",
  "thiserror 2.0.24",
  "windows-dpapi",
@@ -4956,6 +4972,7 @@ name = "letter-mail"
 version = "0.0.2"
 dependencies = [
  "async-imap",
+ "base64 0.23.1",
  "calcard",
  "chrono",
  "chrono-tz",
@@ -10330,6 +10347,22 @@ dependencies = [
  "phf_codegen",
  "string_cache",
  "string_cache_codegen",
+]
+
+[[package]]
+name = "webbrowser"
+version = "1.2.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8c39686b80869b46f4aae7bbd53eaf12c035e30dbc4b4f0840eb94241655f26e"
+dependencies = [
+ "jni",
+ "log",
+ "ndk-context",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "url",
+ "web-sys",
 ]
 
 [[package]]

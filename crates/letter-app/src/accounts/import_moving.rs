@@ -1,10 +1,13 @@
 //! What the setting up shows of the mailboxes of other programs.
 
 use gpui::{App, Context};
-use letter_accounts::{Account, AccountId};
+use letter_accounts::{Account, AccountId, Passwords, SignIn};
 use letter_mail::FailureKind;
 
-use super::import_list::{Candidate, ImportList, Search, Secrets};
+use super::{
+    import_candidate::Candidate,
+    import_list::{ImportList, Search, Secrets},
+};
 use crate::session::Session;
 
 /// How far one mailbox is.
@@ -18,6 +21,8 @@ pub enum Move {
     Checking,
     Connected,
     NeedsPassword,
+    /// Its service asks for the password on its own page.
+    NeedsBrowser,
     Refused,
     /// The server gave no answer, or not one that says anything of a password.
     Silent,
@@ -29,7 +34,10 @@ impl Move {
     }
 
     pub fn needs_user(self) -> bool {
-        matches!(self, Self::NeedsPassword | Self::Refused | Self::Silent)
+        matches!(
+            self,
+            Self::NeedsPassword | Self::NeedsBrowser | Self::Refused | Self::Silent
+        )
     }
 }
 
@@ -39,6 +47,9 @@ pub struct Found<'a> {
     pub source: &'static str,
     pub is_chosen: bool,
     pub state: Move,
+    pub service: SignIn,
+    /// Why nobody came back from the page of the service.
+    pub fault: Option<&'a str>,
 }
 
 impl ImportList {
@@ -56,13 +67,18 @@ impl ImportList {
 
     /// Programs with mailboxes, those whose passwords come along first.
     pub fn programs(&self) -> Vec<&'static str> {
+        let gives = |source: &&str| {
+            let mut candidates = self.candidates.iter();
+            candidates.any(|it| it.source == *source && it.has_password)
+        };
         let mut sources = self.sources.clone();
-        sources.sort_by_key(|source| !self.open_sources.contains(source));
+        sources.retain(|source| self.candidates.iter().any(|it| it.source == *source));
+        sources.sort_by_key(|source| !gives(source));
         sources
     }
 
     pub fn brings_passwords(&self) -> bool {
-        !self.open_sources.is_empty()
+        self.candidates.iter().any(|it| it.has_password)
     }
 
     pub fn found(&self, cx: &App) -> Vec<Found<'_>> {
@@ -72,16 +88,23 @@ impl ImportList {
             account: &known.account,
             source: known.source,
             is_chosen: known.is_chosen,
-            state: self.state_of(known, session),
+            state: self.state_of(known, session, cx),
+            service: known.service,
+            fault: self.browser_fault(known),
         })
         .collect()
     }
 
-    fn state_of(&self, known: &Candidate, session: &Session) -> Move {
+    fn browser_fault<'a>(&self, known: &'a Candidate) -> Option<&'a str> {
+        let fault = known.fault.as_ref()?;
+        (!known.service.is_password()).then_some(fault.words.as_str())
+    }
+
+    fn state_of(&self, known: &Candidate, session: &Session, cx: &App) -> Move {
         if known.is_checking {
             return Move::Checking;
         }
-        if known.is_queued {
+        if known.is_queued || self.waiting.contains(&known.account.id) {
             return Move::Queued;
         }
         if Self::is_signed_in(known, session) {
@@ -91,15 +114,16 @@ impl ImportList {
                 Move::Known
             };
         }
+        let is_open = self.secrets == Secrets::Done || known.fault.is_some();
+        if is_open && !known.service.is_password() && self.is_registered(known.service, cx) {
+            return Move::NeedsBrowser;
+        }
         match &known.fault {
             Some(fault) if fault.is_login => Move::Refused,
             Some(fault) if fault.kind == Some(FailureKind::KeyStore) => Move::NeedsPassword,
             Some(_) => Move::Silent,
             None => match self.secrets {
-                Secrets::NotTried => {
-                    let takes_one = known.password.is_some();
-                    Move::Open(takes_one && self.open_sources.contains(&known.source))
-                }
+                Secrets::NotTried => Move::Open(known.has_password),
                 Secrets::Reading => Move::Queued,
                 Secrets::Done => Move::NeedsPassword,
             },
@@ -113,25 +137,26 @@ impl ImportList {
         cx.notify();
     }
 
-    /// Reads the passwords and signs in to every chosen mailbox.
-    pub fn bring_over(&mut self, cx: &mut Context<Self>) {
-        if self.secrets == Secrets::NotTried {
-            self.import_with_passwords(cx);
-            // Without a program that has any, every password is asked for.
-            if self.secrets == Secrets::NotTried {
-                self.secrets = Secrets::Done;
-            }
-        } else {
-            self.connect(cx);
-        }
-        cx.notify();
+    /// The primary password opened nothing and can be typed again.
+    pub fn is_primary_wrong(&self) -> bool {
+        self.is_primary_wrong
+    }
+
+    /// What another program had saved for a mailbox, for the form.
+    pub fn brought(&self, id: &AccountId) -> Option<Passwords> {
+        let mut candidates = self.candidates.iter();
+        let known = candidates.find(|it| it.account.id == *id)?;
+        let is_refused = known.refused.is_some();
+        known.brought.clone().filter(|_| !is_refused)
     }
 
     /// Asks the servers again that gave no answer. A refused password would
     /// only be refused once more.
     pub fn try_silent(&mut self, cx: &mut Context<Self>) {
-        let is_silent = |it: &Candidate| it.fault.as_ref().is_some_and(|fault| !fault.is_login);
-        self.connect_those(is_silent, cx);
+        let is_silent = |it: &&Candidate| it.fault.as_ref().is_some_and(|fault| !fault.is_login);
+        let silent = self.open(cx).filter(is_silent);
+        let silent = silent.map(|it| it.account.id.clone()).collect();
+        self.connect_those(silent, cx);
     }
 
     pub fn stop_moving(&mut self, cx: &mut Context<Self>) {

@@ -22,6 +22,7 @@ mod stray_keys;
 pub(crate) mod tests;
 mod title_bar;
 mod toast;
+mod unopened;
 mod view;
 mod window_frame;
 

@@ -2,7 +2,10 @@
 
 use gpui::{AnyElement, App, ClickEvent, Window, prelude::*};
 
-use crate::shared::ui::{Button, IconButton, IconName};
+use crate::{
+    shared::ui::{Button, IconButton, IconName},
+    welcome::tour::{Target, marked},
+};
 
 type Act = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
@@ -16,7 +19,15 @@ pub(super) struct Tool {
 }
 
 impl Tool {
-    pub(super) fn draw(self, has_words: bool) -> AnyElement {
+    pub(super) fn draw(self, has_words: bool, cx: &App) -> AnyElement {
+        // The card of a case has the same button, but not where it is folded.
+        if self.name == "act.done" {
+            return marked(Target::Done, self.button(has_words), cx).into_any_element();
+        }
+        self.button(has_words)
+    }
+
+    fn button(self, has_words: bool) -> AnyElement {
         if has_words {
             Button::new(self.name, self.label)
                 .icon(self.icon)

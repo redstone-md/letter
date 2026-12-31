@@ -1,13 +1,19 @@
 //! The window while the first minutes lie over it: the same window without its
 //! sidebar and its sheet.
 
-use gpui::{AnyElement, App, Context, Window, div, prelude::*};
+use std::sync::Arc;
+
+use gpui::{AnyElement, App, Context, FontFeatures, Window, div, prelude::*};
 
 use super::{
     TITLE_BAR, Workspace,
     window_frame::{draggable, resize_grips, window_buttons},
 };
-use crate::shared::ui::dp;
+use crate::shared::{
+    assets::FONT_FAMILY,
+    palette::Palette,
+    ui::{TypeScale, dp},
+};
 
 impl Workspace {
     pub(super) fn first_minutes(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
@@ -29,10 +35,16 @@ impl Workspace {
         div()
             .relative()
             .size_full()
+            // What stands beside the welcome, such as a notice, reads the same.
+            .text_color(Palette::of(cx).text)
+            .font_family(FONT_FAMILY)
+            .font_features(FontFeatures(Arc::new(vec![("tnum".into(), 1)])))
+            .type_body()
             .child(self.welcome.clone())
             .child(bar)
             .children(self.closing_question(cx))
             .children(self.losing_question(cx))
+            .children(self.unopened_line(cx))
             .children(resize_grips(window))
             .into_any_element()
     }

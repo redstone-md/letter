@@ -32,7 +32,6 @@ import:
     one: "%{count} boîte mail est ajoutée sans connexion et n’est pas relevée"
     other: "%{count} boîtes mail sont ajoutées sans connexion et ne sont pas relevées"
   scan: "Rechercher des comptes"
-  skipped: "%{account} : ce type de compte n’est pas pris en charge"
   title: "Importer depuis un autre logiciel"
 sign_in:
   accepted: "Letter a reçu la réponse. Fermez cette page et revenez à Letter."

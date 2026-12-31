@@ -32,7 +32,6 @@ import:
     one: "%{count} brevlåda följer med utan inloggning och läses inte"
     other: "%{count} brevlådor följer med utan inloggning och läses inte"
   scan: "Leta efter konton"
-  skipped: "%{account}: den här typen av konto stöds inte"
   title: "Importera från ett annat e-postprogram"
 sign_in:
   accepted: "Letter har fått svaret. Stäng den här sidan och gå tillbaka till Letter."

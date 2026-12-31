@@ -15,7 +15,7 @@ use crate::{
         triage::{Command, Wait},
     },
     areas,
-    shared::calendar::in_working_days,
+    shared::{calendar::in_working_days, web_page::open_page},
 };
 
 impl Session {
@@ -186,7 +186,7 @@ impl Session {
         let item = self.shown_item();
         let panel = item.and_then(|item| self.panel_of(&item));
         match panel {
-            Some(address) => cx.open_url(&address),
+            Some(address) => open_page(&address, cx),
             None => self.inform(t!("bar.no_panel"), cx),
         }
     }

@@ -33,7 +33,6 @@ import:
     few: "%{count} skrzynki zostaną dodane bez logowania i nie będą sprawdzane"
     many: "%{count} skrzynek zostanie dodanych bez logowania i nie będzie sprawdzanych"
   scan: "Poszukaj kont"
-  skipped: "%{account}: konta tego typu nie są obsługiwane"
   title: "Importuj z innego programu"
 sign_in:
   accepted: "Letter dostał odpowiedź. Zamknij tę stronę i wróć do programu."

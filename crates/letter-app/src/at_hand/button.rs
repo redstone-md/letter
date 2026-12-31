@@ -10,6 +10,7 @@ use crate::{
     shared::{
         palette::Palette,
         ui::{IconName, TypeScale, dp, icon, inner_ring},
+        web_page::open_page,
     },
 };
 
@@ -76,7 +77,7 @@ pub(super) fn take(offer: &AtHand, session: &Entity<Session>, cx: &mut App) {
     }
     match offer {
         AtHand::Code(code) => session.update(cx, |session, cx| session.take_code(code, cx)),
-        AtHand::Confirm(link) => cx.open_url(&link.target),
+        AtHand::Confirm(link) => open_page(&link.target, cx),
     }
 }
 

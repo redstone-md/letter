@@ -33,7 +33,6 @@ import:
     one: "%{count} pastkaste tiks pārņemta bez pierakstīšanās un netiks lasīta"
     other: "%{count} pastkastes tiks pārņemtas bez pierakstīšanās un netiks lasītas"
   scan: "Meklēt kontus"
-  skipped: "%{account}: šāda veida konts netiek atbalstīts"
   title: "Importēt no citas pasta programmas"
 sign_in:
   accepted: "Letter ir saņēmusi atbildi. Aizveriet šo lapu un atgriezieties programmā Letter."

@@ -26,6 +26,7 @@ impl Welcome {
         let count = session.unread_mail();
         let is_reading = session.is_reading_old_mail() || !session.health.is_everything_read();
         let hint = match (count, is_reading) {
+            _ if !session.has_connected() => t!("welcome.start.hint_waiting"),
             (0, _) => t!("welcome.start.hint_none"),
             (count, true) => t!("welcome.start.hint", count = grouped(count)),
             (count, false) => t!("welcome.start.hint_all", count = grouped(count)),

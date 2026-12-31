@@ -133,9 +133,12 @@ impl Session {
                 answered,
             } = known;
             let state = &mut session.updates;
-            (state.offer, state.ready) = (offer, ready);
-            (state.quiet_until, state.answered) = (quiet_until, answered);
-            state.fault = not_placed;
+            state.fault = state.fault.take().or(not_placed);
+            // The disk may be slower than "Check now", whose answer is newer.
+            if state.answered.is_none() {
+                (state.offer, state.ready) = (offer, ready);
+                (state.quiet_until, state.answered) = (quiet_until, answered);
+            }
             cx.notify();
         });
     }

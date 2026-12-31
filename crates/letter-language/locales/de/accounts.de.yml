@@ -32,7 +32,6 @@ import:
     one: "%{count} Postfach wird ohne Anmeldung übernommen und nicht abgerufen"
     other: "%{count} Postfächer werden ohne Anmeldung übernommen und nicht abgerufen"
   scan: "Konten suchen"
-  skipped: "%{account}: Diese Art von Konto wird nicht unterstützt"
   title: "Aus einem anderen Programm importieren"
 sign_in:
   accepted: "Letter hat die Antwort erhalten. Schließen Sie diese Seite und kehren Sie zu Letter zurück."

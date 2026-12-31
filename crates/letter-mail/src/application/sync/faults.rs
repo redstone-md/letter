@@ -49,7 +49,11 @@ impl FailureKind {
                     Self::KeyStore
                 }
                 CredentialError::OtherUser(_)
+                | CredentialError::UnexpectedUser { .. }
                 | CredentialError::Refused(_)
+                | CredentialError::Declined
+                | CredentialError::UnknownProgram
+                | CredentialError::BlockedByAdministrator
                 | CredentialError::NoMailAccess => Self::PasswordRefused,
                 _ => Self::Other,
             },

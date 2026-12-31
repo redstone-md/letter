@@ -22,6 +22,7 @@ use crate::{
         motion::{Entrance, Presence},
         palette::Palette,
         ui::{TypeScale, dp},
+        web_page::Unopened,
     },
     updates::update_line,
     welcome::Welcome,
@@ -83,6 +84,7 @@ impl Workspace {
             Self::measure(&this.session, window, cx);
         })
         .detach();
+        cx.observe_global::<Unopened>(|_, cx| cx.notify()).detach();
         // The choices after G come and go with it.
         cx.observe_pending_input(window, |_, _, cx| cx.notify())
             .detach();
@@ -226,6 +228,7 @@ impl Render for Workspace {
             .children(self.areas.overlays.clone())
             .children(self.closing_question(cx))
             .children(self.losing_question(cx))
+            .children(self.unopened_line(cx))
             .children(resize_grips(window))
             .into_any_element()
     }

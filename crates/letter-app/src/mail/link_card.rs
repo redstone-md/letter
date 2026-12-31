@@ -17,6 +17,7 @@ use crate::{
     shared::{
         palette::Palette,
         ui::{Button, IconName, TypeScale, dp, float_shadow, icon},
+        web_page::open_page,
     },
     workspace,
 };
@@ -96,7 +97,7 @@ impl Reader {
 
     fn open_destination(&mut self, id: MessageId, to: &Destination, cx: &mut Context<Self>) {
         match to {
-            Destination::Link { target, .. } => cx.open_url(target),
+            Destination::Link { target, .. } => open_page(target, cx),
             Destination::File(index, _) => self.with_message(id, cx, |session, message, cx| {
                 session.open_attachment(message, *index, cx);
             }),

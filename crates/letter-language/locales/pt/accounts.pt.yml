@@ -32,7 +32,6 @@ import:
     one: "%{count} caixa de correio é importada sem início de sessão e não é verificada"
     other: "%{count} caixas de correio são importadas sem início de sessão e não são verificadas"
   scan: "Procurar contas"
-  skipped: "%{account}: este tipo de conta não é suportado"
   title: "Importar de outro programa"
 sign_in:
   accepted: "O Letter já tem a resposta. Feche esta página e volte ao Letter."

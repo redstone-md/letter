@@ -5,13 +5,14 @@ use letter_accounts::{AppPassword, MailProvider};
 use rust_i18n::t;
 
 use super::{
-    import_list::{Candidate, EditByHand, ImportList},
+    import_candidate::Candidate,
+    import_list::{EditByHand, ImportList},
     import_words::note,
     refused::advice,
 };
 use crate::{
     attention::TextLink,
-    shared::{palette::Palette, ui::dp},
+    shared::{palette::Palette, ui::dp, web_page::open_page},
 };
 
 impl ImportList {
@@ -19,14 +20,18 @@ impl ImportList {
         let fault = known.fault.as_ref()?;
         let provider = MailProvider::of_account(&known.account);
         let account = known.account.clone();
+        let brought = self.brought(&account.id);
         // Servers that refused a password are the right ones, but the name may
         // be missing.
         let hides_login = provider.is_some_and(|it| it.hides_login_of(&account.address));
-        let form = (!fault.is_login || hides_login).then(|| {
+        let has_servers = known.service.is_password() && !fault.is_login;
+        let form = (has_servers || hides_login).then(|| {
             TextLink::new(
                 ("by-hand", index),
                 t!("import.by_hand"),
-                cx.listener(move |_, _, _, cx| cx.emit(EditByHand(account.clone()))),
+                cx.listener(move |_, _, _, cx| {
+                    cx.emit(EditByHand(account.clone(), brought.clone()))
+                }),
             )
         });
         let line = note(cx)
@@ -64,7 +69,7 @@ impl ImportList {
         let link = TextLink::new(
             ("make-password", index),
             t!("account.app_password_open"),
-            move |_, _, cx| cx.open_url(page),
+            move |_, _, cx| open_page(page, cx),
         );
         Some(
             note(cx)

@@ -38,15 +38,18 @@ welcome:
     finish: "Go to my mail"
     connected: "Connected: %{count}"
   found:
+    left_behind: "These stay behind"
     searching: "Looking for other mail programs…"
     title:
       one: "Found %{count} mailbox"
       other: "Found %{count} mailboxes"
     hint: "Letter brings over addresses, servers and passwords from %{program}. Nothing changes in %{program} itself."
     hint_without: "Letter brings over addresses and servers from %{program} and asks you for the passwords. Nothing changes in %{program} itself."
+    hint_browser: "Letter takes the addresses from %{programs}. You sign in on the page of the service, one mailbox after another. Nothing changes in the other program."
     hint_several: "Letter brings over addresses and servers from %{programs}, and the passwords where it can. Nothing changes in those programs."
     with_password: "with its password"
     needs_sign_in: "we ask for the password"
+    with_service: "sign in with %{service}"
     already: "already in Letter"
     keychain: "Letter reads the passwords only when you press “Bring over”, and keeps them in the password store of this computer."
     move:
@@ -65,6 +68,8 @@ welcome:
     needs_password: "needs its password"
     silent: "no answer from the server"
   moved:
+    correct: "Correct"
+    cannot_send: "read, but cannot send"
     title:
       one: "%{count} of %{total} is connected"
       other: "%{count} of %{total} are connected"
@@ -73,6 +78,8 @@ welcome:
       one: "One mailbox needs a password. Enter it now, or later on the Accounts page."
       other: "%{count} mailboxes need a password. Enter it now, or later on the Accounts page."
     hint_silent: "Some servers did not answer. Try again now, or later on the Accounts page."
+    hint_browser: "What is left is signing in with %{service}. One press leads through the mailboxes, one page after another."
+    needs_browser: "sign in with %{service}"
     title_all:
       one: "The mailbox is connected"
       other: "All %{count} mailboxes are connected"
@@ -91,6 +98,7 @@ welcome:
     other: "Another service"
     copy: "Move everything from Letter on another computer"
   guide:
+    experts: "For experts"
     title: "Connect %{service}"
     open: "Open the page"
     address: "Email address"
@@ -111,11 +119,13 @@ welcome:
   why:
     icloud: "Apple does not accept your usual password in mail programs. You need a separate one. It takes a minute."
     gmail: "Google lets mail programs in with a separate password. It takes a minute to create one."
+    google: "You sign in on Google's own page. Letter never sees your password."
     yahoo: "Yahoo lets mail programs in only with a separate password."
     yandex: "Yandex needs two things: permission for mail programs, and a separate password for Letter."
     mail_ru: "Mail.ru lets mail programs in only with a separate password."
     seznam: "Which password you need depends on how you sign in to Seznam."
   own:
+    outlook: "Signing in to Outlook is not ready in this version: Microsoft lets in only registered programs. Mailboxes of other services connect as usual."
     name: "your own domain"
     other_name: "another mailbox"
     why: "Letter asks your domain who keeps its mail, and finds the servers."
@@ -154,6 +164,7 @@ welcome:
     hint: "%{count} found so far, and Letter is still reading."
     hint_all: "There are %{count} of them."
     hint_none: "Letter is still counting it."
+    hint_waiting: "Letter counts it as soon as a mailbox is connected. You can answer now."
     today: "Start from today"
     today_more: "Old mail stays in Mail and Search but does not count. Letter still shows what has a date or a question without an answer."
     date: "Start from another day"

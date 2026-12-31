@@ -10,6 +10,7 @@ use crate::{
     domain::{
         account::{Account, AccountId},
         credential::{Credential, CredentialError, SignIn},
+        passwords::SendingPassword,
         secret_store::{SecretError, SecretKey, SecretStore},
     },
     infrastructure::oauth::{AccessToken, BrowserSignIn, SignedIn},
@@ -66,6 +67,19 @@ impl Credentials {
         let secret = renewed.access.secret.clone();
         *token = Some(renewed.access);
         Ok(Credential::AccessToken(secret))
+    }
+
+    /// The same for the server for sending. It never gets a password that was
+    /// not meant for it.
+    pub async fn for_sending(&self, account: &Account) -> Result<Credential, CredentialError> {
+        match account.sending_password {
+            SendingPassword::Same => self.of(account).await,
+            SendingPassword::Own => {
+                let key = SecretKey::sending(&account.id);
+                Ok(Credential::Password(self.reader.get(&key).await?))
+            }
+            SendingPassword::Unknown => Err(CredentialError::NoSendingPassword),
+        }
     }
 
     /// Keeps the result of a sign-in.

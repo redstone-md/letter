@@ -3,11 +3,8 @@ use std::{sync::RwLock, time::Duration};
 use oauth2::{
     AuthType, AuthUrl, AuthorizationCode, Client, ClientId, ClientSecret, CsrfToken,
     EndpointNotSet, EndpointSet, HttpRequest, HttpResponse, PkceCodeChallenge, PkceCodeVerifier,
-    RedirectUrl, RefreshToken, RequestTokenError, Scope, StandardRevocableToken, TokenUrl,
-    basic::{
-        BasicErrorResponse, BasicErrorResponseType, BasicRevocationErrorResponse,
-        BasicTokenIntrospectionResponse,
-    },
+    RedirectUrl, RefreshToken, Scope, StandardRevocableToken, TokenUrl,
+    basic::{BasicErrorResponse, BasicRevocationErrorResponse, BasicTokenIntrospectionResponse},
     url::ParseError,
 };
 use reqwest::redirect::Policy;
@@ -15,7 +12,8 @@ use secrecy::{ExposeSecret, SecretString};
 
 use super::{
     callback::{BrowserPages, CallbackListener},
-    provider::{OAuthProvider, Registration},
+    provider::{OAuthProvider, Registration, Registrations},
+    refusal::{refused, renewal_error, token_error},
     tokens::{Renewed, SignedIn, Tokens, access_token, lacks_scope, refresh_token},
 };
 use crate::domain::credential::{CredentialError, SignIn};
@@ -39,14 +37,14 @@ type OAuthClient = Client<
 /// Signs users in on the page of their provider. Letter never sees their password.
 pub struct BrowserSignIn {
     provider: OAuthProvider,
-    registration: RwLock<Registration>,
+    registrations: RwLock<Registrations>,
     http: reqwest::Client,
 }
 
 impl BrowserSignIn {
     pub fn new(
         provider: OAuthProvider,
-        registration: Registration,
+        registrations: impl Into<Registrations>,
     ) -> Result<Self, CredentialError> {
         let http = reqwest::Client::builder()
             // Following redirects would send the code wherever they point.
@@ -56,7 +54,7 @@ impl BrowserSignIn {
             .map_err(|error| CredentialError::Unreachable(error.to_string()))?;
         Ok(Self {
             provider,
-            registration: RwLock::new(registration),
+            registrations: RwLock::new(registrations.into()),
             http,
         })
     }
@@ -65,17 +63,23 @@ impl BrowserSignIn {
         self.provider.service
     }
 
-    pub fn register(&self, registration: Registration) {
-        if let Ok(mut current) = self.registration.write() {
-            *current = registration;
+    pub fn register(&self, registrations: impl Into<Registrations>) {
+        if let Ok(mut known) = self.registrations.write() {
+            *known = registrations.into();
         }
+    }
+
+    fn registrations(&self) -> Registrations {
+        let known = self.registrations.read();
+        known.map(|known| known.clone()).unwrap_or_default()
     }
 
     /// Prepares a sign-in. The caller opens its address in the browser.
     pub fn begin(&self, address: &str) -> Result<PendingSignIn, CredentialError> {
         let listener = CallbackListener::bind()?;
         let redirect = RedirectUrl::new(listener.redirect_uri()).map_err(misconfigured)?;
-        let client = self.client()?.set_redirect_uri(redirect);
+        let client = self.client(self.registrations().current)?;
+        let client = client.set_redirect_uri(redirect);
         let (challenge, verifier) = PkceCodeChallenge::new_random_sha256();
         let mut request = client
             .authorize_url(CsrfToken::new_random)
@@ -105,29 +109,47 @@ impl BrowserSignIn {
     }
 
     pub(crate) async fn renew(&self, refresh: &SecretString) -> Result<Renewed, CredentialError> {
+        let Registrations { current, earlier } = self.registrations();
+        let renewed = self.renew_for(current, refresh).await;
+        let is_foreign = matches!(
+            renewed,
+            Err(CredentialError::SignInAgain | CredentialError::UnknownProgram)
+        );
+        let Some(earlier) = earlier.filter(|_| is_foreign) else {
+            return renewed;
+        };
+        let renewed = self.renew_for(earlier, refresh).await;
+        renewed.map_err(|error| match error {
+            // The current one can still sign in.
+            CredentialError::UnknownProgram => CredentialError::SignInAgain,
+            error => error,
+        })
+    }
+
+    async fn renew_for(
+        &self,
+        registration: Registration,
+        refresh: &SecretString,
+    ) -> Result<Renewed, CredentialError> {
         let http = self.http.clone();
         let tokens = self
-            .client()?
+            .client(registration)?
             .exchange_refresh_token(&RefreshToken::new(refresh.expose_secret().to_owned()))
             .add_scopes(self.scopes())
             .request_async(&|request| send(http.clone(), request))
             .await
-            .map_err(renewal_error)?;
+            .map_err(|error| renewal_error(self.provider.service, error))?;
         Ok(Renewed {
             access: access_token(&tokens),
             refresh: refresh_token(&tokens),
         })
     }
 
-    fn client(&self) -> Result<OAuthClient, CredentialError> {
+    fn client(&self, registration: Registration) -> Result<OAuthClient, CredentialError> {
         let Registration {
             client_id,
             client_secret,
-        } = self
-            .registration
-            .read()
-            .map(|registration| registration.clone())
-            .unwrap_or_default();
+        } = registration;
         if client_id.is_empty() {
             return Err(CredentialError::NotRegistered);
         }
@@ -174,7 +196,7 @@ impl PendingSignIn {
             .map_err(|_| CredentialError::SignInTimeout)??;
         let code = answer
             .code
-            .ok_or(CredentialError::Refused(readable(&answer.error)))?;
+            .ok_or_else(|| refused(self.service, &answer.error, &answer.reason))?;
         let http = self.http;
         let tokens = self
             .client
@@ -182,7 +204,7 @@ impl PendingSignIn {
             .set_pkce_verifier(self.verifier)
             .request_async(&|request| send(http.clone(), request))
             .await
-            .map_err(token_error)?;
+            .map_err(|error| token_error(self.service, error))?;
         // On Google's page the user can untick the access to mail.
         if self.service == SignIn::Google && lacks_scope(&tokens, self.mail_scope) {
             return Err(CredentialError::NoMailAccess);
@@ -208,44 +230,6 @@ async fn send(http: reqwest::Client, request: HttpRequest) -> reqwest::Result<Ht
     *answer.headers_mut() = response.headers().clone();
     *answer.body_mut() = response.bytes().await?.to_vec();
     Ok(answer)
-}
-
-type TokenError = RequestTokenError<reqwest::Error, BasicErrorResponse>;
-
-/// Access ends when the user changes the password or withdraws the consent.
-fn renewal_error(error: TokenError) -> CredentialError {
-    if let RequestTokenError::ServerResponse(answer) = &error {
-        let ended = match answer.error() {
-            BasicErrorResponseType::InvalidGrant => true,
-            BasicErrorResponseType::Extension(kind) => kind == "interaction_required",
-            _ => false,
-        };
-        if ended {
-            return CredentialError::SignInAgain;
-        }
-    }
-    token_error(error)
-}
-
-fn token_error(error: TokenError) -> CredentialError {
-    match error {
-        RequestTokenError::ServerResponse(answer) => {
-            let reason = answer.error_description().cloned();
-            CredentialError::Refused(readable(&reason.unwrap_or_else(|| answer.to_string())))
-        }
-        RequestTokenError::Request(error) => {
-            CredentialError::Unreachable(error.without_url().to_string())
-        }
-        // The answer itself may hold a token and must not be shown.
-        RequestTokenError::Parse(error, _) => CredentialError::Unreachable(error.to_string()),
-        RequestTokenError::Other(reason) => CredentialError::Unreachable(reason),
-    }
-}
-
-/// Microsoft ends its reasons with numbers for its own support.
-fn readable(reason: &str) -> String {
-    let end = reason.find(" Trace ID:").unwrap_or(reason.len());
-    reason[..end].trim().to_owned()
 }
 
 fn misconfigured(error: ParseError) -> CredentialError {

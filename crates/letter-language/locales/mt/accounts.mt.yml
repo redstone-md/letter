@@ -35,7 +35,6 @@ import:
     many: "%{count}-il kaxxa tal-posta jiġu importati mingħajr dħul u mhux se jinqraw"
     other: "%{count} kaxxa tal-posta jiġu importati mingħajr dħul u mhux se jinqraw"
   scan: "Fittex kontijiet"
-  skipped: "%{account}: dan it-tip ta’ kont mhux appoġġjat"
   title: "Importa minn programm ieħor"
 sign_in:
   accepted: "Letter irċieva r-risposta. Agħlaq din il-paġna u erġa’ lura għal Letter."

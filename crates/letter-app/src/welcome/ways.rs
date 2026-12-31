@@ -57,8 +57,23 @@ impl Welcome {
     pub(super) fn follow_search(&mut self, import: Entity<ImportList>, cx: &mut Context<Self>) {
         let is_open = self.shown == Some(Layer::Setup(SetupStep::Mail));
         let is_over = !import.read(cx).is_searching();
-        if is_open && self.page == MailPage::Found && is_over && !self.can_bring_over(cx) {
-            self.show_page(MailPage::Where, cx);
+        let import = import.read(cx);
+        let (is_reading, is_wrong) = (import.is_reading_passwords(), import.is_primary_wrong());
+        match self.page {
+            _ if !is_open => {}
+            // Enter in the field for the primary password.
+            MailPage::Found if is_reading => {
+                self.has_moved = true;
+                self.show_page(MailPage::Moving, cx);
+            }
+            MailPage::Found if is_over && !self.can_bring_over(cx) => {
+                self.show_page(MailPage::Where, cx);
+            }
+            MailPage::Moving if is_wrong => {
+                self.has_moved = false;
+                self.show_page(MailPage::Found, cx);
+            }
+            _ => {}
         }
         cx.notify();
     }
@@ -71,7 +86,12 @@ impl Welcome {
             Some(Layer::Setup(SetupStep::Mail)) => match self.page {
                 MailPage::Found => self.bring_over(cx),
                 MailPage::Moving if self.is_moving(cx) => {}
-                MailPage::Moving | MailPage::Joined => self.leave_mail(cx),
+                MailPage::Moving if self.signs_in_first(cx) => self.sign_in_moved(cx),
+                MailPage::Moving => match self.first_step(cx) {
+                    Some(account) => self.enter_password(&account, cx),
+                    None => self.leave_mail(cx),
+                },
+                MailPage::Joined => self.leave_mail(cx),
                 MailPage::Where => self.find_service(window, cx),
                 MailPage::Guide => self.form.update(cx, |form, cx| form.submit(cx)),
             },
@@ -83,6 +103,7 @@ impl Welcome {
     pub(super) fn go_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.lists_languages {
             self.lists_languages = false;
+            window.focus(&self.primary, cx);
             return cx.notify();
         }
         match self.layer(cx) {
@@ -189,8 +210,10 @@ impl Welcome {
     pub(super) fn enter_password(&mut self, account: &Account, cx: &mut Context<Self>) {
         self.is_from_list = true;
         self.shows_steps = false;
-        self.form
-            .update(cx, |form, cx| form.begin_with(account, cx));
+        let brought = self.import.read(cx).brought(&account.id);
+        self.form.update(cx, |form, cx| {
+            form.begin_with(account, brought.as_ref(), cx)
+        });
         self.show_page(MailPage::Guide, cx);
     }
 
@@ -202,25 +225,32 @@ impl Welcome {
             return;
         }
         if self.is_from_list {
-            return self.show_page(MailPage::Moving, cx);
+            return match self.next_open(cx) {
+                Some(next) => self.enter_password(&next, cx),
+                None => self.show_page(MailPage::Moving, cx),
+            };
         }
         self.address.update(cx, |field, cx| field.set_text("", cx));
         self.joined = Some(id.clone());
         self.show_page(MailPage::Joined, cx);
     }
 
-    /// Puts the keyboard where the page begins. Nothing scrolls for it.
+    /// Puts the keyboard where the page begins. Nothing scrolls before the
+    /// first key.
     pub(super) fn settle_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let width = window.viewport_size().width / window.rem_size() * 16.;
         let is_mail = self.shown == Some(Layer::Setup(SetupStep::Mail));
         match self.page {
             _ if self.shown.is_none() => {}
             MailPage::Where if is_mail => window.focus(&self.address.focus_handle(cx), cx),
-            MailPage::Guide if is_mail && width >= NARROW => {
+            MailPage::Guide if is_mail => {
                 self.form
                     .update(cx, |form, cx| form.focus_first(window, cx));
             }
-            MailPage::Guide | MailPage::Found if is_mail => window.focus(&self.focus, cx),
+            MailPage::Found if is_mail && self.import.read(cx).asks_primary(cx) => {
+                let import = self.import.read(cx);
+                window.focus(&import.primary_focus(cx), cx);
+            }
+            MailPage::Found if is_mail => window.focus(&self.focus, cx),
             MailPage::Moving if is_mail => window.focus(&self.focus, cx),
             _ => window.focus(&self.primary, cx),
         }

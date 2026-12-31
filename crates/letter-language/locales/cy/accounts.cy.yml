@@ -36,7 +36,6 @@ import:
     many: "Daw %{count} blwch post drosodd heb fewngofnodi, a does dim yn cael ei ddarllen ynddyn nhw"
     other: "Daw %{count} blwch post drosodd heb fewngofnodi, a does dim yn cael ei ddarllen ynddyn nhw"
   scan: "Chwilio am gyfrifon"
-  skipped: "%{account}: dyw’r math hwn o gyfrif ddim yn cael ei gefnogi"
   title: "Mewnforio o raglen e-bost arall"
 sign_in:
   accepted: "Mae Letter wedi cael yr ateb. Caewch y dudalen hon ac ewch yn ôl i Letter."

@@ -32,7 +32,6 @@ import:
     one: "%{count} caixa de correo impórtase sen iniciar sesión e non se comproba"
     other: "%{count} caixas de correo impórtanse sen iniciar sesión e non se comproban"
   scan: "Buscar contas"
-  skipped: "%{account}: este tipo de conta non é compatible"
   title: "Importar doutro programa"
 sign_in:
   accepted: "Letter xa ten a resposta. Peche esta páxina e volva a Letter."

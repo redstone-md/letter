@@ -32,7 +32,6 @@ import:
     one: "%{count} bústia s’afegeix sense sessió i no es comprova"
     other: "%{count} bústies s’afegeixen sense sessió i no es comproven"
   scan: "Cerca comptes"
-  skipped: "%{account}: aquest tipus de compte no és compatible"
   title: "Importa des d’un altre programa"
 sign_in:
   accepted: "Letter ja té la resposta. Tanca aquesta pàgina i torna a Letter."

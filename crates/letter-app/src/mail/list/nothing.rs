@@ -67,7 +67,7 @@ fn never_read(session: &Session) -> Option<String> {
         .get(account)
         .is_none_or(|held| held.local == 0);
     (is_empty && !mailbox.is_read() && mailbox.last_read().is_none()).then(|| {
-        let why = failure_words(mailbox).join(", ");
+        let why = failure_words(mailbox, session.account(account)).join(", ");
         t!("list.never_read", why = why).into_owned()
     })
 }

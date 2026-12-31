@@ -32,7 +32,6 @@ import:
     one: "Postontzi bat saiorik hasi gabe dator, eta ez da irakurtzen"
     other: "%{count} postontzi saiorik hasi gabe datoz, eta ez dira irakurtzen"
   scan: "Bilatu kontuak"
-  skipped: "%{account}: kontu mota hau ez da onartzen"
   title: "Inportatu beste programa batetik"
 sign_in:
   accepted: "Letterrek jaso du erantzuna. Itxi orri hau eta itzuli Letterrera."

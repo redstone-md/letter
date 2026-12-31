@@ -11,6 +11,7 @@ use crate::{
     shared::{
         palette::Palette,
         ui::{Button, FaultLine, IconName, dp, icon},
+        web_page::open_page,
     },
     workspace::Workspace,
 };
@@ -58,7 +59,7 @@ impl Reader {
             Button::new(("open-page", message.id.0.unsigned_abs()), label)
                 .small()
                 .icon(IconName::ExternalLink)
-                .on_click(move |_, _, cx| cx.open_url(page.as_str()))
+                .on_click(move |_, _, cx| open_page(page.as_str(), cx))
         });
         let palette = Palette::of(cx);
         let line = div()

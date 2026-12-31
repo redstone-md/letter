@@ -33,7 +33,6 @@ import:
     few: "%{count} căsuțe poștale se preiau fără conectare și nu sunt citite"
     other: "%{count} de căsuțe poștale se preiau fără conectare și nu sunt citite"
   scan: "Caută conturi"
-  skipped: "%{account}: acest tip de cont nu este acceptat"
   title: "Importă din alt program"
 sign_in:
   accepted: "Letter a primit răspunsul. Închide această pagină și revino la Letter."

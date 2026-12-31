@@ -32,7 +32,6 @@ import:
     one: "%{count} postvak komt mee zonder inloggegevens en wordt niet opgehaald"
     other: "%{count} postvakken komen mee zonder inloggegevens en worden niet opgehaald"
   scan: "Accounts zoeken"
-  skipped: "%{account}: dit soort account wordt niet ondersteund"
   title: "Importeren uit een ander programma"
 sign_in:
   accepted: "Letter heeft het antwoord ontvangen. Sluit deze pagina en ga terug naar Letter."

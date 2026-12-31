@@ -19,6 +19,23 @@ pub struct Registration {
     pub client_secret: String,
 }
 
+/// The registration to sign in with, and the one from before it. A lasting token
+/// is renewed only for the program that it was given to.
+#[derive(Debug, Clone, Default)]
+pub struct Registrations {
+    pub current: Registration,
+    pub earlier: Option<Registration>,
+}
+
+impl From<Registration> for Registrations {
+    fn from(current: Registration) -> Self {
+        Self {
+            current,
+            earlier: None,
+        }
+    }
+}
+
 impl OAuthProvider {
     pub fn microsoft() -> Self {
         // `common` accepts personal, work and school accounts.

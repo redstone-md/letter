@@ -11,7 +11,9 @@ mod guide;
 mod intro;
 mod joined;
 mod keys;
+mod left_behind;
 mod moving;
+mod moving_browser;
 mod opening;
 mod opening_choices;
 mod opening_sheet;
@@ -90,6 +92,10 @@ pub struct Welcome {
     has_moved: bool,
     choices: Choices,
     lists_languages: bool,
+    /// The languages of the open list, for the arrow keys.
+    language_stops: Vec<FocusHandle>,
+    /// Something was typed or stepped to, and it has to be in sight.
+    wants_sight: bool,
     intro: Intro,
     /// The size of the window with the last picture of the opening.
     opened_at: Option<(f32, f32)>,
@@ -150,6 +156,8 @@ impl Welcome {
             has_moved: false,
             choices,
             lists_languages: false,
+            language_stops: Vec::new(),
+            wants_sight: false,
             intro: Intro::default(),
             opened_at: None,
             scene: cx.new(|_| Scene::new(place)),
@@ -241,6 +249,8 @@ impl Render for Welcome {
         let was_refused = refusals > std::mem::replace(&mut self.refusals, refusals);
         if std::mem::take(&mut self.is_arriving) || was_refused {
             self.settle_focus(window, cx);
+        } else if std::mem::take(&mut self.wants_sight) {
+            self.bring_into_sight(window, cx);
         }
         let content = layer.map(|layer| self.content(layer, window, cx));
         self.listen(div().id("welcome"), cx)

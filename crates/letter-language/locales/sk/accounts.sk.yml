@@ -33,7 +33,6 @@ import:
     few: "%{count} schránky sa pridajú bez prihlásenia a nebudú sa načítavať"
     other: "%{count} schránok sa pridá bez prihlásenia a nebude sa načítavať"
   scan: "Vyhľadať účty"
-  skipped: "%{account}: tento typ účtu nie je podporovaný"
   title: "Import z iného programu"
 sign_in:
   accepted: "Letter dostal odpoveď. Zavrite túto stránku a vráťte sa do programu."

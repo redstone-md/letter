@@ -44,6 +44,12 @@ jobs:
             exit 1
           fi
           echo "version=$version" >>"$GITHUB_OUTPUT"
+      # Half a registration lets nobody in, and Letter would quietly leave it out.
+      - name: Check the registration at Google
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.LETTER_GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.LETTER_GOOGLE_CLIENT_SECRET }}
+        run: packaging/check-google.sh
       - name: See whether main has a version to publish
         id: wanted
         env:
@@ -91,6 +97,10 @@ jobs:
       PACKAGE: ${{ matrix.package }}
       VERSION: ${{ needs.plan.outputs.version }}
       MACOSX_DEPLOYMENT_TARGET: "12.0"
+      # How Letter is known to Google. With them Gmail signs in on Google's page only,
+      # without them only with an app password.
+      LETTER_GOOGLE_CLIENT_ID: ${{ vars.LETTER_GOOGLE_CLIENT_ID }}
+      LETTER_GOOGLE_CLIENT_SECRET: ${{ secrets.LETTER_GOOGLE_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

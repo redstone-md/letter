@@ -32,7 +32,6 @@ import:
     one: "%{count} pósthólf kemur með án innskráningar og er ekki lesið"
     other: "%{count} pósthólf koma með án innskráningar og eru ekki lesin"
   scan: "Leita að pósthólfum"
-  skipped: "%{account}: þessi tegund aðgangs er ekki studd"
   title: "Flytja inn úr öðru póstforriti"
 sign_in:
   accepted: "Letter hefur fengið svarið. Lokaðu þessari síðu og farðu aftur í Letter."

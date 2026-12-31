@@ -32,7 +32,6 @@ import:
     one: "%{count} Postkëscht kënnt ouni Login mat a gëtt net ofgeruff"
     other: "%{count} Postkëschte kommen ouni Login mat a ginn net ofgeruff"
   scan: "Konte sichen"
-  skipped: "%{account}: dës Zort Kont gëtt net ënnerstëtzt"
   title: "Aus engem anere Programm importéieren"
 sign_in:
   accepted: "Letter huet d’Äntwert. Maacht dës Säit zou a gitt zeréck op Letter."

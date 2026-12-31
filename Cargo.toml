@@ -27,10 +27,13 @@ letter-work = { path = "crates/letter-work" }
 
 anyhow = "1.0"
 # Reads the saved passwords of other mail clients (letter-import). Chromium's
-# os_crypt uses AES-128-CBC (macOS, Linux) and AES-256-GCM (Windows).
+# os_crypt uses AES-128-CBC (macOS, Linux) and AES-256-GCM (Windows). NSS, which
+# Thunderbird uses, has AES-256-CBC and triple DES in structures of ASN.1.
 aes = "0.8"
 aes-gcm = "0.10"
+asn1-rs = "0.7"
 cbc = "0.1"
+des = "0.8"
 hmac = "0.12"
 pbkdf2 = { version = "0.12", default-features = false }
 sha1 = "0.10"
@@ -98,6 +101,7 @@ notify = "9.0"
 notify-rust = "4.19"
 pulldown-cmark = { version = "0.13", default-features = false }
 oauth2 = { version = "5.0", default-features = false }
+open = "5.4"
 parking_lot = "0.12"
 # Runs only in the child process that reads one file (`letter-document-reader`).
 pdf-extract = "0.12"
@@ -123,6 +127,8 @@ semver = { version = "1.0", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.11"
+# The version that `pbkdf2` 0.12 takes.
+sha2-for-pbkdf2 = { package = "sha2", version = "0.10" }
 strsim = "0.11.1"
 # The style types of blitz-dom, in its version.
 stylo = "0.26"
@@ -141,6 +147,8 @@ url = "2.5"
 unicode-normalization = "0.1"
 unicode-segmentation = "1.14"
 utf7-imap = "0.3"
+# Asks Windows for the browser and starts it without the shell of the system.
+webbrowser = "1.2"
 webpki-roots = "1.0"
 whoami = "2.1"
 whatlang = "0.18"

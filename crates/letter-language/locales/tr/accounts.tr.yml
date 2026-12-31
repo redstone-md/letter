@@ -32,7 +32,6 @@ import:
     one: "%{count} posta kutusu oturum açılmadan aktarılıyor ve okunmuyor"
     other: "%{count} posta kutusu oturum açılmadan aktarılıyor ve okunmuyor"
   scan: "Hesapları ara"
-  skipped: "%{account}: bu hesap türü desteklenmiyor"
   title: "Başka bir programdan içe aktar"
 sign_in:
   accepted: "Letter yanıtı aldı. Bu sayfayı kapatıp Letter'a dönün."

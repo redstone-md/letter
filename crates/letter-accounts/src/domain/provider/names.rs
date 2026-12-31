@@ -31,6 +31,9 @@ impl MailProvider {
     }
 
     pub fn of_server(host: &str) -> Option<&'static Self> {
+        // The older name of the same server.
+        let is_old = host.eq_ignore_ascii_case("imap.googlemail.com");
+        let host = if is_old { super::GMAIL.imap } else { host };
         let mut known = super::KNOWN_PROVIDERS.iter();
         known.find(|provider| provider.imap.eq_ignore_ascii_case(host))
     }

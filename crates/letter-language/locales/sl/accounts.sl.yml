@@ -34,7 +34,6 @@ import:
     few: "%{count} predali bodo dodani brez prijave in se ne bodo brali"
     other: "%{count} predalov bo dodanih brez prijave in se ne bo bralo"
   scan: "Poišči predale"
-  skipped: "%{account}: ta vrsta predala ni podprta"
   title: "Uvoz iz drugega programa"
 sign_in:
   accepted: "Letter je prejel odgovor. Zaprite to stran in se vrnite v Letter."

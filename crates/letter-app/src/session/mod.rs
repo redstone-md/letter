@@ -7,6 +7,7 @@ mod attachments;
 pub mod attention;
 pub mod attention_state;
 mod board_rows;
+mod browser_sign_in;
 mod chips;
 mod commands;
 mod couriers;
@@ -51,6 +52,7 @@ pub mod writing;
 
 pub use accounts::Outcome;
 pub use attachments::is_program;
+pub use browser_sign_in::Visitor;
 pub use chips::{ListChip, ListChips};
 pub use first_start::{FirstLook, StartChoice};
 pub use found_list::FoundLine;

@@ -6,7 +6,7 @@ use letter_settings::{Settings, ThemeCatalog};
 use letter_work::{Imported, TransferError};
 
 use crate::{
-    app::{launch::set_language, registrations::registration, services::Services, triage::Errand},
+    app::{launch::set_language, registrations::registrations, services::Services, triage::Errand},
     session::Session,
 };
 
@@ -24,7 +24,9 @@ impl Services {
     pub(super) fn forget_secrets_of(&self, accounts: &[Account]) -> Result<(), SecretError> {
         for account in accounts {
             self.credentials.forget_token(&account.id);
-            self.secrets.remove(&SecretKey::account(&account.id))?;
+            for key in SecretKey::all_of(&account.id) {
+                self.secrets.remove(&key)?;
+            }
         }
         Ok(())
     }
@@ -92,7 +94,7 @@ impl Session {
         self.services.ai.configure(self.ai_options());
         for service in [SignIn::Microsoft, SignIn::Google] {
             if let Ok(page) = self.services.credentials.page(service) {
-                page.register(registration(service, &self.settings));
+                page.register(registrations(service, &self.settings));
             }
         }
         let watch = self.settings.notifications.keep_watching;

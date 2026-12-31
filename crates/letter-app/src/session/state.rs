@@ -1,4 +1,8 @@
-use std::{collections::HashMap, future::Future, sync::Arc};
+use std::{
+    collections::{HashMap, HashSet},
+    future::Future,
+    sync::Arc,
+};
 
 use gpui::{Context, FocusHandle, Task};
 use letter_accounts::{Account, AccountId, complete_stamps};
@@ -7,15 +11,16 @@ use letter_modules::ModuleWatcher;
 use letter_settings::{Layout, MailMode, Settings, ThemeCatalog};
 
 use rust_i18n::t;
-use tokio::sync::oneshot;
 
 use super::{
     ModuleOutput,
     attention_state::AttentionState,
+    browser_sign_in::WaitingSignIn,
     health_state::HealthState,
     mail_state::MailState,
     notices::{Actions, Notice},
     presence::PresenceState,
+    refusal::SendingFault,
     sync::SyncTasks,
     tour::TourState,
     updates::UpdateState,
@@ -89,7 +94,9 @@ pub struct Session {
     pub(super) actions: Actions,
     /// Mailboxes that are read but could not send when they were connected,
     /// with the reason in words.
-    pub cannot_send: HashMap<AccountId, String>,
+    pub cannot_send: HashMap<AccountId, SendingFault>,
+    /// Kept in this run without a password.
+    pub(super) unsigned: HashSet<AccountId>,
     /// The account whose password the form shall ask for again.
     pub repairing: Option<Account>,
     /// The window is too narrow for a full sidebar and for a mail beside its
@@ -101,7 +108,10 @@ pub struct Session {
     /// See `Session::area`.
     pub(crate) areas: AreaStates,
     /// Dropping it cancels the sign-in that waits for the browser.
-    pub(super) sign_in: Option<oneshot::Sender<()>>,
+    pub(super) sign_in: Option<WaitingSignIn>,
+    /// Who signed in to a mailbox that another user name was known for. The
+    /// same user once more means that it is right.
+    pub(super) unexpected: HashMap<AccountId, String>,
     pub(super) recolouring: Option<Task<()>>,
     pub(super) sync_tasks: SyncTasks,
     /// They bring to the servers what the user did.
@@ -138,6 +148,7 @@ impl Session {
             notice: None,
             actions: Actions::default(),
             cannot_send: HashMap::new(),
+            unsigned: HashSet::new(),
             repairing: None,
             is_cramped: false,
             writing: WritingState::default(),
@@ -146,6 +157,7 @@ impl Session {
             couriers: None,
             has_dispatch_failed: false,
             sign_in: None,
+            unexpected: HashMap::new(),
             recolouring: None,
             sync_tasks: SyncTasks::default(),
             module_watcher: None,

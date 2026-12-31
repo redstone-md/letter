@@ -32,7 +32,6 @@ import:
     one: "%{count} postkast tuleb kaasa sisse logimata ja selle kirju ei laadita"
     other: "%{count} postkasti tuleb kaasa sisse logimata ja nende kirju ei laadita"
   scan: "Otsi kontosid"
-  skipped: "%{account}: seda liiki kontot ei toetata"
   title: "Impordi teisest meiliprogrammist"
 sign_in:
   accepted: "Letter sai vastuse kätte. Sulgege see leht ja pöörduge tagasi Letterisse."

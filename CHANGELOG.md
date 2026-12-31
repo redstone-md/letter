@@ -60,10 +60,13 @@ The first minutes are easier: a setup program, a welcome, and guides for signing
   iCloud lets in.
 - Connecting a mailbox also tries the server for sending, and says so when mail can be read but
   not sent.
-- Accounts from Mailspring can come over with their passwords: press "Import with passwords".
+- Accounts from Mailspring and Thunderbird can come over with their passwords: press "Import with passwords".
   Letter reads them only after that press and puts them into the keychain of the system. Where a
-  password cannot be read, its field stays open to type. Accounts from Thunderbird still come
-  without passwords.
+  password cannot be read, its field stays open to type. A primary password of Thunderbird is
+  asked for once. Mailboxes that Letter cannot take are named with the reason.
+- A password of its own for the outgoing server, by hand or from the other program. Each server
+  gets only its own.
+- `letter quit` and the setup also end the `letter mcp` that AI programs started.
 - A setup program for Windows, in 23 languages and without an administrator. It asks a running
   Letter to close once its letters are out, updates an older version and keeps mail and settings.
   Uninstalling asks whether local mail, settings and passwords go as well. The zip stays as the
@@ -85,11 +88,28 @@ The first minutes are easier: a setup program, a welcome, and guides for signing
 
 ### Changed
 
+- Gmail and Google Workspace have one way to sign in: the button "Sign in with Google", also for
+  mailboxes from another program, where one press leads through all of them. App passwords are no
+  longer asked for. Mailboxes that work with one go on as before. A build without a registration
+  at Google still asks for an app password.
+- While Letter waits for the browser, the form offers to open the page again or to copy its link. Among
+  mailboxes from another program one can be skipped, and "Cancel" works until the mailbox is connected.
+- The registration at Google that comes with Letter goes before one that you entered yourself, which
+  only renews the sign-ins made with it.
 - `updates.daily` is on unless you switched it off, and `updates.address` is gone. Nothing asks for
   consent on the page Now any more.
 
 ### Fixed
 
+- On Windows "Sign in with Google" could open no page and say nothing. Letter now starts the
+  default browser itself, and says so when a page does not open, with the link to copy. This holds
+  for every link.
+- A sign-in in the browser that failed at once could end Letter. Why it failed now stands on the
+  form, and the usual errors of Google are told in plain words.
+- A client ID or secret pasted with spaces, quotes or `https://` works.
+- Signing in to Gmail as another user no longer puts that user's mail into the mailbox. On a company's
+  domain Letter asks when the user differs from the one known until now.
+- A password that a server refused is not sent again until it is changed.
 - iCloud accepted no app password, because Letter always gave the whole address as the user name.
   Now it gives the part before the @ first, as Apple asks, and the address when that is refused.
 - Spaces, line ends and invisible characters copied along with a password no longer spoil it.

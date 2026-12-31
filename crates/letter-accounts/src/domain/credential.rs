@@ -51,12 +51,23 @@ pub enum CredentialError {
     NotRegistered,
     #[error("the provider asks to sign in again")]
     SignInAgain,
+    #[error("the server for sending wants a password of its own")]
+    NoSendingPassword,
     #[error("{0} signed in instead of the owner of the account")]
     OtherUser(String),
+    /// Only the name that opened the mailbox until now speaks against the user.
+    #[error("{user} signed in instead of {expected}")]
+    UnexpectedUser { user: String, expected: String },
     #[error("nobody signed in within the time allowed")]
     SignInTimeout,
     #[error("the provider refused the sign-in: {0}")]
     Refused(String),
+    #[error("the user or the provider ended the sign-in")]
+    Declined,
+    #[error("the provider does not know this client id and secret")]
+    UnknownProgram,
+    #[error("the administrator of the account does not allow Letter")]
+    BlockedByAdministrator,
     #[error("the user did not grant access to mail")]
     NoMailAccess,
     #[error("cannot reach the sign-in service: {0}")]

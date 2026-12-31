@@ -11,6 +11,7 @@ use crate::{
     shared::{
         palette::Palette,
         ui::{IconName, TypeScale, dp, icon},
+        web_page::open_page,
     },
 };
 
@@ -97,7 +98,7 @@ pub(super) fn advice(
     let help = guide.map(|guide| {
         let page = guide.help;
         TextLink::new(part("help"), t!("account.help_page"), move |_, _, cx| {
-            cx.open_url(page);
+            open_page(page, cx);
         })
     });
     let answer = refusal.answer.clone().filter(|it| !it.trim().is_empty());

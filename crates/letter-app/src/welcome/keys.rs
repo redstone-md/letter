@@ -1,6 +1,6 @@
 //! The keys of the first minutes.
 
-use gpui::{App, Context, Div, KeyBinding, Stateful, Window, actions, prelude::*};
+use gpui::{App, Context, Div, KeyBinding, Stateful, Window, actions, prelude::*, px};
 use letter_settings::SetupStep;
 
 use super::{MailPage, Welcome};
@@ -20,6 +20,9 @@ actions!(
 
 pub const CONTEXT: &str = "Welcome";
 
+/// Left around a field that was scrolled to: its label, or what stands below.
+const AIR: f32 = 28.;
+
 pub fn bind_keys(cx: &mut App) {
     let layer = Some(CONTEXT);
     let choices = Some("Welcome && !TextField");
@@ -37,16 +40,64 @@ pub fn bind_keys(cx: &mut App) {
 
 impl Welcome {
     pub(super) fn listen(&self, root: Stateful<Div>, cx: &Context<Self>) -> Stateful<Div> {
-        root.on_action(cx.listener(Self::press_enter))
-            .on_action(cx.listener(|this, _: &GoBack, window, cx| this.go_back(window, cx)))
-            .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
-            .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx))
-            .on_action(cx.listener(|this, _: &NextChoice, window, cx| {
-                this.step_choice(true, window, cx);
-            }))
-            .on_action(cx.listener(|this, _: &PreviousChoice, window, cx| {
-                this.step_choice(false, window, cx);
-            }))
+        root.capture_key_down(cx.listener(|this, _, _, cx| {
+            this.wants_sight = true;
+            cx.notify();
+        }))
+        .on_action(cx.listener(Self::press_enter))
+        .on_action(cx.listener(|this, _: &GoBack, window, cx| this.go_back(window, cx)))
+        .on_action(cx.listener(|this, _: &FocusNext, window, cx| {
+            window.focus_next(cx);
+            this.follow_focus(window, cx);
+        }))
+        .on_action(cx.listener(|this, _: &FocusPrevious, window, cx| {
+            window.focus_prev(cx);
+            this.follow_focus(window, cx);
+        }))
+        .on_action(cx.listener(|this, _: &NextChoice, window, cx| {
+            this.step_choice(true, window, cx);
+        }))
+        .on_action(cx.listener(|this, _: &PreviousChoice, window, cx| {
+            this.step_choice(false, window, cx);
+        }))
+    }
+
+    /// The keyboard went on: a list that it left closes, and a field that it
+    /// reached has to be in sight.
+    fn follow_focus(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let mut languages = self.language_stops.iter();
+        self.lists_languages &= languages.any(|stop| stop.is_focused(window));
+        // An action hides its key from the listener.
+        self.wants_sight = true;
+        cx.notify();
+    }
+
+    /// Scrolls to the field that has the keyboard, in a window too low for the
+    /// whole page.
+    pub(super) fn bring_into_sight(&self, window: &Window, cx: &mut Context<Self>) {
+        let Some(field) = self.form.read(cx).focused_field(window, cx) else {
+            // The buttons of the form stand at its end.
+            if self.page == MailPage::Guide && !self.focus.is_focused(window) {
+                self.scroll.scroll_to_bottom();
+            }
+            return;
+        };
+        let room = self.scroll.bounds();
+        let air = px(AIR) * (window.rem_size() / px(16.));
+        let (above, below) = (
+            field.top() - air - room.top(),
+            field.bottom() + air - room.bottom(),
+        );
+        let mut offset = self.scroll.offset();
+        if below > px(0.) {
+            offset.y -= below;
+        } else if above < px(0.) {
+            offset.y -= above;
+        } else {
+            return;
+        }
+        self.scroll.set_offset(offset);
+        cx.notify();
     }
 
     /// Any key ends the intro, and does what it does besides.
@@ -80,6 +131,7 @@ impl Welcome {
     /// How many things on the page the arrow keys go through.
     fn answers(&self, cx: &App) -> usize {
         match self.layer(cx) {
+            Some(Layer::Opening) if self.lists_languages => self.language_stops.len(),
             Some(Layer::Setup(SetupStep::Mail)) if self.page == MailPage::Where => self.stops.len(),
             Some(Layer::Setup(SetupStep::Start)) => 3,
             Some(Layer::Setup(SetupStep::Alerts | SetupStep::Watch)) => 2,
@@ -89,7 +141,12 @@ impl Welcome {
 
     fn step_choice(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
         let count = self.answers(cx);
-        let stops = self.stops.iter().take(count);
+        let stops = if self.lists_languages {
+            &self.language_stops
+        } else {
+            &self.stops[..]
+        };
+        let stops = stops.iter().take(count);
         let here = stops.clone().position(|stop| stop.is_focused(window));
         let next = match here {
             None if forward => 0,

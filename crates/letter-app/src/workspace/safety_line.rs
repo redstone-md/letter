@@ -7,7 +7,7 @@ use rust_i18n::t;
 
 use super::Workspace;
 use crate::{
-    accounts::failure_words,
+    accounts::{failure_words, reason_words},
     session::{Page, Session},
     shared::{
         dates::DateLabel,
@@ -74,23 +74,24 @@ fn unread_mailboxes(session: &Session, cx: &Context<Workspace>) -> Option<AnyEle
             && session.health.syncing.contains(&account.id);
         match mailbox.state {
             AccountState::NotRead { since, .. } if !is_first_look => {
-                Some((&account.address, since, mailbox))
+                Some((account, since, mailbox))
             }
             _ => None,
         }
     });
-    let (address, since, mailbox) = unread.next()?;
+    let (account, since, mailbox) = unread.next()?;
+    let address = &account.address;
     let others = unread.count() as u64;
     let common = session.health.summary().common_reason();
     let text = if let Some(reason) = common {
-        let reason = t!(format!("failure.{}", reason.as_str()));
+        let reason = reason_words(reason, &session.accounts);
         t!("safety.none_read", reason = reason).into_owned()
     } else if others > 0 {
         plural("safety.mailboxes_not_read", others + 1)
     } else if let Some(since) = since {
         let since = DateLabel::new(since).since();
         t!("safety.not_read_since", account = address, since = since).into_owned()
-    } else if let Some(reason) = failure_words(mailbox).into_iter().next() {
+    } else if let Some(reason) = failure_words(mailbox, Some(account)).into_iter().next() {
         t!(
             "safety.never_read_because",
             account = address,

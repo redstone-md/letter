@@ -47,6 +47,7 @@ letter-translate.workspace = true
 letter-translator.workspace = true
 letter-updates.workspace = true
 letter-work.workspace = true
+open.workspace = true
 pulldown-cmark.workspace = true
 regex.workspace = true
 rust-embed.workspace = true
@@ -71,6 +72,7 @@ notify-rust.workspace = true
 wl-clipboard-rs.workspace = true
 
 [target.'cfg(windows)'.dependencies]
+webbrowser.workspace = true
 windows-registry.workspace = true
 windows.workspace = true
 

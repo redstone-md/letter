@@ -32,7 +32,6 @@ import:
     one: "%{count} postkasse kommer med uden login og læses ikke"
     other: "%{count} postkasser kommer med uden login og læses ikke"
   scan: "Led efter konti"
-  skipped: "%{account}: denne type konto understøttes ikke"
   title: "Importér fra et andet mailprogram"
 sign_in:
   accepted: "Letter har fået svaret. Luk denne side, og gå tilbage til Letter."

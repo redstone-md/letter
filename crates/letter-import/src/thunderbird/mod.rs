@@ -1,3 +1,5 @@
+mod passwords;
+
 use std::{
     collections::HashMap,
     fs,
@@ -7,11 +9,16 @@ use std::{
 
 use directories::BaseDirs;
 use ini::Ini;
-use letter_accounts::{Account, AccountError, Endpoint, Security};
+use letter_accounts::{Account, Endpoint, Security};
 use regex::Regex;
+use secrecy::SecretString;
 use serde_json::Value;
 
-use crate::importer::{ImportError, ImportedAccounts, MailClientImporter};
+use self::passwords::SavedLogins;
+use crate::{
+    importer::{ImportError, ImportedAccounts, MailClientImporter, SkipReason, SkippedAccount},
+    secret::{FoundSecrets, SecretReadError},
+};
 
 const NAME: &str = "Thunderbird";
 
@@ -23,6 +30,8 @@ static PREFERENCE: LazyLock<Regex> = LazyLock::new(|| {
 /// Values of `socketType` and `try_ssl` in Thunderbird's preferences.
 const SOCKET_STARTTLS: &str = "2";
 const SOCKET_TLS: &str = "3";
+/// The value of `authMethod` for a sign-in on the page of the service.
+const AUTH_BROWSER: &str = "10";
 
 /// Reads the accounts of Thunderbird's default profile from `prefs.js`.
 #[derive(Debug, Clone)]
@@ -79,14 +88,9 @@ impl ThunderbirdImporter {
         // `join` keeps an absolute path as it is.
         Ok(chosen.map(|profile| root.join(profile)))
     }
-}
 
-impl MailClientImporter for ThunderbirdImporter {
-    fn name(&self) -> &'static str {
-        NAME
-    }
-
-    fn import(&self) -> Result<Option<ImportedAccounts>, ImportError> {
+    /// The folder of the profile in use and its settings.
+    fn profile(&self) -> Result<Option<(PathBuf, Preferences)>, ImportError> {
         let Some(root) = &self.root else {
             return Ok(None);
         };
@@ -95,7 +99,43 @@ impl MailClientImporter for ThunderbirdImporter {
         };
         let path = profile.join("prefs.js");
         let text = fs::read_to_string(&path).map_err(|source| ImportError::Io { path, source })?;
-        Ok(Some(Preferences::parse(&text).accounts()))
+        Ok(Some((profile, Preferences::parse(&text))))
+    }
+}
+
+impl MailClientImporter for ThunderbirdImporter {
+    fn name(&self) -> &'static str {
+        NAME
+    }
+
+    fn import(&self) -> Result<Option<ImportedAccounts>, ImportError> {
+        let Some((profile, preferences)) = self.profile()? else {
+            return Ok(None);
+        };
+        let mut imported = preferences.accounts();
+        let Some(logins) = SavedLogins::read(&profile) else {
+            return Ok(Some(imported));
+        };
+        let has_password =
+            |account: &&Account| !preferences.signs_in_by_browser(account) && logins.know(account);
+        let known = imported.accounts.iter().filter(has_password);
+        imported.with_password = known.map(|account| account.id.clone()).collect();
+        imported.asks_primary = !imported.with_password.is_empty() && logins.ask_primary();
+        Ok(Some(imported))
+    }
+
+    fn read_secrets(&self, primary: &SecretString) -> Result<FoundSecrets, SecretReadError> {
+        let found = self.profile().map_err(|_| SecretReadError::Format)?;
+        let mut secrets = FoundSecrets {
+            source: NAME,
+            ..FoundSecrets::default()
+        };
+        if let Some((profile, preferences)) = found
+            && let Some(logins) = SavedLogins::read(&profile)
+        {
+            secrets.secrets = logins.open(&preferences.accounts().accounts, primary)?;
+        }
+        Ok(secrets)
     }
 }
 
@@ -121,32 +161,59 @@ impl Preferences {
         self.0.get(key).map(String::as_str)
     }
 
+    fn keys(&self) -> impl Iterator<Item = &str> {
+        let keys = self.get("mail.accountmanager.accounts").unwrap_or_default();
+        keys.split(',').filter(|key| !key.is_empty())
+    }
+
+    fn server_of(&self, key: &str) -> Option<String> {
+        let server = self.get(&format!("mail.account.{key}.server"))?;
+        Some(format!("mail.server.{server}"))
+    }
+
     fn accounts(&self) -> ImportedAccounts {
         let mut imported = ImportedAccounts {
             source: NAME,
             ..ImportedAccounts::default()
         };
-        let keys = self.get("mail.accountmanager.accounts").unwrap_or_default();
-        for key in keys.split(',').filter(|key| !key.is_empty()) {
+        for key in self.keys() {
             match self.account(key) {
                 Some(Ok(account)) => imported.accounts.push(account),
-                Some(Err(error)) => imported.skipped.push(format!("{key}: {error}")),
+                Some(Err(skipped)) => imported.skipped.push(skipped),
                 None => {}
             }
         }
         imported
     }
 
-    /// `None` for entries that are not IMAP accounts, such as Local Folders.
-    fn account(&self, key: &str) -> Option<Result<Account, AccountError>> {
-        let server = self.get(&format!("mail.account.{key}.server"))?;
-        let server = format!("mail.server.{server}");
-        if self.get(&format!("{server}.type")) != Some("imap") {
+    fn signs_in_by_browser(&self, account: &Account) -> bool {
+        let servers = self.keys().filter_map(|key| self.server_of(key));
+        let mut servers = servers.filter(|server| {
+            let is =
+                |part: &str, wanted: &str| self.get(&format!("{server}.{part}")) == Some(wanted);
+            is("hostname", &account.imap.host) && is("userName", &account.imap.username)
+        });
+        servers.any(|server| self.get(&format!("{server}.authMethod")) == Some(AUTH_BROWSER))
+    }
+
+    /// `None` for entries that are no mailboxes, such as Local Folders.
+    fn account(&self, key: &str) -> Option<Result<Account, SkippedAccount>> {
+        let server = self.server_of(key)?;
+        let kind = self.get(&format!("{server}.type"))?;
+        if matches!(kind, "none" | "nntp" | "rss" | "im") {
             return None;
         }
-        let identities = self.get(&format!("mail.account.{key}.identities"))?;
-        let identity = format!("mail.identity.{}", identities.split(',').next()?);
-        let address = self.get(&format!("{identity}.useremail"))?;
+        let identities = self.get(&format!("mail.account.{key}.identities"));
+        let identity = identities.and_then(|all| all.split(',').next());
+        let identity = format!("mail.identity.{}", identity.unwrap_or_default());
+        let address = self.get(&format!("{identity}.useremail"));
+        let shown = address.or_else(|| self.get(&format!("{server}.name")));
+        let skipped = |reason| Some(Err(SkippedAccount::new(shown.unwrap_or(key), reason)));
+        let address = match (kind, address) {
+            ("imap", Some(address)) => address,
+            ("pop3", _) => return skipped(SkipReason::Pop3),
+            _ => return skipped(SkipReason::Unusable),
+        };
         let smtp = self
             .get(&format!("{identity}.smtpServer"))
             .or_else(|| self.get("mail.smtp.defaultserver"))
@@ -160,16 +227,15 @@ impl Preferences {
             self.endpoint(&server, "userName", "socketType", (993, 143), address),
             self.endpoint(&smtp, "username", "try_ssl", (465, 587), address),
         );
-        Some(account.map(|account| {
-            Account {
-                signature: self
-                    .get(&format!("{identity}.htmlSigText"))
-                    .filter(|_| self.get(&format!("{identity}.htmlSigFormat")) != Some("true"))
-                    .unwrap_or_default()
-                    .to_owned(),
-                ..account
-            }
-        }))
+        let account = account.map(|account| Account {
+            signature: self
+                .get(&format!("{identity}.htmlSigText"))
+                .filter(|_| self.get(&format!("{identity}.htmlSigFormat")) != Some("true"))
+                .unwrap_or_default()
+                .to_owned(),
+            ..account
+        });
+        Some(account.map_err(|error| SkippedAccount::of(address, &error)))
     }
 
     /// `ports` are the defaults with and without implicit TLS: Thunderbird

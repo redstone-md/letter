@@ -32,7 +32,6 @@ import:
     one: "%{count} postilaatikko tulee mukaan kirjautumatta, eikä sen viestejä haeta"
     other: "%{count} postilaatikkoa tulee mukaan kirjautumatta, eikä niiden viestejä haeta"
   scan: "Etsi tilejä"
-  skipped: "%{account}: tällaista tiliä ei tueta"
   title: "Tuo toisesta sähköpostiohjelmasta"
 sign_in:
   accepted: "Letter on saanut vastauksen. Sulje tämä sivu ja palaa Letteriin."

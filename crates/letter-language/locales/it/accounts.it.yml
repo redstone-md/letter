@@ -32,7 +32,6 @@ import:
     one: "%{count} casella viene importata senza accesso e non viene controllata"
     other: "%{count} caselle vengono importate senza accesso e non vengono controllate"
   scan: "Cerca account"
-  skipped: "%{account}: questo tipo di account non è supportato"
   title: "Importa da un altro programma"
 sign_in:
   accepted: "Letter ha ricevuto la risposta. Chiudi questa pagina e torna a Letter."

@@ -2,10 +2,11 @@
 
 use chrono::{DateTime, TimeDelta, Utc};
 use gpui::{App, Entity};
-use letter_accounts::{Account, AccountId};
+use letter_accounts::{Account, AccountId, SignIn};
 use letter_mail::{AccountState, FailureKind, SpaceLevel};
 use rust_i18n::t;
 
+use super::import_list::usual_service;
 use crate::{
     session::{Mailbox, Session},
     shared::{
@@ -25,7 +26,7 @@ pub fn fault_line(session: &Entity<Session>, id: &AccountId, cx: &App) -> Option
     }
     let (account, mailbox) = (state.account(id)?.clone(), state.health.mailbox(id)?);
     let mut text = format!("{} {}", account.address, state_words(mailbox));
-    let causes = failure_words(mailbox);
+    let causes = failure_words(mailbox, Some(&account));
     if !causes.is_empty() {
         text = colon(&text, causes.join(", "));
     }
@@ -137,7 +138,7 @@ pub(super) fn detail_words(session: &Session, id: &AccountId) -> String {
         return String::new();
     };
     let held = session.mail.holdings.get(id).copied().unwrap_or_default();
-    let mut facts = failure_words(mailbox);
+    let mut facts = failure_words(mailbox, session.account(id));
     if matches!(mailbox.state, AccountState::CatchingUp { total: 1.., .. }) {
         facts.push(t!("health.new_first").into_owned());
     }
@@ -186,8 +187,23 @@ pub(super) fn detail_words(session: &Session, id: &AccountId) -> String {
     facts.join(" · ")
 }
 
+/// Why these accounts are not read. Google asks for an app password also where
+/// Letter offers only its page.
+pub fn reason_words<'a>(
+    reason: FailureKind,
+    accounts: impl IntoIterator<Item = &'a Account>,
+) -> String {
+    let mut accounts = accounts.into_iter().peekable();
+    let is_page = accounts.peek().is_some()
+        && accounts.all(|account| usual_service(account) == SignIn::Google);
+    if is_page && reason == FailureKind::AppPasswordNeeded {
+        return t!("failure.google_page").into_owned();
+    }
+    t!(format!("failure.{}", reason.as_str())).into_owned()
+}
+
 /// Empty when the server was not asked yet.
-pub fn failure_words(mailbox: &Mailbox) -> Vec<String> {
+pub fn failure_words(mailbox: &Mailbox, account: Option<&Account>) -> Vec<String> {
     if mailbox.failure().is_none() && mailbox.state == NEVER_ASKED {
         return Vec::new();
     }
@@ -196,7 +212,7 @@ pub fn failure_words(mailbox: &Mailbox) -> Vec<String> {
     else {
         return Vec::new();
     };
-    let cause = t!(format!("failure.{}", reason.as_str())).into_owned();
+    let cause = reason_words(*reason, account);
     // Known causes have their own words. The rest is for bug reports.
     let detail = mailbox
         .failure()

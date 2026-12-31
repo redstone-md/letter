@@ -3,8 +3,9 @@
 use std::{collections::HashMap, sync::Arc};
 
 use letter_accounts::{
-    BrowserPages, BrowserSignIn, Credential, CredentialError, Credentials, MemorySecretStore,
-    OAuthProvider, PendingSignIn, Registration, SecretKey, SecretStore, SignIn,
+    Account, BrowserPages, BrowserSignIn, Credential, CredentialError, Credentials,
+    MemorySecretStore, OAuthProvider, PendingSignIn, Registration, Registrations, SecretKey,
+    SecretStore, SignIn,
 };
 use oauth2::{PkceCodeChallenge, PkceCodeVerifier};
 use reqwest::StatusCode;
@@ -183,6 +184,37 @@ async fn a_refusal_in_the_browser_is_reported() {
 }
 
 #[tokio::test]
+async fn the_usual_errors_of_google_are_told_apart() {
+    let (sign_in, _) = token_server(OAuthProvider::google(), Vec::new()).await;
+    for (code, is_expected) in [
+        (
+            "access_denied",
+            (|it| matches!(it, CredentialError::Declined)) as fn(&CredentialError) -> bool,
+        ),
+        ("admin_policy_enforced", |it| {
+            matches!(it, CredentialError::BlockedByAdministrator)
+        }),
+    ] {
+        let pending = sign_in.begin("").expect("a sign-in");
+        let asked = query(&pending);
+        let answer = format!("error={code}&state={}", asked["state"]);
+        let redirect = asked["redirect_uri"].clone();
+        tokio::spawn(async move { visit(&redirect, &answer).await });
+        let refused = pending.finish(pages()).await.expect_err("a refusal");
+        assert!(is_expected(&refused), "{code}: {refused}");
+    }
+
+    let answer = (401, r#"{"error":"invalid_client"}"#.to_owned());
+    let (sign_in, _requests) = token_server(OAuthProvider::google(), vec![answer]).await;
+    let pending = sign_in.begin("").expect("a sign-in");
+    let asked = query(&pending);
+    let (redirect, state) = (asked["redirect_uri"].clone(), asked["state"].clone());
+    tokio::spawn(async move { visit(&redirect, &format!("code=real&state={state}")).await });
+    let refused = pending.finish(pages()).await;
+    assert!(matches!(refused, Err(CredentialError::UnknownProgram)));
+}
+
+#[tokio::test]
 async fn google_must_grant_access_to_mail() {
     for (scope, is_granted) in [("openid https://mail.google.com/", true), ("openid", false)] {
         // `{"email":"ann@gmail.com","name":"Ann"}`
@@ -209,4 +241,43 @@ async fn google_must_grant_access_to_mail() {
             assert!(matches!(signed, Err(CredentialError::NoMailAccess)));
         }
     }
+}
+
+#[tokio::test]
+async fn access_from_an_earlier_registration_is_renewed_with_it() {
+    let refused = |error: &str| (401, format!(r#"{{"error":"{error}"}}"#));
+    let answers = vec![
+        refused("unauthorized_client"),
+        tokens("third", "refresh-3", 3600),
+        refused("invalid_grant"),
+        refused("invalid_client"),
+    ];
+    let (sign_in, requests) = token_server(OAuthProvider::google(), answers).await;
+    let named = |id: &str| Registration {
+        client_id: id.into(),
+        client_secret: "secret".into(),
+    };
+    sign_in.register(Registrations {
+        current: named("built-in"),
+        earlier: Some(named("own")),
+    });
+    let mut ann = Account::from_address("Ann", "ann@gmail.com").expect("an account");
+    ann.sign_in = SignIn::Google;
+    let secrets = Arc::new(MemorySecretStore::default());
+    let key = SecretKey::account(&ann.id);
+    secrets.set(&key, "refresh-2".into()).expect("saved");
+    let credentials = Credentials::new(secrets, vec![sign_in]);
+
+    let access = credentials.of(&ann).await;
+    assert!(
+        matches!(access, Ok(Credential::AccessToken(token)) if token.expose_secret() == "third")
+    );
+    // Neither knows it any more, and signing in anew helps.
+    credentials.forget_token(&ann.id);
+    let ended = credentials.of(&ann).await;
+    assert!(matches!(ended, Err(CredentialError::SignInAgain)));
+
+    let sent = requests.await.expect("the requests");
+    let ids: Vec<_> = sent.iter().map(|it| it["client_id"].as_str()).collect();
+    assert_eq!(ids, ["built-in", "own", "built-in", "own"]);
 }

@@ -47,7 +47,7 @@ impl Reader {
         let labels: Vec<_> = tools.iter().map(|tool| tool.label.as_str()).collect();
         let wordy = self.wordy_tools(&labels, message, window, cx);
         let tools = tools.into_iter().enumerate();
-        let tools = tools.map(|(index, tool)| tool.draw(index < wordy));
+        let tools = tools.map(|(index, tool)| tool.draw(index < wordy, cx));
         let actions = div()
             .flex_1()
             .min_w_0()

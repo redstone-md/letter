@@ -23,7 +23,7 @@ use super::{
 };
 use crate::{
     session::Session,
-    shared::{assets::Assets, palette::Palette},
+    shared::{assets::Assets, palette::Palette, web_page::use_system_browser},
     workspace::Workspace,
 };
 
@@ -148,6 +148,7 @@ fn start(open: impl FnOnce(&mut App) + 'static) -> anyhow::Result<()> {
         if let Err(error) = Assets::load_fonts(cx) {
             tracing::warn!(%error, "using the system font");
         }
+        use_system_browser(cx);
         bind_keys(cx);
         open(cx);
     });

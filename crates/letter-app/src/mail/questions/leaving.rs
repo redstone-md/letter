@@ -17,6 +17,7 @@ use crate::{
     shared::{
         palette::Palette,
         ui::{Button, IconName, TypeScale, dp, icon},
+        web_page::open_page,
     },
 };
 
@@ -77,7 +78,7 @@ impl LeavingSheet {
         if act == Act::Open
             && let Some(UnsubscribeResult::Page(page)) = former.and_then(|it| it.result.as_ref())
         {
-            cx.open_url(page.as_str());
+            open_page(page.as_str(), cx);
         }
         let asking = former.map(|it| it.id);
         let offer = self.offer.clone();

@@ -33,7 +33,6 @@ import:
     few: "%{count} pašto dėžutės bus perimtos be prisijungimo ir nebus skaitomos"
     other: "%{count} pašto dėžučių bus perimta be prisijungimo ir nebus skaitoma"
   scan: "Ieškoti paskyrų"
-  skipped: "%{account}: tokios rūšies paskyra nepalaikoma"
   title: "Importuoti iš kitos pašto programos"
 sign_in:
   accepted: "„Letter“ gavo atsakymą. Užverkite šį puslapį ir grįžkite į „Letter“."

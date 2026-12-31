@@ -1,7 +1,6 @@
-use gpui::{Context, Entity, Window, div, prelude::*};
-use letter_accounts::{Account, AccountId, SignIn, typed_password};
+use gpui::{App, Context, Entity, prelude::*};
+use letter_accounts::{Account, AccountId, SendingPassword, SignIn, Stamp};
 use letter_mail::FailureKind;
-use rust_i18n::t;
 
 use super::{
     form_card::Joined,
@@ -14,13 +13,9 @@ use crate::{
     session::{Outcome, Page, Refusal, Session},
     shared::{
         errors::describe,
-        palette::Palette,
-        ui::{TextField, TextFieldEvent, dp, page_head},
+        ui::{TextField, TextFieldEvent},
     },
 };
-
-/// As wide as the column of the settings.
-const FORM: f32 = 632.;
 
 /// Connects a mailbox. Servers are guessed from the address and can be edited.
 pub struct AccountForm {
@@ -28,11 +23,19 @@ pub struct AccountForm {
     pub(super) name: Entity<TextField>,
     pub(super) address: Entity<TextField>,
     pub(super) password: Entity<TextField>,
+    /// For a server for sending that wants another one.
+    pub(super) sending: Entity<TextField>,
+    /// Which one a known mailbox used until now.
+    pub(super) sending_kind: SendingPassword,
+    /// The stamp that a mailbox of another program was shown with.
+    pub(super) stamp: Option<Stamp>,
     /// The address at the service, for a domain that it only hosts.
     pub(super) login: Entity<TextField>,
     pub(super) servers: ServerFields,
     pub(super) client_id: Entity<TextField>,
     pub(super) client_secret: Entity<TextField>,
+    /// The typed id cannot be one of Google.
+    pub(super) is_id_wrong: bool,
     pub(super) shows_servers: bool,
     /// Who hosts the entered address, once that is known.
     pub(super) hosting: Hosting,
@@ -41,6 +44,9 @@ pub struct AccountForm {
     /// The service chosen by name.
     pub(super) provider: Option<ProviderChoice>,
     pub(super) is_checking: bool,
+    /// Which try the form waits for. An answer to what was changed since tells
+    /// nothing any more.
+    pub(super) attempt: u32,
     /// Why the last try did not succeed. It stands until the next one.
     pub(super) refusal: Option<Refusal>,
     pub(super) shows_answer: bool,
@@ -77,10 +83,12 @@ impl AccountForm {
             |key: &'static str| cx.new(|cx| TextField::new(key, cx).masked().labelled());
         let client_secret = secret("sign_in.client_secret");
         let password = secret("account.password");
+        let sending = secret("account.sending_password");
         let texts = [
             &name,
             &address,
             &password,
+            &sending,
             &login,
             &client_id,
             &client_secret,
@@ -91,6 +99,18 @@ impl AccountForm {
                     this.connect(cx);
                 }
                 cx.notify();
+            })
+            .detach();
+        }
+        cx.subscribe(&client_id, |this, _, event: &TextFieldEvent, _| {
+            this.is_id_wrong &= *event != TextFieldEvent::Changed;
+        })
+        .detach();
+        for input in [&address, &password, &sending, &login] {
+            cx.subscribe(input, |this, _, event: &TextFieldEvent, cx| {
+                if *event == TextFieldEvent::Changed {
+                    this.forget_try(cx);
+                }
             })
             .detach();
         }
@@ -106,8 +126,11 @@ impl AccountForm {
         })
         .detach();
         let import = cx.new(|cx| ImportList::new(session.clone(), cx));
-        cx.subscribe(&import, |this, _, EditByHand(account), cx| {
-            this.fill(account, cx)
+        cx.subscribe(&import, |this, _, EditByHand(account, brought), cx| {
+            this.leave_try(cx);
+            this.provider = None;
+            this.fill(account, cx);
+            this.bring(brought.as_ref(), cx);
         })
         .detach();
         Self {
@@ -115,15 +138,20 @@ impl AccountForm {
             name,
             address,
             password,
+            sending,
+            sending_kind: SendingPassword::Same,
+            stamp: None,
             login,
             servers,
             client_id,
             client_secret,
+            is_id_wrong: false,
             shows_servers: false,
             hosting: Hosting::default(),
             choice: None,
             provider: None,
             is_checking: false,
+            attempt: 0,
             refusal: None,
             shows_answer: false,
             import,
@@ -139,15 +167,14 @@ impl AccountForm {
     }
 
     /// The account as entered. Empty server fields keep the guessed servers.
-    pub(super) fn account(&self, cx: &Context<Self>) -> anyhow::Result<Account> {
+    pub(super) fn account(&self, cx: &App) -> anyhow::Result<Account> {
         let (imap, smtp) = self.servers.read(self.endpoints(cx), cx)?;
         let name = self.name.read(cx).text();
-        Ok(Account::new(
-            name,
-            self.address.read(cx).text(),
-            imap,
-            smtp,
-        )?)
+        let mut account = Account::new(name, self.address.read(cx).text(), imap, smtp)?;
+        if let Some(stamp) = &self.stamp {
+            account.stamp = stamp.clone();
+        }
+        Ok(account)
     }
 
     pub(super) fn connect(&mut self, cx: &mut Context<Self>) {
@@ -171,8 +198,10 @@ impl AccountForm {
             cx.notify();
             return;
         }
-        let password = typed_password(self.password.read(cx).text(), self.provider(cx));
+        let passwords = self.passwords(cx);
         self.is_checking = true;
+        self.attempt += 1;
+        let attempt = self.attempt;
         self.refusal = None;
         self.shows_answer = false;
         let form = cx.entity();
@@ -180,12 +209,19 @@ impl AccountForm {
         let is_page = !self.is_card;
         self.session.update(cx, |session, cx| {
             session.dismiss_notice(cx);
-            session.try_password(account, password, cx, move |session, outcome, cx| {
+            session.try_password(account, passwords, cx, move |session, outcome, cx| {
                 if outcome == Ok(true) && is_page {
                     session.show_new_mail(cx);
+                    session.tell_sending_fault(&id, cx);
                 }
                 // The form reads the session, which is busy until this ends.
-                cx.defer(move |cx| form.update(cx, |form, cx| form.settle(id, outcome, cx)));
+                cx.defer(move |cx| {
+                    form.update(cx, |form, cx| {
+                        if form.awaits(attempt, &id, &outcome, cx) {
+                            form.settle(id, outcome, cx);
+                        }
+                    });
+                });
             });
         });
         cx.notify();
@@ -213,74 +249,5 @@ impl AccountForm {
         if is_saved {
             cx.emit(Joined(id));
         }
-    }
-}
-
-fn divider(cx: &Context<AccountForm>) -> gpui::Div {
-    div().h(gpui::px(1.)).flex_none().bg(Palette::of(cx).border)
-}
-
-impl Render for AccountForm {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if let Some(account) = self.renewed.clone() {
-            return self.renewal_page(&account, window, cx);
-        }
-        if self.is_card {
-            return self.card(window, cx);
-        }
-        let session = self.session.read(cx);
-        let is_online = session.services.is_online;
-        // Whoever has no mailbox yet is best helped with all of them at once.
-        let imports_first = self.import.read(cx).stands_first();
-        let import = || self.import.clone();
-        let service = self.service(cx);
-        let form = div()
-            .w(dp(FORM))
-            .max_w_full()
-            .py(dp(24.))
-            .flex()
-            .flex_col()
-            .gap(dp(16.))
-            .when(imports_first, |this| {
-                this.child(import()).child(divider(cx))
-            })
-            .child(self.provider_part(cx))
-            .child(Self::labelled("account.name", &self.name, cx))
-            .child(Self::labelled("account.address", &self.address, cx))
-            .children(self.provider(cx).map(|provider| {
-                let found = t!("account.found", service = provider.name);
-                Self::label(found.into_owned(), cx)
-            }))
-            .children(self.elsewhere_part(cx))
-            .map(|this| {
-                if service.is_password() {
-                    self.password_part(this, cx)
-                } else {
-                    this.child(self.browser_part(service, cx))
-                }
-            })
-            .when(!is_online, |this| {
-                this.child(Self::label(t!("account.demo").into_owned(), cx))
-            })
-            .when(!imports_first, |this| {
-                this.child(divider(cx)).child(import())
-            });
-        div()
-            .size_full()
-            .flex()
-            .flex_col()
-            .child(page_head(t!("account.title").into_owned(), cx))
-            .child(
-                div()
-                    .id("account-page")
-                    .flex_1()
-                    .min_h_0()
-                    .overflow_y_scroll()
-                    .px(dp(24.))
-                    .flex()
-                    .items_start()
-                    .justify_center()
-                    .child(form),
-            )
     }
 }

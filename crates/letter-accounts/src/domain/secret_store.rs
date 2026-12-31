@@ -23,6 +23,16 @@ impl SecretKey {
         Self(format!("account:{id}"))
     }
 
+    /// The password of the server for sending, when that has one of its own.
+    pub fn sending(id: &AccountId) -> Self {
+        Self(format!("sending:{id}"))
+    }
+
+    /// Everything that is kept for an account.
+    pub fn all_of(id: &AccountId) -> [Self; 2] {
+        [Self::account(id), Self::sending(id)]
+    }
+
     pub fn module(id: &str) -> Self {
         Self(format!("module:{id}"))
     }

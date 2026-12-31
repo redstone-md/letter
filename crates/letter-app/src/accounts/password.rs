@@ -3,7 +3,13 @@ use letter_accounts::{AppPassword, SignIn};
 use rust_i18n::t;
 
 use super::AccountForm;
-use crate::shared::ui::{Button, IconName, dp};
+use crate::{
+    app::registrations::is_built_in,
+    shared::{
+        ui::{Button, IconName, dp},
+        web_page::open_page,
+    },
+};
 
 impl AccountForm {
     /// The password with its buttons.
@@ -28,6 +34,10 @@ impl AccountForm {
                 .icon(IconName::ExternalLink)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.choose(Some(service), cx);
+                    // Nothing is left to fill in first.
+                    if is_built_in(service) {
+                        this.connect(cx);
+                    }
                 }))
         });
         form.children(self.login_part(cx))
@@ -37,7 +47,7 @@ impl AccountForm {
             .when_some(provider, |this, provider| {
                 this.children(Self::app_password(provider.app_password, cx))
             })
-            .when(self.shows_servers, |this| this.child(self.servers.part(cx)))
+            .when(self.shows_servers, |this| this.child(self.servers_part(cx)))
             .child(
                 div()
                     .flex()
@@ -71,7 +81,7 @@ impl AccountForm {
         };
         let button = Button::new("app-password", t!("account.app_password_open"))
             .icon(IconName::ExternalLink)
-            .on_click(move |_, _, cx| cx.open_url(page));
+            .on_click(move |_, _, cx| open_page(page, cx));
         Some(
             div()
                 .flex()
