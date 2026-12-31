@@ -2,6 +2,7 @@
 
 use gpui::{AppContext as _, Context, Window};
 use letter_attention::{Ledger as _, ReturnItem};
+use letter_settings::SetupStep;
 
 use super::{Page, Session};
 use crate::app::{
@@ -36,11 +37,15 @@ pub struct PresenceState {
 /// One line at the lower edge of Now, one at a time.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PresenceLine {
+    /// The setting up was left in the middle.
+    Unfinished(SetupStep),
     AlertsFail(ToastFault),
     /// "Did you see and hear it?"
     WasItHeard,
     /// "Keep watching for mail?", for those who never close the window.
     KeepWatching,
+    /// For those who used Letter before it had a tour.
+    TakeTour,
 }
 
 impl Session {
@@ -69,6 +74,9 @@ impl Session {
         if self.presence.wishes.is_none() || self.accounts.is_empty() || self.presence.is_closing {
             return None;
         }
+        if let Some(step) = self.unfinished_step() {
+            return Some(PresenceLine::Unfinished(step));
+        }
         if let Some(Err(fault)) = &self.presence.way_of_alerts {
             return Some(PresenceLine::AlertsFail(fault.clone()));
         }
@@ -77,8 +85,10 @@ impl Session {
         }
         // The first start asks enough already.
         let is_second_start = self.attention.closed_since.is_some();
-        let is_open = is_second_start && settings.keep_watching.is_none();
-        is_open.then_some(PresenceLine::KeepWatching)
+        if is_second_start && settings.keep_watching.is_none() {
+            return Some(PresenceLine::KeepWatching);
+        }
+        self.wants_word_on_tour().then_some(PresenceLine::TakeTour)
     }
 
     /// Whether the window may close now. The first time a question comes

@@ -1,0 +1,80 @@
+.title,
+.press button {
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.press {
+  display: none;
+}
+
+.press button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0;
+  background: none;
+  color: var(--link);
+  font-family: inherit;
+  text-align: left;
+  border: 0;
+  cursor: pointer;
+}
+
+.press button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.press svg {
+  width: 0.8rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 0.2s var(--ease);
+}
+
+.fold[data-open] .press svg {
+  rotate: 90deg;
+}
+
+/* The tickets that are not for the system of the visitor. */
+:global([data-system="windows"] [data-ticket]:not([data-ticket="windows"])) .fold,
+:global([data-system="mac"] [data-ticket]:not([data-ticket="mac"])) .fold,
+:global([data-system="linux"] [data-ticket]:not([data-ticket="linux"])) .fold,
+:global([data-system="phone"] [data-ticket]) .fold {
+  .title {
+    display: none;
+  }
+
+  .press {
+    display: block;
+  }
+
+  &:not([data-open]) .content {
+    display: none;
+  }
+
+  &[data-open] .content {
+    animation: unfold 0.25s var(--ease);
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold .content {
+    animation: none;
+  }
+}

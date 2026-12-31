@@ -1,13 +1,15 @@
 //! How mailboxes of other programs look: those with a password first, those of
 //! the browser in one block.
 
-use gpui::{Context, Div, Focusable, FontWeight, SharedString, Window, div, prelude::*};
-use letter_accounts::{AppPassword, MailProvider, SignIn};
+use gpui::{Context, Div, Focusable, FontWeight, Window, div, prelude::*};
+use letter_accounts::SignIn;
 use rust_i18n::t;
 
-use super::import_list::{Candidate, EditByHand, ImportList, Search};
+use super::{
+    import_list::{EditByHand, ImportList, Search, Secrets},
+    import_words::{note, plain, state_words},
+};
 use crate::{
-    attention::TextLink,
     session::Session,
     shared::{
         palette::Palette,
@@ -65,44 +67,23 @@ impl ImportList {
                     .filter(|_| is_open && !known.is_checking)
                     .map(|field| div().w(dp(190.)).flex_none().child(field)),
             );
-        let fault = known.fault.clone().filter(|_| is_open).map(|fault| {
-            let account = known.account.clone();
-            // Servers that refused a password are the right ones.
-            let servers = (!fault.is_login).then(|| {
-                TextLink::new(
-                    ("by-hand", index),
-                    t!("import.by_hand"),
-                    cx.listener(move |_, _, _, cx| cx.emit(EditByHand(account.clone()))),
-                )
-            });
+        let fault = is_open.then(|| self.fault(index, known, cx)).flatten();
+        let id = &known.account.id;
+        let cannot_send = self.session.read(cx).cannot_send.get(id);
+        let cannot_send = cannot_send.filter(|_| is_connected).map(|words| {
             note(cx)
                 .text_color(palette.signal)
-                .child(div().min_w_0().child(fault.words))
-                .children(servers)
+                .child(div().min_w_0().child(words.clone()))
         });
         let help = is_open
             .then(|| self.app_password(index, known, cx))
             .flatten();
-        Some(div().child(head).children(fault).children(help))
-    }
-
-    /// Where the password that this service takes is made.
-    fn app_password(&self, index: usize, known: &Candidate, cx: &Context<Self>) -> Option<Div> {
-        let provider = MailProvider::of_address(&known.account.address)?;
-        let page = match provider.app_password {
-            _ if known.password.is_none() => return None,
-            AppPassword::Never => return None,
-            AppPassword::WithTwoSteps(page) | AppPassword::Always(page) => page,
-        };
-        let link = TextLink::new(
-            ("make-password", index),
-            t!("account.app_password_open"),
-            move |_, _, cx| cx.open_url(page),
-        );
         Some(
-            note(cx)
-                .child(t!("import.app_password").into_owned())
-                .child(link),
+            div()
+                .child(head)
+                .children(fault)
+                .children(cannot_send)
+                .children(help),
         )
     }
 
@@ -168,7 +149,7 @@ impl ImportList {
         Some(div().pt(dp(8.)).child(head).children(rows))
     }
 
-    fn found(&self, section: Div, cx: &Context<Self>) -> Div {
+    fn found_section(&self, section: Div, cx: &Context<Self>) -> Div {
         let muted = Palette::of(cx).muted;
         let sources = self.sources.join(", ");
         let mailboxes = plural("status.of_mailboxes", self.candidates.len() as u64);
@@ -184,16 +165,28 @@ impl ImportList {
             .filter_map(|it| self.browser_part(it, cx));
         let left = self.not_signed_in(cx);
         let is_all_here = self.is_all_connected(cx);
+        let reading = self.secrets == Secrets::Reading;
+        let first_try = self.secrets == Secrets::NotTried;
         let bar = div()
             .pt(dp(8.))
             .flex()
             .items_center()
             .gap(dp(8.))
-            .when(takes_passwords && !is_all_here, |bar| {
+            // The first press reads the passwords from the other program and
+            // connects everything; after that, typed-in ones are connected.
+            .when(takes_passwords && !is_all_here && first_try, |bar| {
+                bar.child(
+                    Button::new("import-passwords", t!("import.with_passwords"))
+                        .primary()
+                        .disabled(reading || !self.session.read(cx).services.is_online)
+                        .on_click(cx.listener(|this, _, _, cx| this.import_with_passwords(cx))),
+                )
+            })
+            .when(takes_passwords && !is_all_here && !first_try, |bar| {
                 bar.child(
                     Button::new("connect-all", t!("import.connect"))
                         .primary()
-                        .disabled(!self.can_connect(cx))
+                        .disabled(reading || !self.can_connect(cx))
                         .on_click(cx.listener(|this, _, _, cx| this.connect(cx))),
                 )
             })
@@ -210,10 +203,26 @@ impl ImportList {
                     .text_color(muted)
                     .child(plural("import.left", left as u64))
             }));
+        let unreadable = (!self.no_passwords.is_empty()).then(|| {
+            let programs = self.no_passwords.join(", ");
+            plain(
+                t!("import.passwords_unreadable", source = programs).into_owned(),
+                cx,
+            )
+        });
+        let hint = if takes_passwords {
+            t!("import.passwords_hint")
+        } else {
+            t!("import.hint")
+        };
         section
             .child(section_title(title.into_owned(), cx))
-            .child(plain(t!("import.hint").into_owned(), cx))
+            .child(plain(hint.into_owned(), cx))
+            .when(reading, |this| {
+                this.child(plain(t!("import.reading").into_owned(), cx))
+            })
             .child(div().children(passwords).children(browser))
+            .children(unreadable)
             .child(bar)
     }
 }
@@ -238,7 +247,7 @@ impl Render for ImportList {
             Search::Done if self.candidates.is_empty() => {
                 section.child(title()).child(say("import.nothing"))
             }
-            Search::Done => self.found(section, cx),
+            Search::Done => self.found_section(section, cx),
         };
         let unusable = self.unusable.iter();
         // Whoever begins on a new computer brings the file of the old one.
@@ -263,31 +272,4 @@ impl ImportList {
             window.focus(&field.focus_handle(cx), cx);
         }
     }
-}
-
-/// Words about the whole list.
-fn plain(words: String, cx: &Context<ImportList>) -> Div {
-    note(cx).pl_0().child(div().min_w_0().child(words))
-}
-
-/// A line under a mailbox.
-fn note(cx: &Context<ImportList>) -> Div {
-    div()
-        .pl(dp(26.))
-        .pb(dp(4.))
-        .flex()
-        .items_center()
-        .gap(dp(8.))
-        .type_note()
-        .text_color(Palette::of(cx).muted)
-}
-
-fn state_words(known: &Candidate, is_connected: bool) -> Option<SharedString> {
-    let key = match known {
-        _ if is_connected => "import.connected",
-        known if known.is_checking && known.password.is_none() => "sign_in.waiting",
-        known if known.is_checking => "account.checking",
-        _ => return None,
-    };
-    Some(t!(key).into_owned().into())
 }

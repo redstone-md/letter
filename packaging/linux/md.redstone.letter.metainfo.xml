@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>md.redstone.letter</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Letter</name>
+  <summary>Mail that needs you comes first</summary>
+  <summary xml:lang="ru">Сначала письма, которые ждут вас</summary>
+  <developer id="md.redstone">
+    <name>redstone-md</name>
+  </developer>
+  <description>
+    <p>
+      Letter reads all your mailboxes and brings forward what needs an answer or an
+      action, with the date and the reason. The rest waits quietly.
+    </p>
+    <p xml:lang="ru">
+      Letter читает все ваши ящики и поднимает наверх письма, на которые нужно ответить
+      или по которым нужно что-то сделать, со сроком и причиной. Остальное тихо ждёт.
+    </p>
+    <p>It works on your computer. There is no server of Letter and no account for it.</p>
+    <p xml:lang="ru">Он работает на вашем компьютере. У Letter нет своего сервера и учётной записи.</p>
+  </description>
+  <launchable type="desktop-id">md.redstone.letter.desktop</launchable>
+  <url type="homepage">https://github.com/redstone-md/letter</url>
+  <url type="bugtracker">https://github.com/redstone-md/letter/issues</url>
+  <url type="help">https://github.com/redstone-md/letter/blob/main/docs/install.md</url>
+  <url type="vcs-browser">https://github.com/redstone-md/letter</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The mail that needs you</caption>
+      <caption xml:lang="ru">Письма, которые ждут вас</caption>
+      <image>https://raw.githubusercontent.com/redstone-md/letter/main/docs/assets/now-light-en.webp</image>
+      <image xml:lang="ru">https://raw.githubusercontent.com/redstone-md/letter/main/docs/assets/now-light-ru.webp</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#c8d6f7</color>
+    <color type="primary" scheme_preference="dark">#1f2f6b</color>
+  </branding>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-info">none</content_attribute>
+  </content_rating>
+  <provides>
+    <binary>letter</binary>
+    <binary>letter-cli</binary>
+    <mediatype>x-scheme-handler/mailto</mediatype>
+  </provides>
+</component>

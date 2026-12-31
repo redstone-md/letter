@@ -12,6 +12,10 @@ pub struct StartSettings {
     /// The day on which the first look took the place of Now; `None` when it is
     /// over. Until the user decides, old mail is measured against this day.
     pub first_look: Option<NaiveDate>,
+    /// The user said during the setting up that everything counts. The first
+    /// look goes on without asking again.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub counts_all: bool,
 }
 
 #[cfg(test)]

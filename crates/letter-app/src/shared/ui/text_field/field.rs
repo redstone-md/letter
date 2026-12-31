@@ -45,6 +45,8 @@ pub struct TextField {
     pub(super) masked: bool,
     pub(super) shows_placeholder: bool,
     framed: bool,
+    /// Stays true while a password is shown.
+    is_secret: bool,
     /// Bold words and links look like it, see `marks`.
     pub(super) formatted: bool,
     pub(super) selecting: bool,
@@ -67,6 +69,7 @@ impl TextField {
             masked: false,
             shows_placeholder: true,
             framed: true,
+            is_secret: false,
             formatted: false,
             selecting: false,
         }
@@ -83,7 +86,23 @@ impl TextField {
     /// Shows dots instead of the text.
     pub fn masked(mut self) -> Self {
         self.masked = true;
+        self.is_secret = true;
         self
+    }
+
+    /// Shows the password as it is, or as dots again.
+    pub fn set_masked(&mut self, masked: bool, cx: &mut Context<Self>) {
+        self.masked = masked;
+        cx.notify();
+    }
+
+    pub fn is_masked(&self) -> bool {
+        self.masked
+    }
+
+    /// Whether a form draws the frame around it.
+    pub fn set_framed(&mut self, framed: bool) {
+        self.framed = framed;
     }
 
     /// Keeps the hint for screen readers when a visible label says the same.
@@ -136,7 +155,7 @@ impl TextField {
 
     fn put(&mut self, range: Range<usize>, text: &str, origin: Origin) {
         // An erased password must not come back.
-        if !self.masked {
+        if !self.is_secret {
             let now = self.opened_at.elapsed();
             self.history.note(&self.buffer, &range, text, origin, now);
         }

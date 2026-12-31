@@ -37,6 +37,7 @@ mod tray;
 mod trouble;
 mod unheard;
 mod vanishing;
+mod visit;
 mod watch;
 #[cfg(windows)]
 mod windows_toast;
@@ -62,10 +63,15 @@ pub const APP_NAME: &str = "Letter";
 pub enum Wish {
     /// Shows the window, and in it what was clicked.
     Open(Option<Target>),
+    /// Shows a new letter as a `mailto:` link asks for it.
+    Write(String),
     CheckMail,
     /// Shows a notification, so that the user can see whether it works.
     Test,
     Quit,
+    /// Another program needs Letter to end, as a setup program does. Letters
+    /// that are leaving go out first.
+    Leave,
     /// The icon beside the clock shall show this.
     Show(TrayState),
 }

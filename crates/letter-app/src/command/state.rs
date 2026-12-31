@@ -1,6 +1,5 @@
 //! What the window is asked to show, and what the session does with an answer.
 
-use chrono::Utc;
 use gpui::Context;
 use letter_accounts::AccountId;
 use letter_core::Place;
@@ -131,30 +130,11 @@ impl Session {
 
     /// Opens a new letter to somebody.
     pub(super) fn write_to(&mut self, to: Address, cx: &mut Context<Self>) {
-        let sender = self.sender_for(Some(&to.email));
-        let account = self.account_with(&sender);
-        let Some(account) = account.and_then(|id| self.account(&id)) else {
-            return self.show(Page::AddAccount, cx);
-        };
-        let from = self.identity(account, &sender);
-        let account = account.id.clone();
         let draft = Draft {
-            from,
             to: vec![to],
             ..Draft::default()
         };
-        self.write_down(
-            move |dispatch| {
-                let drafts = &dispatch.drafts;
-                Ok(drafts.create(Utc::now(), &account, None, &draft)?)
-            },
-            cx,
-            |session, draft, cx| {
-                if let Some(draft) = draft {
-                    session.open_draft(draft, cx);
-                }
-            },
-        );
+        self.begin_letter(draft, cx);
     }
 }
 

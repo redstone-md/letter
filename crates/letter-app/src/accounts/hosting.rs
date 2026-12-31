@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use gpui::{Context, Task};
-use letter_accounts::{Endpoint, MailProvider};
+use letter_accounts::{Account, MailProvider};
 
 use super::AccountForm;
 
@@ -26,15 +26,16 @@ impl Hosting {
         })
     }
 
-    pub fn name(&self, address: &str) -> Option<&'static str> {
-        self.provider(address).map(|provider| provider.name)
-    }
-
-    pub fn endpoints(&self, address: &str) -> (Endpoint, Endpoint) {
-        self.provider(address).map_or_else(
-            || MailProvider::guess(address),
-            |provider| provider.endpoints(address),
-        )
+    /// The service behind an account that is known already.
+    pub fn of(account: &Account) -> Self {
+        let provider = MailProvider::of_account(account);
+        let known = provider.and(domain(&account.address));
+        Self {
+            // Without a service, it is looked up like that of a typed address.
+            domain: known.unwrap_or_default().to_owned(),
+            provider,
+            _lookup: None,
+        }
     }
 }
 
@@ -60,6 +61,7 @@ impl AccountForm {
                         // An answer may come after the address has changed.
                         if form.hosting.domain == expected {
                             form.hosting.provider = found;
+                            form.propose_servers(cx);
                             cx.notify();
                         }
                     })
@@ -76,7 +78,7 @@ impl AccountForm {
 }
 
 /// The domain, as soon as it can be complete.
-fn domain(address: &str) -> Option<&str> {
+pub(super) fn domain(address: &str) -> Option<&str> {
     let (_, domain) = address.trim().rsplit_once('@')?;
     let (_, zone) = domain.rsplit_once('.')?;
     (zone.len() > 1).then_some(domain)

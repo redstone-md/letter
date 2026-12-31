@@ -10,6 +10,7 @@ use letter_mail::MessageId;
 use rust_i18n::t;
 
 use super::{
+    action_bar::Decision,
     group_words::group_words,
     links::TextLink,
     page_top::page_top,
@@ -27,6 +28,7 @@ use crate::{
         plural::{grouped, plural},
         ui::{Button, IconName, SmoothScroll, TypeScale, dp, empty_state},
     },
+    welcome::tour::{Target, marked},
     workspace::OpenCurrent,
 };
 
@@ -203,7 +205,14 @@ impl UnclearPage {
             .border_t_1()
             .border_color(palette.border)
             .bg(palette.raised)
-            .children(decisions(row).map(|decision| decision.button(session, item)))
+            .children(decisions(row).map(|decision| {
+                let button = decision.button(session, item);
+                if decision == Decision::NeedsMe {
+                    marked(Target::NeedsMe, button, cx).into_any_element()
+                } else {
+                    button.into_any_element()
+                }
+            }))
             .child(div().w(dp(8.)))
             .child(Button::new("why", t!("act.why")).key("W").on_click(why))
             .child(

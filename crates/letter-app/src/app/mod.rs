@@ -8,6 +8,7 @@ pub mod gateway;
 pub mod groups;
 pub mod keys;
 pub mod launch;
+pub mod leaving;
 pub mod mcp;
 pub mod memory;
 pub mod presence;

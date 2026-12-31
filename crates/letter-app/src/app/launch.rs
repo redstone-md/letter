@@ -28,12 +28,23 @@ use crate::{
 };
 
 /// Sample mail in one window, which nothing outlives.
-pub fn run_demo(language: Option<Language>) -> anyhow::Result<()> {
-    let settings = Settings::default();
+pub fn run_demo(
+    language: Option<Language>,
+    theme: Option<String>,
+    has_tour: bool,
+    link: Option<String>,
+) -> anyhow::Result<()> {
+    let mut settings = Settings::default();
+    if let Some(theme) = theme {
+        settings.appearance.theme = theme;
+    }
     set_language(language.map(Language::tag));
     let services = Arc::new(Services::demo(&settings)?);
     start(move |cx| {
         let session = cx.new(|cx| Session::new(services, settings, cx));
+        if has_tour {
+            session.update(cx, Session::begin_tour);
+        }
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();
@@ -41,6 +52,9 @@ pub fn run_demo(language: Option<Language>) -> anyhow::Result<()> {
         })
         .detach();
         let opened = open_window(&session, cx);
+        if let Some(link) = link {
+            session.update(cx, |session, cx| session.write_from_link(&link, cx));
+        }
         cx.spawn(async move |cx| {
             if let Err(error) = opened.await {
                 tracing::error!(%error, "cannot open a window");
@@ -54,14 +68,16 @@ pub fn run_demo(language: Option<Language>) -> anyhow::Result<()> {
 }
 
 /// The real program, once for each data folder. In the background it shows only
-/// the icon beside the clock until somebody asks for the window.
-pub fn run(in_background: bool) -> anyhow::Result<()> {
+/// the icon beside the clock until somebody asks for the window. `link` is a
+/// `mailto:` link that a browser wants to be written to.
+pub fn run(in_background: bool, link: Option<String>) -> anyhow::Result<()> {
     let paths = AppPaths::discover()?;
     let (settings, fault) = settings_of(&paths);
     set_language(settings.appearance.language.as_deref());
     let (wishes, wished) = mpsc::unbounded();
+    let wish = link.map_or(Wish::Open(None), Wish::Write);
     // Held until the end of the process.
-    let owner = match claim(paths.data_dir(), &wishes)? {
+    let owner = match claim(paths.data_dir(), &wish, &wishes)? {
         Claim::First(owner) => owner,
         Claim::Passed => return Ok(()),
         Claim::Unheard(error) => {
@@ -94,6 +110,9 @@ pub fn run(in_background: bool) -> anyhow::Result<()> {
             }
         })
         .detach();
+        if matches!(wish, Wish::Write(_)) {
+            let _closed = wishes.unbounded_send(wish);
+        }
         presence::watch(session, (wishes, wished), in_background, cx);
     })
 }

@@ -1,10 +1,21 @@
+mod secret;
+
 use std::{fs, io, path::PathBuf};
 
 use directories::BaseDirs;
 use letter_accounts::{Account, AccountError, Endpoint, Security};
+use secrecy::ExposeSecret;
 use serde::Deserialize;
 
-use crate::importer::{ImportError, ImportedAccounts, MailClientImporter};
+use self::secret::secrets_from_keyset;
+use crate::{
+    importer::{ImportError, ImportedAccounts, MailClientImporter},
+    secret::{FoundSecrets, SecretReadError},
+};
+
+/// The keychain service and account Mailspring 1.11 and earlier used.
+const LEGACY_SERVICE: &str = "Mailspring";
+const LEGACY_ACCOUNT: &str = "Mailspring Keys";
 
 const NAME: &str = "Mailspring";
 
@@ -19,6 +30,10 @@ struct ConfigDocument {
 struct GlobalConfig {
     #[serde(default)]
     accounts: Vec<MailspringAccount>,
+    /// The encrypted keyset, since Mailspring 1.12. A JSON-serialised Node
+    /// buffer, or a string. Absent in older versions, which used keytar.
+    #[serde(default)]
+    credentials: Option<serde_json::Value>,
 }
 
 #[derive(Deserialize)]
@@ -130,5 +145,37 @@ impl MailClientImporter for MailspringImporter {
             }
         }
         Ok(Some(imported))
+    }
+
+    fn gives_passwords(&self) -> bool {
+        true
+    }
+
+    fn read_secrets(&self) -> Result<FoundSecrets, SecretReadError> {
+        let Some(path) = &self.config else {
+            return Ok(FoundSecrets::default());
+        };
+        let text = match fs::read_to_string(path) {
+            Ok(text) => text,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                return Ok(FoundSecrets::default());
+            }
+            Err(source) => {
+                return Err(SecretReadError::Io {
+                    path: path.clone(),
+                    source,
+                });
+            }
+        };
+        let document: ConfigDocument =
+            serde_json::from_str(&text).map_err(|_| SecretReadError::Format)?;
+        let mut found = FoundSecrets {
+            source: NAME,
+            ..FoundSecrets::default()
+        };
+        if let Some(keyset) = self.keyset(&document, path)? {
+            found.secrets = secrets_from_keyset(keyset.expose_secret());
+        }
+        Ok(found)
     }
 }

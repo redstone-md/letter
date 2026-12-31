@@ -2,10 +2,12 @@
 
 mod actions;
 mod area_views;
+mod beginning;
 mod folder_tree;
 mod go_panel;
 mod key_guard;
 mod key_watch;
+mod layer;
 mod letters;
 mod nav_row;
 mod outbox_line;
@@ -31,4 +33,6 @@ pub use actions::{
 };
 pub use key_guard::Words;
 pub use sidebar::sidebar_width;
+pub use title_bar::TITLE_BAR;
 pub use view::{KEY_CONTEXT, Workspace};
+pub use window_frame::sheet_corners;

@@ -223,6 +223,8 @@ command:
     accounts: "mailboxes"
     settings: "preferences options theme language"
     first_look: "sort old mail start from today date"
+    tour: "example help learn show"
+    setup: "setup wizard start again welcome"
   copied: "Copied: %{text}"
   nothing_to_copy: "This mail names no code, amount or number."
   code_not_proven: "Not copied: the sender of this code is not proven."

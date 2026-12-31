@@ -3,25 +3,24 @@
 1. Branch `release/<version>` from `main`. Set `version` in the `Cargo.toml` of the workspace, run
    `cargo update --workspace`, and turn "Unreleased" in `CHANGELOG.md` into
    `[<version>] - <date>` with its link at the foot and a new empty "Unreleased" above. Put the version into
-   every link to a file in `README.md` and `README.ru.md`, buttons and "Download"; they work once
-   the release is published, so tag soon after the merge.
+   every link to a file in `README.md` and `README.ru.md`, buttons and "Download"; the links work
+   once the release is published, about an hour after the merge. Leave the website alone until step 5.
 2. After a change of `Cargo.lock` renew the [notices of the libraries](getting-started.md#checks).
 3. Push the branch. The workflow [Release](../.github/workflows/release.yml) builds all packages,
    tries them and keeps them as `letter-all`, without publishing anything. Look at the pictures it
    keeps as `picture-*`.
-4. Merge into `main`. When CI and Release are green for that commit, tag it:
+4. Merge into `main`. The same workflow sees that the version in `Cargo.toml` has no release yet,
+   builds and tries everything again and publishes it with the tag `v<version>` on that commit. So a
+   new version number belongs on `main` only together with the wish to publish it. Pushing a tag
+   `v<version>`, or a [new release](https://github.com/redstone-md/letter/releases/new) with that tag,
+   does the same.
+5. When the release is published and its files can be downloaded, change `VERSION` in
+   `site/features/release/release.ts` in a commit of its own on `main`. That publishes the
+   [website](../site/README.md#publishing) at once, so before the release its buttons would lead nowhere.
 
-   ```bash
-   git tag -a v<version> -m "Letter <version>"
-   git push origin v<version>
-   ```
-
-   Or publish a [new release](https://github.com/redstone-md/letter/releases/new) with that tag on
-   `main`; the workflow then adds the files and the notes to it.
-
-The tag builds everything again and creates a prerelease on GitHub with the section of the
-changelog and `SHA256SUMS`. The workflow stops when the tag and `Cargo.toml` disagree, when a
-program lacks a part, or when the demo opens no window. On a Mac without Metal the window
+What is published is a prerelease on GitHub with the section of the changelog and `SHA256SUMS`. The
+workflow stops when the tag and `Cargo.toml` disagree, when a program lacks a part, or when the demo
+opens no window. On a Mac without Metal the window
 cannot be tried, which stands as a warning in the run.
 
 Every Letter that runs [offers the new version](domains/updates.md) within a day, as soon as its
@@ -33,8 +32,14 @@ the files of a published release; make a higher version.
 | Package | Tool |
 |---|---|
 | `.deb` | [cargo-deb](https://github.com/kornelski/cargo-deb), settings in `crates/letter-app/Cargo.toml` |
-| `Letter.app` | [cargo-bundle](https://github.com/burtonageo/cargo-bundle), settings in the same file; `codesign` and `hdiutil` of macOS do the rest |
+| `Letter.app` | [cargo-bundle](https://github.com/burtonageo/cargo-bundle), settings in the same file; `codesign` of macOS signs it without a name |
+| `.dmg` | [dmgbuild](https://github.com/dmgbuild/dmgbuild), with the window in `packaging/macos/window.py` |
+| `-setup.exe` | [Inno Setup](https://jrsoftware.org/isinfo.php), with `packaging/windows/setup.iss` |
 | `.zip`, `.tar.gz` | 7-Zip and tar |
+
+The runners bring an older Inno Setup. `packaging/windows/setup.sh` fetches 7.1.1 and checks its
+hash, because only 7 makes a 64-bit setup that follows the dark mode. `packaging/art/build.py` draws
+the pictures of the setup and of the disk image; run it again after a change of the banner.
 
 [cargo-dist](https://github.com/axodotdev/cargo-dist) would write the whole workflow, but it makes
 neither an `.app` nor a `.deb` and has no place for a test of the packed program before it
@@ -44,3 +49,34 @@ libraries it needs.
 Linux packages come from the oldest Ubuntu that GitHub offers, since a program needs at least the
 glibc of the system it was built on. macOS packages come from an image with Xcode 16, because the
 compiler for Metal is a separate download from Xcode 26 on.
+
+## Signing
+
+Nothing is signed with a name yet, so SmartScreen and Gatekeeper warn. Looked up in December 2026:
+
+| Way | Price | What speaks for and against it |
+|---|---|---|
+| [SignPath Foundation](https://signpath.org/terms) | free for open source | The publisher in Windows is "SignPath Foundation". It decides whom it takes, and also looks at the reputation of the project |
+| Microsoft Store, as MSIX | [free](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) | Microsoft signs, and nobody sees a warning. It needs a package of another kind, which Letter does not have |
+| [Certum Open Source](https://shop.certum.eu/code-signing.html) | about 49 euros a year in the cloud, before tax | For a person, whose own name becomes the publisher |
+| [Azure Artifact Signing](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) | about 10 dollars a month | Organisations in the USA, Canada, the EU and the United Kingdom; persons only in the USA and Canada |
+| [Apple Developer Program](https://developer.apple.com/support/fee-waiver/) | 99 dollars a year | The only way past the warning of macOS. Apple waives the price for registered non-profits, schools and authorities, not for persons |
+
+A signature does not end the warning of SmartScreen at once: since 2024 every kind of certificate
+[earns its reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
+with downloads. An unsigned file starts from nothing with each version, a signed one does not.
+
+The way to begin with is SignPath Foundation. Letter has an accepted licence, public sources and a
+build by GitHub from the sources. What only the owner can do:
+
+1. Switch on two-factor sign-in on GitHub, for everybody who may write to the repository.
+2. Add a section "Code signing policy" to `README.md`: "Free code signing provided by SignPath.io,
+   certificate by SignPath Foundation", who writes, reviews and approves, and a link to a page
+   about privacy. Write it only once the project is accepted, except for the privacy page.
+3. Apply at [signpath.org/apply](https://signpath.org/apply) with the address of the repository and of
+   a published release.
+4. After the answer, create the project in SignPath, install its app for GitHub, and store the
+   token as the secret `SIGNPATH_API_TOKEN`.
+5. Then the workflow changes: `letter.exe` and `letter-cli.exe` are signed between "Build" and
+   "Pack for Windows", and the setup after it. Each release waits until a person approves it in
+   SignPath.

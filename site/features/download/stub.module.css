@@ -1,0 +1,240 @@
+.stub {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 1.5rem 1rem;
+  background: var(--act);
+  color: var(--on-act);
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  transform-origin: 0 100%;
+  transition:
+    transform 0.3s var(--ease),
+    background 0.15s;
+}
+
+.stub:first-child {
+  --tl: var(--hole);
+  border-top-right-radius: 0.5rem;
+}
+
+.stub:last-child {
+  --bl: var(--hole);
+  border-bottom-right-radius: 0.5rem;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* The perforation. */
+.stub::before {
+  position: absolute;
+  inset: 1.1rem auto 1.1rem -1px;
+  border-left: 2px dashed rgb(255 255 255 / 0.65);
+  content: "";
+}
+
+.stub + .stub::after {
+  position: absolute;
+  inset: -1px 1.1rem auto;
+  border-top: 2px dashed rgb(255 255 255 / 0.65);
+  content: "";
+}
+
+.stub:hover {
+  background: var(--act-strong);
+}
+
+.stub:focus-visible {
+  outline-color: var(--on-act);
+  outline-offset: -0.6rem;
+}
+
+.stub[data-torn] {
+  z-index: 1;
+  transform: translateX(0.75rem) rotate(2.4deg);
+}
+
+.arrow {
+  width: 3rem;
+  margin-bottom: 0.6rem;
+  transition: translate 0.25s var(--ease);
+}
+
+.stub:hover .arrow {
+  translate: 0 4px;
+}
+
+.get {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.file {
+  margin-top: 0.3rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.stub small {
+  color: #dbe4ff;
+  font-size: 0.95rem;
+}
+
+/* On the small tickets the stubs stand side by side. */
+:where(
+  :global([data-system="windows"] [data-ticket]:not([data-ticket="windows"])),
+  :global([data-system="mac"] [data-ticket]:not([data-ticket="mac"])),
+  :global([data-system="linux"] [data-ticket]:not([data-ticket="linux"])),
+  :global([data-system="phone"] [data-ticket])
+) {
+  /* biome-ignore lint/style/noDescendingSpecificity: :where() has none, so the order decides here */
+  & .stub {
+    width: 9.25rem;
+    padding: 1.2rem 0.6rem;
+  }
+
+  &:has([data-open]) .stub {
+    justify-content: start;
+    padding-top: 2.2rem;
+  }
+
+  & .stub:first-child {
+    --bl: var(--hole);
+    border-top-right-radius: 0;
+  }
+
+  & .stub + .stub {
+    --bl: 0px;
+  }
+
+  & .stub:last-child {
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+
+  & .stub + .stub::after {
+    display: none;
+  }
+
+  /* biome-ignore lint/style/noDescendingSpecificity: :where() has none, so the order decides here */
+  & .arrow {
+    width: 1.9rem;
+    margin-bottom: 0.4rem;
+  }
+
+  & .get {
+    font-size: 1.2rem;
+  }
+
+  & .file {
+    margin-top: 0.1rem;
+    font-size: 1rem;
+  }
+
+  & .stub small {
+    font-size: 0.9rem;
+  }
+}
+
+/* A narrow ticket tears downwards. */
+@container (max-width: 35.99rem) {
+  .stub.stub {
+    width: auto;
+    flex: 1;
+    padding: 1.2rem 0.5rem 1rem;
+    border-radius: 0;
+    transform-origin: 50% 0;
+  }
+
+  .stub.stub:first-child {
+    --tl: var(--hole);
+    --bl: 0px;
+    border-bottom-left-radius: 0.5rem;
+  }
+
+  .stub.stub:last-child {
+    --tr: var(--hole);
+    border-bottom-right-radius: 0.5rem;
+  }
+
+  .stub.stub:last-child:not(:first-child) {
+    --bl: 0px;
+  }
+
+  .stub::before {
+    inset: -1px 1.1rem auto;
+    border-top: 2px dashed rgb(255 255 255 / 0.65);
+    border-left: 0;
+  }
+
+  .stub + .stub::after {
+    display: block;
+    inset: 1.1rem auto 1.1rem -1px;
+    border-top: 0;
+    border-left: 2px dashed rgb(255 255 255 / 0.65);
+  }
+
+  .stub[data-torn] {
+    transform: translateY(0.5rem) rotate(-1.6deg);
+  }
+
+  .arrow {
+    width: 2rem;
+  }
+
+  .get {
+    font-size: 1.35rem;
+  }
+}
+
+/* Beside steps that stand below each other the stub is long: its words come first and stay in sight. */
+@container (min-width: 36rem) and (max-width: 61.99rem) {
+  .stub {
+    justify-content: start;
+    padding-top: 2.5rem;
+  }
+
+  .stub:first-child:not(:last-child) {
+    max-height: 15rem;
+  }
+
+  .label {
+    position: sticky;
+    top: calc(var(--header) + 2.5rem);
+  }
+}
+
+/* The chip is known: the other stub steps back. */
+:global([data-system="mac"][data-chip="arm"] [data-ticket="mac"] [data-file="macIntel"]),
+:global([data-system="mac"][data-chip="x86"] [data-ticket="mac"] [data-file="macArm"]) {
+  flex: 0.5;
+  background: var(--night-soft);
+
+  & .arrow {
+    display: none;
+  }
+
+  & .get {
+    font-size: 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stub,
+  .arrow {
+    transition: none;
+  }
+
+  .stub:hover .arrow {
+    translate: none;
+  }
+}

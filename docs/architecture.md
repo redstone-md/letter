@@ -79,6 +79,7 @@ src/
 ├── mail/       # message list, reader, composer, module actions
 ├── messenger/  # chat list and chat view
 ├── accounts/   # account form and import
+├── welcome/    # intro, setup and tour, see domains/welcome.md
 ├── settings/   # settings page
 ├── command/    # command field, table of commands, help on the keys
 ├── bulk/, journal/ # areas of their own
@@ -148,7 +149,9 @@ really has.
 ## Outside the window
 
 `presence::watch` runs one task that owns the window and the icon beside the
-clock; everything else sends it a `Wish`. The `Herald` looks every half minute,
+clock; everything else sends it a `Wish`. A second start does so too, through the
+socket of `presence::visit`: to open the window, to write from a `mailto:` link, or to
+end once the letters are out, which the setup for Windows asks for. The `Herald` looks every half minute,
 and after each change, at both stores: `Look::take` reads them, `Look::plan`
 decides without side effects, and the herald shows the result. An alert is
 marked as told only after the desktop took it. A crash in between shows it
@@ -198,6 +201,9 @@ do:
 Both are views that are drawn with `.cached(...)`: nothing else repaints when they
 move, and they do not repaint when something else does. A figure at rest asks for
 no frame.
+
+The intro is a picture of the same kind in `welcome/scene/`, see
+[welcome](domains/welcome.md#the-picture).
 
 ## Flow of a new message
 

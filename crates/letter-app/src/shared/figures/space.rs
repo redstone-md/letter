@@ -36,15 +36,25 @@ impl Camera {
         }
     }
 
-    pub fn see(&self, [x, y, z]: Spot) -> Point<Pixels> {
+    pub fn see(&self, spot: Spot) -> Point<Pixels> {
+        let (right, height, distance) = self.turned(spot);
+        let scale = self.focus / distance;
+        self.center + point(px(right * scale), px(-height * scale))
+    }
+
+    /// Pixels for one unit at this place.
+    pub fn scale_at(&self, spot: Spot) -> f32 {
+        self.focus / self.turned(spot).2
+    }
+
+    /// Right, up and away as the camera looks.
+    fn turned(&self, [x, y, z]: Spot) -> (f32, f32, f32) {
         let ((yaw_sin, yaw_cos), (sin, cos)) = (self.yaw, self.pitch);
         let z = z - self.depth;
         let right = x * yaw_cos + z * yaw_sin;
         let away = z * yaw_cos - x * yaw_sin + DISTANCE;
         let up = y - HEIGHT;
         let distance = away * cos - up * sin;
-        let height = up * cos + away * sin;
-        let scale = self.focus / distance;
-        self.center + point(px(right * scale), px(-height * scale))
+        (right, up * cos + away * sin, distance)
     }
 }

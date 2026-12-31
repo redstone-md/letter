@@ -17,7 +17,7 @@ use crate::{
     command::{self, Command},
     journal, mail,
     session::{Page, Session},
-    settings, updates,
+    settings, updates, welcome,
     workspace::Workspace,
 };
 
@@ -99,7 +99,7 @@ pub trait Area: Sync {
 }
 
 /// Later ones float above earlier ones.
-pub const ALL: [&dyn Area; 12] = [
+pub const ALL: [&dyn Area; 13] = [
     &mail::list::ListArea,
     &mail::ReaderArea,
     &mail::composer::WritingArea,
@@ -112,6 +112,7 @@ pub const ALL: [&dyn Area; 12] = [
     &settings::data::DataArea,
     &updates::UpdatesArea,
     &command::CommandArea,
+    &welcome::WelcomeArea,
 ];
 
 /// The area whose page is on the screen.

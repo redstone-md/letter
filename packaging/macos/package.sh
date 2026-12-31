@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Makes Letter.app and a disk image of the programs that
-# `cargo build --release --locked -p letter-app` left. It needs macOS and
-# cargo-bundle.
+# `cargo build --release --locked -p letter-app` left. It needs macOS,
+# cargo-bundle and Python 3.10 or newer.
 # Usage: packaging/macos/package.sh <version> <arm64 or x64> <folder for the image>
 set -euo pipefail
 
@@ -16,8 +16,7 @@ trap 'rm -r "$work"' EXIT
 
 (cd "$root/crates/letter-app" &&
     cargo bundle --release --bin letter --format osx --binary-path "$programs/letter")
-app=$work/Letter/Letter.app
-mkdir "$work/Letter"
+app=$work/Letter.app
 cp -R "$programs/bundle/osx/Letter.app" "$app"
 # cargo-bundle takes one program, and signs only with a certificate.
 cp "$programs/letter-cli" "$app/Contents/MacOS"
@@ -28,13 +27,12 @@ codesign --force --sign - --identifier md.redstone.letter.cli "$app/Contents/Mac
 codesign --force --sign - "$app"
 codesign --verify --strict --verbose=2 "$app"
 
-cp "$here/README.txt" "$work/Letter"
-cp -R "$app/Contents/Resources/licences" "$work/Letter/licences"
-ln -s /Applications "$work/Letter/Applications"
+python3 -m venv "$work/tools"
+"$work/tools/bin/pip" install --quiet --only-binary :all: --require-hashes -r "$here/requirements.txt"
 image=$out/letter-$version-macos-$processor.dmg
 # The indexer of the system sometimes holds the new volume for a moment.
 for wait in 5 15 30 0; do
-    hdiutil create -volname Letter -srcfolder "$work/Letter" -fs HFS+ -format UDZO -ov "$image" && break
+    "$work/tools/bin/dmgbuild" -s "$here/window.py" -D "app=$app" -D "pictures=$here" Letter "$image" && break
     [ "$wait" != 0 ] || exit 1
     sleep "$wait"
 done

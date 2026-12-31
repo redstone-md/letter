@@ -77,14 +77,16 @@ impl Figure {
             }
             match (before, stage) {
                 _ if !is_seen => {}
-                (None, FirstLook::Undecided) => pile.rise(cx),
+                (None, FirstLook::Undecided | FirstLook::Kept) => pile.rise(cx),
                 // Decided on an earlier day: nothing happens now.
                 (None, FirstLook::Started) => {
                     pile.sink(cx);
                     pile.finish(cx);
                 }
-                (Some(FirstLook::Undecided), FirstLook::Started) => pile.sink(cx),
-                (Some(FirstLook::Started), FirstLook::Undecided) => pile.restore(cx),
+                (Some(FirstLook::Undecided | FirstLook::Kept), FirstLook::Started) => pile.sink(cx),
+                (Some(FirstLook::Started), FirstLook::Undecided | FirstLook::Kept) => {
+                    pile.restore(cx)
+                }
                 _ => {}
             }
         });

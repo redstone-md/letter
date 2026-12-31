@@ -52,7 +52,7 @@ impl Workspace {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> bool {
-        if guard.borrow().is_correcting {
+        if guard.borrow().is_correcting || self.welcome.read(cx).is_up(cx) {
             return false;
         }
         let stroke = &event.keystroke;

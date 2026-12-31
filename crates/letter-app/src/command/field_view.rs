@@ -15,11 +15,14 @@ use super::{
     row_view::{head_line, item_line},
     rows::Row,
 };
-use crate::shared::{
-    keys::shortcut,
-    palette::Palette,
-    plural::{grouped, plural},
-    ui::{Chip as Choice, IconName, TypeScale, dp, float_shadow, icon},
+use crate::{
+    shared::{
+        keys::shortcut,
+        palette::Palette,
+        plural::{grouped, plural},
+        ui::{Chip as Choice, IconName, TypeScale, dp, float_shadow, icon},
+    },
+    welcome::tour,
 };
 
 const WIDTH: f32 = 800.;
@@ -185,6 +188,8 @@ impl Render for CommandField {
             .on_action(cx.listener(|this, _: &RunLine, _, cx| this.choose(false, cx)))
             .on_action(cx.listener(|this, _: &SaveLine, _, cx| this.choose(true, cx)))
             .id("command-field")
+            .relative()
+            .children(tour::target(tour::Target::Field, cx))
             .role(gpui::Role::Dialog)
             .aria_label(t!("command.field").into_owned())
             .w(dp(WIDTH))

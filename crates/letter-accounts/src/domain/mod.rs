@@ -7,3 +7,4 @@ pub mod provider;
 pub mod result_servers;
 pub mod secret_store;
 pub mod stamp;
+pub mod typed_password;

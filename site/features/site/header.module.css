@@ -1,0 +1,94 @@
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--header);
+  padding-inline: var(--side);
+  background: color-mix(in srgb, var(--wall-top) 95%, transparent);
+  backdrop-filter: blur(14px);
+  transition: background 0.25s;
+}
+
+/* Clear over the first screen, once the letters have fallen past it; without a script it keeps its ground. */
+@media (scripting: enabled) {
+  :global(html:not(:has([data-falling]))) .header:not([data-scrolled]) {
+    background: transparent;
+    backdrop-filter: none;
+  }
+}
+
+.skip {
+  position: absolute;
+  top: -5rem;
+  left: var(--side);
+  padding: 0.7rem 1rem;
+  background: var(--card);
+}
+
+.skip:focus {
+  top: 0.75rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.logo {
+  width: 1.9rem;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nav a {
+  padding: 0.6rem 0.8rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav a:not(.get):hover {
+  text-decoration: underline;
+}
+
+.nav .get {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1.1rem 1.7rem;
+  background: var(--act);
+  color: var(--on-act);
+  font-weight: 600;
+  border-radius: 0.5rem 0 0 0.5rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.8rem) 100%, 0 100%);
+}
+
+.nav .get:hover {
+  background: var(--act-strong);
+}
+
+.nav .get:focus-visible {
+  outline-color: var(--on-act);
+  outline-offset: -5px;
+}
+
+.arrow {
+  width: 1.1rem;
+}
+
+@media (max-width: 767px) {
+  .nav .wide {
+    display: none;
+  }
+}

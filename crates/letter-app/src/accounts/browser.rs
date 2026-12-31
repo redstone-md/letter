@@ -1,8 +1,8 @@
 use gpui::{Context, Div, Entity, div, prelude::*};
-use letter_accounts::{Registration, SignIn};
+use letter_accounts::{AccountId, Registration, SignIn};
 use rust_i18n::t;
 
-use super::AccountForm;
+use super::{AccountForm, form_card::Joined};
 use crate::{
     app::registrations::{is_built_in, registration},
     session::Session,
@@ -71,12 +71,22 @@ impl AccountForm {
         };
         self.is_checking = true;
         let form = cx.entity();
+        let known = AccountId::from_address(&address);
         self.session.update(cx, |session, cx| {
             if !is_built_in(service) && !own.client_id.is_empty() {
                 session.register(service, own, cx);
             }
             session.sign_in_with(service, name, address, cx, move |saved, cx| {
-                form.update(cx, |form, cx| form.finish(saved, cx));
+                form.update(cx, |form, cx| {
+                    form.finish(saved, cx);
+                    if saved {
+                        // The user may have signed in to another address.
+                        let accounts = &form.session.read(cx).accounts;
+                        let last = accounts.last().map(|account| account.id.clone());
+                        let is_here = accounts.iter().any(|account| account.id == known);
+                        cx.emit(Joined(last.filter(|_| !is_here).unwrap_or(known)));
+                    }
+                });
             });
         });
         cx.notify();

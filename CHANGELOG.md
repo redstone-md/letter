@@ -4,8 +4,45 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-31
+
+The first minutes are easier: a setup program, a welcome, and guides for signing in.
+
 ### Added
 
+- A welcome for somebody new: a short intro that any key ends, with the language and the light
+  or dark look on the same page.
+- A setup in four steps with one question per page: mail, old mail, alerts and the background.
+  A closed window loses nothing but the open page.
+- A guide for connecting a mailbox: the steps at the service stand beside the form, and after a
+  refused password what to check stands in their place.
+- A tour of five stops on invented mail in a window of its own. Each stop is over when you did
+  what it shows.
+- While the first mail is read, Now says how far it is and what one could do meanwhile.
+- "Set up Letter again", the tour and the intro in Settings, and "tour" and "setup" in the
+  command field.
+- `letter --demo` takes `--tour` and `--theme`.
+- User names for the incoming and the outgoing server can be changed under "Servers".
+- A refused sign-in says next to the password what to check for this service, step by step, with
+  its help page and the words of the server behind "Details".
+- For an own domain at iCloud the form asks for the `@icloud.com` address, the only one that
+  iCloud lets in.
+- Connecting a mailbox also tries the server for sending, and says so when mail can be read but
+  not sent.
+- Accounts from Mailspring can come over with their passwords: press "Import with passwords".
+  Letter reads them only after that press and puts them into the keychain of the system. Where a
+  password cannot be read, its field stays open to type. Accounts from Thunderbird still come
+  without passwords.
+- A setup program for Windows, in 23 languages and without an administrator. It asks a running
+  Letter to close once its letters are out, updates an older version and keeps mail and settings.
+  Uninstalling asks whether local mail, settings and passwords go as well. The zip stays as the
+  portable version.
+- The disk image for macOS opens as a window with an arrow from Letter to Applications.
+- `mailto:` links open a new letter. On Windows and Linux Letter can be chosen as the program for
+  mail.
+- `letter quit` ends the running Letter after its letters are out, and `letter forget-passwords`
+  deletes its passwords from the keychain.
+- The package for Debian and Ubuntu describes Letter to the software centre.
 - Letter looks for a new version on GitHub once a day and offers it in a line at the lower edge of
   the window, with what is new. "Later" is quiet for three days. The settings show when it looked
   last and switch it off.
@@ -13,11 +50,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   setup on Windows and in `Letter.app`. For the other packages Letter opens or shows the file and
   says what to do. It never ends for an update while a letter goes out. If the setup fails after
   Letter has ended, the next start says so.
+- A [website](https://redstone-md.github.io/letter/) in English and Russian.
 
 ### Changed
 
 - `updates.daily` is on unless you switched it off, and `updates.address` is gone. Nothing asks for
   consent on the page Now any more.
+
+### Fixed
+
+- iCloud accepted no app password, because Letter always gave the whole address as the user name.
+  Now it gives the part before the @ first, as Apple asks, and the address when that is refused.
+- Spaces, line ends and invisible characters copied along with a password no longer spoil it.
 
 ## [0.0.1] - 2026-12-30
 
@@ -114,5 +158,6 @@ The rest:
 - Signing in to Outlook needs a client ID from Microsoft.
 - There is no automatic update.
 
-[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.2...HEAD
+[0.0.2]: https://github.com/redstone-md/letter/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/redstone-md/letter/releases/tag/v0.0.1

@@ -2,17 +2,21 @@
 
 use std::sync::Arc;
 
-use gpui::{Context, UniformListScrollHandle, Window, div, prelude::*, uniform_list};
+use gpui::{Context, Entity, UniformListScrollHandle, Window, div, prelude::*, uniform_list};
 use rust_i18n::t;
 
 use super::{licences, row::row};
-use crate::shared::{
-    palette::Palette,
-    ui::{Button, SmoothScroll, TypeScale, dp, section_title},
+use crate::{
+    session::Session,
+    shared::{
+        palette::Palette,
+        ui::{Button, SmoothScroll, TypeScale, dp, section_title},
+    },
 };
 
 /// The part of the settings page about the program itself.
 pub struct AboutSection {
+    session: Entity<Session>,
     /// The notices as lines, once somebody asked for them.
     licences: Option<Arc<[String]>>,
     scroll: UniformListScrollHandle,
@@ -20,10 +24,11 @@ pub struct AboutSection {
 }
 
 impl AboutSection {
-    pub fn new() -> Self {
+    pub fn new(session: Entity<Session>) -> Self {
         let scroll = UniformListScrollHandle::new();
         let smooth = SmoothScroll::uniform(&scroll);
         Self {
+            session,
             licences: None,
             smooth,
             scroll,
@@ -66,12 +71,45 @@ impl Render for AboutSection {
                 .text_color(palette.muted)
                 .child(self.smooth.wrap_faded(list, palette.raised))
         });
+        let act = |id: &'static str, label, act: fn(&mut Session, &mut Context<Session>)| {
+            let act = cx.listener(move |this: &mut Self, _, _, cx| this.session.update(cx, act));
+            Button::new(id, label).on_click(act)
+        };
+        let tour = act(
+            "tour",
+            t!("welcome.reading.tour_go"),
+            Session::start_example,
+        );
+        // The example has nothing to set up.
+        let is_example = self.session.read(cx).is_example();
+        let again = (!is_example).then(|| {
+            let begin = t!("welcome.again.setup_go");
+            row(
+                t!("welcome.again.setup").into_owned(),
+                Some(t!("welcome.again.setup_hint").into_owned().into()),
+                act("setup-again", begin, Session::set_up_again),
+                cx,
+            )
+        });
         div()
             .child(section_title(t!("about.title").into_owned(), cx))
             .child(row(
                 t!("about.version").into_owned(),
                 None,
                 env!("CARGO_PKG_VERSION"),
+                cx,
+            ))
+            .child(row(
+                t!("welcome.reading.tour").into_owned(),
+                Some(t!("welcome.reading.tour_more").into_owned().into()),
+                tour,
+                cx,
+            ))
+            .children(again)
+            .child(row(
+                t!("welcome.again.intro").into_owned(),
+                None,
+                act("intro", t!("welcome.again.intro_go"), Session::play_intro),
                 cx,
             ))
             .child(row(

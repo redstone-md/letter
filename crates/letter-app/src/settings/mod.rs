@@ -19,3 +19,4 @@ mod times;
 
 pub use deciding::how_letter_decides;
 pub use page::SettingsPage;
+pub use start_date::{parse as parse_day, words as day_words};

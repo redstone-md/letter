@@ -8,6 +8,7 @@ use crate::{
         palette::Palette,
         ui::{IconButton, IconName, Tooltip, TypeScale, dp, icon, inner_ring},
     },
+    welcome::tour::{Target, target},
 };
 
 /// Of words that were typed without a field.
@@ -79,6 +80,8 @@ impl Toast {
                     .opacity(0.8)
                     .child(shortcut("Z")),
             )
+            .relative()
+            .children(target(Target::Undo, cx))
     }
 }
 

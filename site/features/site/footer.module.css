@@ -1,0 +1,68 @@
+/* The edge of an airmail envelope closes the page. */
+.footer {
+  position: relative;
+  display: grid;
+  gap: 2rem 4rem;
+  padding: 4.5rem var(--edge) 3.5rem;
+  background: var(--night);
+  color: #c3cdf0;
+}
+
+.footer::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.7rem;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--airmail-red) 0 1.1rem,
+    #ffffff 1.1rem 2.2rem,
+    var(--act) 2.2rem 3.3rem,
+    #ffffff 3.3rem 4.4rem
+  );
+  content: "";
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: #ffffff;
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.logo {
+  width: 2.5rem;
+}
+
+.footer .text {
+  max-width: 38rem;
+  margin-top: 1rem;
+}
+
+.footer ul {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0 2.5rem;
+  align-content: start;
+  padding: 0;
+  list-style: none;
+}
+
+.footer a {
+  display: inline-block;
+  padding-block: 0.5rem;
+  color: #ffffff;
+  text-decoration-color: rgb(255 255 255 / 0.4);
+}
+
+.footer a:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (min-width: 58rem) {
+  .footer {
+    grid-template-columns: 1fr auto;
+  }
+}

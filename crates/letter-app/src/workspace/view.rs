@@ -24,6 +24,7 @@ use crate::{
         ui::{TypeScale, dp},
     },
     updates::update_line,
+    welcome::Welcome,
 };
 
 /// From this width on a mail can stand beside its list.
@@ -32,6 +33,7 @@ const ROOMY: Pixels = px(1100.);
 pub(super) const SHEET_RADIUS: Pixels = px(10.);
 
 pub const KEY_CONTEXT: &str = "Workspace";
+const WITH_TOUR: &str = "Workspace Tour";
 
 pub struct Workspace {
     pub(super) session: Entity<Session>,
@@ -50,6 +52,7 @@ pub struct Workspace {
     pub(super) accounts: Entity<AccountForm>,
     pub(super) mailboxes: Entity<HealthPage>,
     pub(super) settings: Entity<SettingsPage>,
+    pub(super) welcome: Entity<Welcome>,
     pub(super) toast: Entity<Toast>,
     pub(super) composing: Presence,
     pub(super) entrance: Entrance,
@@ -71,8 +74,10 @@ impl Workspace {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
         // Shortcuts need a focused element, and pages come and go.
-        cx.on_focus_lost(window, |this, window, cx| window.focus(&this.focus, cx))
-            .detach();
+        cx.on_focus_lost(window, |this, window, cx| {
+            window.focus(&this.home_focus(cx), cx);
+        })
+        .detach();
         Self::measure(&session, window, cx);
         cx.observe_window_bounds(window, |this, window, cx| {
             Self::measure(&this.session, window, cx);
@@ -82,6 +87,11 @@ impl Workspace {
         cx.observe_pending_input(window, |_, _, cx| cx.notify())
             .detach();
         let list = cx.new(|cx| ListPane::new(session.clone(), cx));
+        let accounts = cx.new(|cx| AccountForm::new(session.clone(), cx));
+        let welcome = cx.new(|cx| Welcome::new(session.clone(), accounts.clone(), window, cx));
+        session.update(cx, |session, cx| {
+            session.take_look_of(window.appearance(), cx);
+        });
         Self {
             sidebar: cx.new(|cx| Sidebar::new(session.clone(), cx)),
             now: cx.new(|cx| NowPage::new(session.clone(), cx)),
@@ -94,7 +104,8 @@ impl Workspace {
             reader: cx.new(|cx| Reader::new(session.clone(), cx)),
             chat: cx.new(|cx| ChatView::new(session.clone(), cx)),
             composer: cx.new(|cx| Composer::new(session.clone(), window, cx)),
-            accounts: cx.new(|cx| AccountForm::new(session.clone(), cx)),
+            accounts,
+            welcome,
             mailboxes: cx.new(|cx| HealthPage::new(session.clone(), cx)),
             settings: cx.new(|cx| SettingsPage::new(session.clone(), cx)),
             toast: cx.new(|cx| Toast::new(session.clone(), cx)),
@@ -138,16 +149,24 @@ impl Render for Workspace {
         let font_size = self.session.read(cx).settings.appearance.font_size;
         // Everything measured in `dp` follows the text size.
         window.set_rem_size(px(font_size / 14. * 16.));
+        if self.session.read(cx).welcome.layer.is_some() {
+            return self.first_minutes(window, cx);
+        }
         let shelf = DayShelf::below_sheet(&self.shelf, window, cx);
         let guard = self.guard.clone();
         let session = self.session.read(cx);
         // The first look lays its own sheet on the desk.
+        let context = if session.tour.stop.is_some() {
+            WITH_TOUR
+        } else {
+            KEY_CONTEXT
+        };
         let is_on_desk = session.shows_first_look() && !session.mail.is_reading;
         self.actions(cx)
             .capture_key_up(move |event, _, _| {
                 guard.borrow_mut().release(&event.keystroke.key);
             })
-            .key_context(KEY_CONTEXT)
+            .key_context(context)
             .track_focus(&self.focus)
             .relative()
             .size_full()
@@ -208,5 +227,6 @@ impl Render for Workspace {
             .children(self.closing_question(cx))
             .children(self.losing_question(cx))
             .children(resize_grips(window))
+            .into_any_element()
     }
 }

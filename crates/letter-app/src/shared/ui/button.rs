@@ -1,6 +1,6 @@
 use gpui::{
-    App, ClickEvent, ElementId, FontWeight, IntoElement, RenderOnce, SharedString, Window, div,
-    prelude::*, px,
+    App, ClickEvent, ElementId, FocusHandle, FontWeight, IntoElement, RenderOnce, SharedString,
+    Window, div, prelude::*, px,
 };
 
 use super::{
@@ -24,6 +24,7 @@ pub struct Button {
     is_on_desk: bool,
     is_quiet: bool,
     is_disabled: bool,
+    focus: Option<FocusHandle>,
     on_click: Option<ClickHandler>,
 }
 
@@ -40,6 +41,7 @@ impl Button {
             is_on_desk: false,
             is_quiet: false,
             is_disabled: false,
+            focus: None,
             on_click: None,
         }
     }
@@ -90,6 +92,12 @@ impl Button {
         self
     }
 
+    /// Lets its view put the keyboard on it.
+    pub fn focus(mut self, focus: &FocusHandle) -> Self {
+        self.focus = Some(focus.clone());
+        self
+    }
+
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.is_disabled = disabled;
         self
@@ -118,6 +126,8 @@ impl RenderOnce for Button {
         } else if self.is_on_desk {
             let clear = gpui::transparent_black();
             (clear, palette.desk_text, palette.desk_muted)
+        } else if self.is_quiet {
+            (gpui::transparent_black(), palette.text, palette.muted)
         } else {
             (palette.surface, palette.text, palette.muted)
         };
@@ -180,6 +190,7 @@ impl RenderOnce for Button {
                     .hover(|style| style.bg(over))
                     .active(|style| style.bg(pressed))
                     .focus_visible(|style| style.shadow(focus_ring(ring, ground)))
+                    .when_some(self.focus, |this, focus| this.track_focus(&focus))
                     .on_click(handler),
                 _ if self.is_on_desk => this.opacity(0.5),
                 _ => this,

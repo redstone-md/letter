@@ -32,6 +32,7 @@ use crate::{
         plural::plural,
         ui::{FaultLine, SmoothScroll, TypeScale, dp},
     },
+    welcome::tour::{Target, target},
 };
 
 const HEAD: f32 = 62.;
@@ -43,8 +44,7 @@ pub struct NowPage {
     pub smooth: SmoothScroll,
     cursor: Option<ReturnItem>,
     visit: Visit,
-    /// The clock in the head and every age and time left on any page go on by
-    /// themselves, once a minute.
+    /// Clock, ages and times left go on by themselves, once a minute.
     _minute: Task<()>,
 }
 
@@ -206,7 +206,10 @@ impl NowPage {
                     form: *form,
                     now: Utc::now(),
                 });
-                div().children(row).into_any_element()
+                let is_first = board.needs_me.first().is_some_and(|it| it.id == *id);
+                let mark = is_first.then(|| target(Target::Row, cx)).flatten();
+                let row = div().relative().children(row).children(mark);
+                row.into_any_element()
             }
             Line::Alike(id, count) => self.alike(*id, *count, cx).into_any_element(),
             Line::OldCases(count, is_open) => {

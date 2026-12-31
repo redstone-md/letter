@@ -20,27 +20,27 @@ Letter — нативный почтовый клиент для Windows, macOS 
 Он читает все ваши ящики и выносит вперёд то, что ждёт ответа или действия: со сроком и причиной.
 
 <p>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip"><img src="docs/assets/download/windows-ru.svg" alt="Скачать для Windows 10 и 11" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg"><img src="docs/assets/download/mac-apple-ru.svg" alt="Скачать для Mac на чипе M" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg"><img src="docs/assets/download/mac-intel-ru.svg" alt="Скачать для Mac на Intel" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb"><img src="docs/assets/download/ubuntu-ru.svg" alt="Скачать для Ubuntu и Debian" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz"><img src="docs/assets/download/linux-ru.svg" alt="Скачать для другого Linux" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-windows-x64-setup.exe"><img src="docs/assets/download/windows-ru.svg" alt="Скачать для Windows 10 и 11" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-arm64.dmg"><img src="docs/assets/download/mac-apple-ru.svg" alt="Скачать для Mac на чипе M" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-x64.dmg"><img src="docs/assets/download/mac-intel-ru.svg" alt="Скачать для Mac на Intel" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.deb"><img src="docs/assets/download/ubuntu-ru.svg" alt="Скачать для Ubuntu и Debian" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.tar.gz"><img src="docs/assets/download/linux-ru.svg" alt="Скачать для другого Linux" width="300"></a>
 </p>
 
 <p>Какой у вас Mac? Меню Apple, <b>Об этом Mac</b>: в строке <b>Чип</b> написано Apple M… или в строке <b>Процессор</b> — Intel.<br>
-<a href="#скачать"><b>Что нажать после скачивания</b></a></p>
+<a href="#скачать"><b>Что нажать после скачивания</b></a> · <a href="https://redstone-md.github.io/letter/ru/"><b>Посмотреть Letter в деле на сайте</b></a></p>
 
-[Как&nbsp;это&nbsp;работает](#как-это-работает) · [Скачать](#скачать) · [Возможности](#возможности) · [Быстрый&nbsp;старт](#быстрый-старт) · [Использование](#использование) · [Конфигурация](#конфигурация)<br>
+[Сайт](https://redstone-md.github.io/letter/ru/) · [Как&nbsp;это&nbsp;работает](#как-это-работает) · [Скачать](#скачать) · [Возможности](#возможности) · [Быстрый&nbsp;старт](#быстрый-старт) · [Использование](#использование) · [Конфигурация](#конфигурация)<br>
 [Приватность](#приватность) · [Структура&nbsp;проекта](#структура-проекта) · [Документация](#документация) · [Как&nbsp;внести&nbsp;вклад](#как-внести-вклад) · [Лицензия](#лицензия)
 
 </div>
 
 > [!IMPORTANT]
-> **0.0.1 — ранняя версия.** Не отказывайтесь пока от своей почтовой программы.
+> **0.0.2 — ранняя версия.** Не отказывайтесь пока от своей почтовой программы.
 >
 > - Letter может пропустить важное письмо. В последней проверке на выдуманной почте незамеченными остались 6 важных писем из 652. Прежде чем полагаться на Letter, сделайте [пробный прогон](#пробный-прогон).
 > - Примерно из 60 писем в день в «Непонятных» остаётся от 7 до 18 строк, и решать по ним вам.
-> - На Windows и macOS с Letter ещё никто не работал. Там прошли только автоматические проверки.
+> - На Windows с Letter почти никто ещё не работал, а на macOS прошли только автоматические проверки.
 
 ## Как это работает
 
@@ -69,33 +69,39 @@ Letter — нативный почтовый клиент для Windows, macOS 
 
 ### Windows
 
-[`letter-0.0.1-windows-x64.zip`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip) для Windows 10 (1903 и новее) и 11, x64
+[`letter-0.0.2-windows-x64-setup.exe`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-windows-x64-setup.exe) для Windows 10 (1903 и новее) и 11, x64
 
-1. Нажмите на архив правой кнопкой мыши и выберите **Извлечь все**.
-2. Откройте новую папку и запустите **letter.exe**.
-3. Появится окно «Система Windows защитила ваш компьютер»: нажмите **Подробнее**, затем **Выполнить в любом случае**.
+1. Откройте скачанный файл.
+2. Появится окно «Система Windows защитила ваш компьютер»: нажмите **Подробнее**, затем **Выполнить в любом случае**.
+3. Нажимайте **Далее**, в конце **Завершить**. Letter запустится и [поможет начать](#первый-запуск). Потом его можно открыть из меню «Пуск».
+
+Новая версия ставится поверх старой так же, почта и настройки остаются. Удалить Letter можно в параметрах Windows, в разделе **Приложения**.
+
+Без установки: [`letter-0.0.2-windows-x64.zip`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-windows-x64.zip) — переносная версия. Распакуйте архив и запустите **letter.exe**.
 
 ### Mac
 
-[`letter-0.0.1-macos-arm64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg) для чипов M, [`letter-0.0.1-macos-x64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg) для Intel, оба для macOS 12 и новее
+[`letter-0.0.2-macos-arm64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-arm64.dmg) для чипов M, [`letter-0.0.2-macos-x64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-x64.dmg) для Intel, оба для macOS 12 и новее
 
-1. Откройте файл и перетащите Letter в папку **Программы** (Applications).
+1. Откройте файл. В его окне перетащите Letter по стрелке в папку **Applications** («Программы»).
 2. Запустите Letter. macOS скажет, что не может проверить программу: нажмите **Готово**.
-3. Откройте **Системные настройки**, **Конфиденциальность и безопасность**, прокрутите вниз и нажмите **Все равно открыть** рядом с Letter.
+3. Откройте **Системные настройки**, **Конфиденциальность и безопасность**, прокрутите вниз и нажмите **Все равно открыть** рядом с Letter. Кнопка видна около часа после второго шага.
+
+В macOS 14 и старше вместо этого нажмите на Letter в папке **Программы** правой кнопкой мыши и выберите **Открыть**.
 
 ### Linux
 
-[`letter-0.0.1-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb) для Ubuntu 22.04, Debian 12 и новее, x64. В папке со скачанным файлом:
+[`letter-0.0.2-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.deb) для Ubuntu 22.04, Debian 12 и новее, x64. В папке со скачанным файлом:
 
 ```bash
-sudo apt install ./letter-0.0.1-linux-x64.deb
+sudo apt install ./letter-0.0.2-linux-x64.deb
 ```
 
-[`letter-0.0.1-linux-x64.tar.gz`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz) для других систем с glibc 2.35 и новее: распакуйте архив и запустите `letter`.
+[`letter-0.0.2-linux-x64.tar.gz`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.tar.gz) для других систем с glibc 2.35 и новее: распакуйте архив и запустите `letter`.
 
 ### Полезно знать
 
-- Windows и macOS предупреждают, потому что программы не подписаны: подпись стоит денег каждый год. На [странице выпуска](https://github.com/redstone-md/letter/releases/tag/v0.0.1) лежит `SHA256SUMS` для проверки скачанного файла.
+- Windows и macOS предупреждают, потому что программы пока не подписаны: подпись стоит денег каждый год. На [странице выпуска](https://github.com/redstone-md/letter/releases/tag/v0.0.2) лежит `SHA256SUMS` для проверки скачанного файла.
 - Letter не запускается или окно пустое? Подробности для каждой системы есть в разделе [Installing](docs/install.md) (на английском).
 - Для входа в Outlook нужен [собственный идентификатор клиента](docs/domains/accounts.md#registering-letter) от Microsoft.
 - Версия 0.0.1 сама не обновляется. Следующие раз в день ищут [новую версию](docs/domains/updates.md) и предлагают её.
@@ -130,7 +136,7 @@ sudo apt install ./letter-0.0.1-linux-x64.deb
 - **Письма ко времени.** Отправляйте позже (Letter должен быть запущен), отвечайте на приглашения прямо в карточке, начинайте с готового ответа. Каждое письмо ждёт 10 секунд, и его можно вернуть.
 - **Одно поле для всего.** <kbd>Ctrl</kbd>+<kbd>K</kbd> находит письма, файлы, людей и команды в любой раскладке и при опечатках.
 - **HTML-письма без браузера.** Скрипты не выполняются, а картинки из интернета загружаются только с вашего разрешения.
-- **Все ящики вместе.** Общие входящие или каждый ящик отдельно. Аккаунты переносятся из Thunderbird и Mailspring без паролей, их нужно ввести заново.
+- **Все ящики вместе.** Общие входящие или каждый ящик отдельно. Аккаунты переносятся из Mailspring вместе с паролями, а из Thunderbird без них.
 - **Модули, ИИ и MCP.** [Модуль](docs/domains/modules.md) — это папка и переключатель. ИИ-помощник по умолчанию выключен и обращается к локальной модели, если вы не укажете другую. По MCP другие программы могут читать отмеченные вами ящики, и только читать.
 
 <details>
@@ -173,7 +179,20 @@ cargo run -- --demo
 
 ## Использование
 
-Введите адрес или перенесите аккаунты из Thunderbird или Mailspring. Letter знает серверы [Gmail, iCloud, Outlook, Seznam и других служб](docs/domains/accounts.md#mail-services), в том числе для доменов компаний. Некоторым службам нужен [пароль приложения](docs/getting-started.md#connecting-a-mailbox).
+### Первый запуск
+
+Letter поздоровается и поможет настроить почту, по одному вопросу на странице:
+
+1. **Почта.** Letter найдёт на компьютере аккаунты Mailspring и Thunderbird и перенесёт те, что вы отметите. Из Mailspring приходят и пароли, если их удаётся прочитать; на Linux это бывает редко. Для Thunderbird и для аккаунтов со входом через Google или Microsoft войдите заново.
+2. **Старая почта.** Считать непрочитанные письма с сегодняшнего дня, с другого дня или все.
+3. **Оповещения.** Что в них видно и когда они молчат.
+4. **Когда окно закрыто.** Следить ли за почтой и без него.
+
+Потом можно пройти экскурсию: пять шагов на выдуманных письмах. Всё это можно отложить и найти позже в настройках, в разделе **О программе**.
+
+### Подключение ящика
+
+Введите адрес. Letter знает серверы [Gmail, iCloud, Outlook, Seznam и других служб](docs/domains/accounts.md#mail-services), в том числе для доменов компаний. Некоторым службам нужен [пароль приложения](docs/getting-started.md#connecting-a-mailbox): подсказка рядом с формой покажет, где его создать и что проверить, если его не приняли.
 
 ### Пробный прогон
 
@@ -249,6 +268,7 @@ crates/
 └── letter-core/      # пути и файлы
 examples/modules/     # модуль, который можно скопировать
 packaging/            # пакеты для всех систем и их проверка
+site/                 # сайт, собран на volt.rs
 ```
 
 ## Документация

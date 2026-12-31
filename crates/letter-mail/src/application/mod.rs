@@ -2,6 +2,7 @@ pub mod delivery;
 pub mod documents;
 pub mod downloads;
 pub mod drafts;
+pub mod first_login;
 pub mod intake;
 pub mod invitations;
 pub mod jobs;

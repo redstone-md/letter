@@ -19,6 +19,7 @@ use crate::{
         palette::Palette,
         ui::{IconName, TypeScale, dp, focus_ring, icon},
     },
+    welcome::tour::{Target, marked},
     workspace,
 };
 
@@ -168,6 +169,7 @@ impl Reader {
                 .show(false, cx, |this, _, cx| {
                     this.act(Session::finish_current, cx)
                 });
+        let done = marked(Target::Done, done, cx).into_any_element();
         let note = is_in_panel.then(|| t!("card.may_not_count").into_owned());
         let reply = Action::new("reply", IconName::Reply, t!("card.reply"))
             .note(note)

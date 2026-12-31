@@ -36,15 +36,19 @@ impl Session {
         cx.notify();
     }
 
-    /// Goes back to where the user came from, or to the first-run page when
-    /// there is no account.
+    /// Goes back to where the user came from.
     pub fn show_home(&mut self, cx: &mut Context<Self>) {
-        let page = if self.accounts.is_empty() {
+        self.show(self.home(), cx);
+    }
+
+    /// Where the file of the accounts cannot be read, "no mail yet" would be a
+    /// lie, and the form is the only thing that helps.
+    pub(super) fn home(&self) -> Page {
+        if self.accounts.is_empty() && self.presence.are_accounts_unknown {
             Page::AddAccount
         } else {
             self.ground
-        };
-        self.show(page, cx);
+        }
     }
 
     /// An open mail belongs to the page it was opened from.

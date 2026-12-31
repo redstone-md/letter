@@ -3,7 +3,7 @@
 use gpui::{AnyElement, App, Context, Div, Entity, StyleRefinement, Window, div, prelude::*};
 use rust_i18n::t;
 
-use super::{super::links::TextLink, FirstLookPage, lines::is_reading};
+use super::{super::links::TextLink, FirstLookPage};
 use crate::{
     session::{FirstLook, Session},
     shared::{
@@ -12,19 +12,6 @@ use crate::{
         ui::{Button, TypeScale, dp},
     },
 };
-
-/// Unread mail here and, while history is read, still on the servers.
-pub fn unread(session: &Session) -> u64 {
-    let pile = &session.attention.board.unread;
-    let recent = |account| {
-        let of = |counts: &std::collections::HashMap<_, u64>| {
-            counts.get(account).copied().unwrap_or_default()
-        };
-        of(&pile.total).saturating_sub(of(&pile.older))
-    };
-    let accounts = session.accounts.iter().map(|account| &account.id);
-    accounts.map(|id| session.old_mail(id) + recent(id)).sum()
-}
 
 /// What stands over the pile when the old mail does not count any more.
 pub fn sunk_head(session: &Entity<Session>, cx: &App) -> AnyElement {
@@ -65,7 +52,11 @@ const A_PILE: u64 = 30;
 
 /// The list goes first in a low window; from a common height on the pile is
 /// high enough to be read as one.
-fn room(window: &Window) -> f32 {
+fn room(stage: Option<FirstLook>, window: &Window) -> f32 {
+    if stage == Some(FirstLook::Started) {
+        // The pile has sunk, and one line is left of it.
+        return 56.;
+    }
     let height = window.viewport_size().height / window.rem_size() * 16.;
     (130. + (height - 760.) * 0.9).clamp(130., 270.)
 }
@@ -79,12 +70,12 @@ impl FirstLookPage {
             .all(|account| session.old_mail(&account.id) == 0);
         let area = div()
             .flex_1()
-            .min_h(dp(room(window)))
+            .min_h(dp(room(session.first_look(), window)))
             .px(dp(24.))
             .pt(dp(8.))
             .overflow_hidden();
         let is_known = session.attention.is_read;
-        let may_come = is_reading(session) || !session.health.is_everything_read();
+        let may_come = session.is_reading_old_mail() || !session.health.is_everything_read();
         if !is_known || is_empty && may_come {
             // Nothing is known of old mail yet.
             return area;
@@ -121,15 +112,17 @@ impl FirstLookPage {
             .items_center()
             .gap(dp(16.))
             .text_color(Palette::of(cx).desk_text);
-        if self.session.read(cx).first_look() == Some(FirstLook::Started) {
+        let stage = self.session.read(cx).first_look();
+        if stage != Some(FirstLook::Undecided) {
+            // Everything counts already where it was kept.
             return bar
                 .justify_end()
-                .child(
+                .children((stage == Some(FirstLook::Started)).then(|| {
                     Button::new("take-back", t!("first_look.take_back"))
                         .large()
                         .on_desk()
-                        .on_click(act(Session::count_everything_again)),
-                )
+                        .on_click(act(Session::count_everything_again))
+                }))
                 .child(
                     Button::new("to-work", t!("first_look.to_work"))
                         .large()

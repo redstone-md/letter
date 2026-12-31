@@ -1,0 +1,33 @@
+{
+  "title": "The mail that needs you, pulled out of the pile",
+  "lead": "Letter reads all your mailboxes and puts first what needs an answer or an action, with the date and the reason.",
+  "heapAlt": "A heap of paper letters. Three yellow flags with dates look out of it: 21 h, Fri and Sat.",
+  "windowAlt": "The window of Letter: 6 cases need you, nearest in 21 h. Host Nord in 21 hours, then Thursday, Friday and Saturday, two without a date.",
+  "waiting": {
+    "title": "Three of them cannot wait",
+    "text": "An address may be locked, a domain blocked, a server switched off. In the pile they look like all the others."
+  },
+  "reason": {
+    "title": "The reason comes along",
+    "text": "Letter quotes the words that matter: what you lose, and until when. It looks for them in 39 European languages, on your own computer.",
+    "letters": [
+      { "from": "Host Nord", "lang": "en", "quote": "the IP address may be locked", "meaning": "" },
+      {
+        "from": "Маяк Домены",
+        "lang": "ru",
+        "quote": "домен будет заблокирован",
+        "meaning": "Russian: the domain will be blocked"
+      },
+      {
+        "from": "Причал Хостинг",
+        "lang": "uk",
+        "quote": "сервер буде вимкнено",
+        "meaning": "Ukrainian: the server will be switched off"
+      }
+    ]
+  },
+  "order": {
+    "title": "Nearest date first",
+    "text": "A case ends when it is settled, not when it is read. All other mail stays in its folder, untouched."
+  }
+}

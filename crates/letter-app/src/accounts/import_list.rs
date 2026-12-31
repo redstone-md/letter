@@ -1,11 +1,10 @@
 //! Mailboxes of other mail programs, brought over all at once.
 
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
-use gpui::{Context, Entity, EventEmitter, prelude::*};
-use letter_accounts::{Account, AccountId, MailProvider, SignIn};
+use gpui::{App, Context, Entity, EventEmitter, prelude::*};
+use letter_accounts::{Account, AccountId, MailProvider, SignIn, complete_stamps};
 use letter_import::{ImportError, ImportService, ImportedAccounts};
-use letter_mail::{AccountState, FailureKind};
 use rust_i18n::t;
 
 use crate::{
@@ -25,16 +24,33 @@ pub(super) enum Search {
     Done,
 }
 
+/// How far the reading of passwords from the other programs is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Secrets {
+    NotTried,
+    Reading,
+    Done,
+}
+
 /// A mailbox of another program.
 pub(super) struct Candidate {
     pub account: Account,
+    /// The program it came from, as `scan` named it.
+    pub source: &'static str,
     pub service: SignIn,
     pub is_chosen: bool,
     pub is_checking: bool,
+    /// Waits until fewer servers are asked at once.
+    pub is_queued: bool,
+    /// It was connected from this list and not before.
+    pub came_over: bool,
     /// Why the last try did not succeed.
     pub fault: Option<Refusal>,
+    pub shows_answer: bool,
     /// Only for those that take one.
     pub password: Option<Entity<TextField>>,
+    /// A password was brought over from the other program and stands ready.
+    pub has_password: bool,
 }
 
 pub struct ImportList {
@@ -43,13 +59,21 @@ pub struct ImportList {
     is_first_run: bool,
     /// Programs with accounts that can be used.
     pub(super) sources: Vec<&'static str>,
+    /// Those among them whose passwords can come along.
+    pub(super) open_sources: Vec<&'static str>,
     pub(super) candidates: Vec<Candidate>,
     /// Programs and accounts that could not be read, in words.
     pub(super) unusable: Vec<String>,
+    /// Passwords that are checked after those that run.
+    pub(super) queue: VecDeque<AccountId>,
     /// Browser sign-ins that come after the one that runs.
     pub(super) waiting: VecDeque<AccountId>,
     /// Mailboxes were just found: their passwords are the next thing to type.
     pub(super) is_news: bool,
+    /// How far reading the passwords from the other programs is.
+    pub(super) secrets: Secrets,
+    /// Programs whose passwords could not be read; the user types those.
+    pub(super) no_passwords: Vec<&'static str>,
 }
 
 impl EventEmitter<EditByHand> for ImportList {}
@@ -66,10 +90,14 @@ impl ImportList {
             search: Search::NotAsked,
             is_first_run,
             sources: Vec::new(),
+            open_sources: Vec::new(),
             candidates: Vec::new(),
             unusable: Vec::new(),
+            queue: VecDeque::new(),
             waiting: VecDeque::new(),
             is_news: false,
+            secrets: Secrets::NotTried,
+            no_passwords: Vec::new(),
         };
         if is_first_run {
             list.search(cx);
@@ -78,7 +106,7 @@ impl ImportList {
     }
 
     /// Other programs keep their accounts in files, some of them large.
-    pub(super) fn search(&mut self, cx: &mut Context<Self>) {
+    pub fn search(&mut self, cx: &mut Context<Self>) {
         self.search = Search::Running;
         let scanning = cx.background_spawn(async { ImportService::default().scan() });
         cx.spawn(async move |list, cx| {
@@ -95,12 +123,20 @@ impl ImportList {
         cx: &mut Context<Self>,
     ) {
         self.search = Search::Done;
+        let service = ImportService::default();
         let mut accounts = Vec::new();
+        let mut from: HashMap<AccountId, &'static str> = HashMap::new();
         for program in found {
             match program {
                 Ok(program) => {
                     if !program.accounts.is_empty() {
                         self.sources.push(program.source);
+                        if service.gives_passwords(program.source) {
+                            self.open_sources.push(program.source);
+                        }
+                    }
+                    for account in &program.accounts {
+                        from.entry(account.id.clone()).or_insert(program.source);
                     }
                     accounts.extend(program.accounts);
                     let skipped = program.skipped.iter();
@@ -110,15 +146,27 @@ impl ImportList {
                 Err(error) => self.unusable.push(error.to_string()),
             }
         }
-        for account in once_each(accounts) {
-            let candidate = self.candidate(account, cx);
+        let mut accounts = once_each(accounts);
+        // They stand beside each other before they are saved.
+        let mut all = self.session.read(cx).accounts.clone();
+        let here = all.len();
+        all.append(&mut accounts);
+        complete_stamps(&mut all);
+        for account in all.split_off(here) {
+            let source = from.get(&account.id).copied().unwrap_or("");
+            let candidate = self.candidate(account, source, cx);
             self.candidates.push(candidate);
         }
         self.is_news = true;
         cx.notify();
     }
 
-    fn candidate(&self, account: Account, cx: &mut Context<Self>) -> Candidate {
+    fn candidate(
+        &self,
+        account: Account,
+        source: &'static str,
+        cx: &mut Context<Self>,
+    ) -> Candidate {
         let service = usual_service(&account);
         let password = service.is_password().then(|| {
             let field = cx.new(|cx| {
@@ -137,9 +185,14 @@ impl ImportList {
         Candidate {
             is_chosen: true,
             is_checking: false,
+            is_queued: false,
+            came_over: false,
             fault: None,
+            shows_answer: false,
             password,
+            has_password: false,
             service,
+            source,
             account,
         }
     }
@@ -149,19 +202,14 @@ impl ImportList {
         self.is_first_run && !self.candidates.is_empty()
     }
 
+    pub(super) fn is_connected(&self, candidate: &Candidate, cx: &App) -> bool {
+        Self::is_signed_in(candidate, self.session.read(cx))
+    }
+
     /// One that only came along still waits for its sign-in here.
-    pub(super) fn is_connected(&self, candidate: &Candidate, cx: &Context<Self>) -> bool {
-        let session = self.session.read(cx);
+    pub(super) fn is_signed_in(candidate: &Candidate, session: &Session) -> bool {
         let id = &candidate.account.id;
-        let state = session.health.mailbox(id).map(|mailbox| &mailbox.state);
-        let is_waiting = matches!(
-            state,
-            Some(AccountState::NotRead {
-                reason: FailureKind::NotSignedIn,
-                ..
-            })
-        );
-        session.account(id).is_some() && !is_waiting
+        session.account(id).is_some() && !session.lacks_sign_in(id)
     }
 }
 

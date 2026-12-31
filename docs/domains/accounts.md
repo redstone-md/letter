@@ -6,6 +6,9 @@ address in lowercase, so adding the same address again replaces it.
 ## Rules
 
 - An account is saved only after its IMAP server accepted the password or token.
+- The SMTP server is asked as well, within 10 seconds each for the connection and the login.
+  If it refuses, the mailbox is connected all the same, and the Accounts page says that it
+  cannot send. Microsoft accounts are not asked.
 - A password never travels unencrypted, except to a server on this computer.
 - `accounts.toml` holds no secrets. They live in Keychain on macOS, Credential
   Manager on Windows and the Secret Service on Linux.
@@ -35,6 +38,48 @@ MX record, for which Letter asks the DNS server of the computer.
 - Sreality itself has no mailboxes for its users: they sign in there with another address.
 
 The list is in `crates/letter-accounts/src/domain/provider/known.rs`.
+
+### User names
+
+Most services take the whole address as the user name. The provider table holds the forms
+that a service takes, the likeliest first:
+
+| Service | IMAP | SMTP |
+|---|---|---|
+| iCloud ([Apple](https://support.apple.com/102525)) | the part before the @, then the address | the address |
+| Yandex | the address, then the part before the @ | the same |
+| All others | the address | the address |
+
+- A name that the user typed, that another program brought along or that worked before goes first.
+- The next name is tried only after the server refused the login, never after a broken
+  connection, and never more than two names: services lock accounts. A server that asks for an
+  app password gets no second try.
+- The name that worked is saved. Both names can be changed under "Servers".
+- iCloud lets users of an own domain in only with their address at `@icloud.com`. The form asks
+  for it. The part before the @ of the own domain is never tried, because it may be the name of
+  somebody else.
+
+### Passwords
+
+White space, line ends and invisible characters around a password are dropped. Spaces inside
+are dropped only for Google, which shows its app passwords in groups.
+
+### When a login is refused
+
+The form shows under the password what to check for this service, in order, with its help page.
+The words of the server stand behind "Details"; the password is removed from them, should the
+server repeat it.
+
+`MailProvider::guide` holds these checks and the steps to an app password, as keys of the texts
+in `locales/<language>/services.<language>.yml`:
+
+```rust
+if let Some(guide) = MailProvider::of_address(address).and_then(|service| service.guide) {
+    for step in guide.steps {
+        show(t!(step.text), step.link);
+    }
+}
+```
 
 ## Sign-in in the browser
 
@@ -86,21 +131,47 @@ LETTER_MICROSOFT_CLIENT_ID=<id> LETTER_GOOGLE_CLIENT_ID=<id> LETTER_GOOGLE_CLIEN
 
 ## Import
 
-| Client | Read from | Imported |
-|---|---|---|
-| Thunderbird | `prefs.js` of the profile in use | Name, address, IMAP and SMTP servers |
-| Mailspring | `config.json` | Name, address, IMAP and SMTP servers |
+| Client | Read from | Imported | Passwords |
+|---|---|---|---|
+| Thunderbird | `prefs.js` of the profile in use | Name, address, IMAP and SMTP servers | not yet |
+| Mailspring | `config.json` | Name, address, IMAP and SMTP servers | yes |
 
-An empty Letter looks for them by itself. Every ticked mailbox is connected at once; one
+An empty Letter looks for them by itself during its [setup](welcome.md#the-setup), where a
+password that can be read comes along at once. Every ticked mailbox is connected at once; one
 whose sign-in fails does not keep the others, and one without a sign-in comes along and is
 shown as not read. The first look follows, see `start` in
 [configuration](../configuration.md).
 
-Passwords are not imported: both clients encrypt them for themselves.
 Accounts of other kinds, such as POP3, are listed as skipped.
+
+## Importing passwords
+
+"Import with passwords" is a separate button. Only when it is pressed does Letter read the
+saved passwords of the other program; the scan never touches them. A password that is read
+is put straight into the system keychain, never written to a file, a log or a message, and
+whatever cannot be read leaves the mailbox with its field open to type.
+
+Mailspring (and other Electron apps) protect their passwords with Chromium's `os_crypt`,
+which Letter reads like this:
+
+- **Windows:** `config.json` holds the encrypted keyset; `Local State` next to it holds a
+  32-byte key wrapped with DPAPI. Letter unwraps the key (same user and machine only) and
+  decrypts the keyset with AES-256-GCM.
+- **macOS:** the key is a PBKDF2-HMAC-SHA1 derivation (1003 rounds) of the keychain item
+  "Mailspring Safe Storage"; the keyset is AES-128-CBC.
+- **Linux:** the real key lives in the desktop keyring under attributes Letter cannot match,
+  so only passwords written with Chromium's fallback key (`v10`, "peanuts") can be read.
+- Mailspring 1.11 and earlier used keytar; Letter also reads that keychain entry.
+
+Mailspring's OAuth refresh tokens belong to Mailspring's own client registration and are
+never taken: such an account needs its own sign-in in Letter.
+
+Thunderbird keeps its passwords in `logins.json` with the key in `key4.db` (NSS). Reading
+those is not implemented yet, so Thunderbird mailboxes are imported without passwords.
 
 The mailboxes stand in the order of the other program, whichever server answers first.
 Accounts can be moved up and down on their page.
 
 To support another client, implement `MailClientImporter` in `letter-import`
-and add it to `ImportService`.
+and add it to `ImportService`. Override `read_secrets` to bring its passwords
+over too; the default reads none.

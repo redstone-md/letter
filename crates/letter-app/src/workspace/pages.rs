@@ -9,8 +9,10 @@ use crate::{
         palette::Palette,
         ui::{dp, float_shadow},
     },
+    welcome::tour::{Target, target},
 };
 
+const BEGINNING: usize = 9;
 /// Pages of areas are numbered from here.
 const AREAS: usize = 100;
 
@@ -29,6 +31,11 @@ impl Workspace {
             return self.entrance.show(content, AREAS + index, window);
         }
         let session = self.session.read(cx);
+        if let Some(beginning) = self.beginning(page, cx) {
+            return self
+                .entrance
+                .show(div().size_full().child(beginning), BEGINNING, window);
+        }
         let (index, content): (usize, _) = match page {
             Page::AddAccount => (0, self.accounts.clone().into_any_element()),
             Page::Settings => (1, self.settings.clone().into_any_element()),
@@ -169,6 +176,7 @@ impl Workspace {
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.update(cx, Session::show_home);
                 }))
+                .children(target(Target::Cover, cx))
                 .child(
                     div()
                         .id("compose-sheet")

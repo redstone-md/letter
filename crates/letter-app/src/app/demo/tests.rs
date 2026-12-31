@@ -21,11 +21,12 @@ fn titles(rows: &[CaseRow]) -> Vec<&str> {
 
 /// Sixty notices stand around the ticket, from the same sender.
 #[test]
-fn the_ticket_stands_first_and_the_notices_nowhere() {
+fn what_runs_out_first_stands_first_and_the_notices_nowhere() {
     let services = Services::demo(&Settings::default()).expect("the demo");
     let board = board(&services);
 
-    let ticket = &board.needs_me[0];
+    assert_eq!(board.needs_me[0].title, "Sign the consent for the trip");
+    let ticket = &board.needs_me[1];
     assert_eq!(ticket.title, "Copyright complaint, web-1 [Ticket#40217]");
     assert!(matches!(ticket.due, DueTime::At { .. }) && ticket.has_countdown);
     let quote = ticket.consequence.as_ref().expect("a consequence");
@@ -37,12 +38,17 @@ fn the_ticket_stands_first_and_the_notices_nowhere() {
     assert_eq!(words, Some(quote.text.as_str()));
     assert!(ticket.reasons.iter().any(|reason| reason.source.is_some()));
 
-    // Registrar, provider, two people and a print shop, in four languages.
-    assert_eq!(board.needs_me.len(), 6, "{:?}", titles(&board.needs_me));
-    assert_eq!(
-        titles(&board.closed_by_them),
-        ["Disk replacement, db-2 [Ticket#40102]"]
-    );
+    // A school, registrar, provider, two people and a print shop, in four languages.
+    assert_eq!(board.needs_me.len(), 7, "{:?}", titles(&board.needs_me));
+    // The mail that closed it is 25 minutes old: just after midnight that was
+    // yesterday, and what was closed yesterday is gone.
+    let closed_at = chrono::Local::now() - chrono::TimeDelta::minutes(25);
+    if closed_at.date_naive() == chrono::Local::now().date_naive() {
+        assert_eq!(
+            titles(&board.closed_by_them),
+            ["Disk replacement, db-2 [Ticket#40102]"]
+        );
+    }
     let rows = board.unclear.entries.iter().map(|entry| entry.rows.len());
     assert_eq!(rows.sum::<usize>() as u64, board.unclear.total);
     // Four new senders, and three issues whose title the small reader doubts.

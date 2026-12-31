@@ -13,6 +13,7 @@ use super::{
 use crate::{
     session::Session,
     shared::{palette::Palette, ui::dp},
+    welcome::tour::{Target, target},
     workspace::sidebar_width,
 };
 
@@ -191,6 +192,7 @@ impl Render for Layer {
                     .justify_center()
                     .items_start()
                     .on_click(cx.listener(|this, _, window, cx| this.close(window, cx)))
+                    .children(target(Target::Cover, cx))
                     .child(
                         div()
                             .id("command-sheet")

@@ -16,6 +16,7 @@ mod session;
 mod settings;
 mod shared;
 mod updates;
+mod welcome;
 mod workspace;
 
 // The texts are in letter-language. A new file in `locales` counts, too, until

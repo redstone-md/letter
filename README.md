@@ -20,27 +20,27 @@ Letter is a native mail client for Windows, macOS and Linux, written in Rust wit
 It reads all your mailboxes and puts first what needs an answer or an action, with the date and the reason.
 
 <p>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip"><img src="docs/assets/download/windows-en.svg" alt="Download for Windows 10 and 11" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg"><img src="docs/assets/download/mac-apple-en.svg" alt="Download for a Mac with an M chip" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg"><img src="docs/assets/download/mac-intel-en.svg" alt="Download for a Mac with Intel" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb"><img src="docs/assets/download/ubuntu-en.svg" alt="Download for Ubuntu and Debian" width="300"></a>
-<a href="https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz"><img src="docs/assets/download/linux-en.svg" alt="Download for other Linux" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-windows-x64-setup.exe"><img src="docs/assets/download/windows-en.svg" alt="Download for Windows 10 and 11" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-arm64.dmg"><img src="docs/assets/download/mac-apple-en.svg" alt="Download for a Mac with an M chip" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-x64.dmg"><img src="docs/assets/download/mac-intel-en.svg" alt="Download for a Mac with Intel" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.deb"><img src="docs/assets/download/ubuntu-en.svg" alt="Download for Ubuntu and Debian" width="300"></a>
+<a href="https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.tar.gz"><img src="docs/assets/download/linux-en.svg" alt="Download for other Linux" width="300"></a>
 </p>
 
 <p>Which Mac? Apple menu, <b>About This Mac</b>: the line <b>Chip</b> says Apple M…, or <b>Processor</b> says Intel.<br>
-<a href="#download"><b>What to press after the download</b></a></p>
+<a href="#download"><b>What to press after the download</b></a> · <a href="https://redstone-md.github.io/letter/"><b>See Letter at work on its website</b></a></p>
 
-[How&nbsp;it&nbsp;works](#how-it-works) · [Download](#download) · [Features](#features) · [Quick&nbsp;start](#quick-start) · [Usage](#usage) · [Configuration](#configuration)<br>
+[Website](https://redstone-md.github.io/letter/) · [How&nbsp;it&nbsp;works](#how-it-works) · [Download](#download) · [Features](#features) · [Quick&nbsp;start](#quick-start) · [Usage](#usage) · [Configuration](#configuration)<br>
 [Privacy](#privacy) · [Project&nbsp;structure](#project-structure) · [Documentation](#documentation) · [Contributing](#contributing) · [License](#license)
 
 </div>
 
 > [!IMPORTANT]
-> **0.0.1 is an early version.** Keep your current mail program as well.
+> **0.0.2 is an early version.** Keep your current mail program as well.
 >
 > - Letter can miss important mail. In the last test, on invented mail, 6 of 652 important messages went unnoticed. Make a [dry run](#dry-run) before you rely on it.
 > - Of about 60 messages a day, 7 to 18 lines stay in Unclear and wait for your decision.
-> - Nobody has worked with Letter on Windows or macOS yet. Only automatic tests have run there.
+> - Letter has hardly been used on Windows yet, and on macOS only automatic tests have run.
 
 ## How it works
 
@@ -69,33 +69,39 @@ The buttons at the top of the page start the download. Then:
 
 ### Windows
 
-[`letter-0.0.1-windows-x64.zip`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-windows-x64.zip) for Windows 10 (1903 or newer) and 11, x64
+[`letter-0.0.2-windows-x64-setup.exe`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-windows-x64-setup.exe) for Windows 10 (1903 or newer) and 11, x64
 
-1. Press the zip with the right mouse button, **Extract All**.
-2. Open the new folder and start **letter.exe**.
-3. "Windows protected your PC" appears: press **More info**, then **Run anyway**.
+1. Open the downloaded file.
+2. "Windows protected your PC" appears: press **More info**, then **Run anyway**.
+3. Press **Next** until **Finish**. Letter starts and [welcomes you](#first-start). From then on it stands in the Start menu.
+
+A newer version goes over the old one in the same way; mail and settings stay. You remove Letter in the Windows settings under **Apps**.
+
+Without installing: [`letter-0.0.2-windows-x64.zip`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-windows-x64.zip) is the portable version. Extract it and start **letter.exe**.
 
 ### Mac
 
-[`letter-0.0.1-macos-arm64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-arm64.dmg) for M chips, [`letter-0.0.1-macos-x64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-macos-x64.dmg) for Intel, both for macOS 12 or newer
+[`letter-0.0.2-macos-arm64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-arm64.dmg) for M chips, [`letter-0.0.2-macos-x64.dmg`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-macos-x64.dmg) for Intel, both for macOS 12 or newer
 
-1. Open the file and drag Letter into **Applications**.
+1. Open the file. In its window drag Letter along the arrow into **Applications**.
 2. Start Letter. macOS says that it cannot verify the program: press **Done**.
-3. Open **System Settings**, **Privacy & Security**, scroll down and press **Open Anyway** beside Letter.
+3. Open **System Settings**, **Privacy & Security**, scroll down and press **Open Anyway** beside Letter. The button is there for about an hour after step 2.
+
+On macOS 14 or older press Letter in **Applications** with the right mouse button and choose **Open** instead.
 
 ### Linux
 
-[`letter-0.0.1-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.deb) for Ubuntu 22.04, Debian 12 or newer, x64. In the folder of the download:
+[`letter-0.0.2-linux-x64.deb`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.deb) for Ubuntu 22.04, Debian 12 or newer, x64. In the folder of the download:
 
 ```bash
-sudo apt install ./letter-0.0.1-linux-x64.deb
+sudo apt install ./letter-0.0.2-linux-x64.deb
 ```
 
-[`letter-0.0.1-linux-x64.tar.gz`](https://github.com/redstone-md/letter/releases/download/v0.0.1/letter-0.0.1-linux-x64.tar.gz) for other systems with glibc 2.35 or newer: extract it and start `letter`.
+[`letter-0.0.2-linux-x64.tar.gz`](https://github.com/redstone-md/letter/releases/download/v0.0.2/letter-0.0.2-linux-x64.tar.gz) for other systems with glibc 2.35 or newer: extract it and start `letter`.
 
 ### Good to know
 
-- Windows and macOS warn because the programs are not signed: a signature costs money each year. The [release page](https://github.com/redstone-md/letter/releases/tag/v0.0.1) holds `SHA256SUMS` to check a download.
+- Windows and macOS warn because the programs are not signed yet: a signature costs money each year. The [release page](https://github.com/redstone-md/letter/releases/tag/v0.0.2) holds `SHA256SUMS` to check a download.
 - Letter does not start, or its window is empty? [Installing](docs/install.md) has the details for each system.
 - Signing in to Outlook needs a [client ID of your own](docs/domains/accounts.md#registering-letter) from Microsoft.
 - Version 0.0.1 does not update itself. Later ones look for a [new version](docs/domains/updates.md) once a day and offer it.
@@ -130,7 +136,7 @@ Folders and threads, or one chat for each person. Both show the date of a case.
 - **Letters with a time.** Send later, while Letter is running. Answer invitations from their card, or start from a saved reply. Each letter waits 10 seconds and can be taken back.
 - **One field for everything.** <kbd>Ctrl</kbd>+<kbd>K</kbd> finds mail, files, people and commands, on any keyboard layout and despite typing mistakes.
 - **HTML mail without a browser.** Scripts do not run, and pictures from the internet load only when you allow them.
-- **All accounts together.** One inbox for every mailbox, or one at a time. Accounts come over from Thunderbird and Mailspring, without their passwords.
+- **All accounts together.** One inbox for every mailbox, or one at a time. Accounts come over from Mailspring with their passwords, and from Thunderbird without them.
 - **Modules, AI and MCP.** A [module](docs/domains/modules.md) is a folder and a switch. The AI assistant is off by default and uses a local model unless you name another. Over MCP other programs can read the accounts you tick, and only read.
 
 <details>
@@ -173,7 +179,20 @@ The demo opens with invented mail and writes no mail to disk. `cargo run --relea
 
 ## Usage
 
-Enter an address, or take over the accounts of Thunderbird or Mailspring. Letter knows the servers of [Gmail, iCloud, Outlook, Seznam and others](docs/domains/accounts.md#mail-services), also behind company domains. Some services want an [app password](docs/getting-started.md#connecting-a-mailbox).
+### First start
+
+Letter greets you and helps to set up your mail, one question per page:
+
+1. **Mail.** Letter finds the accounts of Mailspring and Thunderbird on this computer and takes over those you tick. From Mailspring the passwords come along where they can be read, on Linux only seldom. For Thunderbird, and for accounts that sign in with Google or Microsoft, you sign in again.
+2. **Old mail.** Count unread mail from today, from another day, or all of it.
+3. **Alerts.** What a notice shows, and when it is quiet.
+4. **In the background.** Whether Letter watches your mail without its window.
+
+A tour on invented mail then shows the program in five steps. You can put all of this off and find it again in the settings under **About Letter**.
+
+### Connecting a mailbox
+
+Enter the address. Letter knows the servers of [Gmail, iCloud, Outlook, Seznam and others](docs/domains/accounts.md#mail-services), also behind company domains. Some services want an [app password](docs/getting-started.md#connecting-a-mailbox): a guide beside the form shows where to create it, and what to check when it is refused.
 
 ### Dry run
 
@@ -249,6 +268,7 @@ crates/
 └── letter-core/      # paths and files
 examples/modules/     # a module to copy
 packaging/            # packages for all systems and their tests
+site/                 # website, built with volt.rs
 ```
 
 ## Documentation
