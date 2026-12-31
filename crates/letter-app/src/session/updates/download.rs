@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use futures::{StreamExt, channel::mpsc};
 use gpui::{Context, Task};
-use letter_updates::{CompleteFile, UpdateError};
+use letter_updates::{CompleteFile, UpdateError, Version};
 use tokio::task::JoinHandle;
 
 use super::Placing;
@@ -13,6 +13,7 @@ const COUNTING: Duration = Duration::from_millis(200);
 
 /// Dropping it stops the download and leaves nothing of it.
 pub struct Download {
+    pub version: Version,
     pub received: u64,
     worker: JoinHandle<()>,
     _counting: Task<()>,
@@ -39,6 +40,7 @@ impl Session {
         if self.updates.download.is_some() {
             return;
         }
+        let version = offer.version().clone();
         let (updates, offer) = (updater.updates.clone(), offer.clone());
         let (tell, mut arrivals) = mpsc::unbounded();
         let worker = self.services.runtime.spawn(async move {
@@ -66,9 +68,10 @@ impl Session {
             }
         });
         let state = &mut self.updates;
-        (state.fault, state.is_put_off) = (None, false);
+        (state.fault, state.quiet_until) = (None, None);
         state.placing = Placing::default();
         state.download = Some(Download {
+            version,
             received: 0,
             worker,
             _counting: counting,

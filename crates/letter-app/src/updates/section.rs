@@ -57,7 +57,7 @@ impl UpdateSection {
         };
         let session = self.session.clone();
         let check = Button::new("check-updates", t!("updates.act.check"))
-            .disabled(state.is_asking)
+            .disabled(!state.may_ask())
             .on_click(move |_, _, cx| session.update(cx, Session::check_for_update));
         let title = t!("updates.now", version = env!("CARGO_PKG_VERSION"));
         row(title.into_owned(), Some(hint.into()), check, cx)

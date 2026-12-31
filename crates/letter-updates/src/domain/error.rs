@@ -34,6 +34,13 @@ pub enum UpdateError {
         program: &'static str,
         reason: String,
     },
+    /// Windows may refuse a program without a paid signature.
+    #[error("the system did not start the setup program: {0}")]
+    NotStarted(io::Error),
+    #[error("the file of version {version} is gone or was changed")]
+    Gone { version: Version },
+    #[error("version {version} did not come after Letter had ended for it")]
+    NotPlaced { version: Version },
     #[error("the new version does not hold what it should: {0}")]
     WrongContent(String),
 }

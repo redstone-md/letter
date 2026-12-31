@@ -1,6 +1,8 @@
+mod placing;
+
 use std::sync::{
     Arc,
-    atomic::{AtomicBool, Ordering},
+    atomic::{AtomicBool, AtomicU64, Ordering},
 };
 
 use async_trait::async_trait;
@@ -10,14 +12,18 @@ use gpui::{Entity, TestAppContext, VisualTestContext, prelude::*};
 use letter_mail::{Address, Draft};
 use letter_settings::Settings;
 use letter_updates::{
-    Body, Checksum, Installation, Listing, Release, ReleaseFile, ReleaseSource, SUMS_FILE, Setup,
-    SourceError, SystemClock, UpdateError, Updates, Version,
+    Body, Checksum, HeldFile, Installation, Listing, Release, ReleaseFile, ReleaseSource,
+    SUMS_FILE, Setup, SourceError, Start, SystemClock, UpdateError, Updates, Version,
 };
 use tempfile::TempDir;
 
 use super::{Obstacle, Placing};
 use crate::{
-    app::{keys::bind_keys, services::Services, updates::Updater},
+    app::{
+        keys::bind_keys,
+        services::Services,
+        updates::{Installer, Updater},
+    },
     session::{
         Session,
         writing::{Letter, Sending, Slot},
@@ -30,52 +36,66 @@ use crate::{
 
 const PROGRAM: &[u8] = b"the new Letter";
 
-/// One release, whose file can be exchanged for another.
+/// One release, whose file can be exchanged for another or never end.
 #[derive(Default)]
 struct Shelf {
     is_exchanged: AtomicBool,
+    is_endless: AtomicBool,
+    /// The last number of the version.
+    patch: AtomicU64,
 }
 
-fn program_name() -> String {
-    Installation::MacApp.file_of(&Version::new(9, 0, 0))
+impl Shelf {
+    fn version(&self) -> Version {
+        Version::new(9, 0, self.patch.load(Ordering::Relaxed))
+    }
+}
+
+fn program_name(version: &Version) -> String {
+    Installation::MacApp.file_of(version)
 }
 
 fn checksum(content: &[u8]) -> Checksum {
     Checksum::of(content).expect("it is in memory").0
 }
 
-fn sums() -> String {
-    format!("{}  {}\n", checksum(PROGRAM), program_name())
+fn sums(version: &Version) -> String {
+    format!("{}  {}\n", checksum(PROGRAM), program_name(version))
 }
 
 #[async_trait]
 impl ReleaseSource for Shelf {
     async fn releases(&self, _: Option<&str>) -> Result<Listing, SourceError> {
+        let version = self.version();
         let file = |name: String, content: &[u8]| ReleaseFile {
             name,
             size: content.len() as u64,
             sha256: checksum(content),
         };
         let files = vec![
-            file(program_name(), PROGRAM),
-            file(SUMS_FILE.to_owned(), sums().as_bytes()),
+            file(program_name(&version), PROGRAM),
+            file(SUMS_FILE.to_owned(), sums(&version).as_bytes()),
         ];
         let notes = "### Added\n\n- It flies.".to_owned();
-        let release = Release::new(Version::new(9, 0, 0), Utc::now(), notes, files);
+        let release = Release::new(version, Utc::now(), notes, files);
         Ok(Listing::New {
             mark: None,
             releases: vec![release],
         })
     }
 
-    async fn open(&self, _: &Version, name: &str) -> Result<Body, SourceError> {
+    async fn open(&self, version: &Version, name: &str) -> Result<Body, SourceError> {
         let content = if name == SUMS_FILE {
-            sums().into_bytes()
+            sums(version).into_bytes()
         } else if self.is_exchanged.load(Ordering::Relaxed) {
             b"another Letter".to_vec()
         } else {
             PROGRAM.to_vec()
         };
+        let is_endless = name != SUMS_FILE && self.is_endless.load(Ordering::Relaxed);
+        if is_endless {
+            return Ok(stream::pending().boxed());
+        }
         Ok(stream::iter([Ok(content.into())]).boxed())
     }
 }
@@ -88,6 +108,11 @@ struct Desk<'a> {
 }
 
 fn open(cx: &mut TestAppContext) -> Desk<'_> {
+    let no_installer = Arc::new(|_: &HeldFile, _| panic!("nothing is installed here"));
+    open_with(cx, Start::Usual, no_installer)
+}
+
+fn open_with(cx: &mut TestAppContext, start: Start, installer: Arc<Installer>) -> Desk<'_> {
     cx.executor().allow_parking();
     let folder = TempDir::new().expect("a folder");
     let shelf = Arc::new(Shelf::default());
@@ -104,7 +129,8 @@ fn open(cx: &mut TestAppContext) -> Desk<'_> {
     services.updates = Some(Updater {
         repository: "https://github.com/owner/letter".parse().expect("one"),
         updates: Arc::new(updates),
-        arrived: None,
+        start,
+        installer,
     });
     cx.update(bind_keys);
     let session = cx.new(|cx| Session::new(Arc::new(services), settings, cx));
@@ -123,6 +149,13 @@ impl Desk<'_> {
         self.session.update(self.cx, act);
     }
 
+    fn bring_the_file(&mut self) {
+        self.act(Session::check_for_update);
+        self.wait_for(|session| session.updates.offer.is_some());
+        self.act(Session::download_update);
+        self.wait_for(|session| session.updates.ready.is_some());
+    }
+
     fn wait_for(&mut self, is_there: impl Fn(&Session) -> bool) {
         wait_for(&self.session, self.cx, &is_there);
         let is_there = self
@@ -136,10 +169,7 @@ impl Desk<'_> {
 fn an_update_waits_for_the_letter_that_goes_out(cx: &mut TestAppContext) {
     let mut desk = open(cx);
     settle(&desk.session, desk.cx);
-    desk.act(Session::check_for_update);
-    desk.wait_for(|session| session.updates.offer.is_some());
-    desk.act(Session::download_update);
-    desk.wait_for(|session| session.updates.ready.is_some());
+    desk.bring_the_file();
 
     // In its undo time, which the test does not wait out.
     desk.session.update(desk.cx, |session, cx| {
@@ -186,6 +216,33 @@ fn a_file_that_was_exchanged_is_refused_and_later_is_quiet(cx: &mut TestAppConte
     desk.wait_for(|session| !session.updates.is_asking);
     desk.session.read_with(desk.cx, |session, _| {
         let state = &session.updates;
-        assert!(state.is_put_off && state.offer.is_some() && state.fault.is_none());
+        assert!(state.quiet_until.is_some() && state.offer.is_some() && state.fault.is_none());
     });
+
+    // Letter runs on for days beside the clock.
+    desk.session.update(desk.cx, |session, cx| {
+        session.look_for_update(cx);
+        assert!(session.updates.quiet_until.is_some(), "a minute later");
+        session.updates.quiet_until = Some(Utc::now());
+        session.look_for_update(cx);
+        assert!(session.updates.quiet_until.is_none(), "the line is back");
+    });
+}
+
+#[gpui::test]
+fn a_download_goes_on_with_a_version_that_came_meanwhile(cx: &mut TestAppContext) {
+    let mut desk = open(cx);
+    desk.shelf.is_endless.store(true, Ordering::Relaxed);
+    desk.act(Session::check_for_update);
+    desk.wait_for(|session| session.updates.offer.is_some());
+    desk.act(Session::download_update);
+
+    desk.shelf.is_endless.store(false, Ordering::Relaxed);
+    desk.shelf.patch.store(1, Ordering::Relaxed);
+    desk.act(Session::check_for_update);
+    let is_newest = |session: &Session| {
+        let ready = session.updates.ready.as_ref();
+        ready.is_some_and(|file| file.version == Version::new(9, 0, 1))
+    };
+    desk.wait_for(is_newest);
 }

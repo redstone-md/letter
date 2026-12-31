@@ -12,7 +12,9 @@ mod domain;
 mod infrastructure;
 
 pub use application::{
+    placing::{HeldFile, Start},
     ports::{Body, Clock, Listing, ReleaseSource, SourceError},
+    state::{LATER, is_still_later},
     updates::{Answer, Arrived, CompleteFile, Known, Setup, Updates},
 };
 pub use domain::{

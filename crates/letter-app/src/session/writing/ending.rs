@@ -92,6 +92,7 @@ impl Session {
     /// The user goes on with Letter.
     pub fn stay_with_letters(&mut self, cx: &mut Context<Self>) {
         self.writing.ending.asks_about.clear();
+        self.stay_before_update();
         cx.notify();
     }
 

@@ -28,6 +28,8 @@ pub enum Act {
     Download,
     Stop,
     Install,
+    /// The new version stands and has to be started.
+    Restart,
     /// The same again after a fault or an obstacle.
     Retry,
 }
@@ -67,7 +69,11 @@ impl Step {
                 step(obstacle_words(*obstacle), &[Act::Later, Act::Retry])
             }
             Placing::Working => step(t!("updates.working", version = version).into_owned(), &[]),
-            Placing::Ending => step(t!("updates.ending", version = version).into_owned(), &[]),
+            Placing::Ending(_) => step(t!("updates.ending", version = version).into_owned(), &[]),
+            Placing::Placed(_) => {
+                let text = t!("updates.placed", version = version);
+                step(text.into_owned(), &[Act::Later, Act::Restart])
+            }
             Placing::Opened(_) => step(opened_words(installation), &[Act::Later, Act::Install]),
             Placing::NotBegun if state.ready.is_some() => {
                 let [hint, _] = ready_words(installation);
@@ -93,6 +99,7 @@ impl Act {
             Self::Download => ("update-download", t!("updates.act.update").into()),
             Self::Stop => ("update-stop", t!("updates.act.stop").into()),
             Self::Retry => ("update-retry", t!("updates.act.retry").into()),
+            Self::Restart => ("update-restart", t!("updates.act.restart_only").into()),
             Self::Install => {
                 let installation = state.installation();
                 let words = installation.map(|it| ready_words(it).into_iter().nth(1));
@@ -104,13 +111,14 @@ impl Act {
             Self::Later => Session::put_off_update,
             Self::Stop => Session::stop_download,
             Self::Install => Session::install_update,
+            Self::Restart => Session::restart_for_update,
             Self::Retry if is_ready => Session::install_update,
             Self::Download | Self::Retry => Session::download_update,
         };
         let session = session.clone();
         let button = Button::new(id, label).on_click(move |_, _, cx| session.update(cx, act));
         match self {
-            Self::Download | Self::Install => button.primary(),
+            Self::Download | Self::Install | Self::Restart => button.primary(),
             _ => button,
         }
     }

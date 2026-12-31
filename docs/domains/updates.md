@@ -24,7 +24,12 @@ nobody has to sign in for that. `packaging/release` holds `letter-release`, whic
 
 - Letter does not end for an update while a letter goes out, mails are being changed, or data is
   exported, imported or copied. It says what has to be finished. Drafts are saved before.
-- The first start of the new version says so in one line.
+- While a version is put in place, Letter takes no other offer. A newer one that comes during a
+  download is fetched in its place; when the release was withdrawn, Letter says that it stopped.
+- Whoever stays in `Letter.app` because of a letter that cannot be saved finds a "Restart" button. A
+  later end is then only an end.
+- The first start of the new version says so in one line. When Letter had ended for a version and
+  the old one starts again, a line says that the new one could not be put in place.
 - `letter --demo` asks nobody.
 
 A daily question that failed is only in the log. A fault is shown to whoever pressed a button.
@@ -37,7 +42,8 @@ A daily question that failed is only in the log. A fault is shown to whoever pre
 2. The list gives a size and a SHA-256 for each file, which GitHub measured itself. `SHA256SUMS` of
    the release gives another, which the workflow wrote. Both have to agree.
 3. The file has its name on the disk only when size and SHA-256 are right. Right before the
-   installation all of it is read again.
+   installation all of it is read again. On Windows the file is held from then on until Letter has
+   ended, and nobody can write to it, rename it or delete it.
 4. A Letter that was built with `LETTER_UPDATE_KEYS` also wants `SHA256SUMS.minisig`, a
    [minisign](https://jedisct1.github.io/minisign/) signature of `SHA256SUMS` by one of these keys.
 
@@ -59,6 +65,10 @@ version.
 stolen account of a maintainer. Whoever can make a release writes the file and both checksums, and
 every Letter offers it. Such a person can also hide newer versions, which nobody would notice.
 Installing always takes a click, but the click looks the same.
+
+On macOS a program that already runs as the same user could exchange the image between the check and
+its use. It gains nothing by that: Letter replaces only what this user may write, so such a program
+could change `Letter.app` itself.
 
 A key that lies outside GitHub closes the first gap: with `LETTER_UPDATE_KEYS` in the build a
 release without its signature is refused. The published programs have **no** such key today.
@@ -92,22 +102,26 @@ knows; `updates` draws it.
 
 | Call | Use |
 |---|---|
-| `note_start()` | First of all: tells once that this version took the place of another |
+| `note_start()` | First of all: tells once that this version took the place of another, or that a version did not come although Letter had ended for it |
 | `tidy()` | At the start: removes the file of a version that runs by now |
 | `ask_daily(settings.updates.daily)` | Now and then; `None` when it is not time |
 | `ask_now()` | "Check now": `UpToDate` or `Newer(offer)` |
-| `known()` | The offer after a restart, and whether it was put off |
+| `known()` | The offer after a restart, and until when it was put off |
 | `put_off(version)`, `may_announce(version)` | "Later", and the one notification |
 | `fetch(&offer, progress)` | Downloads. Dropping the future stops it |
-| `ready()` | The file, checked right before it is installed |
-| `install(&file, installation)` | Blocks. Says whether to end, to start again, or to open or show the file |
+| `ready()` | The file that waits, checked |
+| `hold()` | The same file, checked and held for the installation. Writes down that Letter may end for it |
+| `install(&held, installation)` | Blocks. Says whether to end, to start again, or to open or show the file |
+| `give_up_placing()` | It failed while Letter still ran, so the next start tells nothing |
 
-All calls belong off the interface thread; the asynchronous ones need Tokio. Everything in
+All calls belong off the interface thread; the asynchronous ones need Tokio. `install` needs a thread
+outside Tokio (`Updater::place`): the setup waits for the end of Letter, and Letter ends only after the
+threads of Tokio. Everything in
 `updates_dir` belongs to the crate.
 
 The setup is started with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS`. It calls
-`letter quit` and starts Letter again only when it was running, so Letter waits to be asked. A
-folder with `unins000.exe` beside the program counts as installed by the setup.
+`letter quit` and starts Letter again only when it was running, so Letter waits to be asked. A setup that
+fails after that has nobody to tell, so the next start of Letter tells it. A folder with `unins000.exe` beside the program counts as installed by the setup.
 
 ## Trying it
 

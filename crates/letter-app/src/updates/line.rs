@@ -22,7 +22,7 @@ pub fn update_line(session: &Entity<Session>, cx: &App) -> Option<AnyElement> {
         return Some(arrival(session, cx));
     }
     let step = Step::of(&state.updates, state.installation()?)?;
-    if state.updates.is_put_off {
+    if state.updates.quiet_until.is_some() {
         return None;
     }
     let buttons = step.acts.iter().map(|act| act.button(session, cx).small());

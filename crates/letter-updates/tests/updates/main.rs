@@ -2,6 +2,7 @@
 
 mod asking;
 mod fetching;
+mod placing;
 mod remembering;
 mod server;
 mod signing;

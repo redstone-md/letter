@@ -11,7 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   last and switch it off.
 - One button brings the file, which is checked against two checksums, and puts it in place: with the
   setup on Windows and in `Letter.app`. For the other packages Letter opens or shows the file and
-  says what to do. It never ends for an update while a letter goes out.
+  says what to do. It never ends for an update while a letter goes out. If the setup fails after
+  Letter has ended, the next start says so.
 
 ### Changed
 

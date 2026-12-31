@@ -14,7 +14,11 @@ pub fn fault_words(fault: &UpdateError) -> String {
         UpdateError::Incomplete { .. } => t!("updates.fault.incomplete"),
         UpdateError::State(error) => t!("updates.fault.disk", path = error.path().display()),
         UpdateError::Disk { path, .. } => t!("updates.fault.disk", path = path.display()),
-        UpdateError::Tool { .. } => t!("updates.fault.not_installed"),
+        UpdateError::NotStarted(_) => t!("updates.fault.not_started"),
+        UpdateError::Gone { .. } => t!("updates.fault.gone"),
+        UpdateError::NotPlaced { .. } | UpdateError::Tool { .. } => {
+            t!("updates.fault.not_installed")
+        }
         UpdateError::Source(SourceError::Unreachable(_)) => t!("updates.fault.unreachable"),
         UpdateError::Source(SourceError::Busy { .. }) => t!("updates.fault.busy"),
         UpdateError::Source(_) | UpdateError::InvalidKey(_) => t!("updates.fault.server"),

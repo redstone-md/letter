@@ -38,8 +38,8 @@ pub enum Answer {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Known {
     pub offer: Option<Offer>,
-    /// The user wants to hear of the offer later.
-    pub is_put_off: bool,
+    /// The user wants to hear of the offer after this moment.
+    pub quiet_until: Option<DateTime<Utc>>,
     /// When the server answered last.
     pub answered: Option<DateTime<Utc>>,
 }
@@ -69,9 +69,9 @@ pub struct Updates {
     pub(super) running: Version,
     pub(super) installation: Installation,
     pub(super) memory: Memory,
-    delivery: Delivery,
+    pub(super) delivery: Delivery,
     asking: Mutex<()>,
-    fetching: Mutex<()>,
+    pub(super) fetching: Mutex<()>,
 }
 
 impl Updates {
@@ -99,22 +99,6 @@ impl Updates {
             installation: self.installation,
             keys: self.keys.as_ref(),
         }
-    }
-
-    /// For the start of the program, before anything else is asked of it.
-    /// Tells once that another version ran before.
-    pub fn note_start(&self) -> Result<Option<Arrived>, UpdateError> {
-        self.memory.change(|state| {
-            let before = state.ran.replace(self.running.clone())?;
-            self.running.cmp_precedence(&before).is_gt().then(|| {
-                let mut releases = state.releases.iter();
-                let this = releases.find(|it| it.version == self.running);
-                Arrived {
-                    version: self.running.clone(),
-                    notes: this.map(|it| it.notes.clone()).unwrap_or_default(),
-                }
-            })
-        })
     }
 
     /// Asks when a day has passed. `None` when it is not time yet, or when the
@@ -148,15 +132,15 @@ impl Updates {
         let state = self.memory.read().unwrap_or_default();
         let offer = state.offer(&self.reader()).ok().flatten();
         Known {
-            is_put_off: offer
+            quiet_until: offer
                 .as_ref()
-                .is_some_and(|offer| state.is_put_off(offer.version(), self.clock.now())),
+                .and_then(|offer| state.quiet_until(offer.version(), self.clock.now())),
             offer,
             answered: state.answered,
         }
     }
 
-    /// "Later": [`Known::is_put_off`] for some days.
+    /// "Later": [`Known::quiet_until`] is [`LATER`](crate::LATER) from now.
     pub fn put_off(&self, version: &Version) -> Result<(), UpdateError> {
         let now = self.clock.now();
         self.memory.change(|state| state.put_off(version, now))
@@ -192,8 +176,8 @@ impl Updates {
         })
     }
 
-    /// The file that waits to be installed. It is checked anew, so call this
-    /// right before using it and not once for the whole session.
+    /// The file that waits to be installed, checked anew. To install it, take
+    /// [`Self::hold`].
     pub async fn ready(&self) -> Result<Option<CompleteFile>, UpdateError> {
         let _turn = self.fetching.lock().await;
         self.waiting().await

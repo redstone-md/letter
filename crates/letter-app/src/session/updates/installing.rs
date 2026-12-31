@@ -4,10 +4,10 @@
 use std::{path::PathBuf, time::Duration};
 
 use gpui::Context;
-use letter_updates::{Handover, Installation, UpdateError, install};
+use letter_updates::{Handover, Installation, UpdateError};
 
+use super::UpdateState;
 use crate::{
-    app::presence::Wish,
     bulk::Running,
     session::{Session, data::DataState, writing::leaves_soon},
 };
@@ -34,10 +34,23 @@ pub enum Placing {
     /// The user asked for it and has to finish something first.
     Refused(Obstacle),
     Working,
-    /// The new version stands, and Letter ends as soon as it may.
-    Ending,
+    /// The new version stands, and Letter ends as soon as it may. What stands
+    /// here starts afterwards.
+    Ending(Option<PathBuf>),
+    /// The same, but the user stayed because of a letter.
+    Placed(Option<PathBuf>),
     /// The system has opened this file, and the user goes on there.
     Opened(PathBuf),
+}
+
+impl UpdateState {
+    /// The program that shall run after this one.
+    pub fn successor(&self) -> Option<PathBuf> {
+        match &self.placing {
+            Placing::Ending(program) => program.clone(),
+            _ => None,
+        }
+    }
 }
 
 impl Session {
@@ -62,10 +75,11 @@ impl Session {
     }
 
     pub fn install_update(&mut self, cx: &mut Context<Self>) {
-        let Some(updater) = &self.services.updates else {
+        let (Some(updater), Some(offer)) = (&self.services.updates, &self.updates.offer) else {
             return;
         };
-        if matches!(self.updates.placing, Placing::Working | Placing::Ending) {
+        let version = offer.version().clone();
+        if self.updates.is_placing() {
             return;
         }
         let (updates, runtime) = (
@@ -91,60 +105,51 @@ impl Session {
                     .ok();
                 return;
             }
-            let handing = runtime.spawn(async move {
-                // Hours may lie between the download and this moment.
-                let Some(file) = updates.ready().await? else {
-                    return Ok(None);
-                };
-                let installing = tokio::task::spawn_blocking(move || install(&file, installation));
-                let handover = installing.await.unwrap_or_else(|error| {
-                    std::panic::resume_unwind(error.into_panic());
-                });
-                handover.map(Some)
-            });
-            let handed = handing.await;
-            this.update(cx, |session, cx| match handed {
-                Ok(handed) => session.follow_handover(handed, cx),
-                Err(error) => {
-                    tracing::error!(%error, "the installation ended early");
-                    session.place(Placing::NotBegun, cx);
+            // Hours may lie between the download and this moment.
+            let holding = runtime.spawn(async move { updates.hold().await });
+            let handed = match holding.await {
+                Ok(Ok(Some(held))) => {
+                    let placing = this.read_with(cx, |session, _| {
+                        let updater = session.services.updates.as_ref()?;
+                        Some(updater.place(held))
+                    });
+                    let Ok(Some(placing)) = placing else { return };
+                    placing
+                        .await
+                        .unwrap_or_else(|error| Err(ended_early(error)))
                 }
-            })
-            .ok();
+                Ok(Ok(None)) => Err(UpdateError::Gone { version }),
+                Ok(Err(error)) => Err(error),
+                Err(error) => Err(ended_early(error)),
+            };
+            this.update(cx, |session, cx| session.follow_handover(handed, cx))
+                .ok();
         })
         .detach();
     }
 
     fn place(&mut self, placing: Placing, cx: &mut Context<Self>) {
-        self.updates.placing = placing;
+        self.updates.place(placing);
         cx.notify();
     }
 
-    fn follow_handover(
-        &mut self,
-        handed: Result<Option<Handover>, UpdateError>,
-        cx: &mut Context<Self>,
-    ) {
+    fn follow_handover(&mut self, handed: Result<Handover, UpdateError>, cx: &mut Context<Self>) {
         match handed {
-            Ok(Some(Handover::End)) => self.end_for_update(Wish::Quit, cx),
-            Ok(Some(Handover::StartAgain(program))) => {
-                self.end_for_update(Wish::StartAgain(program), cx);
-            }
-            Ok(Some(Handover::Open(file))) => {
+            Ok(Handover::End) => self.end_for_update(None, cx),
+            Ok(Handover::StartAgain(program)) => self.end_for_update(Some(program), cx),
+            Ok(Handover::Open(file)) => {
                 cx.open_with_system(&file);
                 self.place(Placing::Opened(file), cx);
             }
-            Ok(Some(Handover::Show(file))) => {
+            Ok(Handover::Show(file)) => {
                 cx.reveal_path(&file);
-                self.place(Placing::NotBegun, cx);
-            }
-            Ok(None) => {
-                // The file is gone, or no longer the one that was checked.
-                self.updates.ready = None;
                 self.place(Placing::NotBegun, cx);
             }
             Err(error) => {
                 tracing::warn!(%error, "the new version was not put in place");
+                if matches!(error, UpdateError::Gone { .. }) {
+                    self.updates.ready = None;
+                }
                 self.updates.fault = Some(error);
                 self.place(Placing::NotBegun, cx);
             }
@@ -153,8 +158,8 @@ impl Session {
 
     /// A letter may have been sent while the files were copied. It goes out
     /// before Letter ends.
-    fn end_for_update(&mut self, wish: Wish, cx: &mut Context<Self>) {
-        self.place(Placing::Ending, cx);
+    fn end_for_update(&mut self, successor: Option<PathBuf>, cx: &mut Context<Self>) {
+        self.place(Placing::Ending(successor), cx);
         cx.spawn(async move |this, cx| {
             loop {
                 let is_free = this.read_with(cx, |session, _| session.obstacle().is_none());
@@ -164,12 +169,36 @@ impl Session {
                 cx.background_executor().timer(WAITING).await;
             }
             this.update(cx, |session, _| {
-                if let Some(wishes) = &session.presence.wishes {
-                    let _closed = wishes.unbounded_send(wish);
+                // The user may have decided to stay meanwhile.
+                if matches!(session.updates.placing, Placing::Ending(_)) {
+                    session.ask_to_quit();
                 }
             })
             .ok();
         })
         .detach();
+    }
+
+    /// The user goes on with a letter. A later end is then only an end.
+    pub(in crate::session) fn stay_before_update(&mut self) {
+        if let Placing::Ending(program) = &self.updates.placing {
+            let program = program.clone();
+            self.updates.place(Placing::Placed(program));
+        }
+    }
+
+    /// "Restart", after the user had stayed.
+    pub fn restart_for_update(&mut self, cx: &mut Context<Self>) {
+        if let Placing::Placed(program) = &self.updates.placing {
+            let program = program.clone();
+            self.end_for_update(program, cx);
+        }
+    }
+}
+
+fn ended_early(error: impl std::fmt::Display) -> UpdateError {
+    UpdateError::Tool {
+        program: "the installation",
+        reason: error.to_string(),
     }
 }

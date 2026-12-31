@@ -3,6 +3,7 @@
 use chrono::{TimeDelta, Utc};
 use gpui::Context;
 use letter_updates::{Answer, UpdateError};
+use rust_i18n::t;
 
 use crate::session::Session;
 
@@ -18,12 +19,15 @@ impl Session {
     /// Called every minute. `Updates` knows when a day has passed, also over
     /// restarts.
     pub(in crate::session) fn look_for_update(&mut self, cx: &mut Context<Self>) {
+        if self.updates.end_rest(Utc::now()) {
+            cx.notify();
+        }
         let is_wanted = self.settings.updates.daily;
         let is_early = self.updates.next.is_some_and(|next| Utc::now() < next);
         let Some(updater) = self.services.updates.as_ref() else {
             return;
         };
-        if !is_wanted || is_early || self.updates.is_asking {
+        if !is_wanted || is_early || !self.updates.may_ask() {
             return;
         }
         let updates = updater.updates.clone();
@@ -41,7 +45,7 @@ impl Session {
                 session.updates.next = next.or(Some(Utc::now() + TimeDelta::hours(1)));
                 match answer {
                     Ok(None) => return,
-                    Ok(Some(answer)) => session.take_answer(answer),
+                    Ok(Some(answer)) => session.take_answer(answer, cx),
                     // Nobody asked for it, so nobody is told that it failed.
                     Err(error) => tracing::info!(%error, "no use of the daily question"),
                 }
@@ -57,7 +61,7 @@ impl Session {
         let Some(updater) = self.services.updates.as_ref() else {
             return;
         };
-        if self.updates.is_asking {
+        if !self.updates.may_ask() {
             return;
         }
         let updates = updater.updates.clone();
@@ -73,7 +77,7 @@ impl Session {
             this.update(cx, |session, cx| {
                 session.updates.is_asking = false;
                 match answer {
-                    Ok(Ok(answer)) => session.take_answer(answer),
+                    Ok(Ok(answer)) => session.take_answer(answer, cx),
                     Ok(Err(error)) => session.note_silence(error),
                     Err(error) => tracing::error!(%error, "the question ended early"),
                 }
@@ -86,14 +90,25 @@ impl Session {
         .detach();
     }
 
-    fn take_answer(&mut self, answer: Answer) {
+    fn take_answer(&mut self, answer: Answer, cx: &mut Context<Self>) {
         let state = &mut self.updates;
         (state.answered, state.question_fault) = (Some(Utc::now()), None);
         let offer = match answer {
             Answer::UpToDate => None,
             Answer::Newer(offer) => Some(*offer),
         };
+        let loading = state.download.as_ref().map(|it| it.version.clone());
         state.take_offer(offer);
+        let Some(loading) = loading.filter(|_| state.download.is_none()) else {
+            return;
+        };
+        if state.offer.is_some() {
+            // Whoever wanted the update wants the newest one.
+            state.untold = None;
+            self.download_update(cx);
+        } else {
+            self.tell(t!("updates.withdrawn", version = loading), cx);
+        }
     }
 
     fn note_silence(&mut self, error: UpdateError) {

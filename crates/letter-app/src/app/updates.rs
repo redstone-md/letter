@@ -1,10 +1,12 @@
 //! Whom this Letter asks for a newer version of itself.
 
-use std::{env, sync::Arc};
+use std::{env, sync::Arc, thread};
 
+use futures::channel::oneshot;
 use letter_core::AppPaths;
 use letter_updates::{
-    Arrived, GitHub, Installation, Repository, Setup, SystemClock, TrustedKeys, Updates, Version,
+    GitHub, Handover, HeldFile, Installation, Repository, Setup, Start, SystemClock, TrustedKeys,
+    UpdateError, Updates, Version, install,
 };
 
 /// The page of the source text, which also holds the releases.
@@ -13,11 +15,15 @@ const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 /// `http://127.0.0.1:8000/owner/name`. No other address is taken.
 const TEST_SERVER: &str = "LETTER_UPDATE_SERVER";
 
+/// Puts a file in place; [`install`] in the real program.
+pub type Installer = dyn Fn(&HeldFile, Installation) -> Result<Handover, UpdateError> + Send + Sync;
+
 pub struct Updater {
     pub repository: Repository,
     pub updates: Arc<Updates>,
-    /// This is the first start of a new version.
-    pub arrived: Option<Arrived>,
+    /// Whether a new version runs, or did not come.
+    pub start: Start,
+    pub installer: Arc<Installer>,
 }
 
 impl Updater {
@@ -37,15 +43,38 @@ impl Updater {
             installation: Installation::current(),
             folder: paths.updates_dir(),
         });
-        let arrived = updates.note_start().unwrap_or_else(|error| {
+        let start = updates.note_start().unwrap_or_else(|error| {
             tracing::warn!(%error, "nobody knows which version ran before");
-            None
+            Start::Usual
         });
         Ok(Self {
             repository,
             updates: Arc::new(updates),
-            arrived,
+            start,
+            installer: Arc::new(install),
         })
+    }
+
+    /// Installs on a thread of its own. The setup of Windows ends only after
+    /// Letter has ended, and Letter ends only after the threads of its runtime:
+    /// on one of those each would wait for the other.
+    pub fn place(&self, held: HeldFile) -> oneshot::Receiver<Result<Handover, UpdateError>> {
+        let (tell, told) = oneshot::channel();
+        let (updates, installer) = (self.updates.clone(), self.installer.clone());
+        let placing = move || {
+            let handed = installer(&held, updates.installation());
+            let is_placed = matches!(handed, Ok(Handover::End | Handover::StartAgain(_)));
+            if !is_placed && let Err(error) = updates.give_up_placing() {
+                tracing::warn!(%error, "the next start tells of this installation again");
+            }
+            // Nobody listens when Letter has ended meanwhile.
+            let _closed = tell.send(handed);
+        };
+        let thread = thread::Builder::new().name("installation".to_owned());
+        if let Err(error) = thread.spawn(placing) {
+            tracing::error!(%error, "no thread for the installation");
+        }
+        told
     }
 }
 

@@ -28,9 +28,10 @@ impl Delivery {
 
     /// Reads the file from its first to its last byte, because hours may lie
     /// between the download and the use.
-    pub fn find(&self, wanted: &ReleaseFile) -> Result<Option<PathBuf>, UpdateError> {
+    /// The open file keeps others from changing it, where the system can do that.
+    pub fn open(&self, wanted: &ReleaseFile) -> Result<Option<(PathBuf, File)>, UpdateError> {
         let path = self.folder.join(&wanted.name);
-        let file = match File::open(&path) {
+        let file = match open_alone(&path) {
             Ok(file) => file,
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
             Err(error) => return Err(UpdateError::disk(path)(error)),
@@ -39,8 +40,13 @@ impl Delivery {
         if size != wanted.size {
             return Ok(None);
         }
-        let (sum, size) = Checksum::of(file).map_err(UpdateError::disk(&path))?;
-        Ok((size == wanted.size && sum == wanted.sha256).then_some(path))
+        let (sum, size) = Checksum::of(&file).map_err(UpdateError::disk(&path))?;
+        Ok((size == wanted.size && sum == wanted.sha256).then_some((path, file)))
+    }
+
+    /// The path alone, for whoever only wants to know.
+    pub fn find(&self, wanted: &ReleaseFile) -> Result<Option<PathBuf>, UpdateError> {
+        Ok(self.open(wanted)?.map(|(path, _)| path))
     }
 
     pub fn clear(&self) -> Result<(), UpdateError> {
@@ -100,6 +106,23 @@ impl Delivery {
             .map_err(|error| UpdateError::disk(&path)(error.error))?;
         Ok(path)
     }
+}
+
+/// Others may read the file meanwhile, which also lets the system start it, and
+/// may not write, delete or rename it.
+#[cfg(windows)]
+fn open_alone(path: &Path) -> io::Result<File> {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    const FILE_SHARE_READ: u32 = 1;
+    let mut options = File::options();
+    options.read(true).share_mode(FILE_SHARE_READ).open(path)
+}
+
+/// Here a file cannot be kept from others of the same user.
+#[cfg(not(windows))]
+fn open_alone(path: &Path) -> io::Result<File> {
+    File::open(path)
 }
 
 /// Reads a small file and stops as soon as it is not small.

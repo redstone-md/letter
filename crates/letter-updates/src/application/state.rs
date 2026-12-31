@@ -17,11 +17,11 @@ const NOBODY_ANSWERED: TimeDelta = TimeDelta::hours(1);
 /// The files of a release take up to an hour to arrive.
 const BEING_FILLED: TimeDelta = TimeDelta::hours(2);
 /// "Later" is not "never".
-const LATER: TimeDelta = TimeDelta::days(3);
+pub const LATER: TimeDelta = TimeDelta::days(3);
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-struct PutOff {
+pub(super) struct PutOff {
     version: Version,
     until: DateTime<Utc>,
 }
@@ -41,11 +41,19 @@ pub struct State {
     pub ran: Option<Version>,
     /// The version that a notification of the system spoke of.
     pub announced: Option<Version>,
-    put_off: Option<PutOff>,
+    pub(super) put_off: Option<PutOff>,
+    /// Letter was about to end so that this version takes its place.
+    pub placing: Option<Version>,
     /// Of the release that is offered.
     pub sums: Option<Sums>,
     /// Newer than the running version, the highest first.
     pub releases: Vec<Release>,
+}
+
+/// Whether "Later" with this end goes on. A clock that was put back would
+/// otherwise stretch it.
+pub fn is_still_later(end: DateTime<Utc>, now: DateTime<Utc>) -> bool {
+    end > now && end <= now + LATER
 }
 
 /// Who asks, which decides what fits.
@@ -103,10 +111,10 @@ impl State {
         });
     }
 
-    pub fn is_put_off(&self, version: &Version, now: DateTime<Utc>) -> bool {
-        self.put_off
-            .as_ref()
-            .is_some_and(|it| it.version == *version && it.until > now && it.until <= now + LATER)
+    /// The end of "Later", when it is still ahead.
+    pub fn quiet_until(&self, version: &Version, now: DateTime<Utc>) -> Option<DateTime<Utc>> {
+        let put_off = self.put_off.as_ref().filter(|it| it.version == *version)?;
+        is_still_later(put_off.until, now).then_some(put_off.until)
     }
 
     fn is_complete(release: &Release, reader: &Reader) -> bool {

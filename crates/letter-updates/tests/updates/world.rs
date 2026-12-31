@@ -31,12 +31,14 @@ pub struct World {
     pub server: Server,
     pub clock: Arc<TestClock>,
     home: TempDir,
+    pub installation: Installation,
 }
 
 /// A release, and how far it was filled.
 #[derive(Clone)]
 pub struct Release {
     pub version: &'static str,
+    pub installation: Installation,
     pub is_draft: bool,
     /// Whether all of the file has arrived at the server.
     pub is_uploaded: bool,
@@ -50,6 +52,7 @@ impl Release {
     pub fn new(version: &'static str) -> Self {
         Self {
             version,
+            installation: Installation::LinuxFolder,
             is_draft: false,
             is_uploaded: true,
             has_sums: true,
@@ -60,7 +63,7 @@ impl Release {
 
     pub fn file(&self) -> String {
         let version = Version::parse(self.version).expect("a version");
-        Installation::LinuxFolder.file_of(&version)
+        self.installation.file_of(&version)
     }
 
     pub fn content(&self) -> Vec<u8> {
@@ -114,6 +117,7 @@ impl World {
             server: Server::start().await,
             clock: Arc::new(TestClock(Mutex::new(start))),
             home: TempDir::new().expect("a folder"),
+            installation: Installation::LinuxFolder,
         }
     }
 
@@ -137,7 +141,7 @@ impl World {
             clock: self.clock.clone(),
             keys,
             running: Version::parse(running).expect("a version"),
-            installation: Installation::LinuxFolder,
+            installation: self.installation,
             folder: self.folder().to_path_buf(),
         })
     }

@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 use self::{mac_app::MacApp, mac_tools::SystemTools};
 use crate::{
-    application::updates::CompleteFile,
+    application::placing::HeldFile,
     domain::{error::UpdateError, installation::Installation},
 };
 
@@ -27,10 +27,12 @@ pub enum Handover {
     Show(PathBuf),
 }
 
-/// Takes the file that [`Updates::ready`](crate::Updates::ready) has just
-/// checked. It may take a while and belongs on a thread for that. When it
-/// fails, the running version stays as it is.
-pub fn install(file: &CompleteFile, installation: Installation) -> Result<Handover, UpdateError> {
+/// Takes the file of [`Updates::hold`](crate::Updates::hold). It may take a
+/// while. With the setup of Windows it goes on until Letter has ended, so it
+/// belongs on a thread that nobody waits for at the end of the program: not on
+/// one of the async runtime.
+pub fn install(held: &HeldFile, installation: Installation) -> Result<Handover, UpdateError> {
+    let file = &held.file;
     match installation {
         Installation::Setup => setup::run(&file.path),
         Installation::MacApp => match MacApp::running() {
