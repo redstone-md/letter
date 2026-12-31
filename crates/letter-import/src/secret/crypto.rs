@@ -17,6 +17,7 @@ use super::SecretReadError;
 /// The 16-byte IV that Chromium uses for every CBC blob: sixteen spaces.
 const CBC_IV: [u8; 16] = [b' '; 16];
 /// The salt that Chromium derives its CBC key with.
+#[cfg_attr(windows, allow(dead_code, reason = "Windows keeps the key itself"))]
 const SALT: &[u8] = b"saltysalt";
 /// AES-256-GCM prepends a 12-byte nonce and appends a 16-byte tag.
 const GCM_NONCE: usize = 12;
@@ -35,6 +36,7 @@ pub(crate) enum Key {
 impl Key {
     /// Derives the AES-128-CBC key from a keychain password, as Chromium does:
     /// PBKDF2-HMAC-SHA1 over the fixed salt. macOS uses 1003 rounds, Linux 1.
+    #[cfg_attr(windows, allow(dead_code, reason = "Windows keeps the key itself"))]
     pub(crate) fn from_password(password: &[u8], rounds: u32) -> Self {
         let mut key = [0u8; 16];
         // The function only fails for a zero-length output, which cannot happen.
