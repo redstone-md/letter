@@ -192,7 +192,8 @@ impl History {
         };
         let size = match depth {
             Depth::Headers => 200,
-            Depth::Text => 100,
+            // Up to 128 kB each, and an interruption costs the whole batch.
+            Depth::Text => 25,
             Depth::Body => BODIES,
         };
         let start = task.uids.len().saturating_sub(size);

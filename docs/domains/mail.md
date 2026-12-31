@@ -156,7 +156,8 @@ Now from 97.
   inbox after each batch.
 - **History.** Everything on the server is read, newest first: recent and unread
   mail with its text, the rest by headers and then in excerpts. Mail of up to
-  128 kB is read whole at once. There is no saved position. Each step compares the server with the store, so an interruption
+  128 kB is read whole at once, 25 of them in a batch. There is no saved
+  position. Each step compares the server with the store, so an interruption
   costs one batch. History stops at 1,500 MB a day; new mail does not.
 - **Messages that cannot be read.** One such message does not stop the others.
   New mail arrives at least with its headers, or as an empty entry in Unclear
