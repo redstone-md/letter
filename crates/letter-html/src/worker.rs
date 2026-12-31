@@ -1,7 +1,7 @@
 mod pointing;
 
 use std::{
-    collections::HashMap,
+    collections::{BTreeMap, HashMap},
     ops::Range,
     panic::{AssertUnwindSafe, catch_unwind},
     sync::mpsc::{Receiver, Sender, TryRecvError},
@@ -17,6 +17,7 @@ use crate::{
     marks::Strong,
     outline::Outline,
     page::{Found, Mark, PageEvent, PageSource, Pointer},
+    passages::{NewWords, Passage},
     threads::Outcome,
 };
 
@@ -30,6 +31,8 @@ pub(crate) enum Command {
     Choose(Option<usize>),
     Focus(Option<usize>),
     Ask(Question),
+    Put(Vec<NewWords>),
+    Restore,
     /// A picture or a stylesheet arrived.
     Refresh,
     Close,
@@ -39,6 +42,7 @@ pub(crate) enum Command {
 pub(crate) enum Question {
     Outline(oneshot::Sender<Outline>),
     Find(String, oneshot::Sender<Found>),
+    Passages(oneshot::Sender<Vec<Passage>>),
 }
 
 /// Owns the document of one page and draws what is visible.
@@ -57,6 +61,8 @@ pub(crate) struct Worker<'a> {
     /// The link that the keyboard is on.
     focused: Option<usize>,
     questions: Vec<Question>,
+    /// Replaced passages, kept for the next document of this page.
+    put: BTreeMap<usize, NewWords>,
     visible: Range<usize>,
     /// Grows with every change. A tile drawn before it is out of date.
     revision: u64,
@@ -89,6 +95,7 @@ impl<'a> Worker<'a> {
             search: String::new(),
             focused: None,
             questions: Vec::new(),
+            put: BTreeMap::new(),
             visible: 0..0,
             revision: 0,
             drawn: HashMap::new(),
@@ -184,6 +191,21 @@ impl<'a> Worker<'a> {
                 }
             }
             Command::Ask(question) => self.questions.push(question),
+            Command::Put(words) => {
+                if let Some(page) = &mut self.page {
+                    page.put(words.iter());
+                    self.needs_layout = true;
+                }
+                self.put
+                    .extend(words.into_iter().map(|words| (words.id, words)));
+            }
+            Command::Restore => {
+                self.put.clear();
+                if let Some(page) = &mut self.page {
+                    page.restore();
+                    self.needs_layout = true;
+                }
+            }
             Command::Close => {}
         }
     }
@@ -194,7 +216,11 @@ impl<'a> Worker<'a> {
             (Some(look), Some(page)) if page.can_resize_to(&look) => page.resize(look)?,
             (Some(look), _) => {
                 let commands = self.commands.clone();
-                let page = PageDocument::parse(&self.source, look, self.engine, commands)?;
+                let mut page = PageDocument::parse(&self.source, look, self.engine, commands)?;
+                if !self.put.is_empty() {
+                    page.put(self.put.values());
+                    page.lay_out()?;
+                }
                 self.page = Some(page);
             }
             (None, Some(page)) if refresh => page.lay_out()?,
@@ -231,6 +257,9 @@ impl<'a> Worker<'a> {
             match question {
                 Question::Outline(answer) => {
                     answer.send(page.outline()).ok();
+                }
+                Question::Passages(answer) => {
+                    answer.send(page.passages()).ok();
                 }
                 Question::Find(words, answer) => {
                     answer.send(page.find(&words)).ok();

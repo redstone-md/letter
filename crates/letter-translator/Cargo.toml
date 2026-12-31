@@ -1,0 +1,21 @@
+[package]
+name = "letter-translator"
+description = "Translates sentences for Letter in a process of its own"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fxtranslate.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+letter-translate.workspace = true
+tempfile.workspace = true
+tokio.workspace = true

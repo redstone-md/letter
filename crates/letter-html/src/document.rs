@@ -20,6 +20,7 @@ use crate::{
     marks::{Overlay, Pens, Strong},
     outline::Outline,
     page::{Area, Found, Mark, Page, PageSource, Tile},
+    passages::{NewWords, Passage, Passages},
     phrase, quotes,
     resources::PageResources,
     shown::Shown,
@@ -42,6 +43,8 @@ pub(crate) struct PageDocument {
     /// What the present layout shows, read when somebody asks.
     shown: Option<Shown>,
     overlay: Overlay,
+    /// Read when somebody wants to replace words, before the first change.
+    passages: Option<Passages>,
     blocked: Arc<AtomicUsize>,
     /// Rules that compare siblings, also in styles that arrived later.
     sibling_rules: Arc<AtomicUsize>,
@@ -95,6 +98,7 @@ impl PageDocument {
             zoom: 1.,
             shown: None,
             overlay: Overlay::default(),
+            passages: None,
             blocked,
             sibling_rules,
             sibling_cubes,
@@ -193,6 +197,39 @@ impl PageDocument {
         shown.map_or_else(Outline::default, |shown| {
             Outline::read(&self.document, shown)
         })
+    }
+
+    /// The visible text in the words of the sender.
+    pub fn passages(&mut self) -> Vec<Passage> {
+        self.read_passages();
+        let passages = self.passages.as_ref();
+        passages.map_or_else(Vec::new, Passages::list)
+    }
+
+    fn read_passages(&mut self) {
+        if self.passages.is_none() {
+            let pieces = self.shown().pieces.iter();
+            let written = pieces.filter(|piece| piece.line.is_some());
+            let elements = written.map(|piece| piece.node).collect();
+            self.passages = Some(Passages::read(&self.document, &elements));
+        }
+    }
+
+    /// The page must be laid out after it.
+    pub fn put<'a>(&mut self, words: impl Iterator<Item = &'a NewWords>) {
+        self.read_passages();
+        if let Some(passages) = &mut self.passages {
+            for words in words {
+                passages.put(&mut self.document, words);
+            }
+        }
+    }
+
+    /// Back to the words of the sender. The page must be laid out after it.
+    pub fn restore(&mut self) {
+        if let Some(passages) = &self.passages {
+            passages.restore(&mut self.document);
+        }
     }
 
     /// Draws a ring around a link, counted as in the outline.
