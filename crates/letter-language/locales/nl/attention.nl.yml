@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Nu"
+  mail: "Mail"
+  messenger: "Messenger"
+  accounts: "Accounts"
+place:
+  needs_me: "Te doen"
+  needs_me_short: "Te doen"
+  unclear: "Onduidelijk"
+  later: "Later"
+  quiet: "Gedempt"
+  spam: "Spam"
+thing:
+  notices: "servicemeldingen"
+  newsletters: "nieuwsbrieven"
+act:
+  clear: "Gelezen, duidelijk"
+  done: "Klaar"
+  later: "Later"
+  needs_me: "Te doen"
+  stay_visible: "Zichtbaar houden"
+  quiet: "Dempen"
+  spam: "Spam"
+  not_spam: "Geen spam"
+  archive: "Archiveren"
+  delete: "Verwijderen"
+  why: "Waarom"
+  undo: "Ongedaan maken"
+  open: "Openen"
+  sort_out: "Uitzoeken"
+now:
+  title:
+    one: "%{count} zaak wacht op je"
+    other: "%{count} zaken wachten op je"
+  nearest_in: "de eerste over %{time}"
+  nearest_on: "de eerste: %{time}"
+  late:
+    one: "%{count} is te laat"
+    other: "%{count} zijn te laat"
+  new:
+    one: "%{count} nieuwe tonen"
+    other: "%{count} nieuwe tonen"
+  no_place:
+    one: "%{count} bericht is nergens ingedeeld"
+    other: "%{count} berichten zijn nergens ingedeeld"
+  closed: "gesloten"
+  more_unclear:
+    one: "nog %{count}, %{time} oud"
+    other: "nog %{count}, de oudste %{time} oud"
+  people: "Van mensen aan wie je hebt geschreven"
+  people_new:
+    one: "%{count} nieuw:"
+    other: "%{count} nieuw:"
+  people_left:
+    one: "%{count} gelezen, niet beantwoord:"
+    other: "%{count} gelezen, niet beantwoord:"
+  people_none: "niets nieuws"
+  and_more: "en nog %{count}"
+  unreadable: "Letter kon zijn bestanden niet lezen: deze pagina kan verouderd zijn. Letter probeert het elke minuut opnieuw."
+  later_none: "niets uitgesteld"
+  later_today:
+    one: "%{count} komt vandaag terug:"
+    other: "%{count} komen vandaag terug:"
+  later_next: "de volgende %{date}:"
+  since: "%{count} sinds gisteren %{time}"
+  need_sign_in:
+    one: "Bij %{count} postvak moet je inloggen"
+    other: "Bij %{count} postvakken moet je inloggen"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: nog %{count} zoals dit"
+    other: "%{who}: nog %{count} zoals dit"
+  old:
+    one: "%{count} oudere zaak zonder nieuws tonen"
+    other: "%{count} oudere zaken zonder nieuws tonen"
+  old_open:
+    one: "%{count} oudere zaak zonder nieuws verbergen"
+    other: "%{count} oudere zaken zonder nieuws verbergen"
+  more_pressing:
+    one: "%{count} noemt een verlies of een datum"
+    other: "%{count} noemen een verlies of een datum"
+case:
+  open_panel: "Klantportaal openen"
+  reply: "Beantwoorden"
+  answer_leaving: "je antwoord wordt verzonden"
+  answer_stuck: "je antwoord is niet verzonden"
+  answer_unclear: "je antwoord is misschien niet aangekomen"
+group:
+  text:
+    one: "%{count} bericht met deze tekst, nog niet beslist"
+    other: "%{count} berichten met dezelfde tekst, nog niet beslist"
+  first_seen:
+    one: "%{count} nieuwe tekst, nog niet beslist"
+    other: "%{count} verschillende teksten, nog niet beslist"
+  unconfirmed:
+    one: "%{count} dringend bericht, afzender niet bevestigd"
+    other: "%{count} dringende berichten, afzender niet bevestigd"
+  urgent_bulk:
+    one: "%{count} bulkbericht met dringende woorden"
+    other: "%{count} bulkberichten met dringende woorden"
+  bulk:
+    one: "%{count} nieuwsbrief: een verzoek of een andere taal"
+    other: "%{count} nieuwsbrieven: verzoeken of een andere taal"
+  people:
+    one: "%{count} nieuwe persoon heeft geschreven"
+    other: "%{count} nieuwe mensen hebben geschreven"
+  services:
+    one: "%{count} nieuwe dienst heeft geschreven"
+    other: "%{count} nieuwe diensten hebben geschreven"
+  unnoticed:
+    one: "%{count} bericht van een bekende afzender, niets opvallends"
+    other: "%{count} berichten van bekende afzenders, niets opvallends"
+  doubted:
+    one: "%{count} bericht van een bekende afzender, er kan iets belangrijks in staan"
+    other: "%{count} berichten van bekende afzenders, er kan iets belangrijks in staan"
+unclear:
+  position: "%{index} van %{total}"
+  why: "Wat niet duidelijk is"
+  to: "aan %{account}"
+  next: "Hierna: %{names}"
+  last: "Dit is het laatste"
+  whole: "Hele bericht"
+  links: "Links gaan naar %{domains}"
+  no_text: "Hier staat geen tekst. Open het hele bericht."
+  nothing: "Niets onduidelijk."
+  cut: "De hele tekst staat in het bericht zelf."
+  finish:
+    one: "Gelezen: %{count}"
+    other: "Gelezen: alle %{count}"
+  answer_by: "Uiterste datum volgens het bericht: %{date}"
+  was_due: "De datum in het bericht is voorbij: %{date}"
+  loading: "Wordt nog geladen: %{count}"
+  sorting: "wordt nog gesorteerd"
+  older: "Van voor de start: %{count}, openen"
+waiting:
+  until_answer: "Tot er antwoord komt"
+  until_date: "Tot een datum"
+  asked: "Gevraagd, geen antwoord"
+  asked_note: "je vragen van meer dan 3 werkdagen geleden"
+  since: "sinds %{date}"
+  asked_on: "gevraagd: %{date}"
+  today: "vandaag"
+  tomorrow: "morgen"
+  write: "Schrijven"
+  nothing: "Er is niets uitgesteld."
+  no_mail: "Bericht dat hier nog niet is"
+later:
+  title: "Tot wanneer?"
+  date_title: "Welke datum klopt?"
+  today: "Later vandaag"
+  tomorrow: "Morgen"
+  monday: "Maandag"
+  working_days: "Over 3 werkdagen"
+  before: "2 dagen voor de datum"
+  other: "Een ander moment"
+  example: "14 feb 9:00, vr, 18:30"
+  answer: "of als er antwoord komt"
+  note: "Notitie voor dat moment"
+  put_away: "Uitstellen"
+  set_date: "Datum instellen"
+  past: "Dit tijdstip is al voorbij."
+  too_late: "De zaak loopt af: %{date}. Kies een eerder tijdstip."
+  small_words: "om op"
+  not_understood: "Vul een dag, een tijd of allebei in."
+  late_case: "De datum van deze zaak is dichtbij of al voorbij. Uitstellen kan beter niet."
+  stated: "In het bericht staat: %{date}"
+  after_date: "na de datum"
+bar:
+  done_mail: "Duidelijk: alleen dit bericht"
+  done: "Klaar"
+  back: "Uitgesteld: terug %{date}"
+  back_or_answer: "Uitgesteld: terug %{date}, of als er antwoord komt"
+  now_a_case: "Nu een zaak. Zulke berichten altijd naar voren halen?"
+  always:
+    one: "Altijd naar voren gehaald: tot nu toe %{count} zoals dit"
+    other: "Altijd naar voren gehaald: tot nu toe %{count} zoals dit"
+  always_not: "Alleen dit bericht: het heeft geen tekst om andere aan te herkennen"
+  no_case:
+    one: "Geen zaak: %{count} zoals dit"
+    other: "Geen zaak: %{count} zoals dit"
+  no_case_one: "Geen zaak: alleen dit bericht"
+  visible:
+    one: "Blijft zichtbaar: %{count} zoals dit"
+    other: "Blijft zichtbaar: %{count} zoals dit"
+  visible_sender: "Blijft zichtbaar: alles van %{who}"
+  visible_one: "Blijft zichtbaar: alleen dit bericht"
+  spam_sender: "Spam: alles van %{who}"
+  spam_domain: "Spam: alles van @%{who}"
+  spam_text: "Spam: alleen deze tekst. %{who} blijft zichtbaar"
+  spam_text_only: "Spam: alleen deze tekst"
+  spam_one: "Spam: alleen dit bericht"
+  not_spam: "Geen spam"
+  date: "De datum is ingesteld: %{date}"
+  case_stays: "De zaak blijft open"
+  unclear_stays: "Het blijft staan onder ‘Onduidelijk’"
+  not_a_case: "Geen zaak, er is niets te sluiten"
+  case_visible: "Een open zaak blijft zichtbaar. Alleen ‘Klaar’ sluit hem"
+  is_a_case: "Dit is al een zaak"
+  not_here: "De berichten van deze zaak staan niet op deze computer"
+  no_panel: "Je hebt geen adres van hun klantportaal opgeslagen"
+  gone: "Het vorige bericht is ergens anders afgehandeld"
+  typed: "Dit leek op typen, er is niets gewijzigd"
+  undone:
+    decision: "De beslissing is teruggedraaid"
+    mail: "Wacht tot je er weer naar kijkt"
+    case: "Weer te doen"
+    later: "Niet meer uitgesteld"
+    needs_me: "Toch geen zaak"
+    visible: "Niet meer altijd zichtbaar"
+    spam: "Geen spam meer"
+    not_spam: "Weer spam"
+    date: "De eerdere datum is terug"
+  done_group:
+    one: "Gelezen: %{count} bericht"
+    other: "Gelezen: %{count} berichten"
+offer:
+  remind: "Herinner me als ze niet bevestigen"
+  always: "Ja"
+  close: "Ook klaar"
+  search: "Zoeken naar ‘%{text}’"
+  save: "Opslaan"
+keys:
+  then: "dan"
+  drafts: "Concepten"
+  top: "Begin van de lijst"
+shelf:
+  total:
+    one: "bericht sinds gisteren, %{time}"
+    other: "berichten sinds gisteren, %{time}"
+  none: "Sinds gisteren, %{time}, is er niets binnengekomen"
+  now: "nu"
+  needs_me:
+    one: "te doen"
+    other: "te doen"
+  unclear:
+    one: "onduidelijk"
+    other: "onduidelijk"
+  later:
+    one: "later"
+    other: "later"
+  ordinary:
+    one: "overig"
+    other: "overige"
+  quiet:
+    one: "gedempt"
+    other: "gedempt"
+  spam:
+    one: "spam"
+    other: "spam"
+  mails:
+    one: "%{count} bericht"
+    other: "%{count} berichten"
+  shared:
+    one: "1 staaf is %{count} bericht"
+    other: "1 staaf is maximaal %{count} berichten"
+  show: "Plank tonen"
+  fold: "Plank inklappen"

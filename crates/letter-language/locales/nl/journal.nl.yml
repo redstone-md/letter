@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Logboek"
+  terms: "geschiedenis log ongedaan maken wat is er gebeurd"
+  hint: "Wat er is gedaan, door wie en waarom. 30 dagen lang kan alles ongedaan worden gemaakt, een jaar lang kun je het teruglezen."
+  open: "Logboek openen"
+  reading: "Het logboek wordt gelezen…"
+  failed: "Het logboek kon niet worden gelezen"
+  again: "Opnieuw lezen"
+  empty: "In deze tijd is er niets gebeurd"
+  cut: "Oudere acties uit deze tijd worden niet getoond. Kies een kortere periode."
+  period:
+    today: "Vandaag"
+    week: "7 dagen"
+    month: "30 dagen"
+    year: "Jaar"
+  by:
+    all: "Iedereen"
+    you: "Jij"
+    letter: "Letter"
+    programs: "Programma’s"
+  received:
+    one: "%{count} ontvangen"
+    other: "%{count} ontvangen"
+  place:
+    needs_me:
+      one: "%{count} te doen"
+      other: "%{count} te doen"
+    unclear:
+      one: "%{count} onduidelijk"
+      other: "%{count} onduidelijk"
+    later:
+      one: "%{count} later"
+      other: "%{count} later"
+    quiet:
+      one: "%{count} gedempt"
+      other: "%{count} gedempt"
+    spam:
+      one: "%{count} in spam"
+      other: "%{count} in spam"
+    ordinary:
+      one: "%{count} overig"
+      other: "%{count} overige"
+  adds_up: "Het klopt, er ontbreekt geen bericht"
+  missing:
+    one: "%{count} bericht staat niet waar het hoort"
+    other: "%{count} berichten staan niet waar ze horen"
+  made_quiet: "Gedempt"
+  bulk: "nieuwsbrieven en aanbiedingen"
+  no_reason: "zonder reden"
+  new_senders: "Nieuwe nieuwsbrieven"
+  senders:
+    one: "%{count} afzender"
+    other: "%{count} afzenders"
+  spam: "Als spam beoordeeld"
+  found_in_spam: "Gevonden in de spammap"
+  read: "Gelezen door een programma"
+  keys_locked: "de sleutelhanger van deze computer was vergrendeld"
+  not_sent: "Niet verzonden"
+  sent_unclear: "Verzonden, niet bevestigd"
+  sent_again: "Verzonden na een nieuwe poging"
+  acts:
+    one: "%{count} actie"
+    other: "%{count} acties"
+  decisions:
+    one: "%{count} beslissing"
+    other: "%{count} beslissingen"
+  every_newsletter: "alle nieuwsbrieven"
+  gone: "Dit bericht is hier niet meer"
+  act:
+    done: "Klaar"
+    later: "Uitgesteld"
+    needs_me: "Te doen"
+    forward: "Altijd naar voren gehaald"
+    visible: "Zichtbaar gehouden"
+    quiet: "Gedempt"
+    spam: "Gemarkeerd als spam"
+    not_spam: "Geen spam"
+    no_case: "Geen zaak"
+    date: "Datum bevestigd"
+    pin: "Gemarkeerd als belangrijk"
+  reach:
+    text: "geldt voor alle berichten met deze tekst"
+    sender: "geldt voor de afzender"
+    organisation: "geldt voor de organisatie"
+    newsletter: "geldt voor de nieuwsbrief"
+  outcome:
+    refused: "de server weigerde"
+    refused_because: "de server weigerde: %{reason}"
+    elsewhere: "intussen ergens anders gewijzigd, de nieuwere wijziging blijft"
+    gone: "niet meer op de server"
+    ambiguous: "niet te onderscheiden van een ander bericht, dus ongemoeid gelaten"
+  until: "Ongedaan te maken tot %{date}"
+  taken_back: "ongedaan gemaakt"
+  final: "kan niet ongedaan worden gemaakt"
+  expired: "ouder dan 30 dagen"
+  sent: "Verzonden"

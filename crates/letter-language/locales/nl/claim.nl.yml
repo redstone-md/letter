@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} postvak"
+    other: "%{count} postvakken"
+  some_never_checked:
+    one: "%{count} postvak wordt niet opgehaald en is ook nooit opgehaald."
+    other: "%{count} postvakken worden niet opgehaald, sommige zijn nog nooit opgehaald."
+  no_mailbox: "Nog geen postvak"
+  no_mailbox_hint: "Letter leest je postvakken en laat hier zien wat een antwoord of een beslissing vraagt."
+  add_mailbox: "Postvak toevoegen"
+  open_accounts: "Accounts openen"
+  unexamined:
+    one: "%{count} bericht is binnengekomen en nog niet onderzocht."
+    other: "%{count} berichten zijn binnengekomen en nog niet onderzocht."
+  unexamined_hint: "Letter probeert het vanzelf opnieuw."
+  catching_up: "Letter was gesloten van %{from} tot %{to}. %{read} van %{total} gecontroleerd."
+  not_read:
+    one: "Niets in %{count} postvak."
+    other: "Niets in %{count} postvakken."
+  none_read: "Geen enkel postvak wordt opgehaald."
+  never_checked: "%{account} is nog nooit opgehaald."
+  not_found_yet: "Tot nu toe niets gevonden."
+  history: "%{percent}% van de mail is opgehaald."
+  history_unknown: "Sommige postvakken zijn nog niet gecontroleerd."
+  not_certain: "Niets zekers."
+  pressing:
+    one: "Niets zekers, maar %{count} dringend bericht is onduidelijk."
+    other: "Niets zekers, maar %{count} dringende berichten zijn onduidelijk."
+  unclear:
+    one: "%{count} onduidelijk."
+    other: "%{count} onduidelijk."
+  proved: "Niets vraagt om een antwoord of een beslissing."
+  checked:
+    one: "%{count} postvak gecontroleerd, %{age}."
+    other: "Alle %{count} postvakken gecontroleerd, %{age}."
+  next: "Hierna: %{date}, %{title}."
+  unreadable: "Het is niet bekend wat er op je wacht."
+  loading: "Kijken wat er op je wacht…"
+  all_checked_at:
+    one: "%{count} postvak is voor het laatst gecontroleerd om %{time}."
+    other: "%{count} postvakken zijn voor het laatst gecontroleerd om %{time}."
+  all_checked_on:
+    one: "%{count} postvak is voor het laatst gecontroleerd op %{date}."
+    other: "%{count} postvakken zijn voor het laatst gecontroleerd op %{date}."
+  last_checked_at: "%{account} is voor het laatst gecontroleerd om %{time}."
+  last_checked_on: "%{account} is voor het laatst gecontroleerd op %{date}."

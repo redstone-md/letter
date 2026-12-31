@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Zulke berichten dempen?"
+    newsletter: "Deze nieuwsbrief dempen?"
+    every_newsletter: "Alle nieuwsbrieven dempen?"
+    impossible: "Zulke berichten blijven zichtbaar"
+    agreed: "Dit is al gedempt"
+    rare:
+      one: "Eén keer gezien. Voortaan precies deze tekst dempen?"
+      other: "%{count} keer gezien. Voortaan precies deze tekst dempen?"
+    reading: "Dempen?"
+  last_90_days: "laatste 90 dagen"
+  based_on:
+    one: "op basis van %{count} dag mail"
+    other: "op basis van %{count} dagen mail"
+  reading: "Uitproberen op de mail van de laatste 90 dagen…"
+  reading_mail: "Het bericht wordt gelezen…"
+  no_text: "Hier staat geen tekst."
+  failed: "Het voorbeeld kon niet worden gemaakt, er is niets gewijzigd. %{reason}"
+  gone: "Dit bericht is hier niet meer."
+  back: "Terug naar de berichten"
+  of: "%{some} van %{all}"
+  start: "storing begint"
+  end: "storing eindigt"
+  seen_only:
+    one: "maar één keer gezien"
+    other: "maar %{count} keer gezien"
+  along:
+    one: "%{count} gaat mee met de aangevinkte"
+    other: "%{count} gaan mee met de aangevinkte"
+  other_mail: "Andere berichten van deze afzender"
+  sentences: "Moet in elk zulk bericht staan"
+  may_differ: "Op de plaats van # mogen andere getallen, namen en datums staan"
+  missing_in: "ontbrak in %{some} van %{all}"
+  may_be_missing: "mag ontbreken"
+  stays:
+    one: "Blijft zichtbaar, %{count} bericht"
+    other: "Blijven zichtbaar, %{count} berichten"
+  why:
+    you_decided: "je hebt anders beslist"
+    from_person: "van iemand aan wie je hebt geschreven"
+    raised: "er staat een vraag, een datum of een eis in"
+    unknown_end: "Letter weet niet welk bericht het einde meldt. Dit blijft zichtbaar tot er een komt"
+    not_confirmed: "afzender niet bevestigd"
+    unclear_state: "gaat over een storing, maar niet duidelijk welke"
+    other_subject: "ander onderwerp"
+    new_sentence: "heeft een nieuwe zin"
+    missing_sentence: "er ontbreekt een zin"
+    new_part: "heeft een nieuw bestand, een nieuwe link of afbeelding"
+    other_name: "andere afzendernaam"
+    not_ticked:
+      one: "hierboven niet aangevinkt"
+      other: "hierboven niet aangevinkt"
+    needs_you:
+      one: "wacht op je"
+      other: "wachten op je"
+    not_only_to_read:
+      one: "niet alleen om te lezen"
+      other: "niet alleen om te lezen"
+    invitation:
+      one: "is een uitnodiging"
+      other: "zijn uitnodigingen"
+    not_delivered:
+      one: "meldt dat je bericht niet is bezorgd"
+      other: "melden dat je bericht niet is bezorgd"
+    answers_you:
+      one: "beantwoordt je bericht"
+      other: "beantwoorden je bericht"
+    may_matter:
+      one: "gaat jou misschien aan"
+      other: "gaan jou misschien aan"
+    rare:
+      one: "kwam te zelden om zeker te zijn"
+      other: "kwamen te zelden om zeker te zijn"
+    not_read:
+      one: "Letter kon het niet helemaal lezen"
+      other: "Letter kon ze niet allemaal helemaal lezen"
+    points_elsewhere:
+      one: "zegt alleen dat er elders iets wacht"
+      other: "zeggen alleen dat er elders iets wacht"
+    not_loaded: "tekst nog niet geladen. Zodra die er is, geldt de beslissing ook hier"
+  already:
+    one: "%{count} bericht van deze afzender is al gedempt."
+    other: "%{count} berichten van deze afzender zijn al gedempt."
+  forward:
+    title: "Wordt vanzelf weer zichtbaar"
+    trouble: "een nieuwe of ontbrekende zin, een vraag, een datum, een bestand, een storing die niet op tijd eindigt"
+    notice: "een nieuwe of ontbrekende zin, een vraag, een datum, een bestand"
+    newsletter: "een eis of een datum die jou aangaat, een afzender die niet is bevestigd"
+  server: "Server: er verandert niets"
+  cancel: "Annuleren"
+  close: "Sluiten"
+  only_try: "Alleen 7 dagen proberen"
+  counting: "Tellen…"
+  tick_first: "Vink een tekst aan"
+  agree: "%{quiet} dempen, %{kept} houden"
+  agree_all: "%{quiet} dempen"
+  stop: "Niet meer dempen"
+  end_trial: "Proef beëindigen"
+  one_at_a_time: "Dempen geldt voor één soort bericht tegelijk. Vink er maar één aan"
+  agreed:
+    like_this: "Je hebt zulke berichten gedempt op %{date}."
+    newsletter: "Je hebt deze nieuwsbrief gedempt op %{date}."
+    every_newsletter: "Je hebt alle nieuwsbrieven gedempt op %{date}."
+  bar:
+    no_longer: "Niet meer gedempt: %{who}"
+    quiet_again: "Weer gedempt"
+    agreed: "Nu gedempt: zulke berichten van %{who}, ook oudere"
+    newsletter: "Gedempt: alles van %{who}"
+    every_newsletter: "Gedempt: alle nieuwsbrieven"
+    trial: "Op proef tot %{date}. Alles blijft zichtbaar"
+    stopped: "Weer zichtbaar"
+    still_with_all: "Nog steeds gedempt, samen met alle nieuwsbrieven"
+    trial_ended: "De proef is afgelopen"
+  trying_on:
+    one: "Uitproberen op %{count} bericht van de laatste 90 dagen…"
+    other: "Uitproberen op %{count} berichten van de laatste 90 dagen…"

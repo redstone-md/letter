@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Hier verschijnen gesprekken als iemand je schrijft."
+  choose: "Kies een gesprek om het te lezen"
+  placeholder: "Schrijf een bericht"
+  you: "Jij: %{text}"
+  leaving: "Wordt verzonden"
+  not_sent: "Niet verzonden"
+  unclear: "De server heeft het niet bevestigd"
+  retry: "Opnieuw proberen"
+  edit: "Terughalen"

@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Verzenden"
+  undo: "Tijd om een bericht terug te halen"
+  undo_hint: "Zo lang wacht een bericht na ‘Verzenden’. Sluit je Letter eerder af, dan blijft het hier en vraagt Letter er bij de volgende start naar."
+  at_once: "Geen"
+  seconds: "%{count} s"
+  awaits: "Op antwoord wachten als ik iets vraag"
+  awaits_hint: "Staat er een vraag in je bericht, dan stelt Letter voor het terug te brengen als niemand antwoordt. Je kunt dat per bericht wijzigen."
+  signs: "Handtekening onder antwoorden"
+  signs_hint: "Een nieuw bericht krijgt altijd de handtekening van zijn adres."

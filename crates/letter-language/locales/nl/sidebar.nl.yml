@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Postvak toevoegen"
+  settings: "Instellingen"
+  sync: "Mail ophalen"
+sidebar:
+  fold: "Zijbalk inklappen"
+  syncing:
+    one: "%{count} account wordt opgehaald"
+    other: "%{count} accounts worden opgehaald"
+window:
+  minimize: "Minimaliseren"
+  maximize: "Maximaliseren"
+  close: "Sluiten"
+tree:
+  all: "Alle accounts"
+  no_sign_in: "uitgelogd"
+  not_read: "niet opgehaald"
+safety:
+  more_cases:
+    one: "en nog %{count} zaak"
+    other: "en nog %{count} zaken"
+  not_read_since: "%{account} niet opgehaald sinds %{since}"
+  never_read: "%{account} nog niet opgehaald"
+  never_read_because: "%{account} niet opgehaald: %{reason}"
+  none_read: "Geen enkel account wordt opgehaald: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} account wordt niet opgehaald"
+    other: "%{count} accounts worden niet opgehaald"
+status:
+  no_accounts: "Nog geen accounts"
+  all_read:
+    one: "%{count} account opgehaald"
+    other: "%{count} accounts opgehaald"
+  some_read: "%{read} van %{total} opgehaald"
+  few_read: "%{read} van %{total} opgehaald"
+  of_mailboxes:
+    one: "%{count} account"
+    other: "%{count} accounts"
+  ago: "%{time} geleden"
+  just_now: "zojuist"
+  oldest: "oudste controle: %{time} geleden"
+  reading_old: "Oudere mail wordt geladen"
+  judging: "De indeling wordt bijgewerkt"
+  oldest_short: "controle %{time} geleden"
+  missing:
+    one: "nog %{count} bericht"
+    other: "nog %{count} berichten"
+due:
+  none: "geen datum"
+  unsure: "datum onzeker"
+  this_day: "vandaag"
+  passed: "%{time} te laat"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} uur"
+    other: "%{count} uur"
+  days:
+    one: "%{count} dag"
+    other: "%{count} dagen"
+  today: "Vandaag, %{date}"
+  yesterday: "Gisteren, %{date}"
+  at_today: "om %{time}"
+  at_tomorrow: "morgen, %{time}"
+  said: "%{time} geleden"
+  year: "%{year}"
+moved:
+  inbox: "Verplaatst naar Postvak IN"
+  archive: "Gearchiveerd"
+  spam: "Verplaatst naar spam"
+  trash: "Verplaatst naar de prullenbak"
