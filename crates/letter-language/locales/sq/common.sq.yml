@@ -34,6 +34,7 @@ error:
   no_secret: "Nuk ka fjalëkalim të ruajtur. Lidheni përsëri llogarinë për ta shkruar."
   not_on_server: "Serveri nuk e ka këtë mesazh. Kontrolloni postën dhe provoni përsëri."
   other_user: "Hytë si %{user}, por kjo llogari i përket dikujt tjetër. Zgjidhni llogarinë e duhur në shfletues."
+  unexpected_user: "Hytë si %{user}, por deri tani kjo llogari hapej si %{expected}. Hyni përsëri dhe zgjidhni %{expected}. Nëse %{user} është e sakta, zgjidheni edhe një herë dhe Letter e lidh llogarinë."
   not_registered: "Letter nuk është regjistruar ende te ky shërbim. Shkruani një ID klienti në faqen e llogarisë."
   refused: "Serveri i postës refuzoi: %{reason}"
   sign_in_again: "Shërbimi kërkon të hyni sërish: Llogaritë, pastaj “Hyr përsëri”"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} nuk u përgjigj në kohë"
   unencrypted: "%{host} do ta merrte fjalëkalimin pa enkriptim"
   no_mail_access: "Letter nuk mori leje për të lexuar postën. Hyni përsëri dhe shënoni qasjen te Gmail."
+  sign_in_declined: "Google nuk lejoi askënd. Nëse shtypët “Anulo” në faqen e tij, hyni edhe një herë. Përndryshe Google ende nuk e lejon adresën tuaj, sepse Letter atje është ende në provë: kërkojini zhvilluesit të Letter ta shtojë. Më rrallë shkaku është kufiri prej 100 vetash, që vlen derisa Google ta verifikojë programin."
+  unknown_program: "Google nuk e njeh këtë kopje të Letter: ID-ja ose sekreti i klientit është i gabuar. Instaloni versionin më të ri. Nëse i keni shkruar vetë, kontrollojini."
+  administrator: "Administratori i kësaj llogarie pune ose shkolle nuk e lejon Letter. Kërkojini ta lejojë në konsolën e administrimit të Google."
+  mail_after_sign_in: "Hyrja u krye, por serveri i postës e refuzoi. Në një llogari pune ose shkolle administratori mund ta ketë çaktivizuar IMAP."
+  no_sending_password: "Serveri i postës dalëse kërkon një fjalëkalim të vetin. Shkruajeni te faqja Llogaritë: “Hyr përsëri”, pastaj “Serverët”."
   sign_in_unreachable: "Shërbimi i hyrjes nuk arrihet: %{reason}"
   act_lost: "Letter nuk arriti ta përfundonte këtë veprim. Shihni ç’u bë dhe provoni përsëri."
   login_app_password: "Fjalëkalimi i zakonshëm nuk vlen këtu: duhet një fjalëkalim aplikacioni."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Skedari nuk u hap, asnjë program nuk e pranon"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Faqja nuk u hap në shfletues. Kopjoni lidhjen dhe ngjiteni në shiritin e adresës."
+  copy: "Kopjo lidhjen"
+  copied: "Lidhja u kopjua"
+  again: "Provo përsëri"

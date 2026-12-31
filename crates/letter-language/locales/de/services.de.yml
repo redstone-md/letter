@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Öffnen Sie die Seite Ihres Apple Accounts und melden Sie sich an."
+      open: "Öffnen Sie im Abschnitt „Anmelden und Sicherheit“ den Punkt „App-spezifische Passwörter“. Es gibt ihn nur bei eingeschalteter Zwei-Faktor-Authentifizierung."
+      create: "Erstellen Sie ein Passwort und nennen Sie es zum Beispiel Letter."
+      paste: "Kopieren Sie das Passwort und fügen Sie es hier mit den Bindestrichen ein."
+    check:
+      app_password: "Es ist ein App-Passwort, nicht das Passwort Ihres Apple Accounts. Wenn Sie das Apple-Passwort ändern, verfallen alle App-Passwörter; erstellen Sie dann ein neues."
+      two_factor: "Für Ihren Apple Account ist die Zwei-Faktor-Authentifizierung eingeschaltet."
+      mailbox: "Sie haben eine iCloud-Mail-Adresse. Ein Apple Account mit einer Gmail-Adresse zum Beispiel hat vielleicht keine. Auf dem iPhone: „Einstellungen“, Ihr Name, „iCloud“, „iCloud Mail“."
+      address: "Oben steht die Adresse, die auf @icloud.com, @me.com oder @mac.com endet, ohne Tippfehler."
+  gmail:
+    browser:
+      open: "Klicken Sie auf „Mit Google anmelden“. Die Seite von Google öffnet sich in Ihrem Browser."
+      choose: "Wählen Sie das Konto dieses Postfachs."
+      unverified: "Google warnt, dass es das Programm nicht überprüft hat: Die Prüfung von Letter steht noch aus. Klicken Sie auf „Erweitert“, dann auf „Zu Letter“."
+      access: "Setzen Sie das Häkchen für den Zugriff auf Gmail und fahren Sie fort. Ohne ihn kann Letter keine Nachrichten lesen oder senden."
+      back: "Kehren Sie zu Letter zurück. Das Postfach wird von selbst verbunden."
+    step:
+      two_factor: "Schalten Sie in Ihrem Google-Konto die 2-Faktor-Authentifizierung ein, falls sie aus ist."
+      open: "Öffnen Sie die Seite „App-Passwörter“."
+      create: "Geben Sie einen Namen ein, zum Beispiel Letter, und erstellen Sie das Passwort."
+      paste: "Kopieren Sie die 16 Buchstaben und fügen Sie sie hier ein. Leerzeichen stören nicht."
+    check:
+      app_password: "Es ist ein App-Passwort aus 16 Buchstaben, nicht das Passwort Ihres Google-Kontos."
+      two_factor: "Die 2-Faktor-Authentifizierung ist eingeschaltet. Ohne sie gibt es keine App-Passwörter."
+      changed: "Sie haben Ihr Google-Passwort seitdem nicht geändert: Dadurch verfallen die App-Passwörter."
+      work: "Bei einem Arbeits- oder Schulkonto hat vielleicht der Administrator IMAP oder App-Passwörter ausgeschaltet. Bei einem privaten Konto ist IMAP immer eingeschaltet."
+  yandex:
+    step:
+      imap: "Erlauben Sie in den Einstellungen von Yandex Mail unter „Email clients“ den Zugriff „From the imap.yandex.ru server via IMAP“ mit „App passwords and OAuth tokens“ und speichern Sie."
+      open: "Öffnen Sie „App passwords“ in Yandex ID."
+      create: "Wählen Sie „Mail“, geben Sie einen Namen ein und erstellen Sie das Passwort. Es wird nur einmal angezeigt."
+      paste: "Fügen Sie es hier ein. Es kann 2 bis 3 Stunden dauern, bis es bei Yandex funktioniert."
+    check:
+      imap: "IMAP ist erlaubt: Yandex Mail, „Settings“, „Email clients“. Dort sind beide Schalter an, IMAP und App-Passwörter."
+      app_password: "Es ist ein App-Passwort der Art „Mail“, nicht das Passwort der Yandex ID."
+      wait: "Ein neues App-Passwort funktioniert manchmal erst nach 2 bis 3 Stunden."
+  mail_ru:
+    step:
+      phone: "Verknüpfen Sie eine Telefonnummer mit dem Postfach, falls noch keine da ist. Ohne sie vergibt Mail.ru keine App-Passwörter."
+      open: "Öffnen Sie in den Sicherheitseinstellungen „Passwords for external apps“."
+      create: "Erstellen Sie ein Passwort und nennen Sie es zum Beispiel Letter."
+      access: "Wählen Sie den vollen Zugriff auf Mail, damit Letter lesen und senden kann."
+      paste: "Kopieren Sie das Passwort und fügen Sie es hier ein."
+    check:
+      app_password: "Es ist ein Passwort für externe Apps, nicht das Passwort des Postfachs."
+      access: "Das Passwort wurde mit vollem Zugriff auf Mail erstellt. Mit einem, das nur zum Senden gilt, lassen sich keine Nachrichten lesen."
+      plan: "Bei manchen Postfächern lässt Mail.ru andere Programme nur mit einem kostenpflichtigen Tarif zu. Das steht dort, wenn Sie das Passwort erstellen."
+  seznam:
+    step:
+      need: "Wenn die Zwei-Faktor-Authentifizierung aus ist, geben Sie Ihr normales Passwort ein und überspringen Sie die übrigen Schritte."
+      open: "Wenn sie an ist, melden Sie sich bei Ihrem Seznam-Konto an und öffnen Sie den Bereich zur Sicherheit des Kontos."
+      set: "Suchen Sie bei der Zwei-Faktor-Authentifizierung („Dvoufázové ověření“) die Zeile „Heslo pro aplikace“ und legen Sie ein Passwort fest. Es muss sich vom normalen unterscheiden."
+      paste: "Geben Sie dasselbe Passwort hier ein."
+    check:
+      two_factor: "Bei eingeschalteter Zwei-Faktor-Authentifizierung funktioniert hier nur das App-Passwort, nicht das normale."
+      password: "Ohne sie ist es das Passwort, mit dem Sie sich auf seznam.cz anmelden. Wenn Sie die Zwei-Faktor-Authentifizierung ausschalten, gilt das App-Passwort nicht mehr."
+      address: "Die Adresse ist vollständig und richtig geschrieben. IMAP ist bei Seznam immer eingeschaltet."
+  yahoo:
+    step:
+      open: "Öffnen Sie die Seite zur Kontosicherheit und melden Sie sich an."
+      create: "Wählen Sie die Erstellung eines App-Passworts, geben Sie einen Namen ein und generieren Sie es."
+      paste: "Kopieren Sie das Passwort und fügen Sie es hier ein."
+    check:
+      app_password: "Es ist ein App-Passwort, nicht das normale."
+      missing: "Wenn die Sicherheitsseite keine App-Passwörter anbietet, nehmen Sie einen Browser, in dem Sie schon einige Tage angemeldet sind. Nicht jedes Konto hat sie."
+  fastmail:
+    step:
+      open: "Öffnen Sie in Fastmail die Einstellungen, „Privacy & Security“."
+      create: "Öffnen Sie unter „Connected apps & API tokens“ die App-Passwörter und fügen Sie ein neues hinzu."
+      access: "Belassen Sie den Zugriff bei „Mail, Contacts & Calendars“ und generieren Sie das Passwort."
+      paste: "Kopieren Sie das Passwort und fügen Sie es hier ein."
+    check:
+      app_password: "Es ist ein App-Passwort mit Zugriff auf E-Mails, nicht das normale."
+      plan: "Ihr Tarif ist nicht Basic: Dieser erlaubt keine anderen Mailprogramme."
+  other:
+    check:
+      password: "Das Passwort gehört zu diesem Postfach. Probieren Sie es auf der Website des Dienstes aus."
+      app_password: "Manche Dienste verlangen ein App-Passwort, vor allem bei Zwei-Faktor-Authentifizierung, und IMAP muss in ihren Einstellungen eingeschaltet sein."
+      name: "Vielleicht kennt der Server Sie unter einem anderen Namen als der Adresse. Ändern Sie ihn unter „Server“."

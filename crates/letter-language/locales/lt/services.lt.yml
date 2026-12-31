@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Atverkite savo „Apple“ paskyros puslapį ir prisijunkite."
+      open: "Prisijungimo ir saugos skiltyje (Sign-In and Security) atverkite programų slaptažodžius (App-Specific Passwords). Jie rodomi tik įjungus dviejų veiksnių autentifikavimą."
+      create: "Sukurkite slaptažodį, pavadinti jį galite, pavyzdžiui, „Letter“."
+      paste: "Nukopijuokite slaptažodį ir įklijuokite jį čia kartu su brūkšneliais."
+    check:
+      app_password: "Čia reikia programos slaptažodžio, o ne „Apple“ paskyros slaptažodžio. Pakeitus „Apple“ slaptažodį, visi programų slaptažodžiai nustoja galioti, tada sukurkite naują."
+      two_factor: "Jūsų „Apple“ paskyroje įjungtas dviejų veiksnių autentifikavimas."
+      mailbox: "Turite „iCloud“ pašto adresą. Jei „Apple“ paskyra sukurta, pavyzdžiui, su „Gmail“ adresu, jo gali nebūti. „iPhone“ telefone žiūrėkite čia: nustatymai (Settings), jūsų vardas, iCloud, iCloud Mail."
+      address: "Viršuje nurodytas būtent tas adresas, kuris baigiasi @icloud.com, @me.com arba @mac.com, ir jame nėra klaidų."
+  gmail:
+    browser:
+      open: "Spustelėkite „Prisijungti per Google“. Naršyklėje atsivers „Google“ puslapis."
+      choose: "Pasirinkite šios pašto dėžutės paskyrą."
+      unverified: "„Google“ įspės, kad programos dar nepatvirtino: „Letter“ patikra dar laukia. Spustelėkite „Išplėstiniai“ (Advanced), tada nuorodą į „Letter“ (Go to Letter)."
+      access: "Pažymėkite prieigą prie „Gmail“ ir tęskite. Be jos „Letter“ negali nei skaityti, nei siųsti laiškų."
+      back: "Grįžkite į „Letter“. Pašto dėžutė prisijungs pati."
+    step:
+      two_factor: "Savo „Google“ paskyroje įjunkite patvirtinimą dviem veiksmais, jei jis išjungtas."
+      open: "Atverkite puslapį „Programų slaptažodžiai“."
+      create: "Įveskite pavadinimą, pavyzdžiui, „Letter“, ir sukurkite slaptažodį."
+      paste: "Nukopijuokite 16 raidžių ir įklijuokite jas čia. Tarpai netrukdo."
+    check:
+      app_password: "Čia reikia programos slaptažodžio iš 16 raidžių, o ne „Google“ paskyros slaptažodžio."
+      two_factor: "Patvirtinimas dviem veiksmais įjungtas. Be jo programų slaptažodžių nėra."
+      changed: "Nuo to laiko nekeitėte „Google“ slaptažodžio: jį pakeitus, programų slaptažodžiai nustoja galioti."
+      work: "Darbo ar mokyklos paskyroje administratorius galėjo išjungti IMAP arba programų slaptažodžius. Asmeninėje paskyroje IMAP visada įjungtas."
+  yandex:
+    step:
+      imap: "„Yandex“ pašto nustatymuose, skiltyje „Email clients“, įjunkite „From the imap.yandex.ru server via IMAP“ ir „App passwords and OAuth tokens“, tada įrašykite pakeitimus."
+      open: "„Yandex ID“ puslapyje atverkite „App passwords“."
+      create: "Pasirinkite „Mail“, įveskite pavadinimą ir sukurkite slaptažodį. Jis parodomas tik vieną kartą."
+      paste: "Įklijuokite jį čia. Gali praeiti 2–3 valandos, kol „Yandex“ jį priims."
+    check:
+      imap: "IMAP leidžiamas: „Yandex“ paštas, nustatymai, „Email clients“. Ten įjungta ir IMAP, ir programų slaptažodžiai."
+      app_password: "Čia reikia „Mail“ tipo programos slaptažodžio, o ne „Yandex ID“ slaptažodžio."
+      wait: "Naujas programos slaptažodis gali pradėti veikti tik po 2–3 valandų."
+  mail_ru:
+    step:
+      phone: "Susiekite su pašto dėžute telefono numerį, jei jo dar nėra. Be jo „Mail.ru“ neduoda programų slaptažodžių."
+      open: "Saugos nustatymuose atverkite „Passwords for external apps“."
+      create: "Sukurkite slaptažodį, pavadinti jį galite, pavyzdžiui, „Letter“."
+      access: "Pasirinkite visą prieigą prie pašto, kad „Letter“ galėtų ir skaityti, ir siųsti."
+      paste: "Nukopijuokite slaptažodį ir įklijuokite jį čia."
+    check:
+      app_password: "Čia reikia išorinėms programoms skirto slaptažodžio, o ne pašto dėžutės slaptažodžio."
+      access: "Slaptažodis sukurtas su visa prieiga prie pašto. Su skirtu tik siųsti laiškų perskaityti negalima."
+      plan: "Kai kurioms pašto dėžutėms „Mail.ru“ kitas programas leidžia tik su mokamu planu. Apie tai pranešama kuriant slaptažodį."
+  seznam:
+    step:
+      need: "Jei patvirtinimas dviem veiksmais išjungtas, įveskite įprastą slaptažodį ir praleiskite kitus veiksmus."
+      open: "Jei įjungtas, prisijunkite prie „Seznam“ paskyros ir atverkite jos saugos skiltį."
+      set: "Prie patvirtinimo dviem veiksmais („Dvoufázové ověření“) raskite „Heslo pro aplikace“ ir nustatykite slaptažodį. Jis turi skirtis nuo įprasto."
+      paste: "Tą patį slaptažodį įveskite čia."
+    check:
+      two_factor: "Kai patvirtinimas dviem veiksmais įjungtas, čia tinka tik programos slaptažodis, įprastas netinka."
+      password: "Be jo reikia to paties slaptažodžio, su kuriuo prisijungiate svetainėje seznam.cz. Išjungus patvirtinimą dviem veiksmais, programos slaptažodis nebeveikia."
+      address: "Adresas nurodytas visas ir be klaidų. „Seznam“ IMAP visada įjungtas."
+  yahoo:
+    step:
+      open: "Atverkite paskyros saugos puslapį ir prisijunkite."
+      create: "Pasirinkite programos slaptažodžio kūrimą, įveskite pavadinimą ir sukurkite slaptažodį."
+      paste: "Nukopijuokite slaptažodį ir įklijuokite jį čia."
+    check:
+      app_password: "Čia reikia programos slaptažodžio, o ne įprasto."
+      missing: "Jei saugos puslapyje programų slaptažodžių nėra, naudokite naršyklę, kurioje prie paskyros prisijungta jau kelias dienas. Juos turi ne visos paskyros."
+  fastmail:
+    step:
+      open: "„Fastmail“ nustatymuose atverkite „Privacy & Security“."
+      create: "Skiltyje „Connected apps & API tokens“ atverkite programų slaptažodžius ir pridėkite naują."
+      access: "Palikite prieigą „Mail, Contacts & Calendars“ ir sukurkite slaptažodį."
+      paste: "Nukopijuokite slaptažodį ir įklijuokite jį čia."
+    check:
+      app_password: "Čia reikia programos slaptažodžio su prieiga prie pašto, o ne įprasto."
+      plan: "Jūsų planas nėra „Basic“: su juo kitos pašto programos neveikia."
+  other:
+    check:
+      password: "Slaptažodis tikrai šios pašto dėžutės. Išbandykite jį paslaugos svetainėje."
+      app_password: "Kai kurioms paslaugoms reikia programos slaptažodžio, ypač kai įjungtas dviejų veiksmų prisijungimas, o IMAP reikia įjungti jų nustatymuose."
+      name: "Serveris gali jus pažinti ne pagal adresą, o kitu vardu. Pataisykite jį skiltyje „Serveriai“."

@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Apri la pagina del tuo Apple Account e accedi."
+      open: "In «Accesso e sicurezza» apri «Password specifiche per le app». La voce c'è solo se è attiva l'autenticazione a due fattori."
+      create: "Crea una password e chiamala, per esempio, Letter."
+      paste: "Copia la password e incollala qui con i suoi trattini."
+    check:
+      app_password: "È una password per le app, non quella del tuo Apple Account. Se cambi la password di Apple, tutte le password per le app vengono annullate: in quel caso creane una nuova."
+      two_factor: "L'autenticazione a due fattori è attiva per il tuo Apple Account."
+      mailbox: "Hai un indirizzo di Mail di iCloud. Un Apple Account creato con un indirizzo Gmail, per esempio, potrebbe non averlo. Su iPhone: Impostazioni, il tuo nome, iCloud, Mail di iCloud."
+      address: "L'indirizzo qui sopra è quello che finisce con @icloud.com, @me.com o @mac.com, senza errori di battitura."
+  gmail:
+    browser:
+      open: "Premi «Accedi con Google». La pagina di Google si apre nel tuo browser."
+      choose: "Scegli l'account di questa casella."
+      unverified: "Google avvisa di non aver verificato l'app: il suo controllo di Letter deve ancora avvenire. Premi «Avanzate», poi «Vai a Letter»."
+      access: "Spunta l'accesso a Gmail e continua. Senza, Letter non può né leggere né inviare posta."
+      back: "Torna a Letter. La casella si collega da sola."
+    step:
+      two_factor: "Attiva la verifica in due passaggi nel tuo Account Google, se non è attiva."
+      open: "Apri la pagina «Password per le app»."
+      create: "Inserisci un nome, per esempio Letter, e crea la password."
+      paste: "Copia le 16 lettere e incollale qui. Gli spazi non contano."
+    check:
+      app_password: "È una password per le app di 16 lettere, non quella del tuo Account Google."
+      two_factor: "La verifica in due passaggi è attiva. Senza, non ci sono password per le app."
+      changed: "Nel frattempo non hai cambiato la password di Google: il cambio annulla le password per le app."
+      work: "In un account di lavoro o della scuola l'amministratore potrebbe aver disattivato IMAP o le password per le app. In un account personale IMAP è sempre attivo."
+  yandex:
+    step:
+      imap: "Nelle impostazioni di Yandex Mail, alla voce «Email clients», consenti l'accesso «From the imap.yandex.ru server via IMAP» con «App passwords and OAuth tokens» e salva."
+      open: "In Yandex ID apri «App passwords» (password per le app)."
+      create: "Scegli «Mail», inserisci un nome e crea la password. Viene mostrata una volta sola."
+      paste: "Incollala qui. Con Yandex possono volerci 2 o 3 ore prima che funzioni."
+    check:
+      imap: "IMAP è consentito: Yandex Mail, impostazioni, «Email clients». Lì sono attive entrambe le opzioni, IMAP e le password per le app."
+      app_password: "È una password per le app di tipo «Mail», non quella di Yandex ID."
+      wait: "Una nuova password per le app può iniziare a funzionare solo dopo 2 o 3 ore."
+  mail_ru:
+    step:
+      phone: "Collega un numero di telefono alla casella, se non c'è. Senza, Mail.ru non rilascia password per le app."
+      open: "Nelle impostazioni di sicurezza apri «Passwords for external apps» (password per app esterne)."
+      create: "Crea una password e chiamala, per esempio, Letter."
+      access: "Scegli l'accesso completo alla posta, così Letter può leggere e inviare."
+      paste: "Copia la password e incollala qui."
+    check:
+      app_password: "È una password per app esterne, non quella della casella."
+      access: "La password è stata creata con l'accesso completo alla posta. Una valida solo per l'invio non permette di leggere."
+      plan: "Per alcune caselle Mail.ru consente altri programmi solo con un piano a pagamento. Lo segnala quando crei la password."
+  seznam:
+    step:
+      need: "Se la verifica in due passaggi non è attiva, inserisci la password abituale e salta gli altri passaggi."
+      open: "Se è attiva, accedi al tuo account Seznam e apri la sezione sulla sicurezza dell'account."
+      set: "Nella parte «Dvoufázové ověření» (verifica in due passaggi) cerca «Heslo pro aplikace» e imposta una password. Deve essere diversa da quella abituale."
+      paste: "Inserisci qui la stessa password."
+    check:
+      two_factor: "Con la verifica in due passaggi attiva, qui funziona solo la password per le app, non quella abituale."
+      password: "Altrimenti è la password con cui accedi a seznam.cz. Se disattivi la verifica in due passaggi, la password per le app smette di funzionare."
+      address: "L'indirizzo è completo e scritto bene. Su Seznam IMAP è sempre attivo."
+  yahoo:
+    step:
+      open: "Apri la pagina sulla sicurezza dell'account e accedi."
+      create: "Scegli di creare una password per le app, inserisci un nome e generala."
+      paste: "Copia la password e incollala qui."
+    check:
+      app_password: "È una password per le app, non quella abituale."
+      missing: "Se la pagina sulla sicurezza non offre password per le app, usa un browser in cui hai effettuato l'accesso da qualche giorno. Non tutti gli account le hanno."
+  fastmail:
+    step:
+      open: "In Fastmail apri le impostazioni, «Privacy & Security»."
+      create: "In «Connected apps & API tokens» apri le password per le app e aggiungine una."
+      access: "Lascia l'accesso su «Mail, Contacts & Calendars» e genera la password."
+      paste: "Copia la password e incollala qui."
+    check:
+      app_password: "È una password per le app con accesso alla posta, non quella abituale."
+      plan: "Il tuo piano non è Basic: quello non consente altri programmi di posta."
+  other:
+    check:
+      password: "La password è quella di questa casella. Provala sul sito del servizio."
+      app_password: "Alcuni servizi richiedono una password per le app, soprattutto con la verifica in due passaggi, e vogliono che IMAP sia attivato nelle loro impostazioni."
+      name: "Il server potrebbe conoscerti con un nome diverso dall'indirizzo. Correggilo in «Server»."

@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Sie haben gewonnen, melden Sie sich binnen 24 Stunden"
     body: "Herzlichen Glückwunsch! Ihre Adresse wurde ausgewählt. Senden Sie Ihre Kartendaten, um den Preis zu erhalten."
+  sign_in:
+    subject: "Ihr Anmeldecode"
+    body: "Geben Sie diesen Code ein, um sich mit Ihrem Bibliotheksausweis anzumelden:\n\n482 913\n\nEr ist 20 Minuten gültig. Wenn Sie ihn nicht angefordert haben, müssen Sie nichts tun."
+  confirm:
+    subject: "Noch ein Schritt bis zu Ihrer Klubkarte"
+    body: "Willkommen im Fährklub. Bestätigen Sie, dass diese Adresse Ihnen gehört, und die Karte ist fertig."
+    button: "E-Mail-Adresse bestätigen"
   weekly:
     tools:
       subject: "Ausgabe %{number}: Werkzeug für die kleine Werkstatt"

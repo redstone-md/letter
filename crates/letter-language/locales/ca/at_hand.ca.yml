@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Copia"
+  copy_code: "Copia %{code}"
+  code_until: "Codi d’un sol ús de %{domain}, vàlid fins a: %{time}"
+  copied: "S’ha copiat: %{code}. D’aquí a 3 minuts desapareixerà del porta-retalls."
+  copied_here: "S’ha copiat: %{code}. Torna a Letter passats 3 minuts i desapareixerà del porta-retalls."
+  copied_late: "S’ha copiat: %{code}. Potser ja ha caducat."
+  no_code: "No hi ha cap codi recent, o ja ha caducat."
+  over: "Ha caducat."
+  confirm: "Confirma el correu"
+  confirm_at: "Confirma el correu, obre %{domain}"
+  confirm_line: "Obre %{domain} al navegador"

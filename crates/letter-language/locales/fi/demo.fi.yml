@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Olet voittanut, lunasta 24 tunnin kuluessa"
     body: "Onnittelut! Osoitteesi on valittu. Lähetä korttisi tiedot, niin saat palkinnon."
+  sign_in:
+    subject: "Kirjautumiskoodisi"
+    body: "Kirjaudu kirjastokorttiisi tällä koodilla:\n\n482 913\n\nKoodi on voimassa 20 minuuttia. Jos et pyytänyt sitä, sinun ei tarvitse tehdä mitään."
+  confirm:
+    subject: "Kanta-asiakaskorttisi on melkein valmis"
+    body: "Tervetuloa Lauttakerhoon. Vahvista, että tämä osoite on sinun, niin kortti on valmis."
+    button: "Vahvista sähköpostiosoitteesi"
   weekly:
     tools:
       subject: "Numero %{number}: työkaluja pieneen verstaaseen"

@@ -34,6 +34,7 @@ error:
   no_secret: "Ez dago pasahitzik gordeta. Konektatu berriro postontzia pasahitza idazteko."
   not_on_server: "Zerbitzariak ez dauka mezu hau. Eguneratu posta eta saiatu berriro."
   other_user: "%{user} gisa hasi duzu saioa, baina kontu hau beste batena da. Aukeratu kontu egokia nabigatzailean."
+  unexpected_user: "%{user} gisa hasi duzu saioa, baina orain arte %{expected} gisa irekitzen zen postontzi hau. Hasi saioa berriro eta aukeratu %{expected}. Zuzena %{user} bada, aukeratu berriro, eta Letterrek postontzia konektatuko du."
   not_registered: "Letter ez dago oraindik zerbitzu honetan erregistratuta. Idatzi bezeroaren IDa kontuaren orrian."
   refused: "Posta-zerbitzariak ez du onartu: %{reason}"
   sign_in_again: "Zerbitzuak saioa berriro hasteko eskatu du: Kontuak, eta gero «Hasi saioa berriro»"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} zerbitzariak ez du garaiz erantzun"
   unencrypted: "%{host} zerbitzariak enkriptatu gabe jasoko luke pasahitza"
   no_mail_access: "Letterrek ez du posta irakurtzeko baimenik jaso. Hasi saioa berriro eta markatu Gmail erabiltzeko baimena."
+  sign_in_declined: "Googlek ez dio inori sartzen utzi. Haren orrian «Utzi» sakatu baduzu, hasi saioa berriro. Bestela, Googlek ez dio oraindik zure helbideari sartzen uzten, Letter han probatan dagoelako: eskatu Letterren garatzaileari helbidea gehitzeko. Gutxiagotan, 100 laguneko muga izaten da arrazoia; Googlek programa egiaztatu arte dago indarrean."
+  unknown_program: "Googlek ez du Letterren kopia hau ezagutzen: bezeroaren IDa edo sekretua okerra da. Instalatu azken bertsioa. Zuk idatzi badituzu, egiaztatu."
+  administrator: "Laneko edo ikastetxeko kontu honen administratzaileak ez du Letter onartzen. Eskatu Googleren administrazio-kontsolan baimentzeko."
+  mail_after_sign_in: "Saioa hasi da, baina posta-zerbitzariak ez du onartu. Laneko edo ikastetxeko kontuetan, baliteke administratzaileak IMAP desaktibatu izana."
+  no_sending_password: "Irteerako zerbitzariak beste pasahitz bat behar du. Idatzi «Kontuak» orrian: «Hasi saioa berriro», eta gero «Zerbitzariak»."
   sign_in_unreachable: "Ezin da saio-hasierako zerbitzuarekin konektatu: %{reason}"
   act_lost: "Letterrek ezin izan du ekintza hau amaitu. Begiratu zertan geratu den eta saiatu berriro."
   login_app_password: "Ohiko pasahitzak ez du hemen balio: aplikazio-pasahitza behar da."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Ezin izan da fitxategia ireki, ez dago hura onartzen duen programarik"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Orria ez da nabigatzailean ireki. Kopiatu esteka eta itsatsi helbide-barran."
+  copy: "Kopiatu esteka"
+  copied: "Esteka kopiatuta dago"
+  again: "Saiatu berriro"

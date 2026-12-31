@@ -34,6 +34,7 @@ error:
   no_secret: "Slaptažodis neįrašytas. Kad galėtumėte jį įvesti, prijunkite pašto dėžutę iš naujo."
   not_on_server: "Serveryje šio laiško nėra. Patikrinkite paštą ir bandykite dar kartą."
   other_user: "Jūs prisijungėte kaip %{user}, bet ši paskyra yra kito žmogaus. Naršyklėje pasirinkite tinkamą paskyrą."
+  unexpected_user: "Prisijungėte kaip %{user}, o iki šiol ši pašto dėžutė buvo atveriama kaip %{expected}. Prisijunkite dar kartą ir pasirinkite %{expected}. Jei teisingas yra %{user}, pasirinkite jį dar kartą, ir „Letter“ prijungs pašto dėžutę."
   not_registered: "„Letter“ šioje paslaugoje dar neregistruota. Paskyros puslapyje įveskite kliento ID."
   refused: "Pašto serveris atsisakė: %{reason}"
   sign_in_again: "Paslauga prašo prisijungti iš naujo: Paskyros, tada „Prisijungti iš naujo“"
@@ -46,6 +47,11 @@ error:
   timeout: "Serveris %{host} laiku neatsakė"
   unencrypted: "Serveris %{host} gautų slaptažodį neužšifruotą"
   no_mail_access: "„Letter“ negavo leidimo skaityti pašto. Prisijunkite iš naujo ir pažymėkite prieigą prie „Gmail“."
+  sign_in_declined: "„Google“ nieko neįleido. Jei jos puslapyje spustelėjote „Atšaukti“, prisijunkite dar kartą. Jei ne, „Google“ jūsų adreso dar neįleidžia, nes „Letter“ ten kol kas tik bandoma: paprašykite „Letter“ kūrėjo jį pridėti. Rečiau priežastis yra 100 žmonių riba, galiojanti, kol „Google“ nepatvirtino programos."
+  unknown_program: "„Google“ neatpažįsta šios „Letter“ kopijos: neteisingas kliento ID arba paslaptis. Įdiekite naujausią versiją. Jei juos įvedėte rankiniu būdu, patikrinkite."
+  administrator: "Šios darbo ar mokyklos paskyros administratorius neleidžia naudoti „Letter“. Paprašykite jo leisti ją „Google“ administratoriaus konsolėje."
+  mail_after_sign_in: "Prisijungti pavyko, bet pašto serveris atsisakė. Darbo ar mokyklos paskyroje administratorius galėjo išjungti IMAP."
+  no_sending_password: "Siunčiamų laiškų serveriui reikia atskiro slaptažodžio. Įveskite jį puslapyje „Paskyros“: „Prisijungti iš naujo“, tada „Serveriai“."
   sign_in_unreachable: "Nepavyksta pasiekti prisijungimo paslaugos: %{reason}"
   act_lost: "„Letter“ nepavyko užbaigti šio veiksmo. Patikrinkite, kas pavyko, ir bandykite dar kartą."
   login_app_password: "Įprastas slaptažodis čia netinka: reikia programos slaptažodžio."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Failo atverti nepavyko: jam nėra tinkamos programos"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Puslapis naršyklėje neatsivėrė. Nukopijuokite nuorodą ir įklijuokite ją į adreso juostą."
+  copy: "Kopijuoti nuorodą"
+  copied: "Nuoroda nukopijuota"
+  again: "Bandyti dar kartą"

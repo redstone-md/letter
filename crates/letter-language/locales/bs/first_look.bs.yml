@@ -15,6 +15,11 @@ first_look:
   looking: "Pregledam vašu poštu…"
   nothing_yet: "Nema ničeg otvorenog u %{read} od %{total} nepročitanih. Čitanje se nastavlja."
   nothing_read: "Još ništa nije provjereno."
+  need_sign_in:
+    one: "Za %{count} sandučić je potrebna prijava."
+    few: "Za %{count} sandučića je potrebna prijava."
+    other: "Za %{count} sandučića je potrebna prijava."
+  sign_in: "Prijavi se"
   nothing:
     one: "Nema ničeg otvorenog u %{count} nepročitanoj poruci."
     few: "Nema ničeg otvorenog u %{count} nepročitane poruke."

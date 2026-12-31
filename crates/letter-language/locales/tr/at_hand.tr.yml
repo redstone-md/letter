@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopyala"
+  copy_code: "Kopyala: %{code}"
+  code_until: "Tek kullanımlık kod: %{domain}, son saat %{time}"
+  copied: "Kopyalandı: %{code}. 3 dakika sonra panodan silinir."
+  copied_here: "Kopyalandı: %{code}. Panodan silinmesi için 3 dakika sonra Letter'a dönün."
+  copied_late: "Kopyalandı: %{code}. Süresi dolmuş olabilir."
+  no_code: "Son zamanlarda kod gelmedi ya da süresi doldu."
+  over: "Süresi doldu."
+  confirm: "E-postayı onayla"
+  confirm_at: "E-postayı onayla, açılacak adres: %{domain}"
+  confirm_line: "Tarayıcıda %{domain} açılır"

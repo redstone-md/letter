@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Odprite stran svojega računa Apple in se prijavite."
+      open: "V razdelku „Sign-In and Security“ (prijava in varnost) odprite „App-Specific Passwords“ (gesla za aplikacije). Prikazan je samo, če je vklopljeno dvofaktorsko preverjanje pristnosti."
+      create: "Ustvarite geslo in ga poimenujte, na primer Letter."
+      paste: "Kopirajte geslo in ga prilepite sem skupaj z vezaji."
+    check:
+      app_password: "To je geslo za aplikacijo in ne geslo vašega računa Apple. Sprememba gesla Apple prekliče vsa gesla za aplikacije, zato potem ustvarite novo."
+      two_factor: "V vašem računu Apple je vklopljeno dvofaktorsko preverjanje pristnosti."
+      mailbox: "Imate naslov iCloud Mail. Račun Apple, ki uporablja na primer naslov Gmail, ga morda nima. V iPhonu: nastavitve (Settings), vaše ime, iCloud, iCloud Mail."
+      address: "Zgoraj je vnesen prav naslov, ki se konča na @icloud.com, @me.com ali @mac.com, brez tipkarske napake."
+  gmail:
+    browser:
+      open: "Pritisnite „Prijava prek storitve Google“. V brskalniku se odpre Googlova stran."
+      choose: "Izberite račun tega predala."
+      unverified: "Google bo opozoril, da programa še ni preveril: pregled programa Letter še pride na vrsto. Izberite „Dodatno“ (Advanced), nato „Pojdi na Letter“ (Go to Letter)."
+      access: "Obkljukajte dostop do storitve Gmail in nadaljujte. Brez njega Letter ne more ne brati ne pošiljati pošte."
+      back: "Vrnite se v Letter. Predal se poveže sam."
+    step:
+      two_factor: "V svojem računu Google vklopite preverjanje v dveh korakih, če je izklopljeno."
+      open: "Odprite stran „Gesla za aplikacije“ (App passwords)."
+      create: "Vnesite ime, na primer Letter, in ustvarite geslo."
+      paste: "Kopirajte vseh 16 črk in jih prilepite sem. Presledki ne motijo."
+    check:
+      app_password: "To je geslo za aplikacijo s 16 črkami in ne geslo vašega računa Google."
+      two_factor: "Preverjanje v dveh korakih je vklopljeno. Brez njega ni gesel za aplikacije."
+      changed: "Gesla za Google od takrat niste spremenili: sprememba prekliče gesla za aplikacije."
+      work: "V službenem ali šolskem računu je skrbnik morda izklopil IMAP ali gesla za aplikacije. V zasebnem je IMAP vedno vklopljen."
+  yandex:
+    step:
+      imap: "V nastavitvah storitve Yandex Mail v razdelku „Email clients“ dovolite dostop „From the imap.yandex.ru server via IMAP“ z možnostjo „App passwords and OAuth tokens“ in shranite."
+      open: "V storitvi Yandex ID odprite „App passwords“ (gesla za aplikacije)."
+      create: "Izberite „Mail“, vnesite ime in ustvarite geslo. Prikaže se samo enkrat."
+      paste: "Prilepite ga sem. Lahko traja 2 do 3 ure, preden začne delovati."
+    check:
+      imap: "IMAP je dovoljen: Yandex Mail, nastavitve, „Email clients“. Tam je vklopljeno oboje, IMAP in gesla za aplikacije."
+      app_password: "To je geslo za aplikacijo vrste „Mail“ in ne geslo za Yandex ID."
+      wait: "Novo geslo za aplikacijo lahko začne delovati šele po 2 do 3 urah."
+  mail_ru:
+    step:
+      phone: "Povežite telefonsko številko s predalom, če je še ni. Brez nje Mail.ru ne izda gesel za aplikacije."
+      open: "V varnostnih nastavitvah odprite „Passwords for external apps“ (gesla za zunanje aplikacije)."
+      create: "Ustvarite geslo in ga poimenujte, na primer Letter."
+      access: "Izberite poln dostop do pošte, da bo Letter lahko bral in pošiljal."
+      paste: "Kopirajte geslo in ga prilepite sem."
+    check:
+      app_password: "To je geslo za zunanje aplikacije in ne geslo predala."
+      access: "Geslo je bilo ustvarjeno s polnim dostopom do pošte. Tisto, ki je samo za pošiljanje, ne more brati."
+      plan: "Pri nekaterih predalih Mail.ru dovoli druge programe samo s plačljivim paketom. To izveste, ko ustvarite geslo."
+  seznam:
+    step:
+      need: "Če je dvofaktorsko preverjanje izklopljeno, vnesite običajno geslo in preskočite druge korake."
+      open: "Če je vklopljeno, se prijavite v svoj račun Seznam in odprite razdelek o varnosti računa."
+      set: "Pri dvofaktorskem preverjanju („Dvoufázové ověření“) poiščite „Heslo pro aplikace“ in nastavite geslo. Razlikovati se mora od običajnega."
+      paste: "Isto geslo vnesite tukaj."
+    check:
+      two_factor: "Ko je dvofaktorsko preverjanje vklopljeno, tukaj deluje samo geslo za aplikacije, ne običajno."
+      password: "Brez njega je to geslo, s katerim se prijavite na seznam.cz. Ko dvofaktorsko preverjanje izklopite, geslo za aplikacije ne deluje več."
+      address: "Naslov je popoln in brez napak. IMAP je pri storitvi Seznam vedno vklopljen."
+  yahoo:
+    step:
+      open: "Odprite stran o varnosti računa in se prijavite."
+      create: "Izberite ustvarjanje gesla za aplikacijo, vnesite ime in ustvarite geslo."
+      paste: "Kopirajte geslo in ga prilepite sem."
+    check:
+      app_password: "To je geslo za aplikacijo in ne običajno."
+      missing: "Če stran o varnosti ne ponuja gesel za aplikacije, uporabite brskalnik, v katerem ste prijavljeni že nekaj dni. Nima jih vsak račun."
+  fastmail:
+    step:
+      open: "V storitvi Fastmail odprite nastavitve, nato „Privacy & Security“."
+      create: "V razdelku „Connected apps & API tokens“ odprite gesla za aplikacije in dodajte novo."
+      access: "Pustite dostop „Mail, Contacts & Calendars“ in ustvarite geslo."
+      paste: "Kopirajte geslo in ga prilepite sem."
+    check:
+      app_password: "To je geslo za aplikacijo z dostopom do pošte in ne običajno."
+      plan: "Vaš paket ni Basic: ta ne dovoli drugih poštnih programov."
+  other:
+    check:
+      password: "Vneseno je geslo prav tega predala. Preizkusite ga na spletnem mestu storitve."
+      app_password: "Nekatere storitve zahtevajo geslo za aplikacijo, zlasti ob prijavi v dveh korakih, IMAP pa je treba vklopiti v njihovih nastavitvah."
+      name: "Strežnik vas morda pozna pod drugim imenom in ne po naslovu. Popravite ga v razdelku „Strežniki“."

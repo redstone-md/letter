@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Copïo"
+  copy_code: "Copïo %{code}"
+  code_until: "Cod untro oddi wrth %{domain}, tan %{time}"
+  copied: "Copïwyd: %{code}. Bydd yn gadael y clipfwrdd ymhen 3 munud."
+  copied_here: "Copïwyd: %{code}. Dewch yn ôl i Letter ar ôl 3 munud, a bydd yn gadael y clipfwrdd."
+  copied_late: "Copïwyd: %{code}. Efallai fod ei amser ar ben."
+  no_code: "Ddaeth dim cod yn ddiweddar, neu mae ei amser ar ben."
+  over: "Mae ei amser ar ben."
+  confirm: "Cadarnhau’r e-bost"
+  confirm_at: "Cadarnhau’r e-bost, yn agor %{domain}"
+  confirm_line: "Yn agor %{domain} yn y porwr"

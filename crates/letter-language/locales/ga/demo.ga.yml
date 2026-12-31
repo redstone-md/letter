@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Bhuaigh tú, éiligh do dhuais laistigh de 24 uair an chloig"
     body: "Comhghairdeas! Roghnaíodh do sheoladh. Seol sonraí do chárta chun an duais a fháil."
+  sign_in:
+    subject: "Do chód logála isteach"
+    body: "Cuir isteach an cód seo chun logáil isteach i do chárta leabharlainne:\n\n482 913\n\nTá sé bailí ar feadh 20 nóiméad. Murar iarr tú é, ná déan aon rud."
+  confirm:
+    subject: "Céim amháin eile go dtí do chárta club"
+    body: "Fáilte go Club an Bháid Farantóireachta. Deimhnigh gur leatsa an seoladh seo, agus beidh an cárta réidh."
+    button: "Deimhnigh do sheoladh ríomhphoist"
   weekly:
     tools:
       subject: "Eagrán %{number}: uirlisí do cheardlann bheag"

@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Ikkopja"
+  copy_code: "Ikkopja %{code}"
+  code_until: "Kodiċi ta’ darba minn %{domain}, sa %{time}"
+  copied: "Ikkopjat: %{code}. Jitlaq mill-clipboard wara 3 minuti."
+  copied_here: "Ikkopjat: %{code}. Erġa’ lura għal Letter wara 3 minuti biex jitlaq mill-clipboard."
+  copied_late: "Ikkopjat: %{code}. Jista’ jkun li skada."
+  no_code: "Dan l-aħħar ma wasal l-ebda kodiċi, jew skada."
+  over: "Skada."
+  confirm: "Ikkonferma l-email"
+  confirm_at: "Ikkonferma l-email, jiftaħ %{domain}"
+  confirm_line: "Jiftaħ %{domain} fil-browser"

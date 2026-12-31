@@ -21,6 +21,14 @@ first_look:
   looking: "Yn edrych drwy eich negeseuon…"
   nothing_yet: "Dim byd agored mewn %{read} o %{total} heb eu darllen. Yn dal i ddarllen."
   nothing_read: "Does dim wedi’i wirio eto."
+  need_sign_in:
+    zero: "Mae angen mewngofnodi i %{count} blwch post."
+    one: "Mae angen mewngofnodi i %{count} blwch post."
+    two: "Mae angen mewngofnodi i %{count} flwch post."
+    few: "Mae angen mewngofnodi i %{count} blwch post."
+    many: "Mae angen mewngofnodi i %{count} blwch post."
+    other: "Mae angen mewngofnodi i %{count} blwch post."
+  sign_in: "Mewngofnodi"
   nothing:
     zero: "Dim byd agored mewn %{count} neges heb eu darllen."
     one: "Dim byd agored mewn %{count} neges heb ei darllen."

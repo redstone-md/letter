@@ -34,6 +34,7 @@ error:
   no_secret: "Er is geen wachtwoord opgeslagen. Verbind het postvak opnieuw om het in te vullen."
   not_on_server: "Dit bericht staat niet op de server. Haal de mail op en probeer het opnieuw."
   other_user: "Je bent ingelogd als %{user}, maar dit account is van iemand anders. Kies in de browser het juiste account."
+  unexpected_user: "Je bent ingelogd als %{user}, maar tot nu toe werd dit postvak geopend als %{expected}. Log opnieuw in en kies %{expected}. Klopt %{user} wel, kies dat dan nog een keer en Letter verbindt het postvak."
   not_registered: "Letter is nog niet geregistreerd bij deze dienst. Vul een client-ID in op de accountpagina."
   refused: "De mailserver weigerde: %{reason}"
   sign_in_again: "De dienst vraagt om opnieuw in te loggen: ga naar ‘Accounts’ en kies ‘Opnieuw inloggen’"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} antwoordde niet op tijd"
   unencrypted: "%{host} zou het wachtwoord zonder versleuteling ontvangen"
   no_mail_access: "Letter mag je mail niet lezen. Log opnieuw in en vink de toegang tot Gmail aan."
+  sign_in_declined: "Google heeft niemand toegelaten. Heb je op de pagina van Google op ‘Annuleren’ geklikt, log dan nog een keer in. Anders laat Google je adres nog niet toe, omdat Letter daar nog in de testfase zit: vraag de ontwikkelaar van Letter om het toe te voegen. Minder vaak is de grens van 100 mensen bereikt, die geldt tot Google het programma heeft geverifieerd."
+  unknown_program: "Google herkent dit exemplaar van Letter niet: de client-ID of het clientgeheim klopt niet. Installeer de nieuwste versie. Heb je ze zelf ingevuld, controleer ze dan."
+  administrator: "De beheerder van dit werk- of schoolaccount staat Letter niet toe. Vraag om toestemming in de Google-beheerdersconsole."
+  mail_after_sign_in: "Het inloggen is gelukt, maar de mailserver weigerde de verbinding. Bij een werk- of schoolaccount heeft de beheerder IMAP misschien uitgezet."
+  no_sending_password: "De uitgaande server wil een eigen wachtwoord. Vul het in bij ‘Accounts’: ‘Opnieuw inloggen’, dan ‘Servers’."
   sign_in_unreachable: "Kan de inlogdienst niet bereiken: %{reason}"
   act_lost: "Letter kon deze actie niet afmaken. Kijk wat ervan is uitgevoerd en probeer het opnieuw."
   login_app_password: "Het gewone wachtwoord werkt hier niet: er is een app-wachtwoord nodig."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Het bestand kon niet worden geopend, geen enkel programma neemt het aan"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "De pagina ging niet open in de browser. Kopieer de link en plak hem in de adresbalk."
+  copy: "Link kopiëren"
+  copied: "De link is gekopieerd"
+  again: "Opnieuw proberen"

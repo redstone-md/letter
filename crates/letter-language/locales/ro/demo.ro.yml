@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Ai câștigat, revendică premiul în 24 de ore"
     body: "Felicitări! Adresa ta a fost aleasă. Trimite datele cardului ca să primești premiul."
+  sign_in:
+    subject: "Codul tău de conectare"
+    body: "Introdu acest cod ca să te conectezi la permisul tău de bibliotecă:\n\n482 913\n\nEste valabil 20 de minute. Dacă nu l-ai cerut tu, nu face nimic."
+  confirm:
+    subject: "Încă un pas până la cardul tău de club"
+    body: "Bun venit la Ferry Club. Confirmă că această adresă este a ta și cardul e gata."
+    button: "Confirmă adresa de e-mail"
   weekly:
     tools:
       subject: "Numărul %{number}: unelte pentru un atelier mic"

@@ -13,6 +13,10 @@ first_look:
   looking: "Gennemgår dine mails…"
   nothing_yet: "Intet åbent fundet i %{read} af %{total} ulæste. Læser stadig."
   nothing_read: "Intet er tjekket endnu."
+  need_sign_in:
+    one: "Én postkasse kræver, at du logger på."
+    other: "%{count} postkasser kræver, at du logger på."
+  sign_in: "Log på"
   nothing:
     one: "Intet åbent fundet i %{count} ulæst mail."
     other: "Intet åbent fundet i %{count} ulæste mails."

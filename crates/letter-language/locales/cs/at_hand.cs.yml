@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopírovat"
+  copy_code: "Kopírovat %{code}"
+  code_until: "Jednorázový kód z %{domain}, platí do %{time}"
+  copied: "Zkopírováno: %{code}. Za 3 minuty zmizí ze systémové schránky."
+  copied_here: "Zkopírováno: %{code}. Vraťte se do programu Letter po 3 minutách a kód ze systémové schránky zmizí."
+  copied_late: "Zkopírováno: %{code}. Kód už možná neplatí."
+  no_code: "Žádný kód v poslední době nepřišel, nebo už neplatí."
+  over: "Kód už neplatí."
+  confirm: "Potvrdit e-mail"
+  confirm_at: "Potvrdit e-mail, otevře %{domain}"
+  confirm_line: "Otevře %{domain} v prohlížeči"

@@ -34,6 +34,7 @@ error:
   no_secret: "Não há nenhuma palavra-passe guardada. Ligue novamente a caixa de correio para a introduzir."
   not_on_server: "O servidor não tem esta mensagem. Verifique o correio e tente novamente."
   other_user: "Iniciou sessão como %{user}, mas esta conta pertence a outra pessoa. Escolha a conta certa no navegador."
+  unexpected_user: "Iniciou sessão como %{user}, mas até agora esta caixa de correio abria como %{expected}. Inicie sessão novamente e escolha %{expected}. Se %{user} for o certo, escolha-o mais uma vez e o Letter liga a caixa de correio."
   not_registered: "O Letter ainda não está registado neste serviço. Introduza um ID de cliente na página da conta."
   refused: "O servidor de correio recusou: %{reason}"
   sign_in_again: "O serviço pede para iniciar sessão novamente: Contas e depois “Iniciar sessão novamente”"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} não respondeu a tempo"
   unencrypted: "%{host} receberia a palavra-passe sem encriptação"
   no_mail_access: "O Letter não tem autorização para ler o correio. Inicie sessão novamente e assinale o acesso ao Gmail."
+  sign_in_declined: "A Google não deixou entrar ninguém. Se premiu “Cancelar” na página da Google, inicie sessão mais uma vez. Caso contrário, a Google ainda não deixa entrar o seu endereço, porque o Letter continua lá em fase de testes: peça ao programador do Letter que o adicione. Mais raramente, foi atingido o limite de 100 pessoas que a Google impõe enquanto não valida a app."
+  unknown_program: "A Google não reconhece esta cópia do Letter: o ID ou o segredo do cliente está errado. Instale a versão mais recente. Se os introduziu manualmente, verifique-os."
+  administrator: "O administrador desta conta profissional ou escolar não permite o Letter. Peça-lhe que o autorize na Consola do administrador da Google."
+  mail_after_sign_in: "O início de sessão resultou, mas o servidor de correio recusou-o. Numa conta profissional ou escolar, o administrador pode ter desativado o IMAP."
+  no_sending_password: "O servidor de envio pede uma palavra-passe própria. Introduza-a em Contas: “Iniciar sessão novamente” e depois “Servidores”."
   sign_in_unreachable: "Não é possível contactar o serviço de início de sessão: %{reason}"
   act_lost: "O Letter não conseguiu terminar esta ação. Veja como ficou e tente novamente."
   login_app_password: "A palavra-passe habitual não funciona aqui: é necessária uma palavra-passe de aplicação."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Não foi possível abrir o ficheiro: nenhum programa o aceita"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "A página não abriu no navegador. Copie a ligação e cole-a na barra de endereço."
+  copy: "Copiar a ligação"
+  copied: "A ligação foi copiada"
+  again: "Tentar novamente"

@@ -34,6 +34,7 @@ error:
   no_secret: "Non hai ningún contrasinal gardado. Conecte de novo a caixa de correo para introducilo."
   not_on_server: "O servidor non ten esta mensaxe. Comprobe o correo e inténteo de novo."
   other_user: "Iniciou sesión como %{user}, pero esta conta é doutra persoa. Escolla a conta correcta no navegador."
+  unexpected_user: "Iniciou sesión como %{user}, pero ata agora esta caixa de correo abríase como %{expected}. Inicie sesión de novo e escolla %{expected}. Se o correcto é %{user}, escóllao unha vez máis e Letter conectará a caixa de correo."
   not_registered: "Letter aínda non está rexistrado neste servizo. Introduza un ID de cliente na páxina da conta."
   refused: "O servidor de correo rexeitouno: %{reason}"
   sign_in_again: "O servizo pide iniciar sesión de novo: Contas e, despois, “Volver iniciar sesión”"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} non respondeu a tempo"
   unencrypted: "%{host} recibiría o contrasinal sen cifrar"
   no_mail_access: "Letter non ten permiso para ler o correo. Inicie sesión de novo e marque o acceso a Gmail."
+  sign_in_declined: "Google non deixou entrar a ninguén. Se premeu “Cancelar” na súa páxina, inicie sesión outra vez. Se non, Google aínda non deixa entrar o seu enderezo, porque Letter segue alí en probas: pídalle ao desenvolvedor de Letter que o engada. Con menos frecuencia, chegouse ao límite de 100 persoas que Google aplica ata que verifica a aplicación."
+  unknown_program: "Google non recoñece esta copia de Letter: o ID ou o segredo de cliente non é correcto. Instale a versión máis recente. Se os introduciu á man, compróbeos."
+  administrator: "O administrador desta conta de traballo ou de estudos non permite Letter. Pídalle que o autorice na consola de administración de Google."
+  mail_after_sign_in: "Iniciouse a sesión, pero o servidor de correo rexeitouna. Nunha conta de traballo ou de estudos, pode que o administrador desactivase IMAP."
+  no_sending_password: "O servidor de saída pide o seu propio contrasinal. Introdúzao en Contas: “Volver iniciar sesión” e despois “Servidores”."
   sign_in_unreachable: "Non se pode conectar co servizo de inicio de sesión: %{reason}"
   act_lost: "Letter non puido rematar esta acción. Mire como quedou e inténteo de novo."
   login_app_password: "O contrasinal habitual non serve aquí: cómpre un contrasinal de aplicación."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Non se puido abrir o ficheiro: ningún programa o admite"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "A páxina non se abriu no navegador. Copie a ligazón e péguea na barra de enderezos."
+  copy: "Copiar a ligazón"
+  copied: "A ligazón está copiada"
+  again: "Intentar de novo"

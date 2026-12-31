@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Avage oma Apple'i konto leht ja logige sisse."
+      open: "Avage sisselogimise ja turvalisuse jaotises (Sign-In and Security) rakenduste paroolid (App-Specific Passwords). Need on seal ainult siis, kui kaheastmeline autentimine on sees."
+      create: "Looge parool ja pange sellele nimeks näiteks Letter."
+      paste: "Kopeerige parool ja kleepige see siia koos sidekriipsudega."
+    check:
+      app_password: "Siia käib rakenduse parool, mitte Apple'i konto parool. Apple'i parooli muutmine tühistab kõik rakenduste paroolid, looge siis uus."
+      two_factor: "Teie Apple'i kontol on kaheastmeline autentimine sees."
+      mailbox: "Teil on iCloudi meiliaadress. Näiteks Gmaili aadressiga loodud Apple'i kontol ei pruugi seda olla. Vaadake iPhone'is: seaded (Settings), teie nimi, iCloud, iCloud Mail."
+      address: "Ülal on just see aadress, mille lõpus on @icloud.com, @me.com või @mac.com, ja selles pole trükiviga."
+  gmail:
+    browser:
+      open: "Vajutage „Logi sisse teenusega Google“. Brauseris avaneb Google'i leht."
+      choose: "Valige selle postkasti konto."
+      unverified: "Google hoiatab, et ta pole programmi kinnitanud: Letteri kontroll on alles ees. Valige „Täpsemad“ (Advanced), seejärel link Letterisse (Go to Letter)."
+      access: "Märkige linnukesega juurdepääs Gmailile ja jätkake. Ilma selleta ei saa Letter kirju lugeda ega saata."
+      back: "Tulge tagasi Letterisse. Postkast ühendatakse iseenesest."
+    step:
+      two_factor: "Lülitage oma Google'i kontol sisse kaheastmeline kinnitamine, kui see on väljas."
+      open: "Avage leht „Rakenduse paroolid“."
+      create: "Sisestage nimi, näiteks Letter, ja looge parool."
+      paste: "Kopeerige 16 tähte ja kleepige need siia. Tühikud ei sega."
+    check:
+      app_password: "Siia käib 16-täheline rakenduse parool, mitte Google'i konto parool."
+      two_factor: "Kaheastmeline kinnitamine on sees. Ilma selleta rakenduse paroole pole."
+      changed: "Te pole pärast seda Google'i parooli muutnud: muutmine tühistab rakenduse paroolid."
+      work: "Töö- või koolikontol võib administraator olla IMAP-i või rakenduse paroolid välja lülitanud. Isiklikul kontol on IMAP alati sees."
+  yandex:
+    step:
+      imap: "Avage Yandexi meili seadetes „Email clients“, lubage „From the imap.yandex.ru server via IMAP“ ning „App passwords and OAuth tokens“ ja salvestage."
+      open: "Avage Yandex ID-s „App passwords“."
+      create: "Valige „Mail“, sisestage nimi ja looge parool. Seda näidatakse ainult üks kord."
+      paste: "Kleepige see siia. Võib kuluda 2–3 tundi, enne kui see Yandexis toimima hakkab."
+    check:
+      imap: "IMAP on lubatud: Yandexi meil, seaded, „Email clients“. Sees on mõlemad, nii IMAP kui ka rakenduste paroolid."
+      app_password: "Siia käib rakenduse parool tüübiga „Mail“, mitte Yandex ID parool."
+      wait: "Uus rakenduse parool võib hakata toimima alles 2–3 tunni pärast."
+  mail_ru:
+    step:
+      phone: "Siduge postkastiga telefoninumber, kui seda veel pole. Ilma selleta Mail.ru rakenduse paroole ei anna."
+      open: "Avage turvaseadetes „Passwords for external apps“."
+      create: "Looge parool ja pange sellele nimeks näiteks Letter."
+      access: "Valige täielik juurdepääs kirjadele, et Letter saaks lugeda ja saata."
+      paste: "Kopeerige parool ja kleepige see siia."
+    check:
+      app_password: "Siia käib väliste rakenduste parool, mitte postkasti parool."
+      access: "Parool loodi täieliku juurdepääsuga kirjadele. Ainult saatmiseks loodud parooliga lugeda ei saa."
+      plan: "Mõne postkasti puhul lubab Mail.ru teisi programme ainult tasulise paketiga. Sellest teatab ta parooli loomisel."
+  seznam:
+    step:
+      need: "Kui kaheastmeline kinnitamine on väljas, sisestage oma tavaline parool ja jätke ülejäänud sammud vahele."
+      open: "Kui see on sees, logige sisse oma Seznami kontole ja avage konto turvalisuse jaotis."
+      set: "Otsige kaheastmelise kinnitamise („Dvoufázové ověření“) juurest „Heslo pro aplikace“ ja määrake parool. See peab erinema teie tavalisest paroolist."
+      paste: "Sisestage sama parool siia."
+    check:
+      two_factor: "Kui kaheastmeline kinnitamine on sees, toimib siin ainult rakenduse parool, mitte tavaline."
+      password: "Ilma selleta on vaja parooli, millega logite sisse lehel seznam.cz. Kui lülitate kaheastmelise kinnitamise välja, siis rakenduse parool enam ei toimi."
+      address: "Aadress on täielik ja õigesti kirjutatud. Seznamis on IMAP alati sees."
+  yahoo:
+    step:
+      open: "Avage konto turvalisuse leht ja logige sisse."
+      create: "Valige rakenduse parooli loomine, sisestage nimi ja looge parool."
+      paste: "Kopeerige parool ja kleepige see siia."
+    check:
+      app_password: "Siia käib rakenduse parool, mitte tavaline."
+      missing: "Kui turvalisuse lehel rakenduse paroole pole, kasutage brauserit, kus olete juba mõne päeva sisse logitud olnud. Kõigil kontodel neid ei ole."
+  fastmail:
+    step:
+      open: "Avage Fastmaili seadetes „Privacy & Security“."
+      create: "Avage jaotises „Connected apps & API tokens“ rakenduste paroolid ja lisage uus."
+      access: "Jätke juurdepääsuks „Mail, Contacts & Calendars“ ja looge parool."
+      paste: "Kopeerige parool ja kleepige see siia."
+    check:
+      app_password: "Siia käib rakenduse parool, millel on juurdepääs kirjadele, mitte tavaline."
+      plan: "Teie pakett ei ole Basic: sellega teised meiliprogrammid ei toimi."
+  other:
+    check:
+      password: "Parool on just selle postkasti oma. Proovige seda teenuse veebilehel."
+      app_password: "Mõni teenus nõuab rakenduse parooli, eriti kaheastmelise sisselogimise korral, ja IMAP tuleb selle seadetes sisse lülitada."
+      name: "Server võib teid tunda mitte aadressi, vaid mõne muu nime järgi. Selle saab parandada jaotises „Serverid“."

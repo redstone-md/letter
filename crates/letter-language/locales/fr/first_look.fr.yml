@@ -13,6 +13,10 @@ first_look:
   looking: "Examen de votre courrier…"
   nothing_yet: "Rien d’ouvert dans %{read} messages non lus sur %{total}. La lecture continue."
   nothing_read: "Rien n’a encore été examiné."
+  need_sign_in:
+    one: "%{count} boîte mail attend votre connexion."
+    other: "%{count} boîtes mail attendent votre connexion."
+  sign_in: "Se connecter"
   nothing:
     one: "Rien d’ouvert dans %{count} message non lu."
     other: "Rien d’ouvert dans %{count} messages non lus."

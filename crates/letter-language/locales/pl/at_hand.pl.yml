@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopiuj"
+  copy_code: "Kopiuj %{code}"
+  code_until: "Kod jednorazowy z %{domain}, ważny do %{time}"
+  copied: "Skopiowano: %{code}. Za 3 minuty zniknie ze schowka."
+  copied_here: "Skopiowano: %{code}. Wróć do programu Letter po 3 minutach, a kod zniknie ze schowka."
+  copied_late: "Skopiowano: %{code}. Kod może już być nieważny."
+  no_code: "Ostatnio nie przyszedł żaden kod albo jest już nieważny."
+  over: "Kod jest już nieważny."
+  confirm: "Potwierdź adres e-mail"
+  confirm_at: "Potwierdź adres e-mail, otwiera %{domain}"
+  confirm_line: "Otwiera %{domain} w przeglądarce"

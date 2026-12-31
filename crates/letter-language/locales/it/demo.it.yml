@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Hai vinto, ritira il premio entro 24 ore"
     body: "Congratulazioni! Il tuo indirizzo è stato estratto. Invia i dati della tua carta per ricevere il premio."
+  sign_in:
+    subject: "Il tuo codice di accesso"
+    body: "Inserisci questo codice per accedere alla tua tessera della biblioteca:\n\n482 913\n\nÈ valido per 20 minuti. Se non lo hai richiesto, non fare nulla."
+  confirm:
+    subject: "Ancora un passo per la tua tessera del club"
+    body: "Ti diamo il benvenuto nel Ferry Club. Conferma che questo indirizzo è tuo e la tessera è pronta."
+    button: "Conferma il tuo indirizzo email"
   weekly:
     tools:
       subject: "Numero %{number}: attrezzi per una piccola officina"

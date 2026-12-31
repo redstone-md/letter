@@ -15,6 +15,11 @@ first_look:
   looking: "Peržiūrimas jūsų paštas…"
   nothing_yet: "Nieko neužbaigto nerasta, peržiūrėta %{read} iš %{total} neskaitytų. Dar skaitoma."
   nothing_read: "Dar niekas nepatikrinta."
+  need_sign_in:
+    one: "Reikia prisijungti prie %{count} pašto dėžutės."
+    few: "Reikia prisijungti prie %{count} pašto dėžučių."
+    other: "Reikia prisijungti prie %{count} pašto dėžučių."
+  sign_in: "Prisijungti"
   nothing:
     one: "%{count} neskaitytame laiške nieko neužbaigto nerasta."
     few: "%{count} neskaitytuose laiškuose nieko neužbaigto nerasta."

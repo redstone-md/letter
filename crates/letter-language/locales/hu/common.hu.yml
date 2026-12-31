@@ -34,6 +34,7 @@ error:
   no_secret: "Nincs mentett jelszó. A megadásához csatlakoztassa újra a postafiókot."
   not_on_server: "Ez a levél nincs a kiszolgálón. Kérje le a leveleket, és próbálja újra."
   other_user: "Bejelentkezve mint %{user}, ez a postafiók azonban másé. Válassza ki a böngészőben a megfelelő fiókot."
+  unexpected_user: "Ön ezzel a felhasználónévvel jelentkezett be: %{user}, ezt a postafiókot viszont eddig ez nyitotta meg: %{expected}. Jelentkezzen be újra, és válassza ezt: %{expected}. Ha %{user} a helyes, válassza még egyszer azt, és a Letter csatlakoztatja a postafiókot."
   not_registered: "A Letter még nincs regisztrálva ennél a szolgáltatásnál. Adjon meg ügyfél-azonosítót a postafiók oldalán."
   refused: "A levelezőkiszolgáló elutasította: %{reason}"
   sign_in_again: "A szolgáltatás újra bejelentkezést kér: Postafiókok, majd „Újbóli bejelentkezés”"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} nem válaszolt időben"
   unencrypted: "%{host} titkosítás nélkül kapná meg a jelszót"
   no_mail_access: "A Letter nem kapott engedélyt a levelek olvasására. Jelentkezzen be újra, és jelölje be a Gmail elérését."
+  sign_in_declined: "A Google senkit sem engedett be. Ha az oldalán a „Mégse” gombot nyomta meg, jelentkezzen be újra. Ha nem, akkor a Google még nem engedi be az Ön címét, mert a Letter ott egyelőre tesztelés alatt áll: kérje meg a Letter fejlesztőjét, hogy vegye fel. Ritkábban a 100 felhasználós korlát az ok, amely addig érvényes, amíg a Google nem ellenőrizte a programot."
+  unknown_program: "A Google nem ismeri fel a Letternek ezt a példányát: hibás az ügyfél-azonosító vagy az ügyfél titkos kódja. Telepítse a legújabb verziót. Ha Ön adta meg őket, ellenőrizze mindkettőt."
+  administrator: "Ennek a munkahelyi vagy iskolai fióknak a rendszergazdája nem engedélyezi a Lettert. Kérje meg, hogy engedélyezze a Google felügyeleti konzoljában."
+  mail_after_sign_in: "A bejelentkezés sikerült, de a levelezőkiszolgáló elutasította. Munkahelyi vagy iskolai fióknál lehet, hogy a rendszergazda kikapcsolta az IMAP-ot."
+  no_sending_password: "A kimenő kiszolgáló külön jelszót kér. A Postafiókok oldalon adható meg: „Újbóli bejelentkezés”, majd „Kiszolgálók”."
   sign_in_unreachable: "A bejelentkezési szolgáltatás nem érhető el: %{reason}"
   act_lost: "A Letter nem tudta befejezni ezt a műveletet. Nézze meg az eredményt, és próbálja újra."
   login_app_password: "A szokásos jelszó itt nem működik: alkalmazásjelszó szükséges."
@@ -75,3 +81,8 @@ notice:
   not_opened: "A fájl nem nyitható meg, nincs hozzá program"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Az oldal nem nyílt meg a böngészőben. Másolja a hivatkozást, és illessze be a címsorba."
+  copy: "Hivatkozás másolása"
+  copied: "A hivatkozás a vágólapon van"
+  again: "Újra"

@@ -34,6 +34,7 @@ error:
   no_secret: "Der er ikke gemt nogen adgangskode. Tilslut postkassen igen for at angive den."
   not_on_server: "Mailen findes ikke på serveren. Hent nye mails, og prøv igen."
   other_user: "Du loggede på som %{user}, men denne konto tilhører en anden. Vælg den rigtige konto i browseren."
+  unexpected_user: "Du loggede på som %{user}, men hidtil er denne postkasse blevet åbnet som %{expected}. Log på igen, og vælg %{expected}. Hvis %{user} er rigtig, så vælg den en gang til, og Letter tilslutter postkassen."
   not_registered: "Letter er endnu ikke registreret hos denne tjeneste. Angiv et klient-id på kontosiden."
   refused: "Mailserveren afviste det: %{reason}"
   sign_in_again: "Tjenesten beder dig om at logge på igen: gå til Konti, og vælg “Log på igen”"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} svarede ikke i tide"
   unencrypted: "%{host} ville modtage adgangskoden uden kryptering"
   no_mail_access: "Letter fik ikke lov til at læse mails. Log på igen, og sæt flueben ved adgang til Gmail."
+  sign_in_declined: "Google lukkede ingen ind. Hvis du klikkede på “Annuller” på Googles side, så log på en gang til. Ellers lukker Google endnu ikke din adresse ind, fordi Letter stadig er under test der: bed udvikleren af Letter om at tilføje den. Sjældnere er grænsen på 100 personer nået, som gælder, indtil Google har bekræftet programmet."
+  unknown_program: "Google genkender ikke denne kopi af Letter: klient-id’et eller klienthemmeligheden er forkert. Installér den nyeste version. Hvis du selv har angivet dem, så kontrollér dem."
+  administrator: "Administratoren af denne arbejds- eller skolekonto tillader ikke Letter. Bed om at få det tilladt i Googles administrationskonsol."
+  mail_after_sign_in: "Du blev logget på, men mailserveren afviste forbindelsen. På en arbejds- eller skolekonto kan administratoren have slået IMAP fra."
+  no_sending_password: "Serveren til udgående mail kræver sin egen adgangskode. Angiv den under Konti: “Log på igen” og derefter “Servere”."
   sign_in_unreachable: "Kan ikke få forbindelse til logintjenesten: %{reason}"
   act_lost: "Letter kunne ikke gøre handlingen færdig. Se, hvad der kom ud af den, og prøv igen."
   login_app_password: "Den almindelige adgangskode virker ikke her: der skal bruges en appadgangskode."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Filen kunne ikke åbnes, der er ikke noget program til den"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Siden blev ikke åbnet i browseren. Kopiér linket, og sæt det ind i adresselinjen."
+  copy: "Kopiér linket"
+  copied: "Linket er kopieret"
+  again: "Prøv igen"

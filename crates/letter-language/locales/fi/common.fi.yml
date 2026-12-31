@@ -34,6 +34,7 @@ error:
   no_secret: "Salasanaa ei ole tallennettu. Anna se yhdistämällä postilaatikko uudelleen."
   not_on_server: "Tätä viestiä ei ole palvelimella. Nouda viestit ja yritä uudelleen."
   other_user: "Kirjauduit käyttäjänä %{user}, mutta tämä tili kuuluu jollekin toiselle. Valitse oikea tili selaimessa."
+  unexpected_user: "Kirjauduit käyttäjänä %{user}, mutta tähän asti tämä postilaatikko on avattu käyttäjänä %{expected}. Kirjaudu uudelleen ja valitse %{expected}. Jos %{user} on oikea, valitse se vielä kerran, niin Letter yhdistää postilaatikon."
   not_registered: "Letteriä ei ole vielä rekisteröity tähän palveluun. Anna asiakastunnus tilisivulla."
   refused: "Sähköpostipalvelin kieltäytyi: %{reason}"
   sign_in_again: "Palvelu pyytää kirjautumaan uudelleen: Tilit, sitten ”Kirjaudu uudelleen”"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} ei vastannut ajoissa"
   unencrypted: "%{host} saisi salasanan ilman salausta"
   no_mail_access: "Letter ei saanut lupaa lukea viestejä. Kirjaudu uudelleen ja valitse Gmailin käyttöoikeus."
+  sign_in_declined: "Google ei päästänyt ketään sisään. Jos valitsit sen sivulla ”Peruuta”, kirjaudu uudelleen. Muuten Google ei vielä päästä osoitettasi sisään, koska Letter on siellä vasta testattavana: pyydä Letterin kehittäjää lisäämään se. Harvemmin syynä on 100 käyttäjän raja, joka on voimassa, kunnes Google on vahvistanut ohjelman."
+  unknown_program: "Google ei tunnista tätä Letteriä: asiakastunnus tai asiakassalaisuus on väärä. Asenna uusin versio. Jos annoit ne itse, tarkista ne."
+  administrator: "Tämän työ- tai koulutilin järjestelmänvalvoja ei salli Letteriä. Pyydä häntä sallimaan se Googlen hallintakonsolissa."
+  mail_after_sign_in: "Kirjautuminen onnistui, mutta sähköpostipalvelin hylkäsi sen. Työ- tai koulutilillä järjestelmänvalvoja on voinut poistaa IMAPin käytöstä."
+  no_sending_password: "Lähtevän postin palvelin vaatii oman salasanansa. Anna se Tilit-sivulla: ”Kirjaudu uudelleen” ja sitten ”Palvelimet”."
   sign_in_unreachable: "Kirjautumispalveluun ei saada yhteyttä: %{reason}"
   act_lost: "Letter ei saanut tätä toimintoa valmiiksi. Katso, mitä ehti tapahtua, ja yritä uudelleen."
   login_app_password: "Tavallinen salasana ei toimi täällä, vaan tarvitaan sovelluskohtainen salasana."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Tiedostoa ei voitu avata, koska sille ei löydy ohjelmaa"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Sivu ei avautunut selaimessa. Kopioi linkki ja liitä se osoiteriville."
+  copy: "Kopioi linkki"
+  copied: "Linkki on kopioitu"
+  again: "Yritä uudelleen"

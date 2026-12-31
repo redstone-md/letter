@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Jeni fitues, merreni çmimin brenda 24 orësh"
     body: "Urime! Adresa juaj u përzgjodh. Dërgoni të dhënat e kartës për të marrë çmimin."
+  sign_in:
+    subject: "Kodi juaj i hyrjes"
+    body: "Shkruani këtë kod për të hyrë në kartën tuaj të bibliotekës:\n\n482 913\n\nVlen për 20 minuta. Nëse nuk e keni kërkuar, mos bëni asgjë."
+  confirm:
+    subject: "Edhe një hap për kartën tuaj të klubit"
+    body: "Mirë se vini në Klubin e Trageteve. Konfirmoni që kjo adresë është juaja dhe karta është gati."
+    button: "Konfirmoni adresën tuaj email"
   weekly:
     tools:
       subject: "Numri %{number}: vegla për një punishte të vogël"

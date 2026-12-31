@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Hapni faqen e llogarisë suaj Apple dhe hyni."
+      open: "Te “Sign-In and Security” (hyrja dhe siguria) hapni “App-Specific Passwords” (fjalëkalimet e aplikacioneve). Shfaqet vetëm kur është aktivizuar verifikimi me dy faktorë."
+      create: "Krijoni një fjalëkalim dhe quajeni, për shembull, Letter."
+      paste: "Kopjojeni fjalëkalimin dhe ngjiteni këtu bashkë me vizat."
+    check:
+      app_password: "Ky është fjalëkalim aplikacioni, jo fjalëkalimi i llogarisë suaj Apple. Ndryshimi i fjalëkalimit Apple i anulon të gjitha fjalëkalimet e aplikacioneve, prandaj krijoni pastaj një të ri."
+      two_factor: "Verifikimi me dy faktorë është aktivizuar për llogarinë tuaj Apple."
+      mailbox: "Keni një adresë në iCloud Mail. Një llogari Apple me adresë Gmail, për shembull, mund të mos ketë. Në iPhone: “Settings”, emri juaj, iCloud, “iCloud Mail”."
+      address: "Adresa më sipër është pikërisht ajo që mbaron me @icloud.com, @me.com ose @mac.com, pa gabim shtypi."
+  gmail:
+    browser:
+      open: "Shtypni “Hyr me Google”. Faqja e Google hapet në shfletues."
+      choose: "Zgjidhni llogarinë e kësaj kutie postare."
+      unverified: "Google paralajmëron se ende nuk e ka verifikuar programin: kontrolli i Letter pritet të bëhet. Zgjidhni “Të përparuara” (Advanced), pastaj “Shko te Letter” (Go to Letter)."
+      access: "Shënoni qasjen te Gmail dhe vazhdoni. Pa të Letter nuk mund as të lexojë, as të dërgojë postë."
+      back: "Kthehuni te Letter. Llogaria lidhet vetë."
+    step:
+      two_factor: "Aktivizoni verifikimin me 2 hapa (2-Step Verification) në llogarinë tuaj Google, nëse nuk është aktiv."
+      open: "Hapni faqen e fjalëkalimeve të aplikacioneve (App passwords)."
+      create: "Shkruani një emër, për shembull Letter, dhe krijoni fjalëkalimin."
+      paste: "Kopjoni 16 shkronjat dhe ngjitini këtu. Hapësirat nuk prishin punë."
+    check:
+      app_password: "Ky është fjalëkalim aplikacioni me 16 shkronja, jo fjalëkalimi i llogarisë suaj Google."
+      two_factor: "Verifikimi me 2 hapa është aktiv. Pa të nuk ka fjalëkalime aplikacionesh."
+      changed: "Nuk e keni ndryshuar që atëherë fjalëkalimin e Google: ndryshimi i anulon fjalëkalimet e aplikacioneve."
+      work: "Në një llogari pune ose shkolle administratori mund të ketë çaktivizuar IMAP ose fjalëkalimet e aplikacioneve. Në një llogari private IMAP është gjithmonë aktiv."
+  yandex:
+    step:
+      imap: "Te cilësimet e Yandex Mail, te “Email clients”, lejoni qasjen “From the imap.yandex.ru server via IMAP” me “App passwords and OAuth tokens” dhe ruajeni."
+      open: "Hapni “App passwords” (fjalëkalimet e aplikacioneve) te Yandex ID."
+      create: "Zgjidhni “Mail”, shkruani një emër dhe krijoni fjalëkalimin. Shfaqet vetëm një herë."
+      paste: "Ngjiteni këtu. Mund të duhen 2 deri në 3 orë derisa të funksionojë."
+    check:
+      imap: "IMAP është i lejuar: Yandex Mail, cilësimet, “Email clients”. Atje janë aktive të dyja, IMAP dhe fjalëkalimet e aplikacioneve."
+      app_password: "Ky është fjalëkalim aplikacioni i llojit “Mail”, jo fjalëkalimi i Yandex ID."
+      wait: "Një fjalëkalim i ri aplikacioni mund të funksionojë vetëm pas 2 deri në 3 orësh."
+  mail_ru:
+    step:
+      phone: "Lidhni një numër telefoni me kutinë postare, nëse nuk ka. Pa të Mail.ru nuk jep fjalëkalime aplikacionesh."
+      open: "Te cilësimet e sigurisë hapni “Passwords for external apps” (fjalëkalime për aplikacione të jashtme)."
+      create: "Krijoni një fjalëkalim dhe quajeni, për shembull, Letter."
+      access: "Zgjidhni qasjen e plotë te posta, që Letter të mund të lexojë dhe të dërgojë."
+      paste: "Kopjojeni fjalëkalimin dhe ngjiteni këtu."
+    check:
+      app_password: "Ky është fjalëkalim për aplikacione të jashtme, jo fjalëkalimi i kutisë postare."
+      access: "Fjalëkalimi është krijuar me qasje të plotë te posta. Ai që është vetëm për dërgim nuk mund të lexojë."
+      plan: "Për disa kuti postare Mail.ru i lejon programet e tjera vetëm me abonim me pagesë. Këtë e shihni kur krijoni fjalëkalimin."
+  seznam:
+    step:
+      need: "Nëse verifikimi me dy faktorë nuk është aktiv, shkruani fjalëkalimin e zakonshëm dhe kapërceni hapat e tjerë."
+      open: "Nëse është aktiv, hyni në llogarinë tuaj Seznam dhe hapni pjesën për sigurinë e llogarisë."
+      set: "Te verifikimi me dy faktorë (“Dvoufázové ověření”) gjeni “Heslo pro aplikace” dhe caktoni një fjalëkalim. Duhet të jetë ndryshe nga i zakonshmi."
+      paste: "Shkruani të njëjtin fjalëkalim këtu."
+    check:
+      two_factor: "Kur verifikimi me dy faktorë është aktiv, këtu vlen vetëm fjalëkalimi i aplikacioneve, jo i zakonshmi."
+      password: "Pa të, ky është fjalëkalimi me të cilin hyni në seznam.cz. Kur e çaktivizoni verifikimin me dy faktorë, fjalëkalimi i aplikacioneve nuk vlen më."
+      address: "Adresa është e plotë dhe pa gabime. Te Seznam IMAP është gjithmonë aktiv."
+  yahoo:
+    step:
+      open: "Hapni faqen e sigurisë së llogarisë dhe hyni."
+      create: "Zgjidhni krijimin e një fjalëkalimi aplikacioni, shkruani një emër dhe krijojeni."
+      paste: "Kopjojeni fjalëkalimin dhe ngjiteni këtu."
+    check:
+      app_password: "Ky është fjalëkalim aplikacioni, jo i zakonshmi."
+      missing: "Nëse faqja e sigurisë nuk ofron fjalëkalime aplikacionesh, përdorni një shfletues ku keni hyrë prej disa ditësh. Nuk i ka çdo llogari."
+  fastmail:
+    step:
+      open: "Te Fastmail hapni cilësimet, pastaj “Privacy & Security”."
+      create: "Te “Connected apps & API tokens” hapni fjalëkalimet e aplikacioneve dhe shtoni një të ri."
+      access: "Lëreni qasjen te “Mail, Contacts & Calendars” dhe krijoni fjalëkalimin."
+      paste: "Kopjojeni fjalëkalimin dhe ngjiteni këtu."
+    check:
+      app_password: "Ky është fjalëkalim aplikacioni me qasje te posta, jo i zakonshmi."
+      plan: "Plani juaj nuk është Basic: ai nuk lejon programe të tjera poste."
+  other:
+    check:
+      password: "Fjalëkalimi është pikërisht ai i kësaj kutie postare. Provojeni në faqen e shërbimit."
+      app_password: "Disa shërbime kërkojnë një fjalëkalim aplikacioni, sidomos kur hyrja bëhet me dy hapa, dhe duan që IMAP të aktivizohet te cilësimet e tyre."
+      name: "Serveri mund t’ju njohë me një emër tjetër, jo me adresën. Ndreqeni te “Serverët”."

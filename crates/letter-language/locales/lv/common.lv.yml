@@ -34,6 +34,7 @@ error:
   no_secret: "Parole nav saglabāta. Lai to ievadītu, pievienojiet pastkasti vēlreiz."
   not_on_server: "Serverī šīs vēstules nav. Pārbaudiet pastu un mēģiniet vēlreiz."
   other_user: "Jūs pierakstījāties kā %{user}, bet šis konts pieder kādam citam. Izvēlieties pārlūkā pareizo kontu."
+  unexpected_user: "Jūs pierakstījāties kā %{user}, bet līdz šim šo pastkasti atvēra kā %{expected}. Pierakstieties vēlreiz un izvēlieties %{expected}. Ja pareizais ir %{user}, izvēlieties to vēlreiz, un Letter pievienos pastkasti."
   not_registered: "Letter šajā pakalpojumā vēl nav reģistrēta. Ievadiet klienta ID konta lapā."
   refused: "Pasta serveris atteica: %{reason}"
   sign_in_again: "Pakalpojums lūdz pierakstīties vēlreiz: Konti, tad “Pierakstīties vēlreiz”"
@@ -46,6 +47,11 @@ error:
   timeout: "Serveris %{host} laikus neatbildēja"
   unencrypted: "Serveris %{host} saņemtu paroli nešifrētu"
   no_mail_access: "Letter nesaņēma atļauju lasīt pastu. Pierakstieties vēlreiz un atzīmējiet piekļuvi Gmail."
+  sign_in_declined: "Google nevienu neielaida. Ja tā lapā nospiedāt “Atcelt”, pierakstieties vēlreiz. Ja ne, Google jūsu adresi vēl nelaiž iekšā, jo Letter tur pagaidām tikai izmēģina: palūdziet Letter izstrādātājam to pievienot. Retāk iemesls ir 100 cilvēku ierobežojums, kas ir spēkā, līdz Google verificē programmu."
+  unknown_program: "Google neatpazīst šo Letter kopiju: klienta ID vai noslēpums nav pareizs. Instalējiet jaunāko versiju. Ja tos ievadījāt pašrocīgi, pārbaudiet tos."
+  administrator: "Šī darba vai skolas konta administrators neatļauj Letter. Palūdziet to atļaut Google administratora konsolē."
+  mail_after_sign_in: "Pierakstīšanās izdevās, bet pasta serveris to noraidīja. Darba vai skolas kontā administrators, iespējams, ir izslēdzis IMAP."
+  no_sending_password: "Izejošā pasta serverim vajadzīga atsevišķa parole. Ievadiet to lapā “Konti”: “Pierakstīties vēlreiz”, tad “Serveri”."
   sign_in_unreachable: "Nevar sasniegt pierakstīšanās pakalpojumu: %{reason}"
   act_lost: "Letter nevarēja pabeigt šo darbību. Apskatiet, kas izdevās, un mēģiniet vēlreiz."
   login_app_password: "Parastā parole šeit neder: ir vajadzīga lietotnes parole."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Failu neizdevās atvērt: tam nav piemērotas programmas"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Lapa pārlūkā neatvērās. Nokopējiet saiti un ielīmējiet to adreses joslā."
+  copy: "Kopēt saiti"
+  copied: "Saite ir nokopēta"
+  again: "Mēģināt vēlreiz"

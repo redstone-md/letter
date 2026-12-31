@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Rydych chi wedi ennill, hawliwch eich gwobr o fewn 24 awr"
     body: "Llongyfarchiadau! Cafodd eich cyfeiriad ei ddewis. Anfonwch fanylion eich cerdyn i dderbyn y wobr."
+  sign_in:
+    subject: "Eich cod mewngofnodi"
+    body: "Rhowch y cod hwn i fewngofnodi i’ch cerdyn llyfrgell:\n\n482 913\n\nMae’n ddilys am 20 munud. Os na wnaethoch chi ofyn amdano, peidiwch â gwneud dim."
+  confirm:
+    subject: "Un cam arall at eich cerdyn clwb"
+    body: "Croeso i Glwb y Fferi. Cadarnhewch mai chi biau’r cyfeiriad hwn, a bydd y cerdyn yn barod."
+    button: "Cadarnhau eich cyfeiriad e-bost"
   weekly:
     tools:
       subject: "Rhifyn %{number}: offer ar gyfer gweithdy bach"

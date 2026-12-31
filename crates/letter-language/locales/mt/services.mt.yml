@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Iftaħ il-paġna tal-Apple Account tiegħek u idħol."
+      open: "Taħt “Sign-In and Security”, iftaħ “App-Specific Passwords”. Tidher biss jekk l-awtentikazzjoni b’żewġ fatturi tkun mixgħula."
+      create: "Oħloq password u semmiha, pereżempju, Letter."
+      paste: "Ikkopja l-password u waħħalha hawn bis-singijiet tagħha."
+    check:
+      app_password: "Din hija password tal-app, mhux il-password tal-Apple Account tiegħek. Meta tinbidel il-password ta’ Apple, il-passwords kollha tal-apps jitħassru, u trid toħloq waħda ġdida."
+      two_factor: "L-awtentikazzjoni b’żewġ fatturi hija mixgħula għall-Apple Account tiegħek."
+      mailbox: "Għandek indirizz ta’ iCloud Mail. Apple Account b’indirizz ta’ Gmail, pereżempju, jista’ ma jkollux. Fuq l-iPhone: Settings, ismek, iCloud, iCloud Mail."
+      address: "L-indirizz ta’ hawn fuq huwa dak li jispiċċa f’@icloud.com, @me.com jew @mac.com, mingħajr żbalji tal-ittajpjar."
+  gmail:
+    browser:
+      open: "Agħfas “Idħol b’Google”. Il-paġna ta’ Google tinfetaħ fil-browser tiegħek."
+      choose: "Agħżel il-kont ta’ din il-kaxxa tal-posta."
+      unverified: "Google iwissi li ma vverifikax il-programm: għadu ma eżaminax lil Letter. Agħfas “Advanced”, imbagħad “Go to Letter”."
+      access: "Immarka l-aċċess għal Gmail u kompli. Mingħajru Letter ma jistax jaqra jew jibgħat posta."
+      back: "Erġa’ lura għal Letter. Il-kaxxa tal-posta titqabbad waħedha."
+    step:
+      two_factor: "Ixgħel “2-Step Verification” fil-Google Account tiegħek, jekk tkun mitfija."
+      open: "Iftaħ il-paġna “App passwords”."
+      create: "Daħħal isem, pereżempju Letter, u oħloq il-password."
+      paste: "Ikkopja s-16-il ittra u waħħalhom hawn. L-ispazji ma jimpurtawx."
+    check:
+      app_password: "Din hija password tal-app ta’ 16-il ittra, mhux il-password tal-Google Account tiegħek."
+      two_factor: "“2-Step Verification” hija mixgħula. Mingħajrha m’hemmx passwords tal-apps."
+      changed: "Minn dak iż-żmien ma biddiltx il-password ta’ Google: dan iħassar il-passwords tal-apps."
+      work: "F’kont tax-xogħol jew tal-iskola, l-amministratur jista’ jkun tefa IMAP jew il-passwords tal-apps. F’kont privat IMAP ikun dejjem mixgħul."
+  yandex:
+    step:
+      imap: "Fis-settings ta’ Yandex Mail, taħt “Email clients”, ippermetti l-aċċess “From the imap.yandex.ru server via IMAP” b’“App passwords and OAuth tokens”, u ssejvja."
+      open: "Iftaħ “App passwords” f’Yandex ID."
+      create: "Agħżel “Mail”, daħħal isem u oħloq il-password. Tintwera darba biss."
+      paste: "Waħħalha hawn. Yandex jista’ jkollu bżonn minn sagħtejn sa 3 sigħat biex taħdem."
+    check:
+      imap: "IMAP huwa permess: Yandex Mail, Settings, “Email clients”. Iż-żewġ swiċċijiet hemmhekk huma mixgħula, IMAP u l-passwords tal-apps."
+      app_password: "Din hija password tal-app tat-tip “Mail”, mhux il-password ta’ Yandex ID."
+      wait: "Password ġdida tal-app tista’ tibda taħdem biss wara sagħtejn sa 3 sigħat."
+  mail_ru:
+    step:
+      phone: "Orbot numru tat-telefown mal-kaxxa tal-posta, jekk m’hemmx. Mingħajru Mail.ru ma jagħtix passwords tal-apps."
+      open: "Fis-settings tas-sigurtà iftaħ il-passwords għal apps esterni (“Пароли для внешних приложений”)."
+      create: "Oħloq password u semmiha, pereżempju, Letter."
+      access: "Agħżel aċċess sħiħ għall-posta, biex Letter ikun jista’ jaqra u jibgħat."
+      paste: "Ikkopja l-password u waħħalha hawn."
+    check:
+      app_password: "Din hija password għal apps esterni, mhux il-password tal-kaxxa tal-posta."
+      access: "Il-password inħolqot b’aċċess sħiħ għall-posta. Waħda għall-ibgħit biss ma tistax taqra."
+      plan: "Għal xi kaxxi tal-posta Mail.ru jippermetti programmi oħra biss bi pjan bi ħlas. Jgħidlek meta toħloq il-password."
+  seznam:
+    step:
+      need: "Jekk l-awtentikazzjoni b’żewġ fatturi hija mitfija, ikteb il-password tas-soltu u aqbeż il-passi l-oħra."
+      open: "Jekk hija mixgħula, idħol fil-kont tiegħek ta’ Seznam u iftaħ it-taqsima tas-sigurtà tal-kont."
+      set: "Fl-awtentikazzjoni b’żewġ fatturi (“Dvoufázové ověření”), sib “Heslo pro aplikace” u ssettja waħda. Trid tkun differenti mill-password tas-soltu."
+      paste: "Daħħal l-istess password hawn."
+    check:
+      two_factor: "Meta l-awtentikazzjoni b’żewġ fatturi tkun mixgħula, hawn taħdem biss il-password tal-app, mhux dik tas-soltu."
+      password: "Mingħajrha, din hija l-password li biha tidħol fuq seznam.cz. Meta titfi l-awtentikazzjoni b’żewġ fatturi, il-password tal-app ma tibqax taħdem."
+      address: "L-indirizz huwa sħiħ u miktub sew. F’Seznam IMAP ikun dejjem mixgħul."
+  yahoo:
+    step:
+      open: "Iftaħ il-paġna tas-sigurtà tal-kont u idħol."
+      create: "Agħżel li toħloq password tal-app, daħħal isem u oħloqha."
+      paste: "Ikkopja l-password u waħħalha hawn."
+    check:
+      app_password: "Din hija password tal-app, mhux dik tas-soltu."
+      missing: "Jekk il-paġna tas-sigurtà ma toffrix passwords tal-apps, uża browser li ilek dieħel fih xi jiem. Mhux il-kontijiet kollha għandhomhom."
+  fastmail:
+    step:
+      open: "F’Fastmail iftaħ Settings, “Privacy & Security”."
+      create: "Taħt “Connected apps & API tokens”, iftaħ il-passwords tal-apps u żid waħda ġdida."
+      access: "Ħalli l-aċċess fuq “Mail, Contacts & Calendars” u oħloq il-password."
+      paste: "Ikkopja l-password u waħħalha hawn."
+    check:
+      app_password: "Din hija password tal-app b’aċċess għall-posta, mhux dik tas-soltu."
+      plan: "Il-pjan tiegħek mhuwiex Basic: dak ma jippermettix programmi oħra tal-posta."
+  other:
+    check:
+      password: "Il-password hija dik ta’ din il-kaxxa tal-posta. Ippruvaha fuq is-sit tas-servizz."
+      app_password: "Xi servizzi jeħtieġu password tal-app, l-aktar meta d-dħul ikun f’żewġ passi, u jridu li IMAP jinxtegħel fis-settings tagħhom."
+      name: "Is-server jista’ jafek b’isem ieħor u mhux bl-indirizz. Ikkoreġih taħt “Servers”."

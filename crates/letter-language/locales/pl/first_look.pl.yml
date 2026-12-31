@@ -15,6 +15,11 @@ first_look:
   looking: "Przeglądanie twojej poczty…"
   nothing_yet: "Nic otwartego w nieprzeczytanych: sprawdzono %{read} z %{total}. Czytanie trwa."
   nothing_read: "Nic jeszcze nie sprawdzono."
+  need_sign_in:
+    one: "%{count} skrzynka wymaga zalogowania."
+    few: "%{count} skrzynki wymagają zalogowania."
+    many: "%{count} skrzynek wymaga zalogowania."
+  sign_in: "Zaloguj się"
   nothing:
     one: "W %{count} nieprzeczytanej wiadomości nie znaleziono nic otwartego."
     few: "W %{count} nieprzeczytanych wiadomościach nie znaleziono nic otwartego."

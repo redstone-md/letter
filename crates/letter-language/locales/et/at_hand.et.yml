@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopeeri"
+  copy_code: "Kopeeri %{code}"
+  code_until: "Ühekordne kood (%{domain}), kehtib kuni %{time}"
+  copied: "Kopeeritud: %{code}. Kood kaob lõikelaualt 3 minuti pärast."
+  copied_here: "Kopeeritud: %{code}. Tulge 3 minuti pärast Letterisse tagasi, siis kaob kood lõikelaualt."
+  copied_late: "Kopeeritud: %{code}. Kood võib olla juba aegunud."
+  no_code: "Uusi koode pole tulnud või on need aegunud."
+  over: "Kood on aegunud."
+  confirm: "Kinnita e-posti aadress"
+  confirm_at: "Kinnita e-posti aadress, avaneb %{domain}"
+  confirm_line: "Brauseris avaneb %{domain}"

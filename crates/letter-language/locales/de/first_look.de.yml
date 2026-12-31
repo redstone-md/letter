@@ -13,6 +13,10 @@ first_look:
   looking: "Ihre Nachrichten werden durchgesehen …"
   nothing_yet: "Nichts Offenes in %{read} von %{total} ungelesenen gefunden. Es wird noch gelesen."
   nothing_read: "Noch wurde nichts geprüft."
+  need_sign_in:
+    one: "Bei einem Postfach ist eine Anmeldung nötig."
+    other: "Bei %{count} Postfächern ist eine Anmeldung nötig."
+  sign_in: "Anmelden"
   nothing:
     one: "Nichts Offenes in %{count} ungelesenen Nachricht gefunden."
     other: "Nichts Offenes in %{count} ungelesenen Nachrichten gefunden."

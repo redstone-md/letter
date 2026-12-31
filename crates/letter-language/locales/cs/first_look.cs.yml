@@ -15,6 +15,11 @@ first_look:
   looking: "Prochází se vaše pošta…"
   nothing_yet: "V nepřečtených zatím nic otevřeného: prošlo se %{read} z %{total}. Čtení pokračuje."
   nothing_read: "Zatím se nic nezkontrolovalo."
+  need_sign_in:
+    one: "%{count} schránka vyžaduje přihlášení."
+    few: "%{count} schránky vyžadují přihlášení."
+    other: "%{count} schránek vyžaduje přihlášení."
+  sign_in: "Přihlásit se"
   nothing:
     one: "V %{count} nepřečtené zprávě se nenašlo nic otevřeného."
     few: "Ve %{count} nepřečtených zprávách se nenašlo nic otevřeného."

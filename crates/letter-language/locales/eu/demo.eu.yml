@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Saria irabazi duzu, eskatu 24 orduko epean"
     body: "Zorionak! Zure helbidea hautatu dugu. Bidali zure txartelaren datuak saria jasotzeko."
+  sign_in:
+    subject: "Saioa hasteko kodea"
+    body: "Idatzi kode hau irakurle-txartelarekin saioa hasteko:\n\n482 913\n\nKodeak 20 minutu balio du. Zuk eskatu ez baduzu, ez duzu ezer egin behar."
+  confirm:
+    subject: "Urrats bat falta da klubeko txartela izateko"
+    body: "Ongi etorri Ferryen Klubera. Berretsi helbide hau zurea dela, eta txartela prest egongo da."
+    button: "Berretsi helbide elektronikoa"
   weekly:
     tools:
       subject: "%{number}. alea: tailer txiki baterako tresnak"

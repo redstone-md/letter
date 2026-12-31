@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Has guanyat, reclama-ho abans de 24 hores"
     body: "Enhorabona! La teva adreça ha estat seleccionada. Envia les dades de la teva targeta per rebre el premi."
+  sign_in:
+    subject: "El teu codi d’accés"
+    body: "Escriu aquest codi per accedir al teu carnet de la biblioteca:\n\n482 913\n\nÉs vàlid durant 20 minuts. Si no l’has demanat, no facis res."
+  confirm:
+    subject: "Un pas més per al teu carnet del club"
+    body: "Et donem la benvinguda al Ferry Club. Confirma que aquesta adreça és teva i el carnet estarà a punt."
+    button: "Confirma la teva adreça de correu"
   weekly:
     tools:
       subject: "Número %{number}: eines per a un taller petit"

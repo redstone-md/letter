@@ -13,6 +13,10 @@ first_look:
   looking: "Går igenom din e-post…"
   nothing_yet: "Inget öppet har hittats i %{read} av %{total} olästa. Läsningen fortsätter."
   nothing_read: "Inget har kontrollerats än."
+  need_sign_in:
+    one: "En brevlåda kräver inloggning."
+    other: "%{count} brevlådor kräver inloggning."
+  sign_in: "Logga in"
   nothing:
     one: "Inget öppet hittades i %{count} oläst mejl."
     other: "Inget öppet hittades i %{count} olästa mejl."

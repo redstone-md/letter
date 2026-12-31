@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Zadeli ste, nagrado prevzemite v 24 urah"
     body: "Čestitamo! Vaš naslov je bil izžreban. Za prejem nagrade pošljite podatke svoje kartice."
+  sign_in:
+    subject: "Vaša koda za prijavo"
+    body: "S to kodo se prijavite v svojo knjižnično izkaznico:\n\n482 913\n\nVelja 20 minut. Če je niste zahtevali, vam ni treba storiti ničesar."
+  confirm:
+    subject: "Še en korak do vaše klubske kartice"
+    body: "Dobrodošli v Klubu trajektov. Potrdite, da je ta naslov vaš, in kartica je pripravljena."
+    button: "Potrdite svoj e-poštni naslov"
   weekly:
     tools:
       subject: "Številka %{number}: orodje za majhno delavnico"

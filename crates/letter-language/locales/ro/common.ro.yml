@@ -34,6 +34,7 @@ error:
   no_secret: "Nu este salvată nicio parolă. Conectează din nou căsuța poștală ca să o introduci."
   not_on_server: "Serverul nu are acest mesaj. Verifică dacă ai mesaje noi și încearcă din nou."
   other_user: "Te-ai conectat ca %{user}, dar acest cont este al altcuiva. Alege contul potrivit în browser."
+  unexpected_user: "Te-ai conectat ca %{user}, dar până acum această căsuță poștală se deschidea ca %{expected}. Conectează-te din nou și alege %{expected}. Dacă %{user} este corect, alege-l încă o dată și Letter conectează căsuța."
   not_registered: "Letter nu este încă înregistrat la acest serviciu. Introdu un ID de client pe pagina contului."
   refused: "Serverul de e-mail a refuzat: %{reason}"
   sign_in_again: "Serviciul cere o nouă conectare: Conturi, apoi „Conectează-te din nou”"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} nu a răspuns la timp"
   unencrypted: "%{host} ar primi parola necriptată"
   no_mail_access: "Letter nu a primit permisiunea de a citi mesajele. Conectează-te din nou și bifează accesul la Gmail."
+  sign_in_declined: "Google nu a acceptat pe nimeni. Dacă ai apăsat „Anulați” în pagina lui, conectează-te încă o dată. Altfel, Google încă nu îți acceptă adresa, pentru că Letter este acolo tot în teste: roagă-l pe dezvoltatorul Letter să o adauge. Mai rar, s-a atins limita de 100 de persoane pe care Google o impune până verifică aplicația."
+  unknown_program: "Google nu recunoaște această copie Letter: ID-ul sau secretul de client este greșit. Instalează cea mai nouă versiune. Dacă le-ai introdus chiar tu, verifică-le."
+  administrator: "Administratorul acestui cont de serviciu sau de școală nu permite Letter. Roagă-l să îl aprobe în Consola de administrare Google."
+  mail_after_sign_in: "Conectarea a reușit, dar serverul de e-mail a refuzat-o. Într-un cont de serviciu sau de școală, poate că administratorul a dezactivat IMAP."
+  no_sending_password: "Serverul de trimitere cere o parolă proprie. Introdu-o în Conturi: „Conectează-te din nou”, apoi „Servere”."
   sign_in_unreachable: "Nu se poate ajunge la serviciul de conectare: %{reason}"
   act_lost: "Letter nu a putut termina această acțiune. Vezi ce a rezultat și încearcă din nou."
   login_app_password: "Parola obișnuită nu funcționează aici: este nevoie de o parolă de aplicație."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Fișierul nu a putut fi deschis, niciun program nu îl acceptă"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Pagina nu s-a deschis în browser. Copiază linkul și lipește-l în bara de adrese."
+  copy: "Copiază linkul"
+  copied: "Linkul este copiat"
+  again: "Încearcă din nou"

@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Copiază"
+  copy_code: "Copiază %{code}"
+  code_until: "Cod unic de la %{domain}, valabil până la %{time}"
+  copied: "Copiat: %{code}. Dispare din clipboard peste 3 minute."
+  copied_here: "Copiat: %{code}. Revino în Letter după 3 minute și dispare din clipboard."
+  copied_late: "Copiat: %{code}. Este posibil să fi expirat."
+  no_code: "Nu există niciun cod recent sau a expirat deja."
+  over: "A expirat."
+  confirm: "Confirmă e-mailul"
+  confirm_at: "Confirmă e-mailul, deschide %{domain}"
+  confirm_line: "Deschide %{domain} în browser"

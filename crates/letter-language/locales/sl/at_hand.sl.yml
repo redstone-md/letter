@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopiraj"
+  copy_code: "Kopiraj %{code}"
+  code_until: "Enkratna koda, pošilja %{domain}, velja do %{time}"
+  copied: "Kopirano: %{code}. Čez 3 minute izgine iz odložišča."
+  copied_here: "Kopirano: %{code}. Vrnite se v Letter po 3 minutah in koda bo izginila iz odložišča."
+  copied_late: "Kopirano: %{code}. Morda ne velja več."
+  no_code: "V zadnjem času ni prišla nobena koda ali pa ne velja več."
+  over: "Ne velja več."
+  confirm: "Potrdi e-pošto"
+  confirm_at: "Potrdi e-pošto, odpre se %{domain}"
+  confirm_line: "V brskalniku se odpre %{domain}"

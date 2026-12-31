@@ -13,6 +13,10 @@ first_look:
   looking: "Teie kirjade läbivaatamine…"
   nothing_yet: "Midagi avatut pole leitud, lugemata kirjadest on läbi vaadatud %{read}/%{total}. Lugemine jätkub."
   nothing_read: "Midagi pole veel kontrollitud."
+  need_sign_in:
+    one: "Ühte postkasti tuleb sisse logida."
+    other: "%{count} postkasti tuleb sisse logida."
+  sign_in: "Logi sisse"
   nothing:
     one: "%{count} lugemata kirjast ei leitud midagi avatut."
     other: "%{count} lugemata kirjast ei leitud midagi avatut."

@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopijuoti"
+  copy_code: "Kopijuoti %{code}"
+  code_until: "Vienkartinis kodas (%{domain}), galioja iki %{time}"
+  copied: "Nukopijuota: %{code}. Po 3 minučių kodas dings iš iškarpinės."
+  copied_here: "Nukopijuota: %{code}. Po 3 minučių grįžkite į „Letter“, ir kodas dings iš iškarpinės."
+  copied_late: "Nukopijuota: %{code}. Kodas gali būti nebegaliojantis."
+  no_code: "Naujų kodų nėra arba jie nebegalioja."
+  over: "Kodas nebegalioja."
+  confirm: "Patvirtinti el. paštą"
+  confirm_at: "Patvirtinti el. paštą, atsivers %{domain}"
+  confirm_line: "Naršyklėje atsivers %{domain}"

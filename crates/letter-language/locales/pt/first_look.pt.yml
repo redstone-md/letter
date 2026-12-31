@@ -13,6 +13,10 @@ first_look:
   looking: "A analisar o seu correio…"
   nothing_yet: "Nada em aberto em %{read} de %{total} não lidas. A leitura continua."
   nothing_read: "Ainda nada foi verificado."
+  need_sign_in:
+    one: "Falta iniciar sessão em %{count} caixa de correio."
+    other: "Falta iniciar sessão em %{count} caixas de correio."
+  sign_in: "Iniciar sessão"
   nothing:
     one: "Nada em aberto em %{count} mensagem não lida."
     other: "Nada em aberto em %{count} mensagens não lidas."

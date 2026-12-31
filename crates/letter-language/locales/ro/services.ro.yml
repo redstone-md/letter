@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Deschide pagina contului tău Apple și conectează-te."
+      open: "În „Autentificare și securitate”, deschide „Parole specifice aplicațiilor”. Apare doar dacă autentificarea cu doi factori este activată."
+      create: "Creează o parolă și numește-o, de exemplu, Letter."
+      paste: "Copiază parola și lipește-o aici cu tot cu cratime."
+    check:
+      app_password: "Este o parolă de aplicație, nu cea a contului tău Apple. Când schimbi parola Apple, toate parolele de aplicație se anulează: în acest caz, creează una nouă."
+      two_factor: "Autentificarea cu doi factori este activată la contul tău Apple."
+      mailbox: "Ai o adresă Mail iCloud. Un cont Apple creat, de exemplu, cu o adresă Gmail poate să nu aibă una. Pe iPhone: Configurări, numele tău, iCloud, Mail iCloud."
+      address: "Adresa de mai sus este cea care se termină în @icloud.com, @me.com sau @mac.com și nu are greșeli de scriere."
+  gmail:
+    browser:
+      open: "Apasă „Conectează-te cu Google”. Pagina Google se deschide în browser."
+      choose: "Alege contul acestei căsuțe poștale."
+      unverified: "Google avertizează că nu a verificat aplicația: încă nu a evaluat Letter. Apasă „Avansate” (Advanced), apoi „Accesați Letter” (Go to Letter)."
+      access: "Bifează accesul la Gmail și continuă. Fără el, Letter nu poate nici să citească, nici să trimită mesaje."
+      back: "Revino în Letter. Căsuța se conectează singură."
+    step:
+      two_factor: "Activează verificarea în doi pași în Contul tău Google, dacă nu e activată."
+      open: "Deschide pagina „Parole pentru aplicații”."
+      create: "Introdu un nume, de exemplu Letter, și creează parola."
+      paste: "Copiază cele 16 litere și lipește-le aici. Spațiile nu contează."
+    check:
+      app_password: "Este o parolă de aplicație din 16 litere, nu cea a Contului tău Google."
+      two_factor: "Verificarea în doi pași este activată. Fără ea nu există parole de aplicație."
+      changed: "Nu ai schimbat între timp parola Google: schimbarea anulează parolele de aplicație."
+      work: "Într-un cont de serviciu sau de școală, poate că administratorul a dezactivat IMAP sau parolele de aplicație. Într-un cont personal, IMAP este mereu activat."
+  yandex:
+    step:
+      imap: "În setările Yandex Mail, la „Email clients”, permite accesul „From the imap.yandex.ru server via IMAP” cu „App passwords and OAuth tokens” și salvează."
+      open: "În Yandex ID, deschide „App passwords” (parole de aplicație)."
+      create: "Alege „Mail”, introdu un nume și creează parola. Este afișată o singură dată."
+      paste: "Lipește-o aici. La Yandex poate dura 2-3 ore până funcționează."
+    check:
+      imap: "IMAP este permis: Yandex Mail, setări, „Email clients”. Acolo sunt activate ambele opțiuni, IMAP și parolele de aplicație."
+      app_password: "Este o parolă de aplicație de tipul „Mail”, nu cea pentru Yandex ID."
+      wait: "O parolă de aplicație nouă poate începe să funcționeze abia după 2-3 ore."
+  mail_ru:
+    step:
+      phone: "Asociază un număr de telefon căsuței poștale, dacă nu are. Fără el, Mail.ru nu dă parole de aplicație."
+      open: "În setările de securitate, deschide „Passwords for external apps” (parole pentru aplicații externe)."
+      create: "Creează o parolă și numește-o, de exemplu, Letter."
+      access: "Alege accesul complet la mesaje, ca Letter să poată citi și trimite."
+      paste: "Copiază parola și lipește-o aici."
+    check:
+      app_password: "Este o parolă pentru aplicații externe, nu cea a căsuței poștale."
+      access: "Parola a fost creată cu acces complet la mesaje. Una doar pentru trimitere nu permite citirea."
+      plan: "La unele căsuțe, Mail.ru permite alte programe doar cu un abonament plătit. Te anunță când creezi parola."
+  seznam:
+    step:
+      need: "Dacă verificarea în doi pași este dezactivată, introdu parola obișnuită și sari peste ceilalți pași."
+      open: "Dacă este activată, conectează-te la contul tău Seznam și deschide secțiunea despre securitatea contului."
+      set: "La „Dvoufázové ověření” (verificarea în doi pași), caută „Heslo pro aplikace” și stabilește o parolă. Trebuie să fie diferită de cea obișnuită."
+      paste: "Introdu aici aceeași parolă."
+    check:
+      two_factor: "Când verificarea în doi pași este activată, aici merge doar parola de aplicație, nu cea obișnuită."
+      password: "Altfel, este parola cu care te conectezi la seznam.cz. Dacă dezactivezi verificarea în doi pași, parola de aplicație nu mai funcționează."
+      address: "Adresa este completă și scrisă corect. La Seznam, IMAP este mereu activat."
+  yahoo:
+    step:
+      open: "Deschide pagina de securitate a contului și conectează-te."
+      create: "Alege să creezi o parolă de aplicație, introdu un nume și generează parola."
+      paste: "Copiază parola și lipește-o aici."
+    check:
+      app_password: "Este o parolă de aplicație, nu cea obișnuită."
+      missing: "Dacă pagina de securitate nu oferă parole de aplicație, folosește un browser în care ești conectat de câteva zile. Nu toate conturile le au."
+  fastmail:
+    step:
+      open: "În Fastmail, deschide setările, „Privacy & Security”."
+      create: "La „Connected apps & API tokens”, deschide parolele de aplicație și adaugă una."
+      access: "Lasă accesul la „Mail, Contacts & Calendars” și generează parola."
+      paste: "Copiază parola și lipește-o aici."
+    check:
+      app_password: "Este o parolă de aplicație cu acces la mesaje, nu cea obișnuită."
+      plan: "Abonamentul tău nu este Basic: acesta nu permite alte programe de e-mail."
+  other:
+    check:
+      password: "Parola este cea a acestei căsuțe poștale. Încearc-o pe site-ul serviciului."
+      app_password: "Unele servicii cer o parolă de aplicație, mai ales cu verificarea în doi pași, iar IMAP trebuie activat în setările lor."
+      name: "Poate că serverul te știe după alt nume decât adresa. Corectează-l la „Servere”."

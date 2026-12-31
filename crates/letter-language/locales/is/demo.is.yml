@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Þú vannst, sæktu vinninginn innan 24 klukkustunda"
     body: "Til hamingju! Netfangið þitt var dregið út. Sendu kortaupplýsingarnar þínar til að fá vinninginn."
+  sign_in:
+    subject: "Innskráningarkóðinn þinn"
+    body: "Sláðu inn þennan kóða til að skrá þig inn með bókasafnskortinu:\n\n482 913\n\nHann gildir í 20 mínútur. Ef þú baðst ekki um hann þarftu ekkert að gera."
+  confirm:
+    subject: "Eitt skref eftir að klúbbkortinu"
+    body: "Velkomin í Ferjuklúbbinn. Staðfestu að þetta netfang sé þitt og þá er kortið tilbúið."
+    button: "Staðfesta netfangið"
   weekly:
     tools:
       subject: "%{number}. tölublað: verkfæri fyrir lítið verkstæði"

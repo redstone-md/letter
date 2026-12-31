@@ -13,6 +13,10 @@ first_look:
   looking: "Zure posta begiratzen…"
   nothing_yet: "Ez da ezer irekirik aurkitu irakurri gabeko hauetan: %{read}/%{total}. Oraindik irakurtzen."
   nothing_read: "Oraindik ez da ezer egiaztatu."
+  need_sign_in:
+    one: "Postontzi batean hasi behar da saioa."
+    other: "%{count} postontzitan hasi behar da saioa."
+  sign_in: "Hasi saioa"
   nothing:
     one: "Ez da ezer irekirik aurkitu irakurri gabeko mezu batean."
     other: "Ez da ezer irekirik aurkitu irakurri gabeko %{count} mezutan."

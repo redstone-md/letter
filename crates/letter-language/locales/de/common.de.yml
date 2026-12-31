@@ -34,6 +34,7 @@ error:
   no_secret: "Es ist kein Passwort gespeichert. Verbinden Sie das Postfach erneut, um es einzugeben."
   not_on_server: "Diese Nachricht liegt nicht auf dem Server. Rufen Sie die Nachrichten ab und versuchen Sie es erneut."
   other_user: "Sie haben sich als %{user} angemeldet, dieses Konto gehört aber jemand anderem. Wählen Sie im Browser das richtige Konto."
+  unexpected_user: "Sie haben sich als %{user} angemeldet, bisher wurde dieses Postfach aber als %{expected} geöffnet. Melden Sie sich erneut an und wählen Sie %{expected}. Wenn %{user} richtig ist, wählen Sie es noch einmal, dann verbindet Letter das Postfach."
   not_registered: "Letter ist bei diesem Dienst noch nicht registriert. Geben Sie auf der Kontoseite eine Client-ID ein."
   refused: "Der Mailserver hat abgelehnt: %{reason}"
   sign_in_again: "Der Dienst verlangt eine neue Anmeldung: unter „Konten“ auf „Erneut anmelden“"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} hat nicht rechtzeitig geantwortet"
   unencrypted: "%{host} würde das Passwort unverschlüsselt erhalten"
   no_mail_access: "Letter darf Ihre E-Mails nicht lesen. Melden Sie sich erneut an und setzen Sie das Häkchen für den Zugriff auf Gmail."
+  sign_in_declined: "Google hat niemanden angemeldet. Wenn Sie auf der Seite von Google auf „Abbrechen“ geklickt haben, melden Sie sich noch einmal an. Sonst lässt Google Ihre Adresse noch nicht zu, weil Letter dort noch im Test ist: Bitten Sie den Entwickler von Letter, sie hinzuzufügen. Seltener ist die Grenze von 100 Personen erreicht, die Google bis zur Überprüfung des Programms setzt."
+  unknown_program: "Google erkennt diese Kopie von Letter nicht: Die Client-ID oder der Client-Schlüssel ist falsch. Installieren Sie die neueste Version. Wenn Sie beides selbst eingegeben haben, prüfen Sie die Angaben."
+  administrator: "Der Administrator dieses Arbeits- oder Schulkontos lässt Letter nicht zu. Bitten Sie ihn, es in der Admin-Konsole von Google zu erlauben."
+  mail_after_sign_in: "Die Anmeldung war erfolgreich, aber der Mailserver hat sie abgelehnt. Bei einem Arbeits- oder Schulkonto hat vielleicht der Administrator IMAP ausgeschaltet."
+  no_sending_password: "Der Postausgangsserver verlangt ein eigenes Passwort. Geben Sie es unter „Konten“ ein: „Erneut anmelden“, dann „Server“."
   sign_in_unreachable: "Der Anmeldedienst ist nicht erreichbar: %{reason}"
   act_lost: "Letter konnte diese Aktion nicht abschließen. Sehen Sie nach, was davon ausgeführt wurde, und versuchen Sie es erneut."
   login_app_password: "Das normale Passwort funktioniert hier nicht: Es ist ein App-Passwort nötig."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Die Datei konnte nicht geöffnet werden, kein Programm ist dafür zuständig"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Die Seite hat sich nicht im Browser geöffnet. Kopieren Sie den Link und fügen Sie ihn in die Adressleiste ein."
+  copy: "Link kopieren"
+  copied: "Der Link ist kopiert"
+  again: "Erneut versuchen"

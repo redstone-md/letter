@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Otvorite stranicu svog Apple računa i prijavite se."
+      open: "U odjeljku „Sign-In and Security” (prijava i sigurnost) otvorite „App-Specific Passwords” (lozinke za aplikacije). Ta stavka postoji samo ako je uključena dvofaktorska provjera identiteta."
+      create: "Napravite lozinku i nazovite je, naprimjer, Letter."
+      paste: "Kopirajte lozinku i zalijepite je ovdje zajedno s crticama."
+    check:
+      app_password: "Ovo je lozinka za aplikaciju, a ne lozinka vašeg Apple računa. Promjena Apple lozinke poništava sve lozinke za aplikacije, pa nakon nje napravite novu."
+      two_factor: "Za vaš Apple račun je uključena dvofaktorska provjera identiteta."
+      mailbox: "Imate adresu za iCloud Mail. Apple račun otvoren, naprimjer, na adresi za Gmail je možda nema. Na iPhoneu: „Settings”, vaše ime, iCloud, „iCloud Mail”."
+      address: "Gore je unesena baš adresa koja završava na @icloud.com, @me.com ili @mac.com, bez greške u kucanju."
+  gmail:
+    browser:
+      open: "Pritisnite „Prijavi se preko servisa Google”. U pregledniku će se otvoriti Googleova stranica."
+      choose: "Odaberite račun ovog sandučića."
+      unverified: "Google će upozoriti da još nije potvrdio ovaj program: provjera programa Letter tek slijedi. Odaberite „Napredno” (Advanced), pa „Idi na Letter” (Go to Letter)."
+      access: "Označite pristup za Gmail i nastavite. Bez njega Letter ne može ni čitati ni slati poštu."
+      back: "Vratite se u Letter. Sandučić će se sam povezati."
+    step:
+      two_factor: "Uključite potvrdu u dva koraka (2-Step Verification) na svom Google računu ako je isključena."
+      open: "Otvorite stranicu za lozinke za aplikacije (App passwords)."
+      create: "Unesite naziv, naprimjer Letter, i napravite lozinku."
+      paste: "Kopirajte svih 16 slova i zalijepite ih ovdje. Razmaci ne smetaju."
+    check:
+      app_password: "Ovo je lozinka za aplikaciju od 16 slova, a ne lozinka vašeg Google računa."
+      two_factor: "Potvrda u dva koraka je uključena. Bez nje nema lozinki za aplikacije."
+      changed: "Otad niste mijenjali Google lozinku: promjena poništava lozinke za aplikacije."
+      work: "Na poslovnom ili školskom računu administrator je možda isključio IMAP ili lozinke za aplikacije. Na privatnom je IMAP uvijek uključen."
+  yandex:
+    step:
+      imap: "U postavkama servisa Yandex Mail, pod „Email clients”, dozvolite pristup „From the imap.yandex.ru server via IMAP” uz „App passwords and OAuth tokens” i sačuvajte."
+      open: "Otvorite „App passwords” (lozinke za aplikacije) na stranici Yandex ID."
+      create: "Odaberite „Mail”, unesite naziv i napravite lozinku. Prikazuje se samo jednom."
+      paste: "Zalijepite je ovdje. Može proći 2 do 3 sata dok ne počne važiti."
+    check:
+      imap: "IMAP je dozvoljen: Yandex Mail, postavke, „Email clients”. Tamo je uključeno oboje, IMAP i lozinke za aplikacije."
+      app_password: "Ovo je lozinka za aplikaciju vrste „Mail”, a ne lozinka za Yandex ID."
+      wait: "Nova lozinka za aplikaciju može početi važiti tek nakon 2 do 3 sata."
+  mail_ru:
+    step:
+      phone: "Povežite broj telefona sa sandučićem ako ga još nema. Bez njega Mail.ru ne izdaje lozinke za aplikacije."
+      open: "U sigurnosnim postavkama otvorite „Passwords for external apps” (lozinke za vanjske aplikacije)."
+      create: "Napravite lozinku i nazovite je, naprimjer, Letter."
+      access: "Odaberite puni pristup pošti kako bi Letter mogao čitati i slati."
+      paste: "Kopirajte lozinku i zalijepite je ovdje."
+    check:
+      app_password: "Ovo je lozinka za vanjske aplikacije, a ne lozinka sandučića."
+      access: "Lozinka je napravljena s punim pristupom pošti. Ona koja služi samo za slanje ne može čitati."
+      plan: "Za neke sandučiće Mail.ru dozvoljava druge programe samo uz plaćenu pretplatu. To ćete vidjeti kad pravite lozinku."
+  seznam:
+    step:
+      need: "Ako je dvofaktorska provjera isključena, unesite uobičajenu lozinku i preskočite ostale korake."
+      open: "Ako je uključena, prijavite se na svoj Seznam račun i otvorite odjeljak o sigurnosti računa."
+      set: "Kod dvofaktorske provjere („Dvoufázové ověření”) pronađite „Heslo pro aplikace” i postavite lozinku. Mora se razlikovati od uobičajene."
+      paste: "Istu lozinku unesite ovdje."
+    check:
+      two_factor: "Kad je dvofaktorska provjera uključena, ovdje važi samo lozinka za aplikacije, a ne uobičajena."
+      password: "Bez nje je to lozinka kojom se prijavljujete na seznam.cz. Ako isključite dvofaktorsku provjeru, lozinka za aplikacije prestaje važiti."
+      address: "Adresa je potpuna i bez grešaka. IMAP je kod servisa Seznam uvijek uključen."
+  yahoo:
+    step:
+      open: "Otvorite stranicu o sigurnosti računa i prijavite se."
+      create: "Odaberite pravljenje lozinke za aplikaciju, unesite naziv i generišite lozinku."
+      paste: "Kopirajte lozinku i zalijepite je ovdje."
+    check:
+      app_password: "Ovo je lozinka za aplikaciju, a ne uobičajena."
+      missing: "Ako na stranici o sigurnosti nema lozinki za aplikacije, pokušajte iz preglednika u kojem ste prijavljeni već nekoliko dana. Nema ih svaki račun."
+  fastmail:
+    step:
+      open: "U servisu Fastmail otvorite postavke, pa „Privacy & Security”."
+      create: "Pod „Connected apps & API tokens” otvorite lozinke za aplikacije i dodajte novu."
+      access: "Ostavite pristup „Mail, Contacts & Calendars” i generišite lozinku."
+      paste: "Kopirajte lozinku i zalijepite je ovdje."
+    check:
+      app_password: "Ovo je lozinka za aplikaciju s pristupom pošti, a ne uobičajena."
+      plan: "Vaš paket nije Basic: uz njega drugi programi za poštu nisu dozvoljeni."
+  other:
+    check:
+      password: "Unesena je lozinka baš ovog sandučića. Isprobajte je na stranici servisa."
+      app_password: "Nekim servisima je potrebna lozinka za aplikaciju, posebno uz prijavu u dva koraka, a IMAP treba uključiti u njihovim postavkama."
+      name: "Server vas možda poznaje pod drugim imenom, a ne po adresi. Ispravite ga pod „Serveri”."

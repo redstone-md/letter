@@ -13,6 +13,10 @@ first_look:
   looking: "Je berichten worden bekeken…"
   nothing_yet: "Niets openstaands gevonden in %{read} van %{total} ongelezen. Er wordt nog gelezen."
   nothing_read: "Er is nog niets gecontroleerd."
+  need_sign_in:
+    one: "Bij één postvak moet je inloggen."
+    other: "Bij %{count} postvakken moet je inloggen."
+  sign_in: "Inloggen"
   nothing:
     one: "Niets openstaands gevonden in %{count} ongelezen bericht."
     other: "Niets openstaands gevonden in %{count} ongelezen berichten."

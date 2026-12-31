@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Du har vunnet, hent premien innen 24 timer"
     body: "Gratulerer! Adressen din er trukket ut. Send kortopplysningene dine for å få premien."
+  sign_in:
+    subject: "Innloggingskoden din"
+    body: "Skriv inn denne koden for å logge inn med lånekortet ditt:\n\n482 913\n\nDen er gyldig i 20 minutter. Hvis du ikke har bedt om den, trenger du ikke gjøre noe."
+  confirm:
+    subject: "Ett steg igjen til klubbkortet ditt"
+    body: "Velkommen til Fergeklubben. Bekreft at denne adressen er din, så er kortet klart."
+    button: "Bekreft e-postadressen din"
   weekly:
     tools:
       subject: "Nr. %{number}: verktøy til et lite verksted"

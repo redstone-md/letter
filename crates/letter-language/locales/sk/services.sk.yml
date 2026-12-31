@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Otvorte stránku svojho Apple účtu a prihláste sa."
+      open: "V časti „Prihlásenie a zabezpečenie“ otvorte „Osobitné heslá pre apky“. Je tam iba pri zapnutej dvojfaktorovej autentifikácii."
+      create: "Vytvorte heslo a pomenujte ho napríklad Letter."
+      paste: "Heslo skopírujte a vložte sem aj so spojovníkmi."
+    check:
+      app_password: "Toto je heslo aplikácie, nie heslo k Apple účtu. Zmena hesla k Apple účtu zruší všetky heslá aplikácií, potom teda treba vytvoriť nové."
+      two_factor: "Dvojfaktorová autentifikácia je vo vašom Apple účte zapnutá."
+      mailbox: "Máte adresu iCloud Mail. Apple účet založený napríklad na adrese Gmailu ju mať nemusí. Na iPhone: Nastavenia, vaše meno, iCloud, iCloud Mail."
+      address: "Adresa hore sa končí na @icloud.com, @me.com alebo @mac.com a nie je v nej preklep."
+  gmail:
+    browser:
+      open: "Kliknite na „Prihlásiť sa cez Google“. V prehliadači sa otvorí stránka Google."
+      choose: "Vyberte účet tejto schránky."
+      unverified: "Google upozorní, že aplikáciu neoveril: kontrola programu Letter ešte len prebehne. Kliknite na „Rozšírené“ a potom na „Prejsť na Letter“."
+      access: "Začiarknite prístup ku Gmailu a pokračujte. Bez neho Letter nemôže poštu čítať ani odosielať."
+      back: "Vráťte sa do programu Letter. Schránka sa pripojí sama."
+    step:
+      two_factor: "Ak v účte Google nie je zapnuté dvojstupňové overenie, zapnite ho."
+      open: "Otvorte stránku „Heslá aplikácií“."
+      create: "Zadajte názov, napríklad Letter, a vytvorte heslo."
+      paste: "Skopírujte 16 písmen a vložte ich sem. Na medzerách nezáleží."
+    check:
+      app_password: "Toto je heslo aplikácie so 16 písmenami, nie heslo k účtu Google."
+      two_factor: "Dvojstupňové overenie je zapnuté. Bez neho heslá aplikácií nie sú."
+      changed: "Heslo k účtu Google sa odvtedy nezmenilo: jeho zmena heslá aplikácií zruší."
+      work: "V pracovnom alebo školskom účte mohol správca vypnúť IMAP alebo heslá aplikácií. V súkromnom je IMAP vždy zapnutý."
+  yandex:
+    step:
+      imap: "V nastaveniach Yandex Mail, v časti o poštových programoch („Email clients“), povoľte „From the imap.yandex.ru server via IMAP“ a „App passwords and OAuth tokens“ a uložte."
+      open: "V Yandex ID otvorte heslá aplikácií („App passwords“)."
+      create: "Vyberte typ „Mail“, zadajte názov a vytvorte heslo. Ukáže sa iba raz."
+      paste: "Vložte ho sem. Kým začne platiť, môžu uplynúť 2 až 3 hodiny."
+    check:
+      imap: "IMAP je povolený: Yandex Mail, nastavenia, „Email clients“. Oba prepínače sú tam zapnuté, IMAP aj heslá aplikácií."
+      app_password: "Toto je heslo aplikácie typu „Mail“, nie heslo k Yandex ID."
+      wait: "Nové heslo aplikácie môže začať fungovať až po 2 až 3 hodinách."
+  mail_ru:
+    step:
+      phone: "Ak schránka nemá telefónne číslo, pripojte k nej nejaké. Bez neho Mail.ru heslá aplikácií nedáva."
+      open: "V nastaveniach zabezpečenia otvorte heslá pre externé aplikácie („Passwords for external apps“)."
+      create: "Vytvorte heslo a pomenujte ho napríklad Letter."
+      access: "Zvoľte plný prístup k pošte, aby ju Letter mohol čítať aj odosielať."
+      paste: "Heslo skopírujte a vložte sem."
+    check:
+      app_password: "Toto je heslo pre externé aplikácie, nie heslo ku schránke."
+      access: "Heslo bolo vytvorené s plným prístupom k pošte. S heslom iba na odosielanie sa pošta čítať nedá."
+      plan: "V niektorých schránkach Mail.ru povoľuje iné programy iba v platenom balíku. Povie vám to pri vytváraní hesla."
+  seznam:
+    step:
+      need: "Ak je dvojstupňové overenie vypnuté, zadajte svoje bežné heslo a ostatné kroky preskočte."
+      open: "Ak je zapnuté, prihláste sa do svojho účtu Seznam a otvorte zabezpečenie účtu („Zabezpečení účtu“)."
+      set: "Pri dvojstupňovom overení („Dvoufázové ověření“) nájdite „Heslo pro aplikace“ a nastavte ho. Musí sa líšiť od bežného hesla."
+      paste: "Rovnaké heslo zadajte sem."
+    check:
+      two_factor: "Pri zapnutom dvojstupňovom overení tu funguje iba heslo aplikácie, nie to bežné."
+      password: "Bez neho je to heslo, ktorým sa prihlasujete na seznam.cz. Keď dvojstupňové overenie vypnete, heslo aplikácie prestane platiť."
+      address: "Adresa je úplná a bez preklepu. IMAP je v Sezname vždy zapnutý."
+  yahoo:
+    step:
+      open: "Otvorte stránku zabezpečenia účtu a prihláste sa."
+      create: "Zvoľte vytvorenie hesla aplikácie, zadajte názov a heslo vygenerujte."
+      paste: "Heslo skopírujte a vložte sem."
+    check:
+      app_password: "Toto je heslo aplikácie, nie to bežné."
+      missing: "Ak stránka zabezpečenia heslá aplikácií neponúka, použite prehliadač, v ktorom ste prihlásení už niekoľko dní. Nemá ich každý účet."
+  fastmail:
+    step:
+      open: "V službe Fastmail otvorte nastavenia („Settings“) a v nich „Privacy & Security“."
+      create: "V časti „Connected apps & API tokens“ otvorte heslá aplikácií a pridajte nové."
+      access: "Prístup nechajte na „Mail, Contacts & Calendars“ a heslo vygenerujte."
+      paste: "Heslo skopírujte a vložte sem."
+    check:
+      app_password: "Toto je heslo aplikácie s prístupom k pošte, nie to bežné."
+      plan: "Nemáte balík Basic: ten iné poštové programy nepovoľuje."
+  other:
+    check:
+      password: "Heslo patrí k tejto schránke. Vyskúšajte ho na webe služby."
+      app_password: "Niektoré služby vyžadujú heslo aplikácie, najmä pri dvojstupňovom overení, a zapnutý IMAP v nastaveniach."
+      name: "Server vás môže poznať pod iným menom, než je adresa. Opravte ho v časti „Servery“."

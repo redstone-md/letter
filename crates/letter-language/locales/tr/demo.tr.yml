@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Kazandınız, 24 saat içinde ödülünüzü alın"
     body: "Tebrikler! Adresiniz seçildi. Ödülü almak için kart bilgilerinizi gönderin."
+  sign_in:
+    subject: "Oturum açma kodunuz"
+    body: "Kütüphane kartınızda oturum açmak için bu kodu girin:\n\n482 913\n\nKod 20 dakika geçerlidir. Siz istemediyseniz bir şey yapmanıza gerek yok."
+  confirm:
+    subject: "Kulüp kartınız için son bir adım"
+    body: "Vapur Kulübü'ne hoş geldiniz. Bu adresin size ait olduğunu onaylayın, kartınız hazır."
+    button: "E-posta adresinizi onaylayın"
   weekly:
     tools:
       subject: "Sayı %{number}: küçük bir atölye için aletler"

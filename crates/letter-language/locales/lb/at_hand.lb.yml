@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopéieren"
+  copy_code: "%{code} kopéieren"
+  code_until: "Eemolcode vun %{domain}, bis %{time}"
+  copied: "Kopéiert: %{code}. An 3 Minutte verschwënnt de Code aus der Zwëschenoflag."
+  copied_here: "Kopéiert: %{code}. Kommt no 3 Minutten zeréck op Letter, da verschwënnt de Code aus der Zwëschenoflag."
+  copied_late: "Kopéiert: %{code}. De Code ass vläicht schonn ofgelaf."
+  no_code: "Et ass keen neie Code komm, oder en ass ofgelaf."
+  over: "De Code ass ofgelaf."
+  confirm: "E-Mail bestätegen"
+  confirm_at: "E-Mail bestätegen, mécht %{domain} op"
+  confirm_line: "Mécht %{domain} am Browser op"

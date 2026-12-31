@@ -34,6 +34,7 @@ error:
   no_secret: "M’hemm l-ebda password issejvjata. Erġa’ qabbad il-kaxxa tal-posta biex iddaħħalha."
   not_on_server: "Dan il-messaġġ mhux fuq is-server. Iċċekkja għal posta ġdida u erġa’ pprova."
   other_user: "Dħalt bħala %{user}, imma dan il-kont huwa ta’ ħaddieħor. Agħżel il-kont it-tajjeb fil-browser."
+  unexpected_user: "Dħalt bħala %{user}, imma s’issa din il-kaxxa tal-posta kienet tinfetaħ bħala %{expected}. Erġa’ idħol u agħżel %{expected}. Jekk %{user} huwa tajjeb, erġa’ agħżlu darba oħra, u Letter iqabbad il-kaxxa tal-posta."
   not_registered: "Letter għadu mhux irreġistrat ma’ dan is-servizz. Daħħal client ID fil-paġna tal-kont."
   refused: "Is-server tal-posta rrifjuta: %{reason}"
   sign_in_again: "Is-servizz qed jitlob li terġa’ tidħol: Kontijiet, imbagħad “Erġa’ idħol”"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} ma wieġebx fil-ħin"
   unencrypted: "%{host} kien jirċievi l-password mingħajr kriptaġġ"
   no_mail_access: "Letter ma ngħatax permess jaqra l-posta. Erġa’ idħol u mmarka l-aċċess għal Gmail."
+  sign_in_declined: "Google ma ħalla lil ħadd jidħol. Jekk għafast “Cancel” fuq il-paġna tiegħu, erġa’ idħol. Inkella Google għadu ma jħallix lill-indirizz tiegħek jidħol, għax hemmhekk Letter għadu qed jiġi ttestjat: itlob lill-iżviluppatur ta’ Letter iżidu. Aktar rari jkun intlaħaq il-limitu ta’ 100 persuna li Google jagħmel sakemm jivverifika l-programm."
+  unknown_program: "Google ma jagħrafx din il-kopja ta’ Letter: il-client ID jew il-client secret huwa żbaljat. Installa l-aktar verżjoni ġdida. Jekk daħħalthom int stess, iċċekkjahom."
+  administrator: "L-amministratur ta’ dan il-kont tax-xogħol jew tal-iskola ma jippermettix lil Letter. Itolbu jippermettih fil-console tal-amministratur ta’ Google."
+  mail_after_sign_in: "Id-dħul irnexxa, imma s-server tal-posta rrifjutah. F’kont tax-xogħol jew tal-iskola, l-amministratur jista’ jkun tefa IMAP."
+  no_sending_password: "Is-server tal-posta li toħroġ irid password tiegħu. Daħħalha fil-paġna Kontijiet: “Erġa’ idħol”, imbagħad “Servers”."
   sign_in_unreachable: "Is-servizz tad-dħul ma jistax jintlaħaq: %{reason}"
   act_lost: "Letter ma setax itemm din l-azzjoni. Ara x’ġara minnha u erġa’ pprova."
   login_app_password: "Il-password tas-soltu ma taħdimx hawn: hemm bżonn password tal-app."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Il-fajl ma setax jinfetaħ, l-ebda programm ma jaċċettah"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Il-paġna ma nfetħitx fil-browser. Ikkopja l-link u waħħlu fil-bar tal-indirizz."
+  copy: "Ikkopja l-link"
+  copied: "Il-link ġie kkopjat"
+  again: "Erġa’ pprova"

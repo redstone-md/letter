@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Opnaðu síðu Apple-reikningsins þíns og skráðu þig inn."
+      open: "Opnaðu „App-Specific Passwords“ undir „Sign-In and Security“. Það sést aðeins ef tveggja þátta auðkenning er virk."
+      create: "Búðu til lykilorð og kallaðu það til dæmis Letter."
+      paste: "Afritaðu lykilorðið og límdu það hér með bandstrikunum."
+    check:
+      app_password: "Þetta er forritslykilorð, ekki lykilorð Apple-reikningsins. Þegar þú breytir Apple-lykilorðinu falla öll forritslykilorð úr gildi, búðu þá til nýtt."
+      two_factor: "Tveggja þátta auðkenning er virk á Apple-reikningnum þínum."
+      mailbox: "Þú ert með netfang í iCloud Mail. Apple-reikningur á til dæmis Gmail-netfangi er kannski ekki með neitt. Í iPhone: „Settings“, nafnið þitt, „iCloud“, „iCloud Mail“."
+      address: "Netfangið hér að ofan er það sem endar á @icloud.com, @me.com eða @mac.com, án innsláttarvillu."
+  gmail:
+    browser:
+      open: "Smelltu á „Skrá inn með Google“. Síða Google opnast í vafranum."
+      choose: "Veldu reikning þessa pósthólfs."
+      unverified: "Google varar við að forritið sé óstaðfest: Google á enn eftir að yfirfara Letter. Smelltu á „Ítarlegt“ (Advanced), svo á tengilinn í Letter (Go to Letter)."
+      access: "Hakaðu við aðgang að Gmail og haltu áfram. Án hans getur Letter hvorki lesið né sent póst."
+      back: "Farðu aftur í Letter. Pósthólfið tengist af sjálfu sér."
+    step:
+      two_factor: "Kveiktu á tveggja þrepa innskráningu (2-Step Verification) á Google-reikningnum þínum ef slökkt er á henni."
+      open: "Opnaðu síðuna með forritslykilorðum (App passwords)."
+      create: "Sláðu inn heiti, til dæmis Letter, og búðu til lykilorðið."
+      paste: "Afritaðu bókstafina 16 og límdu þá hér. Bil skipta engu."
+    check:
+      app_password: "Þetta er forritslykilorð með 16 bókstöfum, ekki lykilorð Google-reikningsins."
+      two_factor: "Tveggja þrepa innskráning er virk. Án hennar eru engin forritslykilorð."
+      changed: "Þú hefur ekki breytt Google-lykilorðinu síðan: þá falla forritslykilorð úr gildi."
+      work: "Á vinnu- eða skólareikningi gæti kerfisstjórinn hafa slökkt á IMAP eða forritslykilorðum. Á einkareikningi er IMAP alltaf virkt."
+  yandex:
+    step:
+      imap: "Leyfðu í stillingum Yandex Mail, undir „Email clients“, aðganginn „From the imap.yandex.ru server via IMAP“ með „App passwords and OAuth tokens“ og vistaðu."
+      open: "Opnaðu „App passwords“ í Yandex ID."
+      create: "Veldu „Mail“, sláðu inn heiti og búðu til lykilorðið. Það birtist aðeins einu sinni."
+      paste: "Límdu það hér. Hjá Yandex getur það tekið 2 til 3 klukkustundir að verða virkt."
+    check:
+      imap: "IMAP er leyft: Yandex Mail, „Settings“, „Email clients“. Þar er kveikt á báðum rofum, IMAP og forritslykilorðum."
+      app_password: "Þetta er forritslykilorð af gerðinni „Mail“, ekki lykilorð Yandex ID."
+      wait: "Nýtt forritslykilorð verður stundum ekki virkt fyrr en eftir 2 til 3 klukkustundir."
+  mail_ru:
+    step:
+      phone: "Tengdu símanúmer við pósthólfið ef ekkert er skráð. Án þess veitir Mail.ru engin forritslykilorð."
+      open: "Opnaðu „Passwords for external apps“ í öryggisstillingunum."
+      create: "Búðu til lykilorð og kallaðu það til dæmis Letter."
+      access: "Veldu fullan aðgang að Mail svo Letter geti lesið og sent."
+      paste: "Afritaðu lykilorðið og límdu það hér."
+    check:
+      app_password: "Þetta er lykilorð fyrir utanaðkomandi forrit, ekki lykilorð pósthólfsins."
+      access: "Lykilorðið var búið til með fullum aðgangi að Mail. Með lykilorði sem er aðeins til sendingar er ekkert hægt að lesa."
+      plan: "Fyrir sum pósthólf leyfir Mail.ru önnur forrit aðeins í greiddri áskrift. Það kemur fram þegar þú býrð lykilorðið til."
+  seznam:
+    step:
+      need: "Ef slökkt er á tveggja þátta auðkenningu skaltu slá inn venjulega lykilorðið og sleppa hinum skrefunum."
+      open: "Ef kveikt er á henni skaltu skrá þig inn á Seznam-reikninginn og opna hlutann um öryggi reikningsins."
+      set: "Finndu „Heslo pro aplikace“ við tveggja þátta auðkenningu („Dvoufázové ověření“) og veldu lykilorð. Það verður að vera annað en það venjulega."
+      paste: "Sláðu sama lykilorð inn hér."
+    check:
+      two_factor: "Þegar kveikt er á tveggja þátta auðkenningu virkar aðeins forritslykilorðið hér, ekki það venjulega."
+      password: "Án hennar er þetta lykilorðið sem þú notar á seznam.cz. Þegar þú slekkur á tveggja þátta auðkenningu hættir forritslykilorðið að virka."
+      address: "Netfangið er heilt og rétt skrifað. IMAP er alltaf virkt hjá Seznam."
+  yahoo:
+    step:
+      open: "Opnaðu síðuna um öryggi reikningsins og skráðu þig inn."
+      create: "Veldu að búa til forritslykilorð, sláðu inn heiti og búðu það til."
+      paste: "Afritaðu lykilorðið og límdu það hér."
+    check:
+      app_password: "Þetta er forritslykilorð, ekki það venjulega."
+      missing: "Ef öryggissíðan býður ekki upp á forritslykilorð skaltu nota vafra þar sem þú hefur verið með opna innskráningu í nokkra daga. Ekki eru allir reikningar með þau."
+  fastmail:
+    step:
+      open: "Opnaðu stillingarnar í Fastmail, „Privacy & Security“."
+      create: "Opnaðu forritslykilorðin undir „Connected apps & API tokens“ og bættu nýju við."
+      access: "Hafðu aðganginn áfram „Mail, Contacts & Calendars“ og búðu lykilorðið til."
+      paste: "Afritaðu lykilorðið og límdu það hér."
+    check:
+      app_password: "Þetta er forritslykilorð með aðgangi að pósti, ekki það venjulega."
+      plan: "Áskriftin þín er ekki Basic: hún leyfir ekki önnur póstforrit."
+  other:
+    check:
+      password: "Lykilorðið er lykilorð þessa pósthólfs. Prófaðu það á vef þjónustunnar."
+      app_password: "Sumar þjónustur vilja forritslykilorð, einkum með tveggja þrepa innskráningu, og kveikt þarf að vera á IMAP í stillingum þeirra."
+      name: "Þjónninn þekkir þig kannski undir öðru nafni en netfanginu. Breyttu því undir „Póstþjónar“."

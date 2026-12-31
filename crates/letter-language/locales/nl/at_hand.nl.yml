@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopiëren"
+  copy_code: "%{code} kopiëren"
+  code_until: "Eenmalige code van %{domain}, tot %{time}"
+  copied: "Gekopieerd: %{code}. Over 3 minuten verdwijnt de code van het klembord."
+  copied_here: "Gekopieerd: %{code}. Ga na 3 minuten terug naar Letter, dan verdwijnt de code van het klembord."
+  copied_late: "Gekopieerd: %{code}. De code is misschien al verlopen."
+  no_code: "Er is geen nieuwe code, of hij is verlopen."
+  over: "De code is verlopen."
+  confirm: "E-mail bevestigen"
+  confirm_at: "E-mail bevestigen, opent %{domain}"
+  confirm_line: "Opent %{domain} in de browser"

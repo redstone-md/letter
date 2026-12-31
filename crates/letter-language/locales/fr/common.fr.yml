@@ -34,6 +34,7 @@ error:
   no_secret: "Aucun mot de passe n’est enregistré. Connectez de nouveau la boîte mail pour le saisir."
   not_on_server: "Le serveur n’a pas ce message. Relevez le courrier et réessayez."
   other_user: "La connexion a été faite avec %{user}, mais ce compte est celui de quelqu’un d’autre. Choisissez le bon compte dans le navigateur."
+  unexpected_user: "Vous avez choisi %{user}, mais jusqu’ici cette boîte mail s’ouvrait avec %{expected}. Reconnectez-vous et choisissez %{expected}. Si %{user} est le bon, choisissez-le encore une fois et Letter connectera la boîte mail."
   not_registered: "Letter n’est pas encore enregistré auprès de ce service. Saisissez un identifiant client sur la page du compte."
   refused: "Le serveur de messagerie a refusé : %{reason}"
   sign_in_again: "Le service demande une nouvelle connexion : Comptes, puis « Se reconnecter »"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} n’a pas répondu à temps"
   unencrypted: "%{host} recevrait le mot de passe sans chiffrement"
   no_mail_access: "Letter n’a pas reçu l’autorisation de lire le courrier. Reconnectez-vous et cochez l’accès à Gmail."
+  sign_in_declined: "Google n’a laissé entrer personne. Si vous avez cliqué sur « Annuler » sur sa page, reconnectez-vous. Sinon, Google n’accepte pas encore votre adresse, car Letter y est toujours en phase de test : demandez au développeur de Letter de l’ajouter. Plus rarement, c’est la limite de 100 personnes qui est atteinte : Google l’impose tant qu’il n’a pas validé l’application."
+  unknown_program: "Google ne reconnaît pas cette copie de Letter : son identifiant client ou son secret est incorrect. Installez la dernière version. Si vous les avez saisis vous-même, vérifiez-les."
+  administrator: "L’administrateur de ce compte professionnel ou scolaire n’autorise pas Letter. Demandez-lui de l’autoriser dans la console d’administration Google."
+  mail_after_sign_in: "La connexion a réussi, mais le serveur de messagerie l’a refusée. Sur un compte professionnel ou scolaire, l’administrateur a peut-être désactivé IMAP."
+  no_sending_password: "Le serveur sortant demande son propre mot de passe. Saisissez-le dans Comptes : « Se reconnecter », puis « Serveurs »."
   sign_in_unreachable: "Impossible de joindre le service de connexion : %{reason}"
   act_lost: "Letter n’a pas pu terminer cette action. Regardez ce qui en est resté et réessayez."
   login_app_password: "Le mot de passe habituel ne fonctionne pas ici : il faut un mot de passe d’application."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Impossible d’ouvrir le fichier, aucun programme ne le prend en charge"
 phrase:
   colon: "%{first} : %{second}"
+page:
+  unopened: "La page ne s’est pas ouverte dans le navigateur. Copiez le lien et collez-le dans la barre d’adresse."
+  copy: "Copier le lien"
+  copied: "Le lien est copié"
+  again: "Réessayer"

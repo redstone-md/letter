@@ -13,6 +13,10 @@ first_look:
   looking: "S’està mirant el teu correu…"
   nothing_yet: "No s’ha trobat res obert en %{read} de %{total} no llegits. Encara s’està llegint."
   nothing_read: "Encara no s’ha comprovat res."
+  need_sign_in:
+    one: "Cal iniciar la sessió a %{count} bústia."
+    other: "Cal iniciar la sessió a %{count} bústies."
+  sign_in: "Inicia la sessió"
   nothing:
     one: "No s’ha trobat res obert en %{count} correu no llegit."
     other: "No s’ha trobat res obert en %{count} correus no llegits."

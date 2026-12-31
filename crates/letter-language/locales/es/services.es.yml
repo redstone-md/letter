@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Abre la página de tu cuenta de Apple e inicia sesión."
+      open: "En “Inicio de sesión y seguridad”, abre “Contraseñas específicas para apps”. Solo aparece con la autenticación de doble factor activada."
+      create: "Crea una contraseña y llámala, por ejemplo, Letter."
+      paste: "Copia la contraseña y pégala aquí con sus guiones."
+    check:
+      app_password: "Es una contraseña de aplicación, no la de tu cuenta de Apple. Al cambiar la contraseña de Apple se anulan todas las de aplicación: en ese caso, crea una nueva."
+      two_factor: "La autenticación de doble factor está activada en tu cuenta de Apple."
+      mailbox: "Tienes una dirección de iCloud Mail. Una cuenta de Apple creada, por ejemplo, con una dirección de Gmail puede no tenerla. En el iPhone: Ajustes, tu nombre, iCloud, iCloud Mail."
+      address: "La dirección de arriba es la que acaba en @icloud.com, @me.com o @mac.com y no tiene erratas."
+  gmail:
+    browser:
+      open: "Pulsa “Iniciar sesión con Google”. La página de Google se abre en tu navegador."
+      choose: "Elige la cuenta de este buzón."
+      unverified: "Google avisa de que no ha verificado la aplicación: aún tiene pendiente la revisión de Letter. Pulsa “Configuración avanzada” y, después, “Ir a Letter”."
+      access: "Marca el acceso a Gmail y continúa. Sin él, Letter no puede leer ni enviar correo."
+      back: "Vuelve a Letter. El buzón se conecta solo."
+    step:
+      two_factor: "Activa la verificación en dos pasos en tu cuenta de Google, si no lo está."
+      open: "Abre la página “Contraseñas de aplicación”."
+      create: "Escribe un nombre, por ejemplo Letter, y crea la contraseña."
+      paste: "Copia las 16 letras y pégalas aquí. Los espacios no importan."
+    check:
+      app_password: "Es una contraseña de aplicación de 16 letras, no la de tu cuenta de Google."
+      two_factor: "La verificación en dos pasos está activada. Sin ella no hay contraseñas de aplicación."
+      changed: "No has cambiado desde entonces la contraseña de Google: eso anula las contraseñas de aplicación."
+      work: "En una cuenta de trabajo o de estudios, puede que el administrador haya desactivado IMAP o las contraseñas de aplicación. En una personal, IMAP está siempre activado."
+  yandex:
+    step:
+      imap: "En los ajustes de Yandex Mail, en “Email clients”, permite el acceso “From the imap.yandex.ru server via IMAP” con “App passwords and OAuth tokens” y guarda los cambios."
+      open: "En Yandex ID, abre “App passwords” (contraseñas de aplicación)."
+      create: "Elige “Mail”, escribe un nombre y crea la contraseña. Solo se muestra una vez."
+      paste: "Pégala aquí. En Yandex puede tardar 2 o 3 horas en funcionar."
+    check:
+      imap: "IMAP está permitido: Yandex Mail, ajustes, “Email clients”. Las dos opciones están activadas, IMAP y las contraseñas de aplicación."
+      app_password: "Es una contraseña de aplicación de tipo “Mail”, no la de Yandex ID."
+      wait: "Una contraseña de aplicación nueva puede tardar 2 o 3 horas en funcionar."
+  mail_ru:
+    step:
+      phone: "Vincula un número de teléfono al buzón, si no lo tiene. Sin él, Mail.ru no da contraseñas de aplicación."
+      open: "En los ajustes de seguridad, abre “Passwords for external apps” (contraseñas para aplicaciones externas)."
+      create: "Crea una contraseña y llámala, por ejemplo, Letter."
+      access: "Elige el acceso completo al correo, para que Letter pueda leer y enviar."
+      paste: "Copia la contraseña y pégala aquí."
+    check:
+      app_password: "Es una contraseña para aplicaciones externas, no la del buzón."
+      access: "La contraseña se ha creado con acceso completo al correo. Una que solo sirva para enviar no permite leer."
+      plan: "En algunos buzones, Mail.ru solo permite otros programas con un plan de pago. Lo indica al crear la contraseña."
+  seznam:
+    step:
+      need: "Si la verificación en dos pasos está desactivada, escribe tu contraseña habitual y sáltate los demás pasos."
+      open: "Si está activada, inicia sesión en tu cuenta de Seznam y abre el apartado de seguridad de la cuenta."
+      set: "En “Dvoufázové ověření” (verificación en dos pasos), busca “Heslo pro aplikace” y define una contraseña. Tiene que ser distinta de la habitual."
+      paste: "Introduce aquí la misma contraseña."
+    check:
+      two_factor: "Con la verificación en dos pasos activada, aquí solo sirve la contraseña de aplicación, no la habitual."
+      password: "Si no, es la contraseña con la que inicias sesión en seznam.cz. Si desactivas la verificación en dos pasos, la contraseña de aplicación deja de funcionar."
+      address: "La dirección está completa y bien escrita. En Seznam, IMAP está siempre activado."
+  yahoo:
+    step:
+      open: "Abre la página de seguridad de la cuenta e inicia sesión."
+      create: "Elige crear una contraseña de aplicación, escribe un nombre y genérala."
+      paste: "Copia la contraseña y pégala aquí."
+    check:
+      app_password: "Es una contraseña de aplicación, no la habitual."
+      missing: "Si la página de seguridad no ofrece contraseñas de aplicación, usa un navegador en el que tengas la sesión iniciada desde hace unos días. No todas las cuentas las tienen."
+  fastmail:
+    step:
+      open: "En Fastmail, abre los ajustes, “Privacy & Security”."
+      create: "En “Connected apps & API tokens”, abre las contraseñas de aplicación y añade una."
+      access: "Deja el acceso en “Mail, Contacts & Calendars” y genera la contraseña."
+      paste: "Copia la contraseña y pégala aquí."
+    check:
+      app_password: "Es una contraseña de aplicación con acceso al correo, no la habitual."
+      plan: "Tu plan no es Basic: ese no permite otros programas de correo."
+  other:
+    check:
+      password: "La contraseña es la de este buzón. Pruébala en la web del servicio."
+      app_password: "Algunos servicios piden una contraseña de aplicación, sobre todo con la verificación en dos pasos, y hay que activar IMAP en sus ajustes."
+      name: "Puede que el servidor te conozca por un nombre distinto de la dirección. Corrígelo en “Servidores”."

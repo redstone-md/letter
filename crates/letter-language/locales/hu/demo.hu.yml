@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Ön nyert, 24 órán belül jelentkezzen"
     body: "Gratulálunk! Az Ön címét kisorsoltuk. A nyeremény átvételéhez küldje el a kártyaadatait."
+  sign_in:
+    subject: "Az Ön bejelentkezési kódja"
+    body: "Ezzel a kóddal léphet be az olvasójegyével:\n\n482 913\n\nA kód 20 percig érvényes. Ha nem Ön kérte, nincs teendője."
+  confirm:
+    subject: "Már csak egy lépés a klubkártyáig"
+    body: "Üdvözöljük a Kompklubban! Erősítse meg, hogy ez az Ön címe, és a kártyája kész."
+    button: "E-mail-cím megerősítése"
   weekly:
     tools:
       subject: "%{number}. szám: szerszámok kis műhelybe"

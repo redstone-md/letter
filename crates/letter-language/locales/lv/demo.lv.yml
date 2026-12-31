@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Jūs laimējāt, piesakieties 24 stundu laikā"
     body: "Apsveicam! Jūsu adrese ir izlozēta. Lai saņemtu balvu, atsūtiet savas kartes datus."
+  sign_in:
+    subject: "Jūsu pierakstīšanās kods"
+    body: "Ievadiet šo kodu, lai pierakstītos ar savu lasītāja karti:\n\n482 913\n\nKods ir derīgs 20 minūtes. Ja jūs to nepieprasījāt, nekas nav jādara."
+  confirm:
+    subject: "Līdz kluba kartei palicis viens solis"
+    body: "Laipni lūdzam Prāmju klubā. Apstipriniet, ka šī adrese ir jūsu, un karte būs gatava."
+    button: "Apstiprināt e-pasta adresi"
   weekly:
     tools:
       subject: "%{number}. numurs: instrumenti mazai darbnīcai"

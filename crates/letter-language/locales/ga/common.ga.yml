@@ -34,6 +34,7 @@ error:
   no_secret: "Níl aon phasfhocal sábháilte. Ceangail an bosca poist arís chun é a chur isteach."
   not_on_server: "Níl an teachtaireacht seo ag an bhfreastalaí. Seiceáil an post agus bain triail eile as."
   other_user: "Logáil tú isteach mar %{user}, ach is le duine eile an cuntas seo. Roghnaigh an cuntas ceart sa bhrabhsálaí."
+  unexpected_user: "Logáil tú isteach mar %{user}, ach go dtí seo osclaíodh an bosca poist seo mar %{expected}. Logáil isteach arís agus roghnaigh %{expected}. Más é %{user} atá ceart, roghnaigh arís é, agus ceanglóidh Letter an bosca poist."
   not_registered: "Níl Letter cláraithe leis an tseirbhís seo fós. Cuir isteach aitheantas cliaint ar leathanach an chuntais."
   refused: "Dhiúltaigh an freastalaí ríomhphoist: %{reason}"
   sign_in_again: "Iarrann an tseirbhís ort logáil isteach arís: Cuntais, ansin “Logáil isteach arís”"
@@ -46,6 +47,11 @@ error:
   timeout: "Níor fhreagair %{host} in am"
   unencrypted: "Gheobhadh %{host} an pasfhocal gan chriptiú"
   no_mail_access: "Ní bhfuair Letter cead post a léamh. Logáil isteach arís agus cuir tic leis an rochtain ar Gmail."
+  sign_in_declined: "Níor lig Google aon duine isteach. Má bhrúigh tú “Cancel” ar a leathanach, logáil isteach arís. Mura ndearna, ní ligeann Google do sheoladh isteach fós, mar tá Letter fós á thástáil ansin: iarr ar fhorbróir Letter é a chur leis. Níos annaimhe, tá an teorainn de 100 duine bainte amach, a chuireann Google i bhfeidhm go dtí go mbeidh an ríomhchlár fíoraithe aige."
+  unknown_program: "Ní aithníonn Google an chóip seo de Letter: tá a haitheantas nó a rún cliaint mícheart. Suiteáil an leagan is nuaí. Má chuir tú féin isteach iad, seiceáil iad."
+  administrator: "Ní cheadaíonn riarthóir an chuntais oibre nó scoile seo Letter. Iarr air nó uirthi é a cheadú i gconsól riaracháin Google."
+  mail_after_sign_in: "D’éirigh leis an logáil isteach, ach dhiúltaigh an freastalaí ríomhphoist di. I gcuntas oibre nó scoile, b’fhéidir gur mhúch an riarthóir IMAP."
+  no_sending_password: "Teastaíonn a phasfhocal féin ón bhfreastalaí amach. Cuir isteach é ar an leathanach Cuntais: “Logáil isteach arís”, ansin “Freastalaithe”."
   sign_in_unreachable: "Ní féidir teacht ar an tseirbhís logála isteach: %{reason}"
   act_lost: "Níorbh fhéidir le Letter an gníomh seo a chríochnú. Féach cad a tháinig as agus bain triail eile as."
   login_app_password: "Ní oibríonn an gnáthphasfhocal anseo: tá pasfhocal aipe ag teastáil."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Níorbh fhéidir an comhad a oscailt, ní ghlacann aon ríomhchlár leis"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Níor oscail an leathanach sa bhrabhsálaí. Cóipeáil an nasc agus greamaigh é sa bharra seoltaí."
+  copy: "Cóipeáil an nasc"
+  copied: "Tá an nasc cóipeáilte"
+  again: "Bain triail eile as"

@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Apple Hesabı sayfanızı açıp giriş yapın."
+      open: "“Giriş Yapma ve Güvenlik” bölümünde “Uygulamaya Özgü Parolalar”ı açın. Yalnızca iki faktörlü kimlik doğrulama açıksa görünür."
+      create: "Bir parola oluşturun, adını örneğin Letter koyun."
+      paste: "Parolayı kopyalayıp tireleriyle birlikte buraya yapıştırın."
+    check:
+      app_password: "Bu, Apple Hesabınızın parolası değil, bir uygulama parolası olmalı. Apple parolasını değiştirmek bütün uygulama parolalarını iptal eder, o zaman yenisini oluşturun."
+      two_factor: "Apple Hesabınızda iki faktörlü kimlik doğrulama açık."
+      mailbox: "Bir iCloud Mail adresiniz var. Örneğin Gmail adresiyle açılmış bir Apple Hesabında olmayabilir. iPhone'da: Ayarlar, adınız, iCloud, iCloud Mail."
+      address: "Yukarıdaki adres @icloud.com, @me.com ya da @mac.com ile biten adres ve yazım hatası yok."
+  gmail:
+    browser:
+      open: "“Google ile oturum aç” düğmesine basın. Google'ın sayfası tarayıcınızda açılır."
+      choose: "Bu posta kutusunun hesabını seçin."
+      unverified: "Google, programı doğrulamadığı konusunda uyarır: Letter'ın incelemesi henüz yapılmadı. “Gelişmiş”e basın, ardından Letter'a giden bağlantıyı (Go to Letter) seçin."
+      access: "Gmail erişimini işaretleyip devam edin. Bu olmadan Letter ileti okuyamaz ve gönderemez."
+      back: "Letter'a dönün. Posta kutusu kendiliğinden bağlanır."
+    step:
+      two_factor: "Kapalıysa Google Hesabınızda 2 Adımlı Doğrulama'yı açın."
+      open: "“Uygulama şifreleri” sayfasını açın."
+      create: "Bir ad yazın, örneğin Letter, ve şifreyi oluşturun."
+      paste: "16 harfi kopyalayıp buraya yapıştırın. Boşluklar sorun olmaz."
+    check:
+      app_password: "Bu, Google Hesabınızın şifresi değil, 16 harfli bir uygulama şifresi olmalı."
+      two_factor: "2 Adımlı Doğrulama açık. O olmadan uygulama şifresi olmaz."
+      changed: "Google şifrenizi o zamandan beri değiştirmediniz: değiştirmek uygulama şifrelerini iptal eder."
+      work: "İş ya da okul hesaplarında yönetici IMAP'i veya uygulama şifrelerini kapatmış olabilir. Kişisel hesaplarda IMAP her zaman açıktır."
+  yandex:
+    step:
+      imap: "Yandex Mail ayarlarında, e-posta istemcileri (Email clients) bölümünde imap.yandex.ru sunucusundan IMAP ile erişime ve uygulama şifreleri ile OAuth belirteçlerine (App passwords and OAuth tokens) izin verip kaydedin."
+      open: "Yandex ID'de “Uygulama şifreleri”ni açın."
+      create: "E-posta türünü (Mail) seçin, bir ad yazın ve şifreyi oluşturun. Yalnızca bir kez gösterilir."
+      paste: "Buraya yapıştırın. Yandex'te çalışmaya başlaması 2-3 saat sürebilir."
+    check:
+      imap: "IMAP'e izin verilmiş: Yandex Mail, ayarlar, e-posta istemcileri (Email clients). Oradaki iki seçenek de açık: IMAP ve uygulama şifreleri."
+      app_password: "Bu, Yandex ID şifresi değil, e-posta (Mail) türünde bir uygulama şifresi olmalı."
+      wait: "Yeni bir uygulama şifresi ancak 2-3 saat sonra çalışmaya başlayabilir."
+  mail_ru:
+    step:
+      phone: "Posta kutusuna bağlı telefon numarası yoksa bir numara ekleyin. O olmadan Mail.ru uygulama parolası vermez."
+      open: "Güvenlik ayarlarında harici uygulamalar için parolaları (“Пароли для внешних приложений”) açın."
+      create: "Bir parola oluşturun, adını örneğin Letter koyun."
+      access: "Letter'ın hem okuyup hem gönderebilmesi için e-postaya tam erişimi seçin."
+      paste: "Parolayı kopyalayıp buraya yapıştırın."
+    check:
+      app_password: "Bu, posta kutusunun parolası değil, harici uygulamalar için bir parola olmalı."
+      access: "Parola e-postaya tam erişimle oluşturuldu. Yalnızca gönderme parolasıyla ileti okunamaz."
+      plan: "Mail.ru bazı posta kutularında başka programlara yalnızca ücretli abonelikle izin verir. Parolayı oluştururken bunu bildirir."
+  seznam:
+    step:
+      need: "İki faktörlü doğrulama kapalıysa her zamanki parolanızı yazın ve diğer adımları atlayın."
+      open: "Açıksa Seznam hesabınızda oturum açıp hesap güvenliği bölümünü açın."
+      set: "İki faktörlü doğrulama (“Dvoufázové ověření”) altında “Heslo pro aplikace” satırını bulup bir parola belirleyin. Her zamanki parolanızdan farklı olmalı."
+      paste: "Aynı parolayı buraya yazın."
+    check:
+      two_factor: "İki faktörlü doğrulama açıkken burada her zamanki parola değil, yalnızca uygulama parolası geçer."
+      password: "Kapalıyken seznam.cz'de oturum açtığınız parola geçer. İki faktörlü doğrulama kapatılınca uygulama parolası artık çalışmaz."
+      address: "Adres eksiksiz ve doğru yazılmış. Seznam'da IMAP her zaman açıktır."
+  yahoo:
+    step:
+      open: "Hesap güvenliği sayfasını açıp oturum açın."
+      create: "Uygulama parolası oluşturmayı seçin, bir ad yazın ve parolayı oluşturun."
+      paste: "Parolayı kopyalayıp buraya yapıştırın."
+    check:
+      app_password: "Bu, her zamanki parola değil, bir uygulama parolası olmalı."
+      missing: "Güvenlik sayfasında uygulama parolası seçeneği yoksa birkaç gündür oturumunuzun açık olduğu bir tarayıcı kullanın. Bu seçenek her hesapta yoktur."
+  fastmail:
+    step:
+      open: "Fastmail'de ayarları (Settings), oradan “Privacy & Security” bölümünü açın."
+      create: "“Connected apps & API tokens” altında uygulama parolalarını açıp yeni bir tane ekleyin."
+      access: "Erişimi “Mail, Contacts & Calendars” olarak bırakıp parolayı oluşturun."
+      paste: "Parolayı kopyalayıp buraya yapıştırın."
+    check:
+      app_password: "Bu, her zamanki parola değil, e-postaya erişimi olan bir uygulama parolası olmalı."
+      plan: "Planınız Basic değil: o plan başka e-posta programlarına izin vermez."
+  other:
+    check:
+      password: "Parola bu posta kutusunun parolası. Hizmetin web sitesinde deneyin."
+      app_password: "Bazı hizmetler, özellikle iki adımlı doğrulama açıksa, uygulama parolası ister. IMAP'in de ayarlarından açılması gerekir."
+      name: "Sunucu sizi adresinizle değil, başka bir adla tanıyor olabilir. Bunu “Sunucular” altında düzeltin."

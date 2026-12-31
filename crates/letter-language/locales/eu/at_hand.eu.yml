@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopiatu"
+  copy_code: "Kopiatu %{code}"
+  code_until: "Erabilera bakarreko kodea (%{domain}), baliozkoa ordu honetara arte: %{time}"
+  copied: "Kopiatuta: %{code}. Kodea 3 minutu barru desagertuko da arbeletik."
+  copied_here: "Kopiatuta: %{code}. Itzuli Letterrera 3 minutu barru, eta kodea arbeletik desagertuko da."
+  copied_late: "Kopiatuta: %{code}. Baliteke kodea iraungita egotea."
+  no_code: "Ez dago kode berririk, edo iraungi egin da."
+  over: "Kodea iraungi da."
+  confirm: "Berretsi helbidea"
+  confirm_at: "Berretsi helbidea, hau irekiko da: %{domain}"
+  confirm_line: "Nabigatzailean hau irekiko da: %{domain}"

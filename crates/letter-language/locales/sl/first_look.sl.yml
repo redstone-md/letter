@@ -17,6 +17,12 @@ first_look:
   looking: "Pregledovanje vaše pošte …"
   nothing_yet: "Nič odprtega, prebrano je %{read} od %{total} neprebranih. Branje se nadaljuje."
   nothing_read: "Nič še ni preverjeno."
+  need_sign_in:
+    one: "%{count} predal potrebuje prijavo."
+    two: "%{count} predala potrebujeta prijavo."
+    few: "%{count} predali potrebujejo prijavo."
+    other: "%{count} predalov potrebuje prijavo."
+  sign_in: "Prijavi se"
   nothing:
     one: "V %{count} neprebranem sporočilu ni nič odprtega."
     two: "V %{count} neprebranih sporočilih ni nič odprtega."

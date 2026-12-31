@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopioi"
+  copy_code: "Kopioi %{code}"
+  code_until: "Kertakäyttöinen koodi (%{domain}), voimassa klo %{time} asti"
+  copied: "Kopioitu: %{code}. Koodi poistuu leikepöydältä 3 minuutin kuluttua."
+  copied_here: "Kopioitu: %{code}. Palaa Letteriin 3 minuutin kuluttua, niin koodi poistuu leikepöydältä."
+  copied_late: "Kopioitu: %{code}. Koodi voi olla jo vanhentunut."
+  no_code: "Uusia koodeja ei ole tullut, tai ne ovat vanhentuneet."
+  over: "Koodi on vanhentunut."
+  confirm: "Vahvista sähköposti"
+  confirm_at: "Vahvista sähköposti, avaa sivun %{domain}"
+  confirm_line: "Avaa sivun %{domain} selaimessa"

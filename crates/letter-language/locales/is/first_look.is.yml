@@ -13,6 +13,10 @@ first_look:
   looking: "Fer yfir póstinn þinn…"
   nothing_yet: "Ekkert opið fundið í %{read} af %{total} ólesnum. Enn verið að lesa."
   nothing_read: "Ekkert hefur verið athugað enn."
+  need_sign_in:
+    one: "%{count} pósthólf þarf innskráningu."
+    other: "%{count} pósthólf þurfa innskráningu."
+  sign_in: "Skrá inn"
   nothing:
     one: "Ekkert opið fannst í %{count} ólesnum pósti."
     other: "Ekkert opið fannst í %{count} ólesnum póstum."

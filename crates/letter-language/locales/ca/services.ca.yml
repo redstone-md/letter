@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Obre la pàgina del teu compte d’Apple i inicia la sessió."
+      open: "A l’apartat d’inici de sessió i seguretat (Sign-In and Security), obre les contrasenyes específiques per a apps (App-Specific Passwords). Només hi són amb l’autenticació de doble factor activada."
+      create: "Crea una contrasenya i posa-li, per exemple, el nom Letter."
+      paste: "Copia la contrasenya i enganxa-la aquí amb els guionets."
+    check:
+      app_password: "És una contrasenya d’aplicació, no la del teu compte d’Apple. Quan es canvia la contrasenya d’Apple s’anul·len totes les d’aplicació: en aquest cas, crea’n una de nova."
+      two_factor: "L’autenticació de doble factor està activada al teu compte d’Apple."
+      mailbox: "Tens una adreça del Mail a l’iCloud. Un compte d’Apple creat amb una adreça de Gmail, per exemple, potser no en té. A l’iPhone: Configuració, el teu nom, iCloud, Mail a l’iCloud."
+      address: "L’adreça de dalt és la que acaba en @icloud.com, @me.com o @mac.com, sense errors d’escriptura."
+  gmail:
+    browser:
+      open: "Prem «Inicia la sessió amb Google». La pàgina de Google s’obre al navegador."
+      choose: "Tria el compte d’aquesta bústia."
+      unverified: "Google avisa que no ha verificat l’aplicació: encara ha de revisar Letter. Prem «Configuració avançada» (Advanced) i després «Ves a Letter» (Go to Letter)."
+      access: "Marca l’accés a Gmail i continua. Sense això, Letter no pot llegir ni enviar correu."
+      back: "Torna a Letter. La bústia es connecta tota sola."
+    step:
+      two_factor: "Activa la verificació en dos passos al teu Compte de Google, si no ho està."
+      open: "Obre la pàgina «Contrasenyes d’aplicació»."
+      create: "Escriu un nom, per exemple Letter, i crea la contrasenya."
+      paste: "Copia les 16 lletres i enganxa-les aquí. Els espais no hi fan res."
+    check:
+      app_password: "És una contrasenya d’aplicació de 16 lletres, no la del teu Compte de Google."
+      two_factor: "La verificació en dos passos està activada. Sense ella no hi ha contrasenyes d’aplicació."
+      changed: "D’aleshores ençà no has canviat la contrasenya de Google: això anul·la les contrasenyes d’aplicació."
+      work: "En un compte de feina o d’estudis, potser l’administrador ha desactivat IMAP o les contrasenyes d’aplicació. En un compte personal, IMAP sempre està activat."
+  yandex:
+    step:
+      imap: "A la configuració de Yandex Mail, a «Email clients», permet l’accés «From the imap.yandex.ru server via IMAP» amb «App passwords and OAuth tokens» i desa-ho."
+      open: "A Yandex ID, obre «App passwords» (contrasenyes d’aplicació)."
+      create: "Tria «Mail», escriu un nom i crea la contrasenya. Només es mostra una vegada."
+      paste: "Enganxa-la aquí. A Yandex pot trigar 2 o 3 hores a funcionar."
+    check:
+      imap: "IMAP està permès: Yandex Mail, configuració, «Email clients». Les dues opcions hi estan activades, IMAP i les contrasenyes d’aplicació."
+      app_password: "És una contrasenya d’aplicació del tipus «Mail», no la de Yandex ID."
+      wait: "Una contrasenya d’aplicació nova pot trigar 2 o 3 hores a funcionar."
+  mail_ru:
+    step:
+      phone: "Vincula un número de telèfon a la bústia, si no en té. Sense telèfon, Mail.ru no dona contrasenyes d’aplicació."
+      open: "A la configuració de seguretat, obre «Passwords for external apps» (contrasenyes per a aplicacions externes)."
+      create: "Crea una contrasenya i posa-li, per exemple, el nom Letter."
+      access: "Tria l’accés complet al correu, perquè Letter pugui llegir i enviar."
+      paste: "Copia la contrasenya i enganxa-la aquí."
+    check:
+      app_password: "És una contrasenya per a aplicacions externes, no la de la bústia."
+      access: "La contrasenya s’ha creat amb accés complet al correu. Una que només serveixi per enviar no permet llegir."
+      plan: "En algunes bústies, Mail.ru només permet altres programes amb un pla de pagament. Ho diu quan crees la contrasenya."
+  seznam:
+    step:
+      need: "Si la verificació en dos passos està desactivada, escriu la contrasenya habitual i omet els altres passos."
+      open: "Si està activada, inicia la sessió al teu compte de Seznam i obre la secció de seguretat del compte."
+      set: "A «Dvoufázové ověření» (verificació en dos passos), cerca «Heslo pro aplikace» i defineix una contrasenya. Ha de ser diferent de l’habitual."
+      paste: "Escriu aquí la mateixa contrasenya."
+    check:
+      two_factor: "Amb la verificació en dos passos activada, aquí només funciona la contrasenya d’aplicació, no l’habitual."
+      password: "Si no, és la contrasenya amb què inicies la sessió a seznam.cz. Si desactives la verificació en dos passos, la contrasenya d’aplicació deixa de funcionar."
+      address: "L’adreça és completa i està ben escrita. A Seznam, IMAP sempre està activat."
+  yahoo:
+    step:
+      open: "Obre la pàgina de seguretat del compte i inicia la sessió."
+      create: "Tria l’opció de crear una contrasenya d’aplicació, escriu un nom i genera-la."
+      paste: "Copia la contrasenya i enganxa-la aquí."
+    check:
+      app_password: "És una contrasenya d’aplicació, no l’habitual."
+      missing: "Si la pàgina de seguretat no ofereix contrasenyes d’aplicació, fes servir un navegador on tinguis la sessió iniciada des de fa uns dies. No tots els comptes en tenen."
+  fastmail:
+    step:
+      open: "A Fastmail, obre la configuració, «Privacy & Security»."
+      create: "A «Connected apps & API tokens», obre les contrasenyes d’aplicació i afegeix-ne una."
+      access: "Deixa l’accés a «Mail, Contacts & Calendars» i genera la contrasenya."
+      paste: "Copia la contrasenya i enganxa-la aquí."
+    check:
+      app_password: "És una contrasenya d’aplicació amb accés al correu, no l’habitual."
+      plan: "El teu pla no és el Basic: aquest no permet altres programes de correu."
+  other:
+    check:
+      password: "La contrasenya és la d’aquesta bústia. Prova-la al web del servei."
+      app_password: "Alguns serveis demanen una contrasenya d’aplicació, sobretot amb la verificació en dos passos, i cal activar IMAP a la seva configuració."
+      name: "Potser el servidor et coneix amb un nom diferent de l’adreça. Corregeix-lo a «Servidors»."

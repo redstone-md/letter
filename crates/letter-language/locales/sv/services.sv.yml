@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Öppna sidan för ditt Apple-konto och logga in."
+      open: "Öppna ”App-specifika lösenord” under ”Inloggning och säkerhet”. Det finns bara där när tvåfaktorsautentisering är på."
+      create: "Skapa ett lösenord och kalla det till exempel Letter."
+      paste: "Kopiera lösenordet och klistra in det här med bindestrecken."
+    check:
+      app_password: "Det är ett applösenord, inte lösenordet till ditt Apple-konto. När du byter Apple-lösenord slutar alla applösenord att gälla, så skapa ett nytt då."
+      two_factor: "Tvåfaktorsautentisering är på för ditt Apple-konto."
+      mailbox: "Du har en iCloud Mail-adress. Ett Apple-konto på till exempel en Gmail-adress kanske inte har någon. På iPhone: ”Inställningar”, ditt namn, ”iCloud”, ”iCloud Mail”."
+      address: "Adressen ovan är den som slutar på @icloud.com, @me.com eller @mac.com, utan skrivfel."
+  gmail:
+    browser:
+      open: "Klicka på ”Logga in med Google”. Googles sida öppnas i webbläsaren."
+      choose: "Välj kontot för den här brevlådan."
+      unverified: "Google varnar för att programmet inte är verifierat: Googles granskning av Letter återstår. Klicka på ”Avancerat” (Advanced) och sedan på länken till Letter (Go to Letter)."
+      access: "Kryssa i åtkomst till Gmail och fortsätt. Utan den kan Letter varken läsa eller skicka e-post."
+      back: "Gå tillbaka till Letter. Brevlådan ansluts av sig själv."
+    step:
+      two_factor: "Slå på tvåstegsverifiering i ditt Google-konto, om den är av."
+      open: "Öppna sidan ”Applösenord”."
+      create: "Ange ett namn, till exempel Letter, och skapa lösenordet."
+      paste: "Kopiera de 16 bokstäverna och klistra in dem här. Mellanslag gör inget."
+    check:
+      app_password: "Det är ett applösenord på 16 bokstäver, inte lösenordet till ditt Google-konto."
+      two_factor: "Tvåstegsverifiering är på. Utan den finns inga applösenord."
+      changed: "Du har inte bytt Google-lösenord sedan dess: då slutar applösenorden att gälla."
+      work: "På ett jobb- eller skolkonto kan administratören ha stängt av IMAP eller applösenord. På ett privat konto är IMAP alltid på."
+  yandex:
+    step:
+      imap: "Tillåt i inställningarna för Yandex Mail, under ”Email clients”, åtkomsten ”From the imap.yandex.ru server via IMAP” med ”App passwords and OAuth tokens”, och spara."
+      open: "Öppna ”App passwords” i Yandex ID."
+      create: "Välj ”Mail”, ange ett namn och skapa lösenordet. Det visas bara en gång."
+      paste: "Klistra in det här. Hos Yandex kan det ta 2 till 3 timmar innan det fungerar."
+    check:
+      imap: "IMAP är tillåtet: Yandex Mail, ”Settings”, ”Email clients”. Båda reglagen där är på, IMAP och applösenord."
+      app_password: "Det är ett applösenord av typen ”Mail”, inte lösenordet till Yandex ID."
+      wait: "Ett nytt applösenord kan börja fungera först efter 2 till 3 timmar."
+  mail_ru:
+    step:
+      phone: "Koppla ett telefonnummer till brevlådan, om det inte finns något. Utan det ger Mail.ru inga applösenord."
+      open: "Öppna ”Passwords for external apps” i säkerhetsinställningarna."
+      create: "Skapa ett lösenord och kalla det till exempel Letter."
+      access: "Välj full åtkomst till Mail, så att Letter kan läsa och skicka."
+      paste: "Kopiera lösenordet och klistra in det här."
+    check:
+      app_password: "Det är ett lösenord för externa appar, inte lösenordet till brevlådan."
+      access: "Lösenordet skapades med full åtkomst till Mail. Med ett som bara gäller för att skicka går det inte att läsa."
+      plan: "För vissa brevlådor tillåter Mail.ru andra program bara med ett betalt abonnemang. Det står där när du skapar lösenordet."
+  seznam:
+    step:
+      need: "Om tvåfaktorsautentisering är av, skriv ditt vanliga lösenord och hoppa över de andra stegen."
+      open: "Om den är på, logga in på ditt Seznam-konto och öppna avsnittet om kontosäkerhet."
+      set: "Leta upp ”Heslo pro aplikace” vid tvåfaktorsautentisering (”Dvoufázové ověření”) och välj ett lösenord. Det måste skilja sig från ditt vanliga."
+      paste: "Skriv samma lösenord här."
+    check:
+      two_factor: "När tvåfaktorsautentisering är på fungerar bara applösenordet här, inte det vanliga."
+      password: "Utan den är det lösenordet som du loggar in på seznam.cz med. När du stänger av tvåfaktorsautentisering slutar applösenordet att fungera."
+      address: "Adressen är fullständig och rättstavad. IMAP är alltid på hos Seznam."
+  yahoo:
+    step:
+      open: "Öppna sidan om kontosäkerhet och logga in."
+      create: "Välj att skapa ett applösenord, ange ett namn och generera det."
+      paste: "Kopiera lösenordet och klistra in det här."
+    check:
+      app_password: "Det är ett applösenord, inte det vanliga."
+      missing: "Om säkerhetssidan inte erbjuder applösenord, använd en webbläsare där du har varit inloggad i några dagar. Alla konton har dem inte."
+  fastmail:
+    step:
+      open: "Öppna inställningarna i Fastmail, ”Privacy & Security”."
+      create: "Öppna applösenorden under ”Connected apps & API tokens” och lägg till ett nytt."
+      access: "Låt åtkomsten stå på ”Mail, Contacts & Calendars” och generera lösenordet."
+      paste: "Kopiera lösenordet och klistra in det här."
+    check:
+      app_password: "Det är ett applösenord med åtkomst till e-post, inte det vanliga."
+      plan: "Ditt abonnemang är inte Basic: det tillåter inga andra e-postprogram."
+  other:
+    check:
+      password: "Lösenordet är det som hör till den här brevlådan. Prova det på tjänstens webbplats."
+      app_password: "Vissa tjänster kräver ett applösenord, särskilt med tvåstegsverifiering, och IMAP måste vara på i deras inställningar."
+      name: "Servern kanske känner dig under ett annat namn än adressen. Rätta det under ”Servrar”."

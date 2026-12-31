@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopjo"
+  copy_code: "Kopjo %{code}"
+  code_until: "Kod për një përdorim nga %{domain}, vlen deri në %{time}"
+  copied: "U kopjua: %{code}. Pas 3 minutash hiqet nga kujtesa e fragmenteve."
+  copied_here: "U kopjua: %{code}. Kthehuni te Letter pas 3 minutash dhe kodi hiqet nga kujtesa e fragmenteve."
+  copied_late: "U kopjua: %{code}. Mund të mos vlejë më."
+  no_code: "Kohët e fundit nuk erdhi asnjë kod ose ai nuk vlen më."
+  over: "Nuk vlen më."
+  confirm: "Konfirmo emailin"
+  confirm_at: "Konfirmo emailin, hap %{domain}"
+  confirm_line: "Hap %{domain} në shfletues"

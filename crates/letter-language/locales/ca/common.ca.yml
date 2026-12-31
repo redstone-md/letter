@@ -34,6 +34,7 @@ error:
   no_secret: "No hi ha cap contrasenya desada. Torna a connectar la bústia per escriure-la."
   not_on_server: "El servidor no té aquest correu. Comprova el correu i torna-ho a provar."
   other_user: "Has iniciat la sessió com a %{user}, però aquest compte és d’algú altre. Tria el compte correcte al navegador."
+  unexpected_user: "Has iniciat la sessió com a %{user}, però fins ara aquesta bústia s’obria com a %{expected}. Torna a iniciar la sessió i tria %{expected}. Si el correcte és %{user}, tria’l una vegada més i Letter connectarà la bústia."
   not_registered: "Letter encara no està registrat en aquest servei. Escriu un identificador de client a la pàgina del compte."
   refused: "El servidor de correu ho ha rebutjat: %{reason}"
   sign_in_again: "El servei demana una sessió nova: Comptes, i després «Torna a iniciar la sessió»"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} no ha respost a temps"
   unencrypted: "%{host} rebria la contrasenya sense xifrar"
   no_mail_access: "Letter no ha rebut permís per llegir el correu. Torna a iniciar la sessió i marca l’accés a Gmail."
+  sign_in_declined: "Google no ha deixat entrar ningú. Si has premut «Cancel·la» a la seva pàgina, torna a iniciar la sessió. Si no, Google encara no deixa entrar la teva adreça, perquè Letter hi continua en proves: demana al desenvolupador de Letter que l’hi afegeixi. Més rarament, s’ha arribat al límit de 100 persones que Google aplica fins que verifica l’aplicació."
+  unknown_program: "Google no reconeix aquesta còpia de Letter: l’identificador o el secret de client no és correcte. Instal·la la versió més nova. Si els has escrit tu, comprova’ls."
+  administrator: "L’administrador d’aquest compte de feina o d’estudis no permet Letter. Demana-li que l’autoritzi a la consola d’administració de Google."
+  mail_after_sign_in: "La sessió s’ha iniciat, però el servidor de correu l’ha rebutjada. En un compte de feina o d’estudis, potser l’administrador ha desactivat IMAP."
+  no_sending_password: "El servidor de sortida vol una contrasenya pròpia. Escriu-la a Comptes: «Torna a iniciar la sessió» i després «Servidors»."
   sign_in_unreachable: "No es pot connectar amb el servei d’inici de sessió: %{reason}"
   act_lost: "Letter no ha pogut acabar aquesta acció. Mira què n’ha quedat i torna-ho a provar."
   login_app_password: "La contrasenya habitual no funciona aquí: cal una contrasenya d’aplicació."
@@ -75,3 +81,8 @@ notice:
   not_opened: "No s’ha pogut obrir el fitxer, cap programa no l’accepta"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "La pàgina no s’ha obert al navegador. Copia l’enllaç i enganxa’l a la barra d’adreces."
+  copy: "Copia l’enllaç"
+  copied: "L’enllaç s’ha copiat"
+  again: "Torna-ho a provar"

@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Open de pagina van je Apple Account en log in."
+      open: "Open ‘App-specifieke wachtwoorden’ onder ‘Login en beveiliging’. Dat staat er alleen als twee-factor-authenticatie aanstaat."
+      create: "Maak een wachtwoord en noem het bijvoorbeeld Letter."
+      paste: "Kopieer het wachtwoord en plak het hier, met de streepjes."
+    check:
+      app_password: "Dit is een app-wachtwoord, niet het wachtwoord van je Apple Account. Als je het Apple-wachtwoord wijzigt, vervallen alle app-wachtwoorden; maak dan een nieuw."
+      two_factor: "Twee-factor-authenticatie staat aan voor je Apple Account."
+      mailbox: "Je hebt een iCloud Mail-adres. Een Apple Account op bijvoorbeeld een Gmail-adres heeft er soms geen. Op je iPhone: ‘Instellingen’, je naam, ‘iCloud’, ‘iCloud Mail’."
+      address: "Hierboven staat het adres dat eindigt op @icloud.com, @me.com of @mac.com, zonder typefout."
+  gmail:
+    browser:
+      open: "Klik op ‘Inloggen met Google’. De pagina van Google opent in je browser."
+      choose: "Kies het account van dit postvak."
+      unverified: "Google waarschuwt dat het programma niet is geverifieerd: de controle van Letter moet nog komen. Klik op ‘Geavanceerd’ (Advanced) en dan op de link naar Letter (Go to Letter)."
+      access: "Vink de toegang tot Gmail aan en ga verder. Zonder die toegang kan Letter geen mail lezen of verzenden."
+      back: "Ga terug naar Letter. Het postvak wordt vanzelf verbonden."
+    step:
+      two_factor: "Zet tweestapsverificatie aan in je Google-account, als dat nog niet zo is."
+      open: "Open de pagina ‘App-wachtwoorden’."
+      create: "Vul een naam in, bijvoorbeeld Letter, en maak het wachtwoord."
+      paste: "Kopieer de 16 letters en plak ze hier. Spaties maken niet uit."
+    check:
+      app_password: "Dit is een app-wachtwoord van 16 letters, niet het wachtwoord van je Google-account."
+      two_factor: "Tweestapsverificatie staat aan. Zonder zijn er geen app-wachtwoorden."
+      changed: "Je hebt je Google-wachtwoord sindsdien niet gewijzigd: dan vervallen de app-wachtwoorden."
+      work: "Bij een werk- of schoolaccount heeft de beheerder IMAP of app-wachtwoorden misschien uitgezet. Bij een privéaccount staat IMAP altijd aan."
+  yandex:
+    step:
+      imap: "Sta in de instellingen van Yandex Mail, onder ‘Email clients’, de toegang ‘From the imap.yandex.ru server via IMAP’ toe met ‘App passwords and OAuth tokens’, en sla op."
+      open: "Open ‘App passwords’ in Yandex ID."
+      create: "Kies ‘Mail’, vul een naam in en maak het wachtwoord. Het wordt maar één keer getoond."
+      paste: "Plak het hier. Bij Yandex kan het 2 tot 3 uur duren voordat het werkt."
+    check:
+      imap: "IMAP is toegestaan: Yandex Mail, ‘Settings’, ‘Email clients’. Beide schakelaars staan daar aan, IMAP en app-wachtwoorden."
+      app_password: "Dit is een app-wachtwoord van het type ‘Mail’, niet het wachtwoord van Yandex ID."
+      wait: "Een nieuw app-wachtwoord werkt soms pas na 2 tot 3 uur."
+  mail_ru:
+    step:
+      phone: "Koppel een telefoonnummer aan het postvak als er nog geen is. Zonder nummer geeft Mail.ru geen app-wachtwoorden."
+      open: "Open ‘Passwords for external apps’ in de beveiligingsinstellingen."
+      create: "Maak een wachtwoord en noem het bijvoorbeeld Letter."
+      access: "Kies volledige toegang tot Mail, zodat Letter kan lezen en verzenden."
+      paste: "Kopieer het wachtwoord en plak het hier."
+    check:
+      app_password: "Dit is een wachtwoord voor externe apps, niet het wachtwoord van het postvak."
+      access: "Het wachtwoord is gemaakt met volledige toegang tot Mail. Met een wachtwoord dat alleen voor verzenden geldt, kan Letter niets lezen."
+      plan: "Bij sommige postvakken staat Mail.ru andere programma’s alleen toe met een betaald abonnement. Dat zie je daar als je het wachtwoord maakt."
+  seznam:
+    step:
+      need: "Staat twee-factor-authenticatie uit, typ dan je gewone wachtwoord en sla de andere stappen over."
+      open: "Staat die aan, log dan in bij je Seznam-account en open het deel over accountbeveiliging."
+      set: "Zoek bij twee-factor-authenticatie (‘Dvoufázové ověření’) naar ‘Heslo pro aplikace’ en stel een wachtwoord in. Het moet anders zijn dan je gewone wachtwoord."
+      paste: "Vul hier hetzelfde wachtwoord in."
+    check:
+      two_factor: "Met twee-factor-authenticatie aan werkt hier alleen het app-wachtwoord, niet het gewone."
+      password: "Zonder is dit het wachtwoord waarmee je inlogt op seznam.cz. Zet je twee-factor-authenticatie uit, dan werkt het app-wachtwoord niet meer."
+      address: "Het adres is volledig en goed gespeld. IMAP staat bij Seznam altijd aan."
+  yahoo:
+    step:
+      open: "Open de pagina over accountbeveiliging en log in."
+      create: "Kies voor het maken van een app-wachtwoord, vul een naam in en genereer het."
+      paste: "Kopieer het wachtwoord en plak het hier."
+    check:
+      app_password: "Dit is een app-wachtwoord, niet het gewone."
+      missing: "Biedt de beveiligingspagina geen app-wachtwoorden aan, gebruik dan een browser waarin je al een paar dagen bent ingelogd. Niet elk account heeft ze."
+  fastmail:
+    step:
+      open: "Open in Fastmail de instellingen, ‘Privacy & Security’."
+      create: "Open onder ‘Connected apps & API tokens’ de app-wachtwoorden en voeg een nieuw toe."
+      access: "Laat de toegang op ‘Mail, Contacts & Calendars’ staan en genereer het wachtwoord."
+      paste: "Kopieer het wachtwoord en plak het hier."
+    check:
+      app_password: "Dit is een app-wachtwoord met toegang tot mail, niet het gewone."
+      plan: "Je abonnement is niet Basic: daarmee werken andere mailprogramma’s niet."
+  other:
+    check:
+      password: "Dit is het wachtwoord van dit postvak. Probeer het uit op de website van de dienst."
+      app_password: "Sommige diensten willen een app-wachtwoord, vooral bij tweestapsverificatie, en IMAP moet aanstaan in hun instellingen."
+      name: "Misschien kent de server je onder een andere naam dan het adres. Pas die aan onder ‘Servers’."

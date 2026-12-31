@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Oscail leathanach d’Apple Account agus logáil isteach."
+      open: "Faoi “Sign-In and Security”, oscail “App-Specific Passwords”. Níl sé ann ach nuair atá fíordheimhniú dhá fhachtóir ar siúl."
+      create: "Cruthaigh pasfhocal agus tabhair Letter air, mar shampla."
+      paste: "Cóipeáil an pasfhocal agus greamaigh anseo é lena dhaiseanna."
+    check:
+      app_password: "Is pasfhocal aipe é seo, ní pasfhocal d’Apple Account. Má athraíonn tú pasfhocal Apple, cuirtear gach pasfhocal aipe ar ceal, mar sin cruthaigh ceann nua ansin."
+      two_factor: "Tá fíordheimhniú dhá fhachtóir ar siúl do d’Apple Account."
+      mailbox: "Tá seoladh iCloud Mail agat. B’fhéidir nach bhfuil ceann ag Apple Account atá ar sheoladh Gmail, mar shampla. Ar iPhone: Settings, d’ainm, iCloud, iCloud Mail."
+      address: "Is é an seoladh thuas an ceann a chríochnaíonn le @icloud.com, @me.com nó @mac.com, gan botún clóscríofa."
+  gmail:
+    browser:
+      open: "Brúigh “Logáil isteach le Google”. Osclaíonn leathanach Google i do bhrabhsálaí."
+      choose: "Roghnaigh cuntas an bhosca poist seo."
+      unverified: "Tugann Google rabhadh nach bhfuil an ríomhchlár fíoraithe aige: níl Letter seiceáilte aige fós. Brúigh “Advanced”, ansin “Go to Letter”."
+      access: "Cuir tic leis an rochtain ar Gmail agus lean ar aghaidh. Gan í ní féidir le Letter post a léamh ná a sheoladh."
+      back: "Tar ar ais chuig Letter. Ceanglaítear an bosca poist uaidh féin."
+    step:
+      two_factor: "Cas air “2-Step Verification” i do Google Account, má tá sé múchta."
+      open: "Oscail an leathanach “App passwords”."
+      create: "Cuir isteach ainm, Letter mar shampla, agus cruthaigh an pasfhocal."
+      paste: "Cóipeáil na 16 litir agus greamaigh anseo iad. Is cuma faoi na spásanna."
+    check:
+      app_password: "Is pasfhocal aipe de 16 litir é seo, ní pasfhocal do Google Account."
+      two_factor: "Tá “2-Step Verification” ar siúl. Gan é níl aon phasfhocail aipe ann."
+      changed: "Níor athraigh tú do phasfhocal Google ó shin: cuireann sé sin pasfhocail aipe ar ceal."
+      work: "I gcuntas oibre nó scoile, b’fhéidir gur mhúch an riarthóir IMAP nó pasfhocail aipe. I gcuntas príobháideach bíonn IMAP ar siúl i gcónaí."
+  yandex:
+    step:
+      imap: "I socruithe Yandex Mail, faoi “Email clients”, ceadaigh rochtain “From the imap.yandex.ru server via IMAP” le “App passwords and OAuth tokens”, agus sábháil."
+      open: "In Yandex ID, oscail “App passwords”."
+      create: "Roghnaigh “Mail”, cuir isteach ainm agus cruthaigh an pasfhocal. Ní thaispeántar ach uair amháin é."
+      paste: "Greamaigh anseo é. B’fhéidir go dtógfaidh sé 2 go 3 huaire ar Yandex sula n-oibreoidh sé."
+    check:
+      imap: "Tá IMAP ceadaithe: Yandex Mail, Settings, “Email clients”. Tá an dá lasc ansin ar siúl, IMAP agus pasfhocail aipe."
+      app_password: "Is pasfhocal aipe den chineál “Mail” é seo, ní pasfhocal Yandex ID."
+      wait: "B’fhéidir nach dtosóidh pasfhocal aipe nua ag obair go ceann 2 go 3 huaire."
+  mail_ru:
+    step:
+      phone: "Ceangail uimhir theileafóin leis an mbosca poist, mura bhfuil ceann ann. Gan í ní thugann Mail.ru aon phasfhocail aipe."
+      open: "Sna socruithe slándála, oscail na pasfhocail d’aipeanna seachtracha (“Пароли для внешних приложений”)."
+      create: "Cruthaigh pasfhocal agus tabhair Letter air, mar shampla."
+      access: "Roghnaigh rochtain iomlán ar an bpost, ionas gur féidir le Letter léamh agus seoladh."
+      paste: "Cóipeáil an pasfhocal agus greamaigh anseo é."
+    check:
+      app_password: "Is pasfhocal d’aipeanna seachtracha é seo, ní pasfhocal an bhosca poist."
+      access: "Cruthaíodh an pasfhocal le rochtain iomlán ar an bpost. Ní féidir léamh le ceann atá do sheoladh amháin."
+      plan: "I gcás roinnt boscaí poist, ní cheadaíonn Mail.ru ríomhchláir eile ach le plean íoctha. Deir sé é sin nuair a chruthaíonn tú an pasfhocal."
+  seznam:
+    step:
+      need: "Má tá fíordheimhniú dhá fhachtóir múchta, scríobh do ghnáthphasfhocal agus léim thar na céimeanna eile."
+      open: "Má tá sé ar siúl, logáil isteach i do chuntas Seznam agus oscail an chuid faoi shlándáil an chuntais."
+      set: "Faoi fhíordheimhniú dhá fhachtóir (“Dvoufázové ověření”), aimsigh “Heslo pro aplikace” agus socraigh ceann. Caithfidh sé a bheith éagsúil le do ghnáthphasfhocal."
+      paste: "Cuir isteach an pasfhocal céanna anseo."
+    check:
+      two_factor: "Nuair atá fíordheimhniú dhá fhachtóir ar siúl, ní oibríonn anseo ach an pasfhocal aipe, ní an gnáthcheann."
+      password: "Gan é, is é seo an pasfhocal lena logálann tú isteach ar seznam.cz. Tar éis fíordheimhniú dhá fhachtóir a mhúchadh, ní oibríonn an pasfhocal aipe a thuilleadh."
+      address: "Tá an seoladh iomlán agus litrithe i gceart. Bíonn IMAP ar siúl i gcónaí ag Seznam."
+  yahoo:
+    step:
+      open: "Oscail leathanach slándála an chuntais agus logáil isteach."
+      create: "Roghnaigh pasfhocal aipe a chruthú, cuir isteach ainm agus cruthaigh é."
+      paste: "Cóipeáil an pasfhocal agus greamaigh anseo é."
+    check:
+      app_password: "Is pasfhocal aipe é seo, ní an gnáthcheann."
+      missing: "Mura dtairgeann an leathanach slándála pasfhocail aipe, úsáid brabhsálaí ina bhfuil tú logáilte isteach le roinnt laethanta. Níl siad ag gach cuntas."
+  fastmail:
+    step:
+      open: "In Fastmail, oscail Settings, “Privacy & Security”."
+      create: "Faoi “Connected apps & API tokens”, oscail na pasfhocail aipe agus cuir ceann nua leis."
+      access: "Fág an rochtain ag “Mail, Contacts & Calendars” agus cruthaigh an pasfhocal."
+      paste: "Cóipeáil an pasfhocal agus greamaigh anseo é."
+    check:
+      app_password: "Is pasfhocal aipe le rochtain ar phost é seo, ní an gnáthcheann."
+      plan: "Ní Basic an plean atá agat: ní cheadaíonn an ceann sin ríomhchláir ríomhphoist eile."
+  other:
+    check:
+      password: "Is é seo pasfhocal an bhosca poist seo. Bain triail as ar shuíomh gréasáin na seirbhíse."
+      app_password: "Teastaíonn pasfhocal aipe ó roinnt seirbhísí, go háirithe le logáil isteach dhá chéim, agus caithfear IMAP a chasadh air ina socruithe."
+      name: "B’fhéidir go bhfuil aithne ag an bhfreastalaí ort faoi ainm eile seachas an seoladh. Ceartaigh é faoi “Freastalaithe”."

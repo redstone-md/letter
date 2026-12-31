@@ -34,6 +34,7 @@ error:
   no_secret: "Parooli pole salvestatud. Selle sisestamiseks ühendage postkast uuesti."
   not_on_server: "Seda kirja pole serveris. Kontrollige kirju ja proovige uuesti."
   other_user: "Logisite sisse kasutajana %{user}, kuid see konto kuulub kellelegi teisele. Valige brauseris õige konto."
+  unexpected_user: "Logisite sisse kasutajana %{user}, kuid seni avati see postkast kasutajana %{expected}. Logige uuesti sisse ja valige %{expected}. Kui %{user} on õige, valige see veel kord ja Letter ühendab postkasti."
   not_registered: "Letter pole selles teenuses veel registreeritud. Sisestage konto lehel kliendi ID."
   refused: "Meiliserver keeldus: %{reason}"
   sign_in_again: "Teenus palub uuesti sisse logida: Kontod, seejärel „Logi uuesti sisse“"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} ei vastanud õigel ajal"
   unencrypted: "%{host} saaks parooli krüptimata kujul"
   no_mail_access: "Letter ei saanud luba kirju lugeda. Logige uuesti sisse ja märkige juurdepääs Gmailile."
+  sign_in_declined: "Google ei lasknud kedagi sisse. Kui vajutasite selle lehel „Tühista“, logige uuesti sisse. Muidu ei lase Google teie aadressi veel sisse, sest Letter on seal alles katsetamisel: paluge Letteri arendajal see lisada. Harvem on põhjuseks 100 inimese piirang, mis kehtib, kuni Google on programmi kinnitanud."
+  unknown_program: "Google ei tunne seda Letterit ära: kliendi ID või saladus on vale. Paigaldage uusim versioon. Kui sisestasite need ise, kontrollige neid."
+  administrator: "Selle töö- või koolikonto administraator ei luba Letterit. Paluge tal seda Google'i halduskonsoolis lubada."
+  mail_after_sign_in: "Sisselogimine õnnestus, kuid meiliserver lükkas selle tagasi. Töö- või koolikontol võib administraator olla IMAP-i välja lülitanud."
+  no_sending_password: "Väljaminev server nõuab eraldi parooli. Sisestage see lehel Kontod: „Logi uuesti sisse“, seejärel „Serverid“."
   sign_in_unreachable: "Sisselogimisteenusega ei saa ühendust: %{reason}"
   act_lost: "Letter ei saanud seda toimingut lõpule viia. Vaadake, mis tehtud sai, ja proovige uuesti."
   login_app_password: "Tavaline parool siin ei tööta, vaja on rakenduse parooli."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Faili ei saanud avada, sest selle jaoks pole programmi"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Leht ei avanenud brauseris. Kopeerige link ja kleepige see aadressiribale."
+  copy: "Kopeeri link"
+  copied: "Link on kopeeritud"
+  again: "Proovi uuesti"

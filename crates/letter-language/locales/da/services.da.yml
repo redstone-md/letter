@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Åbn siden for din Apple-konto, og log på."
+      open: "Åbn “App-specifikke adgangskoder” under “Log på og sikkerhed”. Punktet findes kun, når tofaktorgodkendelse er slået til."
+      create: "Opret en adgangskode, og kald den for eksempel Letter."
+      paste: "Kopiér adgangskoden, og sæt den ind her med bindestregerne."
+    check:
+      app_password: "Det er en appadgangskode, ikke adgangskoden til din Apple-konto. Når du ændrer Apple-adgangskoden, ophører alle appadgangskoder, så opret en ny bagefter."
+      two_factor: "Tofaktorgodkendelse er slået til for din Apple-konto."
+      mailbox: "Du har en iCloud Mail-adresse. En Apple-konto på for eksempel en Gmail-adresse har måske ingen. På iPhone: “Indstillinger”, dit navn, “iCloud”, “iCloud Mail”."
+      address: "Adressen ovenfor er den, der ender på @icloud.com, @me.com eller @mac.com, uden tastefejl."
+  gmail:
+    browser:
+      open: "Klik på “Log på med Google”. Googles side åbnes i din browser."
+      choose: "Vælg kontoen til denne postkasse."
+      unverified: "Google advarer om, at programmet ikke er bekræftet: Googles kontrol af Letter er endnu ikke sket. Klik på “Avanceret” (Advanced) og derefter på linket til Letter (Go to Letter)."
+      access: "Sæt flueben ved adgang til Gmail, og fortsæt. Uden den kan Letter ikke læse eller sende mails."
+      back: "Gå tilbage til Letter. Postkassen tilsluttes af sig selv."
+    step:
+      two_factor: "Slå totrinsbekræftelse til på din Google-konto, hvis den er slået fra."
+      open: "Åbn siden “App-adgangskoder”."
+      create: "Skriv et navn, for eksempel Letter, og opret adgangskoden."
+      paste: "Kopiér de 16 bogstaver, og sæt dem ind her. Mellemrum gør ikke noget."
+    check:
+      app_password: "Det er en appadgangskode på 16 bogstaver, ikke adgangskoden til din Google-konto."
+      two_factor: "Totrinsbekræftelse er slået til. Uden den findes der ingen appadgangskoder."
+      changed: "Du har ikke ændret din Google-adgangskode siden: så ophører appadgangskoderne."
+      work: "På en arbejds- eller skolekonto kan administratoren have slået IMAP eller appadgangskoder fra. På en privat konto er IMAP altid slået til."
+  yandex:
+    step:
+      imap: "Tillad i indstillingerne for Yandex Mail, under “Email clients”, adgangen “From the imap.yandex.ru server via IMAP” med “App passwords and OAuth tokens”, og gem."
+      open: "Åbn “App passwords” i Yandex ID."
+      create: "Vælg “Mail”, skriv et navn, og opret adgangskoden. Den vises kun én gang."
+      paste: "Sæt den ind her. Hos Yandex kan der gå 2 til 3 timer, før den virker."
+    check:
+      imap: "IMAP er tilladt: Yandex Mail, “Settings”, “Email clients”. Begge kontakter der er slået til, IMAP og appadgangskoder."
+      app_password: "Det er en appadgangskode af typen “Mail”, ikke adgangskoden til Yandex ID."
+      wait: "En ny appadgangskode virker måske først efter 2 til 3 timer."
+  mail_ru:
+    step:
+      phone: "Knyt et telefonnummer til postkassen, hvis der ikke er et. Uden det giver Mail.ru ingen appadgangskoder."
+      open: "Åbn “Passwords for external apps” i sikkerhedsindstillingerne."
+      create: "Opret en adgangskode, og kald den for eksempel Letter."
+      access: "Vælg fuld adgang til Mail, så Letter kan læse og sende."
+      paste: "Kopiér adgangskoden, og sæt den ind her."
+    check:
+      app_password: "Det er en adgangskode til eksterne apps, ikke adgangskoden til postkassen."
+      access: "Adgangskoden blev oprettet med fuld adgang til Mail. Med en, der kun gælder for afsendelse, kan Letter ikke læse mails."
+      plan: "For nogle postkasser tillader Mail.ru kun andre programmer med et betalt abonnement. Det står der, når du opretter adgangskoden."
+  seznam:
+    step:
+      need: "Hvis tofaktorgodkendelse er slået fra, så skriv din almindelige adgangskode, og spring de andre trin over."
+      open: "Hvis den er slået til, så log på din Seznam-konto, og åbn afsnittet om kontosikkerhed."
+      set: "Find “Heslo pro aplikace” ved tofaktorgodkendelse (“Dvoufázové ověření”), og vælg en adgangskode. Den skal være en anden end din almindelige."
+      paste: "Skriv den samme adgangskode her."
+    check:
+      two_factor: "Når tofaktorgodkendelse er slået til, virker kun appadgangskoden her, ikke den almindelige."
+      password: "Uden den er det adgangskoden, som du logger på seznam.cz med. Når du slår tofaktorgodkendelse fra, virker appadgangskoden ikke længere."
+      address: "Adressen er fuldstændig og stavet rigtigt. IMAP er altid slået til hos Seznam."
+  yahoo:
+    step:
+      open: "Åbn siden om kontosikkerhed, og log på."
+      create: "Vælg at oprette en appadgangskode, skriv et navn, og generér den."
+      paste: "Kopiér adgangskoden, og sæt den ind her."
+    check:
+      app_password: "Det er en appadgangskode, ikke den almindelige."
+      missing: "Hvis sikkerhedssiden ikke tilbyder appadgangskoder, så brug en browser, hvor du har været logget på i nogle dage. Ikke alle konti har dem."
+  fastmail:
+    step:
+      open: "Åbn indstillingerne i Fastmail, “Privacy & Security”."
+      create: "Åbn appadgangskoderne under “Connected apps & API tokens”, og tilføj en ny."
+      access: "Lad adgangen stå på “Mail, Contacts & Calendars”, og generér adgangskoden."
+      paste: "Kopiér adgangskoden, og sæt den ind her."
+    check:
+      app_password: "Det er en appadgangskode med adgang til mail, ikke den almindelige."
+      plan: "Dit abonnement er ikke Basic: det tillader ikke andre mailprogrammer."
+  other:
+    check:
+      password: "Adgangskoden er den til denne postkasse. Prøv den på tjenestens websted."
+      app_password: "Nogle tjenester kræver en appadgangskode, især ved totrinsbekræftelse, og IMAP skal være slået til i deres indstillinger."
+      name: "Serveren kender dig måske under et andet navn end adressen. Ret det under “Servere”."

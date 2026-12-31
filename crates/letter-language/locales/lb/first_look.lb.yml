@@ -13,6 +13,10 @@ first_look:
   looking: "Är Noriichte ginn duerchgekuckt…"
   nothing_yet: "Bis elo näischt Oppenes fonnt, ongelies Noriichten: %{read} vun insgesamt %{total}. Et gëtt nach gelies."
   nothing_read: "Et gouf nach näischt kontrolléiert."
+  need_sign_in:
+    one: "Bei enger Postkëscht feelt de Login."
+    other: "Bei %{count} Postkëschte feelt de Login."
+  sign_in: "Aloggen"
   nothing:
     one: "Näischt Oppenes fonnt, %{count} ongelies Noriicht duerchgekuckt."
     other: "Näischt Oppenes fonnt, %{count} ongelies Noriichten duerchgekuckt."

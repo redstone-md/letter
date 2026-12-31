@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Dir hutt gewonnen, mellt Iech bannent 24 Stonnen"
     body: "Félicitatiounen! Är Adress gouf ausgewielt. Schéckt eis d’Donnéeë vun Ärer Kaart, fir de Präis ze kréien."
+  sign_in:
+    subject: "Ären Zougangscode"
+    body: "Gitt dëse Code an, fir Iech mat Ärer Bibliothéikskaart anzeloggen:\n\n482 913\n\nEn ass 20 Minutte gülteg. Wann Dir en net gefrot hutt, musst Dir näischt maachen."
+  confirm:
+    subject: "Nach ee Schrëtt bis bei Är Clubkaart"
+    body: "Wëllkomm am Fäerclub. Bestätegt, datt dës Adress Iech gehéiert, an d’Kaart ass fäerdeg."
+    button: "E-Mail-Adress bestätegen"
   weekly:
     tools:
       subject: "Ausgab %{number}: Handwierksgeschir fir eng kleng Wierkstat"

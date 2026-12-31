@@ -19,6 +19,13 @@ first_look:
   looking: "Qed ifittex fil-posta tiegħek…"
   nothing_yet: "Ma nstab xejn miftuħ f’%{read} minn %{total} mhux moqrija. Għadu jaqra."
   nothing_read: "Għad ma ġie ċċekkjat xejn."
+  need_sign_in:
+    one: "Kaxxa tal-posta waħda teħtieġ li tidħol fiha."
+    two: "Żewġ kaxxi tal-posta jeħtieġu li tidħol fihom."
+    few: "%{count} kaxxi tal-posta jeħtieġu li tidħol fihom."
+    many: "%{count}-il kaxxa tal-posta jeħtieġu li tidħol fihom."
+    other: "%{count} kaxxa tal-posta jeħtieġu li tidħol fihom."
+  sign_in: "Idħol"
   nothing:
     one: "Ma nstab xejn miftuħ f’messaġġ mhux moqri wieħed."
     two: "Ma nstab xejn miftuħ f’żewġ messaġġi mhux moqrija."

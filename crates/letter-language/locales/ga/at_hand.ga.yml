@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Cóipeáil"
+  copy_code: "Cóipeáil %{code}"
+  code_until: "Cód aonuaire ó %{domain}, go dtí %{time}"
+  copied: "Cóipeáilte: %{code}. Fágfaidh sé an ghearrthaisce i gceann 3 nóiméad."
+  copied_here: "Cóipeáilte: %{code}. Tar ar ais chuig Letter tar éis 3 nóiméad agus fágfaidh sé an ghearrthaisce."
+  copied_late: "Cóipeáilte: %{code}. B’fhéidir go bhfuil a am istigh."
+  no_code: "Níor tháinig aon chód le déanaí, nó tá a am istigh."
+  over: "Tá a am istigh."
+  confirm: "Deimhnigh an seoladh"
+  confirm_at: "Deimhnigh an seoladh, osclaíonn %{domain}"
+  confirm_line: "Osclaíonn %{domain} sa bhrabhsálaí"

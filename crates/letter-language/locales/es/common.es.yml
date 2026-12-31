@@ -34,6 +34,7 @@ error:
   no_secret: "No hay ninguna contraseña guardada. Vuelve a conectar el buzón para introducirla."
   not_on_server: "El servidor no tiene este mensaje. Comprueba el correo e inténtalo de nuevo."
   other_user: "Has iniciado sesión como %{user}, pero esta cuenta es de otra persona. Elige la cuenta correcta en el navegador."
+  unexpected_user: "Has iniciado sesión como %{user}, pero hasta ahora este buzón se abría como %{expected}. Inicia sesión de nuevo y elige %{expected}. Si lo correcto es %{user}, elígelo otra vez y Letter conectará el buzón."
   not_registered: "Letter aún no está registrado en este servicio. Introduce un ID de cliente en la página de la cuenta."
   refused: "El servidor de correo lo ha rechazado: %{reason}"
   sign_in_again: "El servicio pide iniciar sesión de nuevo: Cuentas y, después, “Volver a iniciar sesión”"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} no ha respondido a tiempo"
   unencrypted: "%{host} recibiría la contraseña sin cifrar"
   no_mail_access: "Letter no tiene permiso para leer el correo. Inicia sesión de nuevo y marca el acceso a Gmail."
+  sign_in_declined: "Google no ha dejado entrar a nadie. Si has pulsado “Cancelar” en su página, inicia sesión otra vez. Si no, Google aún no deja entrar a tu dirección, porque Letter sigue allí en pruebas: pide al desarrollador de Letter que la añada. Con menos frecuencia, se ha alcanzado el límite de 100 personas que Google aplica hasta que verifica la aplicación."
+  unknown_program: "Google no reconoce esta copia de Letter: su ID de cliente o su secreto no es correcto. Instala la versión más reciente. Si los has introducido tú, compruébalos."
+  administrator: "El administrador de esta cuenta de trabajo o de estudios no permite Letter. Pídele que lo autorice en la consola de administración de Google."
+  mail_after_sign_in: "Se ha iniciado sesión, pero el servidor de correo lo ha rechazado. En una cuenta de trabajo o de estudios, puede que el administrador haya desactivado IMAP."
+  no_sending_password: "El servidor de salida pide su propia contraseña. Introdúcela en Cuentas: “Volver a iniciar sesión” y, después, “Servidores”."
   sign_in_unreachable: "No se puede conectar con el servicio de inicio de sesión: %{reason}"
   act_lost: "Letter no ha podido terminar esta acción. Mira cómo ha quedado e inténtalo de nuevo."
   login_app_password: "Aquí no sirve la contraseña habitual: hace falta una contraseña de aplicación."
@@ -75,3 +81,8 @@ notice:
   not_opened: "No se ha podido abrir el archivo: ningún programa lo admite"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "La página no se ha abierto en el navegador. Copia el enlace y pégalo en la barra de direcciones."
+  copy: "Copiar el enlace"
+  copied: "El enlace está copiado"
+  again: "Reintentar"

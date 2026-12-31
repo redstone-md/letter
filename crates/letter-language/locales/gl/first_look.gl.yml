@@ -13,6 +13,10 @@ first_look:
   looking: "Revisando o seu correo…"
   nothing_yet: "Nada pendente en %{read} de %{total} mensaxes sen ler. A lectura continúa."
   nothing_read: "Aínda non se comprobou nada."
+  need_sign_in:
+    one: "Cómpre iniciar sesión en %{count} caixa de correo."
+    other: "Cómpre iniciar sesión en %{count} caixas de correo."
+  sign_in: "Iniciar sesión"
   nothing:
     one: "Nada pendente en %{count} mensaxe sen ler."
     other: "Nada pendente en %{count} mensaxes sen ler."

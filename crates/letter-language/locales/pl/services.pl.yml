@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Otwórz stronę swojego konta Apple i zaloguj się."
+      open: "W sekcji „Logowanie i zabezpieczenia” otwórz „Hasła aplikacji”. Ta pozycja jest dostępna tylko przy włączonym uwierzytelnianiu dwupoziomowym."
+      create: "Utwórz hasło i nazwij je na przykład Letter."
+      paste: "Skopiuj hasło i wklej je tutaj razem z łącznikami."
+    check:
+      app_password: "To jest hasło do aplikacji, a nie hasło konta Apple. Zmiana hasła konta Apple unieważnia wszystkie hasła do aplikacji, więc trzeba potem utworzyć nowe."
+      two_factor: "Uwierzytelnianie dwupoziomowe jest włączone na twoim koncie Apple."
+      mailbox: "Masz adres Poczty w iCloud. Konto Apple założone na przykład na adres Gmail może go nie mieć. Na iPhonie: Ustawienia, twoje imię i nazwisko, iCloud, Poczta w iCloud."
+      address: "Powyższy adres kończy się na @icloud.com, @me.com lub @mac.com i nie ma w nim literówki."
+  gmail:
+    browser:
+      open: "Kliknij „Zaloguj się przez Google”. W przeglądarce otworzy się strona Google."
+      choose: "Wybierz konto tej skrzynki."
+      unverified: "Google ostrzeże, że nie zweryfikowało tej aplikacji: sprawdzenie programu Letter jest jeszcze przed nami. Kliknij „Zaawansowane”, a potem „Otwórz: Letter”."
+      access: "Zaznacz dostęp do Gmaila i przejdź dalej. Bez niego Letter nie może odbierać ani wysyłać poczty."
+      back: "Wróć do programu Letter. Skrzynka połączy się sama."
+    step:
+      two_factor: "Włącz weryfikację dwuetapową na koncie Google, jeśli jest wyłączona."
+      open: "Otwórz stronę „Hasła do aplikacji”."
+      create: "Wpisz nazwę, na przykład Letter, i utwórz hasło."
+      paste: "Skopiuj 16 liter i wklej je tutaj. Spacje nie mają znaczenia."
+    check:
+      app_password: "To jest 16-literowe hasło do aplikacji, a nie hasło konta Google."
+      two_factor: "Weryfikacja dwuetapowa jest włączona. Bez niej nie ma haseł do aplikacji."
+      changed: "Od tamtej pory hasło konta Google się nie zmieniło: taka zmiana unieważnia hasła do aplikacji."
+      work: "Na koncie służbowym lub szkolnym administrator mógł wyłączyć IMAP albo hasła do aplikacji. Na koncie prywatnym IMAP jest zawsze włączony."
+  yandex:
+    step:
+      imap: "W ustawieniach Yandex Mail, w sekcji programów pocztowych („Email clients”), włącz dostęp „From the imap.yandex.ru server via IMAP” oraz „App passwords and OAuth tokens” i zapisz."
+      open: "W Yandex ID otwórz hasła do aplikacji („App passwords”)."
+      create: "Wybierz typ „Mail”, wpisz nazwę i utwórz hasło. Zostanie pokazane tylko raz."
+      paste: "Wklej je tutaj. Zanim zacznie działać, mogą minąć 2–3 godziny."
+    check:
+      imap: "Dostęp przez IMAP jest włączony: Yandex Mail, ustawienia, „Email clients”. Oba przełączniki są tam włączone, IMAP i hasła do aplikacji."
+      app_password: "To jest hasło do aplikacji typu „Mail”, a nie hasło Yandex ID."
+      wait: "Nowe hasło do aplikacji może zacząć działać dopiero po 2–3 godzinach."
+  mail_ru:
+    step:
+      phone: "Powiąż ze skrzynką numer telefonu, jeśli jeszcze go nie ma. Bez niego Mail.ru nie daje haseł do aplikacji."
+      open: "W ustawieniach zabezpieczeń otwórz hasła do aplikacji zewnętrznych („Passwords for external apps”)."
+      create: "Utwórz hasło i nazwij je na przykład Letter."
+      access: "Wybierz pełny dostęp do poczty, aby Letter mógł ją odbierać i wysyłać."
+      paste: "Skopiuj hasło i wklej je tutaj."
+    check:
+      app_password: "To jest hasło do aplikacji zewnętrznych, a nie hasło skrzynki."
+      access: "Hasło ma pełny dostęp do poczty. Hasłem tylko do wysyłania nie da się jej odbierać."
+      plan: "W niektórych skrzynkach Mail.ru dopuszcza inne programy tylko w płatnym abonamencie. Informuje o tym przy tworzeniu hasła."
+  seznam:
+    step:
+      need: "Jeśli weryfikacja dwuetapowa jest wyłączona, wpisz zwykłe hasło i pomiń pozostałe kroki."
+      open: "Jeśli jest włączona, zaloguj się na konto Seznam i otwórz sekcję zabezpieczeń konta („Zabezpečení účtu”)."
+      set: "Przy weryfikacji dwuetapowej („Dvoufázové ověření”) znajdź „Heslo pro aplikace” i ustaw je. Musi być inne niż zwykłe hasło."
+      paste: "Wpisz to samo hasło tutaj."
+    check:
+      two_factor: "Przy włączonej weryfikacji dwuetapowej działa tu tylko hasło do aplikacji, a nie zwykłe."
+      password: "Bez niej jest to hasło, którym logujesz się na seznam.cz. Po wyłączeniu weryfikacji dwuetapowej hasło do aplikacji przestaje działać."
+      address: "Adres jest pełny i bez literówek. IMAP jest w Seznamie zawsze włączony."
+  yahoo:
+    step:
+      open: "Otwórz stronę zabezpieczeń konta i zaloguj się."
+      create: "Wybierz tworzenie hasła do aplikacji, wpisz nazwę i wygeneruj hasło."
+      paste: "Skopiuj hasło i wklej je tutaj."
+    check:
+      app_password: "To jest hasło do aplikacji, a nie zwykłe hasło."
+      missing: "Jeśli na stronie zabezpieczeń nie ma haseł do aplikacji, użyj przeglądarki, w której logowanie trwa już od kilku dni. Nie każde konto ma tę opcję."
+  fastmail:
+    step:
+      open: "W Fastmail otwórz ustawienia („Settings”), a w nich „Privacy & Security”."
+      create: "W sekcji „Connected apps & API tokens” otwórz hasła do aplikacji i dodaj nowe."
+      access: "Zostaw dostęp „Mail, Contacts & Calendars” i wygeneruj hasło."
+      paste: "Skopiuj hasło i wklej je tutaj."
+    check:
+      app_password: "To jest hasło do aplikacji z dostępem do poczty, a nie zwykłe hasło."
+      plan: "Twój plan to nie Basic: ten nie dopuszcza innych programów pocztowych."
+  other:
+    check:
+      password: "To jest hasło tej skrzynki. Wypróbuj je na stronie usługi."
+      app_password: "Niektóre usługi wymagają hasła do aplikacji, zwłaszcza przy weryfikacji dwuetapowej, oraz włączenia IMAP w ustawieniach."
+      name: "Serwer może cię znać pod inną nazwą niż adres. Popraw ją w sekcji „Serwery”."

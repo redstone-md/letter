@@ -34,6 +34,7 @@ error:
   no_secret: "Inget lösenord är sparat. Anslut brevlådan igen för att ange det."
   not_on_server: "Mejlet finns inte på servern. Hämta ny e-post och försök igen."
   other_user: "Du loggade in som %{user}, men det här kontot tillhör någon annan. Välj rätt konto i webbläsaren."
+  unexpected_user: "Du loggade in som %{user}, men hittills har den här brevlådan öppnats som %{expected}. Logga in igen och välj %{expected}. Om %{user} är rätt, välj det en gång till, så ansluter Letter brevlådan."
   not_registered: "Letter är inte registrerat hos den här tjänsten än. Ange ett klient-id på kontosidan."
   refused: "E-postservern avvisade detta: %{reason}"
   sign_in_again: "Tjänsten ber dig logga in igen: gå till Konton och välj ”Logga in igen”"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} svarade inte i tid"
   unencrypted: "%{host} skulle få lösenordet utan kryptering"
   no_mail_access: "Letter fick inte tillåtelse att läsa e-posten. Logga in igen och kryssa i åtkomst till Gmail."
+  sign_in_declined: "Google släppte inte in någon. Om du klickade på ”Avbryt” på Googles sida, logga in en gång till. Annars släpper Google inte in din adress än, eftersom Letter fortfarande testas där: be utvecklaren av Letter att lägga till den. Mer sällan är gränsen på 100 personer nådd, som gäller tills Google har verifierat programmet."
+  unknown_program: "Google känner inte igen den här kopian av Letter: klient-id:t eller klienthemligheten är fel. Installera den senaste versionen. Om du själv har angett dem, kontrollera dem."
+  administrator: "Administratören för det här jobb- eller skolkontot tillåter inte Letter. Be att få det tillåtet i Googles administratörskonsol."
+  mail_after_sign_in: "Inloggningen lyckades, men e-postservern nekade anslutningen. På ett jobb- eller skolkonto kan administratören ha stängt av IMAP."
+  no_sending_password: "Servern för utgående e-post kräver ett eget lösenord. Ange det under Konton: ”Logga in igen” och sedan ”Servrar”."
   sign_in_unreachable: "Det går inte att nå inloggningstjänsten: %{reason}"
   act_lost: "Letter kunde inte slutföra åtgärden. Se efter vad som blev gjort och försök igen."
   login_app_password: "Det vanliga lösenordet fungerar inte här: det behövs ett applösenord."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Det gick inte att öppna filen, det finns inget program för den"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Sidan öppnades inte i webbläsaren. Kopiera länken och klistra in den i adressfältet."
+  copy: "Kopiera länken"
+  copied: "Länken är kopierad"
+  again: "Försök igen"

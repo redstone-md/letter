@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Copia"
+  copy_code: "Copia %{code}"
+  code_until: "Codice monouso da %{domain}, valido fino alle %{time}"
+  copied: "Copiato: %{code}. Tra 3 minuti sparisce dagli appunti."
+  copied_here: "Copiato: %{code}. Torna in Letter dopo 3 minuti e sparisce dagli appunti."
+  copied_late: "Copiato: %{code}. Potrebbe essere scaduto."
+  no_code: "Nessun codice recente, oppure è scaduto."
+  over: "È scaduto."
+  confirm: "Conferma e-mail"
+  confirm_at: "Conferma e-mail, apre %{domain}"
+  confirm_line: "Apre %{domain} nel browser"

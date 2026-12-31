@@ -13,6 +13,10 @@ first_look:
   looking: "İletilerinize bakılıyor…"
   nothing_yet: "%{total} okunmamış iletiden %{read} tanesinde açık bir şey bulunmadı. Hâlâ okunuyor."
   nothing_read: "Henüz hiçbir şey denetlenmedi."
+  need_sign_in:
+    one: "Bir posta kutusunda oturum açılması gerekiyor."
+    other: "%{count} posta kutusunda oturum açılması gerekiyor."
+  sign_in: "Oturum aç"
   nothing:
     one: "%{count} okunmamış iletide açık bir şey bulunmadı."
     other: "%{count} okunmamış iletide açık bir şey bulunmadı."

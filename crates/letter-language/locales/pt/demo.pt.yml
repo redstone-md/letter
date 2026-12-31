@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Ganhou um prémio, reclame-o em 24 horas"
     body: "Parabéns! O seu endereço foi selecionado. Envie os dados do seu cartão para receber o prémio."
+  sign_in:
+    subject: "O seu código de acesso"
+    body: "Introduza este código para aceder ao seu cartão da biblioteca:\n\n482 913\n\nÉ válido durante 20 minutos. Se não o pediu, não faça nada."
+  confirm:
+    subject: "Só mais um passo para o seu cartão do clube"
+    body: "Damos-lhe as boas-vindas ao Ferry Club. Confirme que este endereço é seu e o cartão fica pronto."
+    button: "Confirmar o seu endereço de e-mail"
   weekly:
     tools:
       subject: "Número %{number}: ferramentas para uma oficina pequena"

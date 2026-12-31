@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Abra a páxina da súa conta de Apple e inicie sesión."
+      open: "Na sección de inicio de sesión e seguridade (Sign-In and Security), abra os contrasinais específicos para apps (App-Specific Passwords). Só aparecen coa autenticación de dobre factor activada."
+      create: "Cree un contrasinal e chámelle, por exemplo, Letter."
+      paste: "Copie o contrasinal e pégueo aquí cos seus guións."
+    check:
+      app_password: "É un contrasinal de aplicación, non o da súa conta de Apple. Ao cambiar o contrasinal de Apple anúlanse todos os de aplicación: nese caso, cree un novo."
+      two_factor: "A autenticación de dobre factor está activada na súa conta de Apple."
+      mailbox: "Ten un enderezo de iCloud Mail. Unha conta de Apple creada, por exemplo, cun enderezo de Gmail pode non telo. No iPhone está nos axustes, no seu nome, iCloud, iCloud Mail."
+      address: "O enderezo de arriba é o que remata en @icloud.com, @me.com ou @mac.com e non ten erros."
+  gmail:
+    browser:
+      open: "Prema “Iniciar sesión con Google”. A páxina de Google ábrese no seu navegador."
+      choose: "Escolla a conta desta caixa de correo."
+      unverified: "Google avisa de que non verificou a aplicación: aínda ten que revisar Letter. Prema “Configuración avanzada” (Advanced) e despois “Ir a Letter” (Go to Letter)."
+      access: "Marque o acceso a Gmail e continúe. Sen el, Letter non pode ler nin enviar correo."
+      back: "Volva a Letter. A caixa de correo conéctase soa."
+    step:
+      two_factor: "Active a verificación en dous pasos na súa conta de Google, se non o está."
+      open: "Abra a páxina dos contrasinais de aplicación (App passwords)."
+      create: "Escriba un nome, por exemplo Letter, e cree o contrasinal."
+      paste: "Copie as 16 letras e pégueas aquí. Os espazos non importan."
+    check:
+      app_password: "É un contrasinal de aplicación de 16 letras, non o da súa conta de Google."
+      two_factor: "A verificación en dous pasos está activada. Sen ela non hai contrasinais de aplicación."
+      changed: "Non cambiou desde entón o contrasinal de Google: iso anula os contrasinais de aplicación."
+      work: "Nunha conta de traballo ou de estudos, pode que o administrador desactivase IMAP ou os contrasinais de aplicación. Nunha persoal, IMAP está sempre activado."
+  yandex:
+    step:
+      imap: "Nos axustes de Yandex Mail, en “Email clients”, permita o acceso “From the imap.yandex.ru server via IMAP” con “App passwords and OAuth tokens” e garde os cambios."
+      open: "En Yandex ID, abra “App passwords” (contrasinais de aplicación)."
+      create: "Escolla “Mail”, escriba un nome e cree o contrasinal. Só se amosa unha vez."
+      paste: "Pégueo aquí. En Yandex pode tardar 2 ou 3 horas en funcionar."
+    check:
+      imap: "IMAP está permitido: Yandex Mail, axustes, “Email clients”. As dúas opcións están activadas, IMAP e os contrasinais de aplicación."
+      app_password: "É un contrasinal de aplicación do tipo “Mail”, non o de Yandex ID."
+      wait: "Un contrasinal de aplicación novo pode tardar 2 ou 3 horas en funcionar."
+  mail_ru:
+    step:
+      phone: "Vincule un número de teléfono á caixa de correo, se non o ten. Sen el, Mail.ru non dá contrasinais de aplicación."
+      open: "Nos axustes de seguridade, abra “Passwords for external apps” (contrasinais para aplicacións externas)."
+      create: "Cree un contrasinal e chámelle, por exemplo, Letter."
+      access: "Escolla o acceso completo ao correo, para que Letter poida ler e enviar."
+      paste: "Copie o contrasinal e pégueo aquí."
+    check:
+      app_password: "É un contrasinal para aplicacións externas, non o da caixa de correo."
+      access: "O contrasinal creouse con acceso completo ao correo. Un que só sirva para enviar non permite ler."
+      plan: "Nalgunhas caixas de correo, Mail.ru só permite outros programas cun plan de pagamento. Indícao ao crear o contrasinal."
+  seznam:
+    step:
+      need: "Se a verificación en dous pasos está desactivada, escriba o contrasinal habitual e omita os demais pasos."
+      open: "Se está activada, inicie sesión na súa conta de Seznam e abra a sección de seguridade da conta."
+      set: "En “Dvoufázové ověření” (verificación en dous pasos), busque “Heslo pro aplikace” e defina un contrasinal. Ten que ser distinto do habitual."
+      paste: "Introduza aquí o mesmo contrasinal."
+    check:
+      two_factor: "Coa verificación en dous pasos activada, aquí só serve o contrasinal de aplicación, non o habitual."
+      password: "Se non, é o contrasinal co que inicia sesión en seznam.cz. Ao desactivar a verificación en dous pasos, o contrasinal de aplicación deixa de funcionar."
+      address: "O enderezo está completo e ben escrito. En Seznam, IMAP está sempre activado."
+  yahoo:
+    step:
+      open: "Abra a páxina de seguridade da conta e inicie sesión."
+      create: "Escolla crear un contrasinal de aplicación, escriba un nome e xéreo."
+      paste: "Copie o contrasinal e pégueo aquí."
+    check:
+      app_password: "É un contrasinal de aplicación, non o habitual."
+      missing: "Se a páxina de seguridade non ofrece contrasinais de aplicación, use un navegador no que teña a sesión iniciada desde hai uns días. Non todas as contas os teñen."
+  fastmail:
+    step:
+      open: "En Fastmail, abra os axustes, “Privacy & Security”."
+      create: "En “Connected apps & API tokens”, abra os contrasinais de aplicación e engada un."
+      access: "Deixe o acceso en “Mail, Contacts & Calendars” e xere o contrasinal."
+      paste: "Copie o contrasinal e pégueo aquí."
+    check:
+      app_password: "É un contrasinal de aplicación con acceso ao correo, non o habitual."
+      plan: "O seu plan non é Basic: ese non permite outros programas de correo."
+  other:
+    check:
+      password: "O contrasinal é o desta caixa de correo. Próbeo na web do servizo."
+      app_password: "Algúns servizos piden un contrasinal de aplicación, sobre todo coa verificación en dous pasos, e hai que activar IMAP nos seus axustes."
+      name: "Pode que o servidor use un nome distinto do enderezo. Corríxao en “Servidores”."

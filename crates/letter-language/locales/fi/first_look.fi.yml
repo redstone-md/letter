@@ -13,6 +13,10 @@ first_look:
   looking: "Käydään viestejäsi läpi…"
   nothing_yet: "Mitään avointa ei ole löytynyt, lukemattomista käyty läpi %{read}/%{total}. Lukeminen jatkuu."
   nothing_read: "Mitään ei ole vielä tarkistettu."
+  need_sign_in:
+    one: "Yhteen postilaatikkoon on kirjauduttava."
+    other: "%{count} postilaatikkoon on kirjauduttava."
+  sign_in: "Kirjaudu sisään"
   nothing:
     one: "Mitään avointa ei löytynyt %{count} lukemattomasta viestistä."
     other: "Mitään avointa ei löytynyt %{count} lukemattomasta viestistä."

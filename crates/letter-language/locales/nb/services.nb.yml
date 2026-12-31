@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Åpne siden for Apple-kontoen din og logg inn."
+      open: "Åpne «Appspesifikke passord» under «Pålogging og sikkerhet». Det finnes der bare når tofaktorautentisering er slått på."
+      create: "Opprett et passord og kall det for eksempel Letter."
+      paste: "Kopier passordet og lim det inn her med bindestrekene."
+    check:
+      app_password: "Dette er et app-passord, ikke passordet til Apple-kontoen din. Når du endrer Apple-passordet, slutter alle app-passord å gjelde, så opprett et nytt da."
+      two_factor: "Tofaktorautentisering er slått på for Apple-kontoen din."
+      mailbox: "Du har en iCloud Mail-adresse. En Apple-konto på for eksempel en Gmail-adresse har kanskje ingen. På iPhone: «Innstillinger», navnet ditt, «iCloud», «iCloud Mail»."
+      address: "Adressen ovenfor er den som slutter på @icloud.com, @me.com eller @mac.com, uten skrivefeil."
+  gmail:
+    browser:
+      open: "Klikk på «Logg inn med Google». Siden til Google åpnes i nettleseren."
+      choose: "Velg kontoen til denne postkassen."
+      unverified: "Google advarer om at programmet ikke er bekreftet: Googles kontroll av Letter gjenstår. Klikk på «Avansert» (Advanced) og så på lenken til Letter (Go to Letter)."
+      access: "Kryss av for tilgang til Gmail og fortsett. Uten den kan Letter verken lese eller sende e-post."
+      back: "Gå tilbake til Letter. Postkassen kobles til av seg selv."
+    step:
+      two_factor: "Slå på totrinnsbekreftelse i Google-kontoen din hvis den er av."
+      open: "Åpne siden «App-passord»."
+      create: "Skriv inn et navn, for eksempel Letter, og opprett passordet."
+      paste: "Kopier de 16 bokstavene og lim dem inn her. Mellomrom spiller ingen rolle."
+    check:
+      app_password: "Dette er et app-passord på 16 bokstaver, ikke passordet til Google-kontoen din."
+      two_factor: "Totrinnsbekreftelse er slått på. Uten den finnes det ingen app-passord."
+      changed: "Du har ikke endret Google-passordet siden: da slutter app-passordene å gjelde."
+      work: "På en jobb- eller skolekonto kan administratoren ha slått av IMAP eller app-passord. På en privat konto er IMAP alltid på."
+  yandex:
+    step:
+      imap: "Tillat i innstillingene for Yandex Mail, under «Email clients», tilgangen «From the imap.yandex.ru server via IMAP» med «App passwords and OAuth tokens», og lagre."
+      open: "Åpne «App passwords» i Yandex ID."
+      create: "Velg «Mail», skriv inn et navn og opprett passordet. Det vises bare én gang."
+      paste: "Lim det inn her. Hos Yandex kan det ta 2 til 3 timer før det virker."
+    check:
+      imap: "IMAP er tillatt: Yandex Mail, «Settings», «Email clients». Begge bryterne der er på, IMAP og app-passord."
+      app_password: "Dette er et app-passord av typen «Mail», ikke passordet til Yandex ID."
+      wait: "Et nytt app-passord virker kanskje først etter 2 til 3 timer."
+  mail_ru:
+    step:
+      phone: "Knytt et telefonnummer til postkassen hvis den ikke har noe. Uten det gir ikke Mail.ru ut app-passord."
+      open: "Åpne «Passwords for external apps» i sikkerhetsinnstillingene."
+      create: "Opprett et passord og kall det for eksempel Letter."
+      access: "Velg full tilgang til Mail, så Letter kan lese og sende."
+      paste: "Kopier passordet og lim det inn her."
+    check:
+      app_password: "Dette er et passord for eksterne apper, ikke passordet til postkassen."
+      access: "Passordet ble opprettet med full tilgang til Mail. Med et som bare gjelder sending, kan ikke Letter lese."
+      plan: "For noen postkasser tillater Mail.ru andre programmer bare med et betalt abonnement. Det står der når du oppretter passordet."
+  seznam:
+    step:
+      need: "Hvis tofaktorautentisering er av, skriver du det vanlige passordet og hopper over de andre trinnene."
+      open: "Hvis den er på, logger du inn på Seznam-kontoen din og åpner delen om kontosikkerhet."
+      set: "Finn «Heslo pro aplikace» ved tofaktorautentisering («Dvoufázové ověření») og velg et passord. Det må være et annet enn det vanlige."
+      paste: "Skriv inn det samme passordet her."
+    check:
+      two_factor: "Når tofaktorautentisering er på, virker bare app-passordet her, ikke det vanlige."
+      password: "Uten den er dette passordet du logger inn på seznam.cz med. Når du slår av tofaktorautentisering, virker ikke app-passordet lenger."
+      address: "Adressen er fullstendig og riktig skrevet. IMAP er alltid på hos Seznam."
+  yahoo:
+    step:
+      open: "Åpne siden om kontosikkerhet og logg inn."
+      create: "Velg å opprette et app-passord, skriv inn et navn og generer det."
+      paste: "Kopier passordet og lim det inn her."
+    check:
+      app_password: "Dette er et app-passord, ikke det vanlige."
+      missing: "Hvis sikkerhetssiden ikke tilbyr app-passord, bruker du en nettleser der du har vært innlogget i noen dager. Ikke alle kontoer har dem."
+  fastmail:
+    step:
+      open: "Åpne innstillingene i Fastmail, «Privacy & Security»."
+      create: "Åpne app-passordene under «Connected apps & API tokens» og legg til et nytt."
+      access: "La tilgangen stå på «Mail, Contacts & Calendars» og generer passordet."
+      paste: "Kopier passordet og lim det inn her."
+    check:
+      app_password: "Dette er et app-passord med tilgang til e-post, ikke det vanlige."
+      plan: "Abonnementet ditt er ikke Basic: det tillater ikke andre e-postprogrammer."
+  other:
+    check:
+      password: "Passordet er det som hører til denne postkassen. Prøv det på nettstedet til tjenesten."
+      app_password: "Noen tjenester krever et app-passord, særlig med totrinnsbekreftelse, og IMAP må være slått på i innstillingene deres."
+      name: "Serveren kjenner deg kanskje under et annet navn enn adressen. Rett det under «Servere»."

@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Abra a página da sua Conta Apple e inicie sessão."
+      open: "Em “Início de sessão e segurança”, abra “Palavras-passe específicas de app”. Só aparece com a autenticação de dois fatores ativada."
+      create: "Crie uma palavra-passe e dê-lhe o nome Letter, por exemplo."
+      paste: "Copie a palavra-passe e cole-a aqui com os hífenes."
+    check:
+      app_password: "É uma palavra-passe de aplicação, não a da sua Conta Apple. Mudar a palavra-passe da Apple anula todas as palavras-passe de aplicação: nesse caso, crie uma nova."
+      two_factor: "A autenticação de dois fatores está ativada na sua Conta Apple."
+      mailbox: "Tem um endereço do Mail em iCloud. Uma Conta Apple criada com um endereço do Gmail, por exemplo, pode não o ter. No iPhone: Definições, o seu nome, iCloud, Mail em iCloud."
+      address: "O endereço acima é o que termina em @icloud.com, @me.com ou @mac.com e não tem gralhas."
+  gmail:
+    browser:
+      open: "Prima “Iniciar sessão com Google”. A página da Google abre no navegador."
+      choose: "Escolha a conta desta caixa de correio."
+      unverified: "A Google avisa que não validou a app: a análise do Letter ainda está por fazer. Prima “Avançadas” (Advanced) e depois “Aceder a Letter” (Go to Letter)."
+      access: "Assinale o acesso ao Gmail e continue. Sem ele, o Letter não pode ler nem enviar correio."
+      back: "Volte ao Letter. A caixa de correio liga-se sozinha."
+    step:
+      two_factor: "Ative a verificação em dois passos na sua Conta Google, se estiver desativada."
+      open: "Abra a página das palavras-passe de aplicação (App passwords)."
+      create: "Introduza um nome, Letter, por exemplo, e crie a palavra-passe."
+      paste: "Copie as 16 letras e cole-as aqui. Os espaços não importam."
+    check:
+      app_password: "É uma palavra-passe de aplicação de 16 letras, não a da sua Conta Google."
+      two_factor: "A verificação em dois passos está ativada. Sem ela, não há palavras-passe de aplicação."
+      changed: "Não mudou a palavra-passe da Google desde então: isso anula as palavras-passe de aplicação."
+      work: "Numa conta profissional ou escolar, o administrador pode ter desativado o IMAP ou as palavras-passe de aplicação. Numa conta pessoal, o IMAP está sempre ativado."
+  yandex:
+    step:
+      imap: "Nas definições do Yandex Mail, em “Email clients”, permita o acesso “From the imap.yandex.ru server via IMAP” com “App passwords and OAuth tokens” e guarde."
+      open: "No Yandex ID, abra “App passwords” (palavras-passe de aplicação)."
+      create: "Escolha “Mail”, introduza um nome e crie a palavra-passe. Só é mostrada uma vez."
+      paste: "Cole-a aqui. No Yandex, pode demorar 2 a 3 horas até funcionar."
+    check:
+      imap: "O IMAP está permitido: Yandex Mail, definições, “Email clients”. As duas opções estão ativadas, o IMAP e as palavras-passe de aplicação."
+      app_password: "É uma palavra-passe de aplicação do tipo “Mail”, não a do Yandex ID."
+      wait: "Uma palavra-passe de aplicação nova pode só funcionar ao fim de 2 a 3 horas."
+  mail_ru:
+    step:
+      phone: "Associe um número de telefone à caixa de correio, se ainda não o tiver. Sem ele, o Mail.ru não fornece palavras-passe de aplicação."
+      open: "Nas definições de segurança, abra “Passwords for external apps” (palavras-passe para aplicações externas)."
+      create: "Crie uma palavra-passe e dê-lhe o nome Letter, por exemplo."
+      access: "Escolha o acesso total ao correio, para o Letter poder ler e enviar."
+      paste: "Copie a palavra-passe e cole-a aqui."
+    check:
+      app_password: "É uma palavra-passe para aplicações externas, não a da caixa de correio."
+      access: "A palavra-passe foi criada com acesso total ao correio. Uma que sirva só para enviar não permite ler."
+      plan: "Em algumas caixas de correio, o Mail.ru só permite outros programas com um plano pago. Avisa disso ao criar a palavra-passe."
+  seznam:
+    step:
+      need: "Se a verificação em dois passos estiver desativada, escreva a palavra-passe habitual e ignore os outros passos."
+      open: "Se estiver ativada, inicie sessão na sua conta do Seznam e abra a secção de segurança da conta."
+      set: "Em “Dvoufázové ověření” (verificação em dois passos), procure “Heslo pro aplikace” e defina uma palavra-passe. Tem de ser diferente da habitual."
+      paste: "Introduza aqui a mesma palavra-passe."
+    check:
+      two_factor: "Com a verificação em dois passos ativada, aqui só funciona a palavra-passe de aplicação, não a habitual."
+      password: "Caso contrário, é a palavra-passe com que inicia sessão em seznam.cz. Ao desativar a verificação em dois passos, a palavra-passe de aplicação deixa de funcionar."
+      address: "O endereço está completo e bem escrito. No Seznam, o IMAP está sempre ativado."
+  yahoo:
+    step:
+      open: "Abra a página de segurança da conta e inicie sessão."
+      create: "Escolha criar uma palavra-passe de aplicação, introduza um nome e gere-a."
+      paste: "Copie a palavra-passe e cole-a aqui."
+    check:
+      app_password: "É uma palavra-passe de aplicação, não a habitual."
+      missing: "Se a página de segurança não oferecer palavras-passe de aplicação, use um navegador com a sessão iniciada há alguns dias. Nem todas as contas as têm."
+  fastmail:
+    step:
+      open: "No Fastmail, abra as definições, “Privacy & Security”."
+      create: "Em “Connected apps & API tokens”, abra as palavras-passe de aplicação e adicione uma."
+      access: "Deixe o acesso em “Mail, Contacts & Calendars” e gere a palavra-passe."
+      paste: "Copie a palavra-passe e cole-a aqui."
+    check:
+      app_password: "É uma palavra-passe de aplicação com acesso ao correio, não a habitual."
+      plan: "O seu plano não é o Basic: esse não permite outros programas de correio."
+  other:
+    check:
+      password: "A palavra-passe é a desta caixa de correio. Experimente-a no site do serviço."
+      app_password: "Alguns serviços pedem uma palavra-passe de aplicação, sobretudo com a verificação em dois passos, e exigem que o IMAP seja ativado nas definições."
+      name: "O servidor pode conhecer a conta por um nome diferente do endereço. Corrija-o em “Servidores”."

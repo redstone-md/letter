@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Atveriet sava Apple konta lapu un pierakstieties."
+      open: "Pierakstīšanās un drošības sadaļā (Sign-In and Security) atveriet lietotņu paroles (App-Specific Passwords). Tās ir redzamas tikai tad, ja ieslēgta divfaktoru autentifikācija."
+      create: "Izveidojiet paroli, nosaukt to var, piemēram, par Letter."
+      paste: "Nokopējiet paroli un ielīmējiet to šeit kopā ar defisēm."
+    check:
+      app_password: "Šeit vajadzīga lietotnes parole, nevis Apple konta parole. Nomainot Apple paroli, visas lietotņu paroles zaudē spēku, tad izveidojiet jaunu."
+      two_factor: "Jūsu Apple kontā ir ieslēgta divfaktoru autentifikācija."
+      mailbox: "Jums ir iCloud pasta adrese. Ja Apple konts izveidots, piemēram, ar Gmail adresi, tādas var nebūt. iPhone tālrunī skatiet šeit: iestatījumi (Settings), jūsu vārds, iCloud, iCloud Mail."
+      address: "Augšā ir tieši tā adrese, kas beidzas ar @icloud.com, @me.com vai @mac.com, un tajā nav pārrakstīšanās kļūdu."
+  gmail:
+    browser:
+      open: "Nospiediet “Pierakstīties ar Google”. Pārlūkā atvērsies Google lapa."
+      choose: "Izvēlieties šīs pastkastes kontu."
+      unverified: "Google brīdinās, ka nav verificējis programmu: Letter pārbaude vēl ir priekšā. Izvēlieties “Papildu” (Advanced), tad saiti uz Letter (Go to Letter)."
+      access: "Atzīmējiet piekļuvi Gmail un turpiniet. Bez tās Letter nevar ne lasīt, ne sūtīt vēstules."
+      back: "Atgriezieties programmā Letter. Pastkaste pievienosies pati."
+    step:
+      two_factor: "Ieslēdziet savā Google kontā divpakāpju verifikāciju, ja tā ir izslēgta."
+      open: "Atveriet lapu “Lietotņu paroles”."
+      create: "Ievadiet nosaukumu, piemēram, Letter, un izveidojiet paroli."
+      paste: "Nokopējiet 16 burtus un ielīmējiet tos šeit. Atstarpes netraucē."
+    check:
+      app_password: "Šeit vajadzīga lietotnes parole no 16 burtiem, nevis Google konta parole."
+      two_factor: "Divpakāpju verifikācija ir ieslēgta. Bez tās lietotņu paroļu nav."
+      changed: "Kopš tā laika Google parole nav mainīta: to nomainot, lietotņu paroles zaudē spēku."
+      work: "Darba vai skolas kontā administrators, iespējams, ir izslēdzis IMAP vai lietotņu paroles. Privātā kontā IMAP vienmēr ir ieslēgts."
+  yandex:
+    step:
+      imap: "Yandex pasta iestatījumos, sadaļā “Email clients”, ieslēdziet “From the imap.yandex.ru server via IMAP” un “App passwords and OAuth tokens”, tad saglabājiet."
+      open: "Yandex ID lapā atveriet “App passwords”."
+      create: "Izvēlieties “Mail”, ievadiet nosaukumu un izveidojiet paroli. To parāda tikai vienreiz."
+      paste: "Ielīmējiet to šeit. Var paiet 2–3 stundas, līdz Yandex to pieņems."
+    check:
+      imap: "IMAP ir atļauts: Yandex pasts, iestatījumi, “Email clients”. Tur ir ieslēgts gan IMAP, gan lietotņu paroles."
+      app_password: "Šeit vajadzīga “Mail” tipa lietotnes parole, nevis Yandex ID parole."
+      wait: "Jauna lietotnes parole var sākt darboties tikai pēc 2–3 stundām."
+  mail_ru:
+    step:
+      phone: "Piesaistiet pastkastei tālruņa numuru, ja tā vēl nav. Bez tā Mail.ru lietotņu paroles nedod."
+      open: "Drošības iestatījumos atveriet “Passwords for external apps”."
+      create: "Izveidojiet paroli, nosaukt to var, piemēram, par Letter."
+      access: "Izvēlieties pilnu piekļuvi pastam, lai Letter varētu gan lasīt, gan sūtīt."
+      paste: "Nokopējiet paroli un ielīmējiet to šeit."
+    check:
+      app_password: "Šeit vajadzīga ārējām lietotnēm paredzētā parole, nevis pastkastes parole."
+      access: "Parole ir izveidota ar pilnu piekļuvi pastam. Ar paroli, kas paredzēta tikai sūtīšanai, lasīt nevar."
+      plan: "Dažām pastkastēm Mail.ru citas programmas atļauj tikai ar maksas plānu. Par to paziņo, kad veidojat paroli."
+  seznam:
+    step:
+      need: "Ja divpakāpju verifikācija ir izslēgta, ievadiet parasto paroli un izlaidiet pārējos soļus."
+      open: "Ja tā ir ieslēgta, pierakstieties savā Seznam kontā un atveriet konta drošības sadaļu."
+      set: "Pie divpakāpju verifikācijas (“Dvoufázové ověření”) atrodiet “Heslo pro aplikace” un iestatiet paroli. Tai jāatšķiras no parastās."
+      paste: "Ievadiet šeit to pašu paroli."
+    check:
+      two_factor: "Kad divpakāpju verifikācija ir ieslēgta, šeit der tikai lietotnes parole, parastā neder."
+      password: "Bez tās vajadzīga tā pati parole, ar kuru pierakstāties vietnē seznam.cz. Kad divpakāpju verifikāciju izslēdz, lietotnes parole vairs nedarbojas."
+      address: "Adrese ir pilna un bez kļūdām. Seznam kontos IMAP vienmēr ir ieslēgts."
+  yahoo:
+    step:
+      open: "Atveriet konta drošības lapu un pierakstieties."
+      create: "Izvēlieties lietotnes paroles izveidi, ievadiet nosaukumu un izveidojiet paroli."
+      paste: "Nokopējiet paroli un ielīmējiet to šeit."
+    check:
+      app_password: "Šeit vajadzīga lietotnes parole, nevis parastā."
+      missing: "Ja drošības lapā lietotņu paroļu nav, izmantojiet pārlūku, kurā šis konts ir atvērts jau dažas dienas. Tās nav pieejamas visiem kontiem."
+  fastmail:
+    step:
+      open: "Fastmail iestatījumos atveriet “Privacy & Security”."
+      create: "Sadaļā “Connected apps & API tokens” atveriet lietotņu paroles un pievienojiet jaunu."
+      access: "Atstājiet piekļuvi “Mail, Contacts & Calendars” un izveidojiet paroli."
+      paste: "Nokopējiet paroli un ielīmējiet to šeit."
+    check:
+      app_password: "Šeit vajadzīga lietotnes parole ar piekļuvi pastam, nevis parastā."
+      plan: "Jūsu plāns nav Basic: ar to citas pasta programmas nedarbojas."
+  other:
+    check:
+      password: "Parole tiešām ir no šīs pastkastes. Izmēģiniet to pakalpojuma vietnē."
+      app_password: "Dažiem pakalpojumiem vajadzīga lietotnes parole, īpaši tad, ja ieslēgta divpakāpju pierakstīšanās, un IMAP jāieslēdz to iestatījumos."
+      name: "Serveris var jūs pazīt nevis pēc adreses, bet pēc cita vārda. Labojiet to sadaļā “Serveri”."

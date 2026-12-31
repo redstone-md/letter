@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Nyissa meg az Apple-fiókja oldalát, és jelentkezzen be."
+      open: "A „Bejelentkezés és biztonság” részben nyissa meg az „Alkalmazásspecifikus jelszavak” pontot. Csak bekapcsolt kétfaktoros hitelesítéssel látható."
+      create: "Hozzon létre egy jelszót, a neve lehet például Letter."
+      paste: "Másolja ki a jelszót, és illessze be ide a kötőjelekkel együtt."
+    check:
+      app_password: "Ide alkalmazásspecifikus jelszó kell, nem az Apple-fiók jelszava. Az Apple-jelszó módosítása minden ilyen jelszót visszavon, akkor hozzon létre újat."
+      two_factor: "Az Apple-fiókjában be van kapcsolva a kétfaktoros hitelesítés."
+      mailbox: "Van iCloud-e-mail-címe. Ha az Apple-fiók például Gmail-címmel készült, lehet, hogy nincs. iPhone-on itt nézheti meg: Beállítások, az Ön neve, iCloud, iCloud Mail."
+      address: "Fent valóban az @icloud.com, @me.com vagy @mac.com végű cím áll, elírás nélkül."
+  gmail:
+    browser:
+      open: "Kattintson erre: „Bejelentkezés: Google”. A böngészőben megnyílik a Google oldala."
+      choose: "Válassza ki ennek a postafióknak a fiókját."
+      unverified: "A Google figyelmezteti, hogy még nem ellenőrizte a programot: a Letter vizsgálata még hátravan. Kattintson a „Speciális” (Advanced), majd a Letterhez vezető (Go to Letter) hivatkozásra."
+      access: "Jelölje be a Gmail-hozzáférést, és folytassa. Enélkül a Letter nem tud levelet olvasni és küldeni."
+      back: "Térjen vissza a Letterhez. A postafiók magától csatlakozik."
+    step:
+      two_factor: "Kapcsolja be Google-fiókjában a kétlépcsős azonosítást, ha nincs bekapcsolva."
+      open: "Nyissa meg az „Alkalmazásjelszavak” oldalt."
+      create: "Adjon meg egy nevet, például Letter, és hozza létre a jelszót."
+      paste: "Másolja ki a 16 betűt, és illessze be ide. A szóközök nem számítanak."
+    check:
+      app_password: "Ide 16 betűs alkalmazásjelszó kell, nem a Google-fiók jelszava."
+      two_factor: "A kétlépcsős azonosítás be van kapcsolva. Enélkül nincsenek alkalmazásjelszavak."
+      changed: "Azóta nem módosította a Google-jelszavát: a módosítás visszavonja az alkalmazásjelszavakat."
+      work: "Munkahelyi vagy iskolai fióknál a rendszergazda kikapcsolhatta az IMAP-ot vagy az alkalmazásjelszavakat. Magánfiókban az IMAP mindig be van kapcsolva."
+  yandex:
+    step:
+      imap: "A Yandex Mail beállításaiban, az „Email clients” részben engedélyezze a „From the imap.yandex.ru server via IMAP” és az „App passwords and OAuth tokens” lehetőséget, majd mentse."
+      open: "A Yandex ID oldalán nyissa meg az „App passwords” pontot."
+      create: "Válassza a „Mail” típust, adjon meg egy nevet, és hozza létre a jelszót. Csak egyszer látható."
+      paste: "Illessze be ide. Lehet, hogy a Yandexnél csak 2–3 óra múlva működik."
+    check:
+      imap: "Az IMAP engedélyezve van: Yandex Mail, beállítások, „Email clients”. Ott mindkettő be van kapcsolva, az IMAP és az alkalmazásjelszavak is."
+      app_password: "Ide „Mail” típusú alkalmazásjelszó kell, nem a Yandex ID jelszava."
+      wait: "Az új alkalmazásjelszó néha csak 2–3 óra múlva kezd működni."
+  mail_ru:
+    step:
+      phone: "Rendeljen telefonszámot a postafiókhoz, ha még nincs. Enélkül a Mail.ru nem ad alkalmazásjelszót."
+      open: "A biztonsági beállításokban nyissa meg a „Passwords for external apps” pontot."
+      create: "Hozzon létre egy jelszót, a neve lehet például Letter."
+      access: "Válasszon teljes hozzáférést a levelekhez, hogy a Letter olvasni és küldeni is tudjon."
+      paste: "Másolja ki a jelszót, és illessze be ide."
+    check:
+      app_password: "Ide külső alkalmazásokhoz való jelszó kell, nem a postafióké."
+      access: "A jelszó teljes hozzáférést ad a levelekhez. A csak küldésre szólóval nem lehet olvasni."
+      plan: "Egyes postafiókoknál a Mail.ru csak fizetős csomaggal enged más programokat. Ezt a jelszó létrehozásakor jelzi."
+  seznam:
+    step:
+      need: "Ha a kétlépcsős azonosítás ki van kapcsolva, írja be a szokásos jelszavát, és hagyja ki a többi lépést."
+      open: "Ha be van kapcsolva, jelentkezzen be a Seznam-fiókjába, és nyissa meg a fiók biztonsági részét."
+      set: "A kétlépcsős azonosításnál („Dvoufázové ověření”) keresse meg a „Heslo pro aplikace” sort, és állítson be jelszót. El kell térnie a szokásostól."
+      paste: "Írja be ide ugyanezt a jelszót."
+    check:
+      two_factor: "Bekapcsolt kétlépcsős azonosítással itt csak az alkalmazásjelszó működik, a szokásos nem."
+      password: "Enélkül az a jelszó kell, amellyel a seznam.cz oldalon bejelentkezik. Ha kikapcsolja a kétlépcsős azonosítást, az alkalmazásjelszó többé nem működik."
+      address: "A cím teljes, és nincs benne elírás. Az IMAP a Seznamnál mindig be van kapcsolva."
+  yahoo:
+    step:
+      open: "Nyissa meg a fiók biztonsági oldalát, és jelentkezzen be."
+      create: "Válassza az alkalmazásjelszó létrehozását, adjon meg egy nevet, és hozza létre a jelszót."
+      paste: "Másolja ki a jelszót, és illessze be ide."
+    check:
+      app_password: "Ide alkalmazásjelszó kell, nem a szokásos."
+      missing: "Ha a biztonsági oldalon nincsenek alkalmazásjelszavak, használjon olyan böngészőt, amelyben már néhány napja be van jelentkezve. Nem minden fiókhoz járnak."
+  fastmail:
+    step:
+      open: "A Fastmail beállításaiban nyissa meg a „Privacy & Security” részt."
+      create: "A „Connected apps & API tokens” részben nyissa meg az alkalmazásjelszavakat, és adjon hozzá egy újat."
+      access: "Hagyja a hozzáférést a „Mail, Contacts & Calendars” értéken, és hozza létre a jelszót."
+      paste: "Másolja ki a jelszót, és illessze be ide."
+    check:
+      app_password: "Ide a levelekhez hozzáférő alkalmazásjelszó kell, nem a szokásos."
+      plan: "A csomagja nem Basic: azzal más levelezőprogramok nem működnek."
+  other:
+    check:
+      password: "A jelszó valóban ehhez a postafiókhoz tartozik. Próbálja ki a szolgáltatás webhelyén."
+      app_password: "Egyes szolgáltatások alkalmazásjelszót kérnek, főleg kétlépcsős azonosításnál, és az IMAP-ot is be kell kapcsolni a beállításaikban."
+      name: "Lehet, hogy a kiszolgáló nem a cím, hanem más név alapján ismeri Önt. A „Kiszolgálók” részben javítható."

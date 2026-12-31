@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Maacht d’Säit vun Ärem Apple Account op a loggt Iech an."
+      open: "Maacht ënner „Anmelden und Sicherheit“ de Punkt „App-spezifische Passwörter“ op. Et gëtt e just, wann d’Zwee-Faktor-Authentifikatioun un ass."
+      create: "Leet e Passwuert un a gitt em zum Beispill den Numm Letter."
+      paste: "Kopéiert d’Passwuert a setzt et hei mat de Bindestrécher an."
+    check:
+      app_password: "Et ass en App-Passwuert, net d’Passwuert vun Ärem Apple Account. Wann Dir d’Apple-Passwuert ännert, gëllen all d’App-Passwierder net méi; leet dann en neit un."
+      two_factor: "Fir Ären Apple Account ass d’Zwee-Faktor-Authentifikatioun un."
+      mailbox: "Dir hutt eng iCloud-Mail-Adress. En Apple Account op enger Gmail-Adress zum Beispill huet vläicht keng. Um iPhone: „Einstellungen“, Ären Numm, „iCloud“, „iCloud Mail“."
+      address: "Uewe steet d’Adress, déi op @icloud.com, @me.com oder @mac.com ophält, ouni Tippfeeler."
+  gmail:
+    browser:
+      open: "Klickt op „Mat Google aloggen“. D’Säit vu Google geet an Ärem Browser op."
+      choose: "Wielt de Kont vun dëser Postkëscht."
+      unverified: "Google warnt, datt et de Programm net iwwerpréift huet: d’Kontroll vu Letter steet nach aus. Klickt op „Erweitert“ (Advanced), dann op „Zu Letter“ (Go to Letter)."
+      access: "Setzt den Hake fir den Zougrëff op Gmail a maacht weider. Ouni dee ka Letter keng Noriichte liesen oder schécken."
+      back: "Kommt zeréck op Letter. D’Postkëscht gëtt vum selwe verbonnen."
+    step:
+      two_factor: "Schalt an Ärem Google-Kont d’Zwee-Faktor-Authentifikatioun an, wa se aus ass."
+      open: "Maacht d’Säit „App-Passwörter“ op."
+      create: "Gitt en Numm an, zum Beispill Letter, a leet d’Passwuert un."
+      paste: "Kopéiert déi 16 Buschtawen a setzt se hei an. Espacë stéieren net."
+    check:
+      app_password: "Et ass en App-Passwuert vu 16 Buschtawen, net d’Passwuert vun Ärem Google-Kont."
+      two_factor: "D’Zwee-Faktor-Authentifikatioun ass un. Ouni si gëtt et keng App-Passwierder."
+      changed: "Dir hutt Äert Google-Passwuert zënterhier net geännert: doduerch géifen d’App-Passwierder net méi gëllen."
+      work: "Bei engem Aarbechts- oder Schoulkont huet den Administrateur IMAP oder d’App-Passwierder vläicht ausgeschalt. Bei engem private Kont ass IMAP ëmmer un."
+  yandex:
+    step:
+      imap: "Erlaabt an den Astellunge vu Yandex Mail ënner „Email clients“ den Zougrëff „From the imap.yandex.ru server via IMAP“ mat „App passwords and OAuth tokens“ a späichert."
+      open: "Maacht „App passwords“ an der Yandex ID op."
+      create: "Wielt „Mail“, gitt en Numm an a leet d’Passwuert un. Et gëtt just eng Kéier gewisen."
+      paste: "Setzt et hei an. Bei Yandex kann et 2 bis 3 Stonnen daueren, bis et geet."
+    check:
+      imap: "IMAP ass erlaabt: Yandex Mail, „Settings“, „Email clients“. Do sinn déi zwee Schalteren un, IMAP an App-Passwierder."
+      app_password: "Et ass en App-Passwuert vun der Zort „Mail“, net d’Passwuert vun der Yandex ID."
+      wait: "En neit App-Passwuert geet heiansdo eréischt no 2 bis 3 Stonnen."
+  mail_ru:
+    step:
+      phone: "Verbannt eng Telefonsnummer mat der Postkëscht, wann nach keng do ass. Ouni si gëtt Mail.ru keng App-Passwierder eraus."
+      open: "Maacht an de Sécherheetsastellungen „Passwords for external apps“ op."
+      create: "Leet e Passwuert un a gitt em zum Beispill den Numm Letter."
+      access: "Wielt de vollen Zougrëff op Mail, fir datt Letter liesen a schécke kann."
+      paste: "Kopéiert d’Passwuert a setzt et hei an."
+    check:
+      app_password: "Et ass e Passwuert fir extern Appen, net d’Passwuert vun der Postkëscht."
+      access: "D’Passwuert gouf mat vollem Zougrëff op Mail ugeluecht. Mat engem, dat just fir ze schécken do ass, kann een näischt liesen."
+      plan: "Bei verschiddene Postkëschten erlaabt Mail.ru aner Programmer just mat engem Abonnement, dat bezuelt gëtt. Dat steet do, wann Dir d’Passwuert uleet."
+  seznam:
+    step:
+      need: "Wann d’Zwee-Faktor-Authentifikatioun aus ass, gitt Äert normaalt Passwuert an an iwwersprangt déi aner Schrëtt."
+      open: "Wa se un ass, loggt Iech an Äre Seznam-Kont an a maacht den Deel iwwer d’Sécherheet vum Kont op."
+      set: "Sicht bei der Zwee-Faktor-Authentifikatioun („Dvoufázové ověření“) d’Zeil „Heslo pro aplikace“ a leet e Passwuert fest. Et muss anescht si wéi dat normaalt."
+      paste: "Gitt datselwecht Passwuert hei an."
+    check:
+      two_factor: "Wann d’Zwee-Faktor-Authentifikatioun un ass, geet hei just d’App-Passwuert, net dat normaalt."
+      password: "Ouni si ass et d’Passwuert, mat deem Dir Iech op seznam.cz aloggt. Wann Dir d’Zwee-Faktor-Authentifikatioun ausschalt, gëllt d’App-Passwuert net méi."
+      address: "D’Adress ass komplett a richteg geschriwwen. IMAP ass bei Seznam ëmmer un."
+  yahoo:
+    step:
+      open: "Maacht d’Säit iwwer d’Sécherheet vum Kont op a loggt Iech an."
+      create: "Wielt, fir en App-Passwuert unzeleeën, gitt en Numm an a generéiert et."
+      paste: "Kopéiert d’Passwuert a setzt et hei an."
+    check:
+      app_password: "Et ass en App-Passwuert, net dat normaalt."
+      missing: "Wann op der Sécherheetssäit keng App-Passwierder stinn, huelt e Browser, an deem Dir schonn e puer Deeg ageloggt sidd. Net all Kont huet se."
+  fastmail:
+    step:
+      open: "Maacht a Fastmail d’Astellungen op, „Privacy & Security“."
+      create: "Maacht ënner „Connected apps & API tokens“ d’App-Passwierder op a setzt en neit dobäi."
+      access: "Loosst den Zougrëff op „Mail, Contacts & Calendars“ stoen a generéiert d’Passwuert."
+      paste: "Kopéiert d’Passwuert a setzt et hei an."
+    check:
+      app_password: "Et ass en App-Passwuert mat Zougrëff op d’E-Mailen, net dat normaalt."
+      plan: "Ären Abonnement ass net Basic: deen erlaabt keng aner Mailprogrammer."
+  other:
+    check:
+      password: "D’Passwuert ass dat vun dëser Postkëscht. Probéiert et um Site vum Déngscht aus."
+      app_password: "Verschidden Déngschter verlaangen en App-Passwuert, virun allem mat Zwee-Faktor-Authentifikatioun, an IMAP muss an hiren Astellungen un sinn."
+      name: "Vläicht kennt de Server Iech ënner engem aneren Numm wéi der Adress. Ännert en ënner „Serveren“."

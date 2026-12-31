@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopier"
+  copy_code: "Kopier %{code}"
+  code_until: "Engangskode fra %{domain}, til %{time}"
+  copied: "Kopiert: %{code}. Koden forsvinner fra utklippstavlen om 3 minutter."
+  copied_here: "Kopiert: %{code}. Kom tilbake til Letter etter 3 minutter, så forsvinner koden fra utklippstavlen."
+  copied_late: "Kopiert: %{code}. Koden kan ha utløpt."
+  no_code: "Det har ikke kommet noen kode i det siste, eller så har den utløpt."
+  over: "Koden har utløpt."
+  confirm: "Bekreft e-postadresse"
+  confirm_at: "Bekreft e-postadresse, åpner %{domain}"
+  confirm_line: "Åpner %{domain} i nettleseren"

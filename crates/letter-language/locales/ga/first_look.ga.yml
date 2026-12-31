@@ -19,6 +19,13 @@ first_look:
   looking: "Ag féachaint trí do phost…"
   nothing_yet: "Níor aimsíodh aon rud oscailte i %{read} as %{total} gan léamh. Fós ag léamh."
   nothing_read: "Níor seiceáladh aon rud fós."
+  need_sign_in:
+    one: "Teastaíonn logáil isteach ó %{count} bhosca poist."
+    two: "Teastaíonn logáil isteach ó %{count} bhosca poist."
+    few: "Teastaíonn logáil isteach ó %{count} bhosca poist."
+    many: "Teastaíonn logáil isteach ó %{count} mbosca poist."
+    other: "Teastaíonn logáil isteach ó %{count} bosca poist."
+  sign_in: "Logáil isteach"
   nothing:
     one: "Níor aimsíodh aon rud oscailte i %{count} teachtaireacht gan léamh."
     two: "Níor aimsíodh aon rud oscailte i %{count} theachtaireacht gan léamh."

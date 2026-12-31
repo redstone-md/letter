@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Agorwch dudalen eich Apple Account a mewngofnodwch."
+      open: "O dan “Sign-In and Security”, agorwch “App-Specific Passwords”. Dim ond pan fydd dilysu dau ffactor ymlaen mae hwn yno."
+      create: "Crëwch gyfrinair a’i enwi’n Letter, er enghraifft."
+      paste: "Copïwch y cyfrinair a’i gludo yma gyda’i gysylltnodau."
+    check:
+      app_password: "Cyfrinair ap yw hwn, nid cyfrinair eich Apple Account. Mae newid cyfrinair Apple yn canslo pob cyfrinair ap, felly crëwch un newydd wedyn."
+      two_factor: "Mae dilysu dau ffactor ymlaen ar gyfer eich Apple Account."
+      mailbox: "Mae gennych chi gyfeiriad iCloud Mail. Efallai nad oes un gan Apple Account ar gyfeiriad Gmail, er enghraifft. Ar iPhone: Settings, eich enw, iCloud, iCloud Mail."
+      address: "Y cyfeiriad uchod yw’r un sy’n gorffen â @icloud.com, @me.com neu @mac.com, heb gamgymeriad teipio."
+  gmail:
+    browser:
+      open: "Pwyswch “Mewngofnodi gyda Google”. Mae tudalen Google yn agor yn eich porwr."
+      choose: "Dewiswch gyfrif y blwch post hwn."
+      unverified: "Mae Google yn rhybuddio nad yw wedi gwirio’r rhaglen: dyw ei archwiliad o Letter ddim wedi digwydd eto. Pwyswch “Advanced”, yna “Go to Letter”."
+      access: "Ticiwch y mynediad i Gmail ac ewch ymlaen. Hebddo all Letter ddim darllen nac anfon negeseuon."
+      back: "Dewch yn ôl i Letter. Bydd y blwch post yn cael ei gysylltu ohono’i hun."
+    step:
+      two_factor: "Trowch “2-Step Verification” ymlaen yn eich Google Account, os yw wedi’i ddiffodd."
+      open: "Agorwch y dudalen “App passwords”."
+      create: "Rhowch enw, Letter er enghraifft, a chrëwch y cyfrinair."
+      paste: "Copïwch yr 16 llythyren a’u gludo yma. Does dim ots am y bylchau."
+    check:
+      app_password: "Cyfrinair ap o 16 llythyren yw hwn, nid cyfrinair eich Google Account."
+      two_factor: "Mae “2-Step Verification” ymlaen. Hebddo does dim cyfrineiriau ap."
+      changed: "Dydych chi ddim wedi newid eich cyfrinair Google ers hynny: mae hynny’n canslo cyfrineiriau ap."
+      work: "Mewn cyfrif gwaith neu ysgol, efallai fod y gweinyddwr wedi diffodd IMAP neu gyfrineiriau ap. Mewn cyfrif preifat mae IMAP ymlaen bob amser."
+  yandex:
+    step:
+      imap: "Yng ngosodiadau Yandex Mail, o dan “Email clients”, caniatewch fynediad “From the imap.yandex.ru server via IMAP” gydag “App passwords and OAuth tokens”, a chadwch."
+      open: "Agorwch “App passwords” yn Yandex ID."
+      create: "Dewiswch “Mail”, rhowch enw a chrëwch y cyfrinair. Dim ond unwaith mae’n cael ei ddangos."
+      paste: "Gludwch ef yma. Gall gymryd 2 i 3 awr i Yandex cyn iddo weithio."
+    check:
+      imap: "Mae IMAP wedi’i ganiatáu: Yandex Mail, Settings, “Email clients”. Mae’r ddau switsh yno ymlaen, IMAP a chyfrineiriau ap."
+      app_password: "Cyfrinair ap o’r math “Mail” yw hwn, nid cyfrinair Yandex ID."
+      wait: "Efallai na fydd cyfrinair ap newydd yn dechrau gweithio tan ar ôl 2 i 3 awr."
+  mail_ru:
+    step:
+      phone: "Cysylltwch rif ffôn â’r blwch post, os nad oes un. Hebddo dyw Mail.ru ddim yn rhoi cyfrineiriau ap."
+      open: "Yn y gosodiadau diogelwch, agorwch y cyfrineiriau ar gyfer apiau allanol (“Пароли для внешних приложений”)."
+      create: "Crëwch gyfrinair a’i enwi’n Letter, er enghraifft."
+      access: "Dewiswch fynediad llawn i’r post, er mwyn i Letter allu darllen ac anfon."
+      paste: "Copïwch y cyfrinair a’i gludo yma."
+    check:
+      app_password: "Cyfrinair ar gyfer apiau allanol yw hwn, nid cyfrinair y blwch post."
+      access: "Cafodd y cyfrinair ei greu gyda mynediad llawn i’r post. All un ar gyfer anfon yn unig ddim darllen."
+      plan: "Ar gyfer rhai blychau post, dim ond gyda chynllun y telir amdano mae Mail.ru yn caniatáu rhaglenni eraill. Mae’n dweud hynny pan fyddwch chi’n creu’r cyfrinair."
+  seznam:
+    step:
+      need: "Os yw dilysu dau ffactor wedi’i ddiffodd, teipiwch eich cyfrinair arferol ac anwybyddwch y camau eraill."
+      open: "Os yw ymlaen, mewngofnodwch i’ch cyfrif Seznam ac agorwch yr adran diogelwch cyfrif."
+      set: "Yn yr adran dilysu dau ffactor (“Dvoufázové ověření”), dewch o hyd i “Heslo pro aplikace” a gosodwch un. Rhaid iddo fod yn wahanol i’ch cyfrinair arferol."
+      paste: "Rhowch yr un cyfrinair yma."
+    check:
+      two_factor: "Pan fydd dilysu dau ffactor ymlaen, dim ond y cyfrinair ap sy’n gweithio yma, nid yr un arferol."
+      password: "Hebddo, hwn yw’r cyfrinair rydych chi’n mewngofnodi ag ef ar seznam.cz. Ar ôl diffodd dilysu dau ffactor, dyw’r cyfrinair ap ddim yn gweithio mwyach."
+      address: "Mae’r cyfeiriad yn gyflawn ac wedi’i sillafu’n gywir. Mae IMAP ymlaen bob amser gyda Seznam."
+  yahoo:
+    step:
+      open: "Agorwch dudalen diogelwch y cyfrif a mewngofnodwch."
+      create: "Dewiswch greu cyfrinair ap, rhowch enw a’i greu."
+      paste: "Copïwch y cyfrinair a’i gludo yma."
+    check:
+      app_password: "Cyfrinair ap yw hwn, nid yr un arferol."
+      missing: "Os nad yw’r dudalen diogelwch yn cynnig cyfrineiriau ap, defnyddiwch borwr rydych chi wedi mewngofnodi ynddo ers rhai dyddiau. Dydyn nhw ddim gan bob cyfrif."
+  fastmail:
+    step:
+      open: "Yn Fastmail, agorwch Settings, “Privacy & Security”."
+      create: "O dan “Connected apps & API tokens”, agorwch y cyfrineiriau ap ac ychwanegwch un newydd."
+      access: "Gadewch y mynediad ar “Mail, Contacts & Calendars” a chrëwch y cyfrinair."
+      paste: "Copïwch y cyfrinair a’i gludo yma."
+    check:
+      app_password: "Cyfrinair ap gyda mynediad i’r post yw hwn, nid yr un arferol."
+      plan: "Nid Basic yw eich cynllun: dyw hwnnw ddim yn caniatáu rhaglenni e-bost eraill."
+  other:
+    check:
+      password: "Cyfrinair y blwch post hwn yw’r cyfrinair. Rhowch gynnig arno ar wefan y gwasanaeth."
+      app_password: "Mae angen cyfrinair ap ar rai gwasanaethau, yn enwedig gyda mewngofnodi dau gam, a rhaid troi IMAP ymlaen yn eu gosodiadau."
+      name: "Efallai fod y gweinydd yn eich adnabod wrth enw arall yn lle’r cyfeiriad. Cywirwch ef o dan “Gweinyddion”."

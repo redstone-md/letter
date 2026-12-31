@@ -34,6 +34,7 @@ error:
   no_secret: "Ingen passord er lagret. Koble til postkassen på nytt for å skrive det inn."
   not_on_server: "E-posten finnes ikke på serveren. Hent ny e-post og prøv igjen."
   other_user: "Du logget inn som %{user}, men denne kontoen tilhører noen andre. Velg riktig konto i nettleseren."
+  unexpected_user: "Du logget inn som %{user}, men til nå er denne postkassen blitt åpnet som %{expected}. Logg inn på nytt og velg %{expected}. Hvis %{user} er riktig, velger du den en gang til, så kobler Letter til postkassen."
   not_registered: "Letter er ikke registrert hos denne tjenesten ennå. Skriv inn en klient-ID på kontosiden."
   refused: "E-postserveren avviste det: %{reason}"
   sign_in_again: "Tjenesten ber deg om å logge inn på nytt: gå til Kontoer og velg «Logg inn på nytt»"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} svarte ikke i tide"
   unencrypted: "%{host} ville fått passordet uten kryptering"
   no_mail_access: "Letter fikk ikke lov til å lese e-post. Logg inn på nytt og kryss av for tilgang til Gmail."
+  sign_in_declined: "Google slapp ikke inn noen. Hvis du klikket på «Avbryt» på siden til Google, logger du inn en gang til. Hvis ikke, slipper Google ikke inn adressen din ennå, fordi Letter fortsatt er under testing der: be utvikleren av Letter om å legge den til. Sjeldnere er grensen på 100 personer nådd, som gjelder til Google har bekreftet programmet."
+  unknown_program: "Google kjenner ikke igjen denne kopien av Letter: klient-ID-en eller klienthemmeligheten er feil. Installer den nyeste versjonen. Hvis du har skrevet dem inn selv, bør du kontrollere dem."
+  administrator: "Administratoren for denne jobb- eller skolekontoen tillater ikke Letter. Be om å få det tillatt i administrasjonskonsollen til Google."
+  mail_after_sign_in: "Innloggingen lyktes, men e-postserveren avviste tilkoblingen. På en jobb- eller skolekonto kan administratoren ha slått av IMAP."
+  no_sending_password: "Serveren for utgående e-post krever et eget passord. Skriv det inn under Kontoer: «Logg inn på nytt» og så «Servere»."
   sign_in_unreachable: "Får ikke kontakt med innloggingstjenesten: %{reason}"
   act_lost: "Letter kunne ikke fullføre handlingen. Se hva som ble gjort, og prøv igjen."
   login_app_password: "Det vanlige passordet virker ikke her: det trengs et app-passord."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Filen kunne ikke åpnes, det finnes ikke noe program for den"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Siden ble ikke åpnet i nettleseren. Kopier lenken og lim den inn i adressefeltet."
+  copy: "Kopier lenken"
+  copied: "Lenken er kopiert"
+  again: "Prøv igjen"

@@ -13,6 +13,10 @@ first_look:
   looking: "Går gjennom e-posten din…"
   nothing_yet: "Ingenting åpent funnet i %{read} av %{total} uleste. Leser fortsatt."
   nothing_read: "Ingenting er sjekket ennå."
+  need_sign_in:
+    one: "Én postkasse krever innlogging."
+    other: "%{count} postkasser krever innlogging."
+  sign_in: "Logg inn"
   nothing:
     one: "Ingenting åpent funnet i %{count} ulest e-post."
     other: "Ingenting åpent funnet i %{count} uleste e-poster."

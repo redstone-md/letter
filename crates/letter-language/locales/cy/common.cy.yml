@@ -34,6 +34,7 @@ error:
   no_secret: "Does dim cyfrinair wedi’i gadw. Cysylltwch y blwch post eto i’w roi."
   not_on_server: "Dyw’r neges hon ddim gan y gweinydd. Gwiriwch am negeseuon a rhowch gynnig arall arni."
   other_user: "Fe wnaethoch chi fewngofnodi fel %{user}, ond cyfrif rhywun arall yw hwn. Dewiswch y cyfrif cywir yn y porwr."
+  unexpected_user: "Fe wnaethoch chi fewngofnodi fel %{user}, ond hyd yma fel %{expected} roedd y blwch post hwn yn cael ei agor. Mewngofnodwch eto a dewiswch %{expected}. Os mai %{user} sy’n gywir, dewiswch ef unwaith eto, a bydd Letter yn cysylltu’r blwch post."
   not_registered: "Dyw Letter ddim wedi’i gofrestru gyda’r gwasanaeth hwn eto. Rhowch ID cleient ar dudalen y cyfrif."
   refused: "Gwrthododd y gweinydd post: %{reason}"
   sign_in_again: "Mae’r gwasanaeth yn gofyn i chi fewngofnodi eto: Cyfrifon, yna “Mewngofnodi eto”"
@@ -46,6 +47,11 @@ error:
   timeout: "Wnaeth %{host} ddim ateb mewn pryd"
   unencrypted: "Byddai %{host} yn cael y cyfrinair heb ei amgryptio"
   no_mail_access: "Chafodd Letter ddim caniatâd i ddarllen negeseuon. Mewngofnodwch eto a thiciwch y blwch ar gyfer mynediad i Gmail."
+  sign_in_declined: "Wnaeth Google ddim gadael neb i mewn. Os pwysoch chi “Cancel” ar ei dudalen, mewngofnodwch eto. Fel arall dyw Google ddim yn gadael eich cyfeiriad i mewn eto, gan fod Letter yn dal i gael ei brofi yno: gofynnwch i ddatblygwr Letter ei ychwanegu. Yn llai aml, mae’r terfyn o 100 o bobl wedi’i gyrraedd, sydd mewn grym nes bydd Google wedi gwirio’r rhaglen."
+  unknown_program: "Dyw Google ddim yn adnabod y copi hwn o Letter: mae ei ID neu ei gyfrinach cleient yn anghywir. Gosodwch y fersiwn diweddaraf. Os rhoddoch chi nhw eich hun, gwiriwch nhw."
+  administrator: "Dyw gweinyddwr y cyfrif gwaith neu ysgol hwn ddim yn caniatáu Letter. Gofynnwch iddyn nhw ei ganiatáu yng nghonsol gweinyddu Google."
+  mail_after_sign_in: "Llwyddodd y mewngofnodi, ond gwrthododd y gweinydd post ef. Mewn cyfrif gwaith neu ysgol, efallai fod y gweinyddwr wedi diffodd IMAP."
+  no_sending_password: "Mae’r gweinydd anfon eisiau ei gyfrinair ei hun. Rhowch ef ar y dudalen Cyfrifon: “Mewngofnodi eto”, yna “Gweinyddion”."
   sign_in_unreachable: "Methu cyrraedd y gwasanaeth mewngofnodi: %{reason}"
   act_lost: "Doedd dim modd i Letter orffen y weithred hon. Edrychwch beth ddaeth ohoni a rhowch gynnig arall arni."
   login_app_password: "Dyw’r cyfrinair arferol ddim yn gweithio yma: mae angen cyfrinair ap."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Doedd dim modd agor y ffeil, does dim rhaglen yn ei derbyn"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Wnaeth y dudalen ddim agor yn y porwr. Copïwch y ddolen a’i gludo yn y bar cyfeiriad."
+  copy: "Copïo’r ddolen"
+  copied: "Mae’r ddolen wedi’i chopïo"
+  again: "Ceisio eto"

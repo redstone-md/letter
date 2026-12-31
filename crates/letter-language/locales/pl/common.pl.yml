@@ -34,6 +34,7 @@ error:
   no_secret: "Hasło nie jest zapisane. Połącz skrzynkę ponownie, aby je wpisać."
   not_on_server: "Na serwerze nie ma tej wiadomości. Sprawdź pocztę i spróbuj ponownie."
   other_user: "Zalogowano jako %{user}, ale ta skrzynka należy do kogoś innego. Wybierz w przeglądarce właściwe konto."
+  unexpected_user: "Zalogowano jako %{user}, a do tej pory ta skrzynka była otwierana jako %{expected}. Zaloguj się ponownie i wybierz %{expected}. Jeśli %{user} jest prawidłowy, wybierz go jeszcze raz, a Letter połączy skrzynkę."
   not_registered: "Letter nie jest jeszcze zarejestrowany w tej usłudze. Podaj identyfikator klienta na stronie skrzynki."
   refused: "Serwer poczty odmówił: %{reason}"
   sign_in_again: "Usługa prosi o ponowne logowanie: Skrzynki, a potem „Zaloguj się ponownie”"
@@ -46,6 +47,11 @@ error:
   timeout: "Serwer %{host} nie odpowiedział na czas"
   unencrypted: "%{host} dostałby hasło bez szyfrowania"
   no_mail_access: "Letter nie dostał zgody na czytanie poczty. Zaloguj się ponownie i zaznacz dostęp do usługi Gmail."
+  sign_in_declined: "Google nikogo nie wpuściło. Jeśli na stronie Google został kliknięty przycisk „Anuluj”, zaloguj się jeszcze raz. W przeciwnym razie Google jeszcze nie wpuszcza twojego adresu, bo Letter jest tam nadal w fazie testów: poproś twórcę programu Letter o jego dodanie. Rzadziej przyczyną jest limit 100 osób, który obowiązuje, dopóki Google nie zweryfikuje programu."
+  unknown_program: "Google nie rozpoznaje tej kopii programu Letter: identyfikator lub tajny klucz klienta jest nieprawidłowy. Zainstaluj najnowszą wersję. Jeśli te dane były wpisane ręcznie, sprawdź je."
+  administrator: "Administrator tego konta służbowego lub szkolnego nie zezwala na Letter. Poproś go o zgodę w konsoli administracyjnej Google."
+  mail_after_sign_in: "Logowanie się powiodło, ale serwer poczty je odrzucił. Na koncie służbowym lub szkolnym administrator mógł wyłączyć IMAP."
+  no_sending_password: "Serwer poczty wychodzącej wymaga osobnego hasła. Wpisz je na stronie Skrzynki: „Zaloguj się ponownie”, a potem „Serwery”."
   sign_in_unreachable: "Nie można połączyć się z usługą logowania: %{reason}"
   act_lost: "Letter nie zdołał dokończyć tego działania. Sprawdź, co z niego wyszło, i spróbuj ponownie."
   login_app_password: "Zwykłe hasło tu nie działa: potrzebne jest hasło do aplikacji."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Nie udało się otworzyć pliku: nie obsługuje go żaden program"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Strona nie otworzyła się w przeglądarce. Skopiuj link i wklej go w pasku adresu."
+  copy: "Kopiuj link"
+  copied: "Link skopiowany"
+  again: "Spróbuj ponownie"

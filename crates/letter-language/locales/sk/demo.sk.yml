@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Máte výhru, vyzdvihnite si ju do 24 hodín"
     body: "Gratulujeme! Vaša adresa bola vyžrebovaná. Pošlite údaje o karte a výhra je vaša."
+  sign_in:
+    subject: "Váš prihlasovací kód"
+    body: "Týmto kódom sa prihlásite do svojho čitateľského preukazu:\n\n482 913\n\nPlatí 20 minút. Ak ste oň nežiadali, nerobte nič."
+  confirm:
+    subject: "Ku klubovej karte zostáva jediný krok"
+    body: "Vitajte v Klube kompy. Potvrďte, že táto adresa je vaša, a karta bude hotová."
+    button: "Potvrdiť e-mailovú adresu"
   weekly:
     tools:
       subject: "Číslo %{number}: náradie do malej dielne"

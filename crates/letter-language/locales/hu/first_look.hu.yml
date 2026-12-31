@@ -13,6 +13,10 @@ first_look:
   looking: "A levelei átnézése…"
   nothing_yet: "Nincs nyitott ügy, átnézve %{read} / %{total} olvasatlan. A beolvasás még tart."
   nothing_read: "Még semmi sincs ellenőrizve."
+  need_sign_in:
+    one: "Egy postafiókba be kell jelentkezni."
+    other: "%{count} postafiókba be kell jelentkezni."
+  sign_in: "Bejelentkezés"
   nothing:
     one: "%{count} olvasatlan levélben nincs nyitott ügy."
     other: "%{count} olvasatlan levélben nincs nyitott ügy."

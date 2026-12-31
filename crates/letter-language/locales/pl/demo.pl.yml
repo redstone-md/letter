@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Wygrana czeka, odbierz ją w ciągu 24 godzin"
     body: "Gratulacje! Twój adres został wylosowany. Prześlij dane karty, aby otrzymać nagrodę."
+  sign_in:
+    subject: "Twój kod logowania"
+    body: "Wpisz ten kod, aby zalogować się do karty bibliotecznej:\n\n482 913\n\nKod jest ważny 20 minut. Jeśli to nie ty o niego prosisz, nic nie rób."
+  confirm:
+    subject: "Jeszcze jeden krok do karty klubowej"
+    body: "Witamy w Klubie Promowym. Potwierdź, że to twój adres, i karta będzie gotowa."
+    button: "Potwierdź swój adres e-mail"
   weekly:
     tools:
       subject: "Numer %{number}: narzędzia do małego warsztatu"

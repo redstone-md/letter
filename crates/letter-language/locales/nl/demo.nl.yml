@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Je hebt gewonnen, reageer binnen 24 uur"
     body: "Gefeliciteerd! Je adres is uitgekozen. Stuur je kaartgegevens om de prijs te ontvangen."
+  sign_in:
+    subject: "Je inlogcode"
+    body: "Vul deze code in om in te loggen met je bibliotheekpas:\n\n482 913\n\nHij is 20 minuten geldig. Heb je er niet om gevraagd, dan hoef je niets te doen."
+  confirm:
+    subject: "Nog één stap tot je clubkaart"
+    body: "Welkom bij de Veerbootclub. Bevestig dat dit adres van jou is, en de kaart is klaar."
+    button: "E-mailadres bevestigen"
   weekly:
     tools:
       subject: "Nummer %{number}: gereedschap voor een kleine werkplaats"

@@ -34,6 +34,7 @@ error:
   no_secret: "Geslo ni shranjeno. Znova povežite predal, da ga vnesete."
   not_on_server: "Tega sporočila ni na strežniku. Preverite pošto in poskusite znova."
   other_user: "Prijavili ste se kot %{user}, ta predal pa pripada nekomu drugemu. V brskalniku izberite pravi račun."
+  unexpected_user: "Prijavili ste se kot %{user}, ta predal pa se je doslej odpiral kot %{expected}. Znova se prijavite in izberite %{expected}. Če je pravilen %{user}, ga izberite še enkrat in Letter bo povezal predal."
   not_registered: "Letter pri tej storitvi še ni registriran. Na strani predala vnesite ID odjemalca."
   refused: "Poštni strežnik je zavrnil zahtevo: %{reason}"
   sign_in_again: "Storitev zahteva novo prijavo: Predali, nato „Znova se prijavi“"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} ni odgovoril pravočasno"
   unencrypted: "%{host} bi prejel geslo brez šifriranja"
   no_mail_access: "Letter ni dobil dovoljenja za branje pošte. Znova se prijavite in obkljukajte dostop do storitve Gmail."
+  sign_in_declined: "Google ni spustil naprej nikogar. Če ste na njegovi strani izbrali „Prekliči“, se prijavite še enkrat. Sicer Google vašega naslova še ne spusti naprej, ker je Letter tam še v preizkušanju: prosite avtorja programa Letter, naj ga doda. Redkeje je vzrok omejitev na 100 ljudi, ki velja, dokler Google programa ne preveri."
+  unknown_program: "Google ne prepozna te kopije programa Letter: ID ali skrivnost odjemalca ni pravilna. Namestite najnovejšo različico. Če ste ju vnesli sami, ju preverite."
+  administrator: "Skrbnik tega službenega ali šolskega računa ne dovoli programa Letter. Prosite ga, naj ga dovoli v Googlovi skrbniški konzoli."
+  mail_after_sign_in: "Prijava je uspela, vendar jo je poštni strežnik zavrnil. V službenem ali šolskem računu je skrbnik morda izklopil IMAP."
+  no_sending_password: "Strežnik za odhodno pošto zahteva svoje geslo. Vnesite ga na strani Predali: „Znova se prijavi“, nato „Strežniki“."
   sign_in_unreachable: "Storitev za prijavo ni dosegljiva: %{reason}"
   act_lost: "Letter tega dejanja ni mogel dokončati. Preverite, kaj je nastalo, in poskusite znova."
   login_app_password: "Običajno geslo tu ne deluje: potrebno je geslo za aplikacijo."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Datoteke ni bilo mogoče odpreti, ker zanjo ni programa"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Stran se v brskalniku ni odprla. Kopirajte povezavo in jo prilepite v naslovno vrstico."
+  copy: "Kopiraj povezavo"
+  copied: "Povezava je kopirana"
+  again: "Poskusi znova"

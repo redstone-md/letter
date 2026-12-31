@@ -13,6 +13,10 @@ first_look:
   looking: "Po shihet posta juaj…"
   nothing_yet: "Asgjë e hapur në %{read} nga %{total} të palexuara. Ende po lexohet."
   nothing_read: "Ende nuk u kontrollua asgjë."
+  need_sign_in:
+    one: "%{count} llogari kërkon hyrje."
+    other: "%{count} llogari kërkojnë hyrje."
+  sign_in: "Hyr"
   nothing:
     one: "Asgjë e hapur në %{count} mesazh të palexuar."
     other: "Asgjë e hapur në %{count} mesazhe të palexuara."

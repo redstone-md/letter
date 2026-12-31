@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Olete võitja, võtke auhind vastu 24 tunni jooksul"
     body: "Palju õnne! Teie aadress osutus valituks. Auhinna saamiseks saatke oma kaardi andmed."
+  sign_in:
+    subject: "Teie sisselogimiskood"
+    body: "Sisestage see kood, et logida sisse oma lugejapiletiga:\n\n482 913\n\nKood kehtib 20 minutit. Kui te seda ei küsinud, ei pea te midagi tegema."
+  confirm:
+    subject: "Teie kliendikaart on peaaegu valmis"
+    body: "Tere tulemast Praamiklubisse! Kinnitage, et see aadress on teie oma, ja kaart ongi valmis."
+    button: "Kinnitage oma e-posti aadress"
   weekly:
     tools:
       subject: "Number %{number}: tööriistad väikesesse töökotta"

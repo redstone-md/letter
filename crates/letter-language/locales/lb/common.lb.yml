@@ -34,6 +34,7 @@ error:
   no_secret: "Et ass kee Passwuert gespäichert. Verbannt d’Postkëscht nach eng Kéier, fir et anzeginn."
   not_on_server: "Dës Noriicht ass net um Server. Rufft d’E-Mailen of a probéiert nach eng Kéier."
   other_user: "Dir sidd als %{user} ageloggt, dëse Kont gehéiert awer engem aneren. Wielt de richtege Kont am Browser."
+  unexpected_user: "Dir hutt Iech als %{user} ageloggt, bis elo gouf dës Postkëscht awer als %{expected} opgemaach. Loggt Iech nei an a wielt %{expected}. Wann %{user} richteg ass, wielt et nach eng Kéier, da verbënnt Letter d’Postkëscht."
   not_registered: "Letter ass nach net bei dësem Déngscht registréiert. Gitt op der Säit vum Kont eng Client-ID an."
   refused: "De Mailserver huet refuséiert: %{reason}"
   sign_in_again: "Den Déngscht verlaangt en neie Login: ënner „Konten“ op „Nei aloggen“"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} huet net zäiteg geäntwert"
   unencrypted: "%{host} géif d’Passwuert onverschlësselt kréien"
   no_mail_access: "Letter däerf Är E-Mailen net liesen. Loggt Iech nei an an erlaabt den Zougrëff op Gmail."
+  sign_in_declined: "Google huet keen eragelooss. Wann Dir op der Säit vu Google op „Ofbriechen“ geklickt hutt, loggt Iech nach eng Kéier an. Soss léisst Google Är Adress nach net eran, well Letter do nach am Test ass: frot den Entwéckler vu Letter, se dobäizesetzen. Méi seelen ass d’Limit vun 100 Leit erreecht, déi gëllt, bis Google de Programm iwwerpréift huet."
+  unknown_program: "Google erkennt dës Kopie vu Letter net: d’Client-ID oder de Client-Schlëssel ass falsch. Installéiert déi neist Versioun. Wann Dir se selwer aginn hutt, kontrolléiert se."
+  administrator: "Den Administrateur vun dësem Aarbechts- oder Schoulkont erlaabt Letter net. Frot no, ob hien et an der Admin-Konsol vu Google erlaabt."
+  mail_after_sign_in: "De Login huet geklappt, mee de Mailserver huet e refuséiert. Bei engem Aarbechts- oder Schoulkont huet den Administrateur IMAP vläicht ausgeschalt."
+  no_sending_password: "Den Ausgangsserver verlaangt en eegent Passwuert. Gitt et ënner „Konten“ an: „Nei aloggen“, dann „Serveren“."
   sign_in_unreachable: "Den Déngscht fir de Login ass net z’erreechen: %{reason}"
   act_lost: "Letter konnt dës Aktioun net ofschléissen. Kuckt, wat dovun ausgefouert gouf, a probéiert nach eng Kéier."
   login_app_password: "Dat normaalt Passwuert geet hei net: et brauch een en App-Passwuert."
@@ -75,3 +81,8 @@ notice:
   not_opened: "De Fichier konnt net opgemaach ginn, kee Programm hëlt en un"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "D’Säit ass net am Browser opgaangen. Kopéiert de Link a setzt en an d’Adresszeil an."
+  copy: "Link kopéieren"
+  copied: "De Link ass kopéiert"
+  again: "Nach eng Kéier probéieren"

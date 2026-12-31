@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopēt"
+  copy_code: "Kopēt %{code}"
+  code_until: "Vienreizējs kods (%{domain}), derīgs līdz plkst. %{time}"
+  copied: "Nokopēts: %{code}. Pēc 3 minūtēm kods pazudīs no starpliktuves."
+  copied_here: "Nokopēts: %{code}. Pēc 3 minūtēm atgriezieties programmā Letter, un kods pazudīs no starpliktuves."
+  copied_late: "Nokopēts: %{code}. Iespējams, kods vairs neder."
+  no_code: "Jaunu kodu nav, vai arī tie vairs neder."
+  over: "Kods vairs neder."
+  confirm: "Apstiprināt e-pastu"
+  confirm_at: "Apstiprināt e-pastu, atvērsies %{domain}"
+  confirm_line: "Pārlūkā atvērsies %{domain}"

@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Afrita"
+  copy_code: "Afrita %{code}"
+  code_until: "Einnota kóði frá %{domain}, til %{time}"
+  copied: "Afritað: %{code}. Kóðinn hverfur af klemmuspjaldinu eftir 3 mínútur."
+  copied_here: "Afritað: %{code}. Komdu aftur í Letter eftir 3 mínútur og þá hverfur kóðinn af klemmuspjaldinu."
+  copied_late: "Afritað: %{code}. Kóðinn gæti verið útrunninn."
+  no_code: "Enginn kóði hefur borist nýlega eða hann er útrunninn."
+  over: "Kóðinn er útrunninn."
+  confirm: "Staðfesta netfang"
+  confirm_at: "Staðfesta netfang, opnar %{domain}"
+  confirm_line: "Opnar %{domain} í vafranum"

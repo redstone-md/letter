@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Copier"
+  copy_code: "Copier %{code}"
+  code_until: "Code à usage unique de %{domain}, jusqu’à %{time}"
+  copied: "Copié : %{code}. Il quittera le presse-papiers dans 3 minutes."
+  copied_here: "Copié : %{code}. Revenez dans Letter après 3 minutes pour qu’il quitte le presse-papiers."
+  copied_late: "Copié : %{code}. Il a peut-être expiré."
+  no_code: "Aucun code récent, ou il a expiré."
+  over: "Il a expiré."
+  confirm: "Confirmer l’adresse"
+  confirm_at: "Confirmer l’adresse, ouvre %{domain}"
+  confirm_line: "Ouvre %{domain} dans le navigateur"

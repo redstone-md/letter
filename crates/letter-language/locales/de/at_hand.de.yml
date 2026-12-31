@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopieren"
+  copy_code: "%{code} kopieren"
+  code_until: "Einmalcode von %{domain}, bis %{time}"
+  copied: "Kopiert: %{code}. Der Code verschwindet in 3 Minuten aus der Zwischenablage."
+  copied_here: "Kopiert: %{code}. Kehren Sie nach 3 Minuten zu Letter zurück, dann verschwindet der Code aus der Zwischenablage."
+  copied_late: "Kopiert: %{code}. Der Code ist vielleicht schon abgelaufen."
+  no_code: "Es ist kein neuer Code gekommen, oder er ist abgelaufen."
+  over: "Der Code ist abgelaufen."
+  confirm: "E-Mail bestätigen"
+  confirm_at: "E-Mail bestätigen, öffnet %{domain}"
+  confirm_line: "Öffnet %{domain} im Browser"

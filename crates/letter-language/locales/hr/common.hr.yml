@@ -34,6 +34,7 @@ error:
   no_secret: "Lozinka nije spremljena. Ponovno povežite sandučić da biste je upisali."
   not_on_server: "Te poruke nema na poslužitelju. Provjerite poštu i pokušajte ponovno."
   other_user: "Prijavljeni ste kao %{user}, a ovaj sandučić pripada nekom drugom. Odaberite pravi račun u pregledniku."
+  unexpected_user: "Prijavili ste se kao %{user}, a ovaj se sandučić dosad otvarao kao %{expected}. Prijavite se ponovno i odaberite %{expected}. Ako je %{user} ispravan, odaberite ga još jednom i Letter će povezati sandučić."
   not_registered: "Letter još nije registriran kod ove usluge. Upišite ID klijenta na stranici sandučića."
   refused: "Poslužitelj e-pošte je odbio: %{reason}"
   sign_in_again: "Usluga traži da se ponovno prijavite: Sandučići, zatim „Prijavi se ponovno“"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} nije odgovorio na vrijeme"
   unencrypted: "%{host} bi primio lozinku bez šifriranja"
   no_mail_access: "Letter nije dobio dopuštenje za čitanje pošte. Prijavite se ponovno i označite pristup za Gmail."
+  sign_in_declined: "Google nije nikoga pustio. Ako ste na njegovoj stranici odabrali „Odustani“, prijavite se još jednom. U protivnom Google još ne pušta vašu adresu jer je Letter ondje i dalje u fazi testiranja: zamolite autora programa Letter da je doda. Rjeđe je razlog ograničenje na 100 osoba, koje vrijedi dok Google ne potvrdi program."
+  unknown_program: "Google ne prepoznaje ovu kopiju programa Letter: ID ili tajni ključ klijenta nije točan. Instalirajte najnoviju verziju. Ako ste ih upisali sami, provjerite ih."
+  administrator: "Administrator ovog poslovnog ili školskog računa ne dopušta Letter. Zamolite ga da ga dopusti u Googleovoj administratorskoj konzoli."
+  mail_after_sign_in: "Prijava je uspjela, ali poslužitelj e-pošte ju je odbio. Na poslovnom ili školskom računu administrator je možda isključio IMAP."
+  no_sending_password: "Poslužitelj odlazne pošte traži zasebnu lozinku. Upišite je na stranici Sandučići: „Prijavi se ponovno“, zatim „Poslužitelji“."
   sign_in_unreachable: "Usluga za prijavu nije dostupna: %{reason}"
   act_lost: "Letter nije uspio dovršiti ovu radnju. Pogledajte što je učinjeno i pokušajte ponovno."
   login_app_password: "Obična lozinka ovdje ne vrijedi: potrebna je lozinka za aplikaciju."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Datoteka nije otvorena: nema programa za nju"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Stranica se nije otvorila u pregledniku. Kopirajte poveznicu i zalijepite je u adresnu traku."
+  copy: "Kopiraj poveznicu"
+  copied: "Poveznica je kopirana"
+  again: "Pokušaj ponovno"

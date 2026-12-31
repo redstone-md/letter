@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Ireki zure Apple kontuaren orria eta hasi saioa."
+      open: "Saio-hasieraren eta segurtasunaren atalean (Sign-In and Security), ireki aplikazioen pasahitzak (App-Specific Passwords). Bi faktoreko autentifikazioa aktibatuta badago bakarrik agertzen dira."
+      create: "Sortu pasahitz bat; izena, adibidez, Letter izan daiteke."
+      paste: "Kopiatu pasahitza eta itsatsi hemen, marratxo eta guzti."
+    check:
+      app_password: "Hemen aplikazio-pasahitza behar da, ez Apple kontuarena. Appleren pasahitza aldatzean, aplikazio-pasahitz guztiak baliogabetzen dira; orduan, sortu beste bat."
+      two_factor: "Zure Apple kontuan bi faktoreko autentifikazioa aktibatuta dago."
+      mailbox: "Badaukazu iCloud helbide bat. Apple kontua, adibidez, Gmail helbide batekin sortu bada, baliteke ez izatea. iPhonean, begiratu hemen: ezarpenak (Settings), zure izena, iCloud, iCloud Mail."
+      address: "Goian @icloud.com, @me.com edo @mac.com amaierako helbidea dago, akatsik gabe."
+  gmail:
+    browser:
+      open: "Egin klik hemen: «Hasi saioa: Google». Googleren orria nabigatzailean irekiko da."
+      choose: "Aukeratu postontzi honen kontua."
+      unverified: "Googlek programa egiaztatu ez duela ohartaraziko dizu: Letterren azterketa egiteke dago. Egin klik «Aurreratuak» (Advanced) aukeran, eta gero Letterrera joateko estekan (Go to Letter)."
+      access: "Markatu Gmail erabiltzeko baimena eta jarraitu. Hori gabe, Letterrek ezin du postarik irakurri, ezta bidali ere."
+      back: "Itzuli Letterrera. Postontzia bere kabuz konektatuko da."
+    step:
+      two_factor: "Aktibatu bi urratseko egiaztapena zure Google kontuan, desaktibatuta badago."
+      open: "Ireki aplikazio-pasahitzen orria (App passwords)."
+      create: "Idatzi izen bat, adibidez Letter, eta sortu pasahitza."
+      paste: "Kopiatu 16 letrak eta itsatsi hemen. Zuriuneek ez dute axola."
+    check:
+      app_password: "Hemen 16 letrako aplikazio-pasahitza behar da, ez Google kontuarena."
+      two_factor: "Bi urratseko egiaztapena aktibatuta dago. Hori gabe ez dago aplikazio-pasahitzik."
+      changed: "Geroztik ez duzu Googleren pasahitza aldatu: aldatzean, aplikazio-pasahitzak baliogabetzen dira."
+      work: "Laneko edo ikastetxeko kontuetan, baliteke administratzaileak IMAP edo aplikazio-pasahitzak desaktibatu izana. Kontu pertsonaletan, IMAP beti dago aktibatuta."
+  yandex:
+    step:
+      imap: "Yandex postaren ezarpenetan, «Email clients» atalean, aktibatu «From the imap.yandex.ru server via IMAP» eta «App passwords and OAuth tokens», eta gorde aldaketak."
+      open: "Yandex ID orrian, ireki «App passwords» atala."
+      create: "Aukeratu «Mail», idatzi izen bat eta sortu pasahitza. Behin bakarrik erakusten da."
+      paste: "Itsatsi hemen. Yandexek 2–3 ordu behar izan ditzake pasahitza onartzeko."
+    check:
+      imap: "IMAP baimenduta dago: Yandex posta, ezarpenak, «Email clients». Han biak daude aktibatuta, IMAP eta aplikazio-pasahitzak."
+      app_password: "Hemen «Mail» motako aplikazio-pasahitza behar da, ez Yandex ID kontuarena."
+      wait: "Baliteke aplikazio-pasahitz berri batek 2–3 ordu behar izatea balio izaten hasteko."
+  mail_ru:
+    step:
+      phone: "Lotu telefono-zenbaki bat postontziari, oraindik ez badu. Hori gabe Mail.ru zerbitzuak ez du aplikazio-pasahitzik ematen."
+      open: "Segurtasun-ezarpenetan, ireki «Passwords for external apps» atala."
+      create: "Sortu pasahitz bat; izena, adibidez, Letter izan daiteke."
+      access: "Aukeratu postarako sarbide osoa, Letterrek irakurri eta bidali ahal izan dezan."
+      paste: "Kopiatu pasahitza eta itsatsi hemen."
+    check:
+      app_password: "Hemen kanpoko aplikazioetarako pasahitza behar da, ez postontziarena."
+      access: "Pasahitzak postarako sarbide osoa du. Bidaltzeko bakarrik sortu denak ez du irakurtzeko balio."
+      plan: "Postontzi batzuetan, Mail.ru zerbitzuak ordainpeko planarekin bakarrik onartzen ditu beste programak. Pasahitza sortzean jakinarazten du."
+  seznam:
+    step:
+      need: "Bi urratseko egiaztapena desaktibatuta badago, idatzi ohiko pasahitza eta saltatu gainerako urratsak."
+      open: "Aktibatuta badago, hasi saioa Seznam kontuan eta ireki kontuaren segurtasun-atala."
+      set: "Bi urratseko egiaztapenaren atalean («Dvoufázové ověření»), bilatu «Heslo pro aplikace» eta ezarri pasahitz bat. Ohikoaren desberdina izan behar du."
+      paste: "Idatzi hemen pasahitz bera."
+    check:
+      two_factor: "Bi urratseko egiaztapenarekin, aplikazio-pasahitzak bakarrik balio du hemen; ohikoak ez."
+      password: "Hori gabe, seznam.cz webgunean saioa hasteko erabiltzen duzun pasahitza behar da. Bi urratseko egiaztapena desaktibatzean, aplikazio-pasahitzak balio izateari uzten dio."
+      address: "Helbidea osorik dago, akatsik gabe. Seznam kontuetan IMAP beti dago aktibatuta."
+  yahoo:
+    step:
+      open: "Ireki kontuaren segurtasun-orria eta hasi saioa."
+      create: "Aukeratu aplikazio-pasahitza sortzea, idatzi izen bat eta sortu pasahitza."
+      paste: "Kopiatu pasahitza eta itsatsi hemen."
+    check:
+      app_password: "Hemen aplikazio-pasahitza behar da, ez ohikoa."
+      missing: "Segurtasun-orrian aplikazio-pasahitzik ez badago, erabili duela egun batzuetatik saioa hasita daukazun nabigatzaile bat. Ez daude kontu guztientzat."
+  fastmail:
+    step:
+      open: "Fastmailen ezarpenetan, ireki «Privacy & Security» atala."
+      create: "«Connected apps & API tokens» atalean, ireki aplikazio-pasahitzak eta gehitu berri bat."
+      access: "Utzi sarbidea «Mail, Contacts & Calendars» aukeran eta sortu pasahitza."
+      paste: "Kopiatu pasahitza eta itsatsi hemen."
+    check:
+      app_password: "Hemen postarako sarbidea duen aplikazio-pasahitza behar da, ez ohikoa."
+      plan: "Zure plana ez da Basic: plan horrekin beste posta-programek ez dute funtzionatzen."
+  other:
+    check:
+      password: "Pasahitza postontzi honena da. Probatu zerbitzuaren webgunean."
+      app_password: "Zerbitzu batzuek aplikazio-pasahitza behar dute, batez ere bi urratseko saio-hasierarekin, eta IMAP haien ezarpenetan aktibatu behar da."
+      name: "Baliteke zerbitzariak ez helbidearen bidez, baizik eta beste izen baten bidez ezagutzea zu. Zuzendu «Zerbitzariak» atalean."

@@ -34,6 +34,7 @@ error:
   no_secret: "Kayıtlı parola yok. Parolayı girmek için posta kutusunu yeniden bağlayın."
   not_on_server: "Bu ileti sunucuda yok. Yeni iletileri denetleyip yeniden deneyin."
   other_user: "%{user} olarak oturum açtınız, ama bu hesap başka birine ait. Tarayıcıda doğru hesabı seçin."
+  unexpected_user: "%{user} olarak oturum açtınız, ama bu posta kutusu şimdiye kadar %{expected} olarak açılıyordu. Yeniden oturum açıp şunu seçin: %{expected}. Doğrusu %{user} ise onu bir kez daha seçin, Letter posta kutusunu bağlar."
   not_registered: "Letter bu hizmete henüz kaydedilmedi. Hesap sayfasında bir istemci kimliği girin."
   refused: "Posta sunucusu reddetti: %{reason}"
   sign_in_again: "Hizmet yeniden oturum açılmasını istiyor: Hesaplar, ardından “Yeniden oturum aç”"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} zamanında yanıt vermedi"
   unencrypted: "Parola %{host} sunucusuna şifrelenmeden gidecekti"
   no_mail_access: "Letter'a iletileri okuma izni verilmedi. Yeniden oturum açıp Gmail erişimini işaretleyin."
+  sign_in_declined: "Google oturum açtırmadı. Google'ın sayfasında “İptal”e bastıysanız yeniden oturum açın. Basmadıysanız, Letter Google'da hâlâ test aşamasında olduğu için adresinize henüz izin verilmiyor: Letter'ın geliştiricisinden adresinizi eklemesini isteyin. Daha seyrek olarak, Google programı doğrulayana kadar geçerli olan 100 kişilik sınır dolmuştur."
+  unknown_program: "Google, Letter'ın bu kopyasını tanımıyor: istemci kimliği ya da gizli anahtarı yanlış. En yeni sürümü kurun. Bunları kendiniz girdiyseniz denetleyin."
+  administrator: "Bu iş ya da okul hesabının yöneticisi Letter'a izin vermiyor. Yöneticiden Google yönetici konsolunda izin vermesini isteyin."
+  mail_after_sign_in: "Oturum açıldı, ama posta sunucusu kabul etmedi. İş ya da okul hesaplarında yönetici IMAP'i kapatmış olabilir."
+  no_sending_password: "Giden sunucusu ayrı bir parola istiyor. Hesaplar sayfasında girin: “Yeniden oturum aç”, ardından “Sunucular”."
   sign_in_unreachable: "Oturum açma hizmetine ulaşılamıyor: %{reason}"
   act_lost: "Letter bu işlemi tamamlayamadı. Sonucuna bakıp yeniden deneyin."
   login_app_password: "Her zamanki parola burada geçmiyor: uygulama parolası gerekiyor."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Dosya açılamadı, onu açan bir program yok"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Sayfa tarayıcıda açılmadı. Bağlantıyı kopyalayıp adres çubuğuna yapıştırın."
+  copy: "Bağlantıyı kopyala"
+  copied: "Bağlantı kopyalandı"
+  again: "Yeniden dene"

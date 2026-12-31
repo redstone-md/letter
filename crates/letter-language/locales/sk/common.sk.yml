@@ -34,6 +34,7 @@ error:
   no_secret: "Nie je uložené žiadne heslo. Pripojte schránku znova a zadajte ho."
   not_on_server: "Táto správa na serveri nie je. Skontrolujte poštu a skúste to znova."
   other_user: "Prihlásili ste sa ako %{user}, ale táto schránka patrí niekomu inému. Vyberte v prehliadači správny účet."
+  unexpected_user: "Prihlásili ste sa ako %{user}, ale doteraz sa táto schránka otvárala ako %{expected}. Prihláste sa znova a vyberte %{expected}. Ak je správny %{user}, vyberte ho ešte raz a Letter schránku pripojí."
   not_registered: "Letter zatiaľ nie je v tejto službe zaregistrovaný. Zadajte ID klienta na stránke schránky."
   refused: "Poštový server odmietol požiadavku: %{reason}"
   sign_in_again: "Služba žiada o nové prihlásenie: Schránky, potom „Prihlásiť sa znova“"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} neodpovedal včas"
   unencrypted: "%{host} by dostal heslo bez šifrovania"
   no_mail_access: "Letter nedostal povolenie čítať poštu. Prihláste sa znova a zaškrtnite prístup k službe Gmail."
+  sign_in_declined: "Google nikoho nevpustil. Ak ste na jeho stránke klikli na „Zrušiť“, prihláste sa ešte raz. Inak Google vašu adresu zatiaľ nevpustí, lebo Letter sa tam ešte testuje: požiadajte vývojára programu Letter, aby ju pridal. Zriedkavejšie je dôvodom limit 100 ľudí, ktorý platí, kým Google program neoverí."
+  unknown_program: "Google túto kópiu programu Letter nepozná: jej ID alebo tajný kľúč klienta nesedí. Nainštalujte najnovšiu verziu. Ak ste ich zadali sami, skontrolujte ich."
+  administrator: "Správca tohto pracovného alebo školského účtu Letter nepovoľuje. Požiadajte ho, aby ho povolil v správcovskej konzole Google."
+  mail_after_sign_in: "Prihlásenie prebehlo, ale poštový server ho odmietol. V pracovnom alebo školskom účte mohol správca vypnúť IMAP."
+  no_sending_password: "Server odchádzajúcej pošty chce vlastné heslo. Zadajte ho na stránke Schránky: „Prihlásiť sa znova“ a potom „Servery“."
   sign_in_unreachable: "K prihlasovacej službe sa nedá pripojiť: %{reason}"
   act_lost: "Letter túto akciu nedokončil. Pozrite sa, ako dopadla, a skúste to znova."
   login_app_password: "Bežné heslo tu nefunguje: treba heslo aplikácie."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Súbor sa nepodarilo otvoriť, nepozná ho žiadny program"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Stránka sa v prehliadači neotvorila. Skopírujte odkaz a vložte ho do panela s adresou."
+  copy: "Kopírovať odkaz"
+  copied: "Odkaz je skopírovaný"
+  again: "Skúsiť znova"

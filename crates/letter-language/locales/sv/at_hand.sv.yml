@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Kopiera"
+  copy_code: "Kopiera %{code}"
+  code_until: "Engångskod från %{domain}, till %{time}"
+  copied: "Kopierat: %{code}. Koden försvinner från urklipp om 3 minuter."
+  copied_here: "Kopierat: %{code}. Gå tillbaka till Letter efter 3 minuter, så försvinner koden från urklipp."
+  copied_late: "Kopierat: %{code}. Koden kan ha gått ut."
+  no_code: "Ingen kod har kommit nyligen, eller så har den gått ut."
+  over: "Koden har gått ut."
+  confirm: "Bekräfta e-postadress"
+  confirm_at: "Bekräfta e-postadress, öppnar %{domain}"
+  confirm_line: "Öppnar %{domain} i webbläsaren"

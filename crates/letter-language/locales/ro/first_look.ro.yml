@@ -15,6 +15,11 @@ first_look:
   looking: "Se parcurg mesajele tale…"
   nothing_yet: "Nimic deschis în %{read} din %{total} necitite. Citirea continuă."
   nothing_read: "Încă nu s-a verificat nimic."
+  need_sign_in:
+    one: "%{count} căsuță poștală cere conectarea."
+    few: "%{count} căsuțe poștale cer conectarea."
+    other: "%{count} de căsuțe poștale cer conectarea."
+  sign_in: "Conectează-te"
   nothing:
     one: "Nimic deschis în %{count} mesaj necitit."
     few: "Nimic deschis în %{count} mesaje necitite."

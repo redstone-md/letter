@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Jūs laimėjote, atsiimkite per 24 valandas"
     body: "Sveikiname! Jūsų adresas buvo atrinktas. Kad gautumėte prizą, atsiųskite savo kortelės duomenis."
+  sign_in:
+    subject: "Jūsų prisijungimo kodas"
+    body: "Įveskite šį kodą, kad prisijungtumėte su skaitytojo bilietu:\n\n482 913\n\nKodas galioja 20 minučių. Jei jo neprašėte, nieko daryti nereikia."
+  confirm:
+    subject: "Iki klubo kortelės liko vienas žingsnis"
+    body: "Sveiki atvykę į Keltų klubą. Patvirtinkite, kad šis adresas jūsų, ir kortelė bus paruošta."
+    button: "Patvirtinti el. pašto adresą"
   weekly:
     tools:
       subject: "%{number} numeris: įrankiai mažoms dirbtuvėms"

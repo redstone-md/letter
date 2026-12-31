@@ -34,6 +34,7 @@ error:
   no_secret: "Non c'è nessuna password salvata. Collega di nuovo la casella per inserirla."
   not_on_server: "Il server non ha questo messaggio. Controlla la posta e riprova."
   other_user: "Hai effettuato l'accesso come %{user}, ma questo account è di un'altra persona. Scegli l'account giusto nel browser."
+  unexpected_user: "Hai effettuato l'accesso come %{user}, ma finora questa casella si apriva come %{expected}. Accedi di nuovo e scegli %{expected}. Se è giusto %{user}, sceglilo ancora una volta e Letter collega la casella."
   not_registered: "Letter non è ancora registrato presso questo servizio. Inserisci un ID client nella pagina degli account."
   refused: "Il server di posta ha rifiutato: %{reason}"
   sign_in_again: "Il servizio chiede di accedere di nuovo: Account, poi «Accedi di nuovo»"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} non ha risposto in tempo"
   unencrypted: "%{host} riceverebbe la password senza crittografia"
   no_mail_access: "Letter non ha avuto il permesso di leggere la posta. Accedi di nuovo e spunta l'accesso a Gmail."
+  sign_in_declined: "Google non ha fatto entrare nessuno. Se hai premuto «Annulla» nella sua pagina, accedi di nuovo. Altrimenti Google non fa ancora entrare il tuo indirizzo, perché lì Letter è ancora in fase di test: chiedi allo sviluppatore di Letter di aggiungerlo. Più di rado si è raggiunto il limite di 100 persone, che Google impone finché non ha verificato l'app."
+  unknown_program: "Google non riconosce questa copia di Letter: l'ID client o il segreto è sbagliato. Installa la versione più recente. Se li hai inseriti tu, controllali."
+  administrator: "L'amministratore di questo account di lavoro o della scuola non consente Letter. Chiedigli di autorizzarlo nella Console di amministrazione Google."
+  mail_after_sign_in: "L'accesso è riuscito, ma il server di posta lo ha rifiutato. In un account di lavoro o della scuola l'amministratore potrebbe aver disattivato IMAP."
+  no_sending_password: "Il server di posta in uscita vuole una password a parte. Inseriscila in Account: «Accedi di nuovo», poi «Server»."
   sign_in_unreachable: "Impossibile raggiungere il servizio di accesso: %{reason}"
   act_lost: "Letter non è riuscito a completare questa azione. Controlla il risultato e riprova."
   login_app_password: "Qui la password abituale non funziona: serve una password per le app."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Impossibile aprire il file: nessun programma lo accetta"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "La pagina non si è aperta nel browser. Copia il link e incollalo nella barra degli indirizzi."
+  copy: "Copia link"
+  copied: "Link copiato"
+  again: "Riprova"

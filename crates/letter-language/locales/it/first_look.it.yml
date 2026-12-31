@@ -13,6 +13,10 @@ first_look:
   looking: "Esame della tua posta…"
   nothing_yet: "Niente di aperto in %{read} di %{total} non letti. La lettura continua."
   nothing_read: "Non è ancora stato controllato nulla."
+  need_sign_in:
+    one: "%{count} casella richiede l'accesso."
+    other: "%{count} caselle richiedono l'accesso."
+  sign_in: "Accedi"
   nothing:
     one: "Niente di aperto in %{count} messaggio non letto."
     other: "Niente di aperto in %{count} messaggi non letti."

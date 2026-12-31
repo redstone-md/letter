@@ -15,6 +15,11 @@ first_look:
   looking: "Pārskata jūsu pastu…"
   nothing_yet: "Nekas nepabeigts nav atrasts, pārskatītas %{read} no %{total} nelasītajām. Vēl lasa."
   nothing_read: "Vēl nekas nav pārbaudīts."
+  need_sign_in:
+    zero: "Jāpierakstās %{count} pastkastēs."
+    one: "Jāpierakstās %{count} pastkastē."
+    other: "Jāpierakstās %{count} pastkastēs."
+  sign_in: "Pierakstīties"
   nothing:
     zero: "%{count} nelasītās vēstulēs nekas nepabeigts nav atrasts."
     one: "%{count} nelasītā vēstulē nekas nepabeigts nav atrasts."

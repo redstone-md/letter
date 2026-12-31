@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Ten un premio, reclámeo en 24 horas"
     body: "Parabéns! O seu enderezo foi seleccionado. Envíe os datos da súa tarxeta para recibir o premio."
+  sign_in:
+    subject: "O seu código de acceso"
+    body: "Introduza este código para acceder ao seu carné da biblioteca:\n\n482 913\n\nÉ válido durante 20 minutos. Se non o pediu, non faga nada."
+  confirm:
+    subject: "Un paso máis para a súa tarxeta do club"
+    body: "Dámoslle a benvida ao Ferry Club. Confirme que este enderezo é seu e a tarxeta estará lista."
+    button: "Confirmar o seu enderezo de correo"
   weekly:
     tools:
       subject: "Número %{number}: ferramentas para un obradoiro pequeno"

@@ -34,6 +34,7 @@ error:
   no_secret: "Ekkert lykilorð er vistað. Tengdu pósthólfið aftur til að slá það inn."
   not_on_server: "Þessi póstur er ekki á þjóninum. Sæktu póst og reyndu aftur."
   other_user: "Þú skráðir þig inn sem %{user}, en þetta pósthólf tilheyrir öðrum. Veldu réttan aðgang í vafranum."
+  unexpected_user: "Þú skráðir þig inn sem %{user}, en hingað til hefur þetta pósthólf verið opnað sem %{expected}. Skráðu þig inn aftur og veldu %{expected}. Ef %{user} er rétt skaltu velja það einu sinni enn og þá tengir Letter pósthólfið."
   not_registered: "Letter er ekki enn skráð hjá þessari þjónustu. Sláðu inn auðkenni biðlara á síðu pósthólfsins."
   refused: "Póstþjónninn hafnaði þessu: %{reason}"
   sign_in_again: "Þjónustan biður um nýja innskráningu: Pósthólf, síðan „Skrá inn aftur“"
@@ -46,6 +47,11 @@ error:
   timeout: "%{host} svaraði ekki í tæka tíð"
   unencrypted: "%{host} fengi lykilorðið ódulkóðað"
   no_mail_access: "Letter fékk ekki leyfi til að lesa póst. Skráðu þig aftur inn og hakaðu við aðgang að Gmail."
+  sign_in_declined: "Google hleypti engum inn. Ef þú smelltir á „Hætta við“ á síðu Google skaltu skrá þig inn einu sinni enn. Annars hleypir Google netfanginu þínu ekki inn enn, því Letter er þar enn í prófun: biddu þann sem þróar Letter að bæta því við. Sjaldnar er ástæðan sú að 100 manna hámarkinu er náð, sem gildir þar til Google hefur staðfest forritið."
+  unknown_program: "Google þekkir ekki þetta eintak af Letter: auðkenni eða leynilykill biðlara er rangur. Settu upp nýjustu útgáfuna. Ef þú slóst þau inn skaltu athuga þau."
+  administrator: "Kerfisstjóri þessa vinnu- eða skólareiknings leyfir ekki Letter. Biddu um að það verði leyft í stjórnborði Google."
+  mail_after_sign_in: "Innskráningin tókst en póstþjónninn hafnaði henni. Á vinnu- eða skólareikningi gæti kerfisstjórinn hafa slökkt á IMAP."
+  no_sending_password: "Sendiþjónninn vill sérstakt lykilorð. Sláðu það inn undir Pósthólf: „Skrá inn aftur“, síðan „Póstþjónar“."
   sign_in_unreachable: "Ekki næst samband við innskráningarþjónustuna: %{reason}"
   act_lost: "Letter gat ekki lokið þessari aðgerð. Skoðaðu hvað varð úr henni og reyndu aftur."
   login_app_password: "Venjulega lykilorðið virkar ekki hér: forritslykilorð þarf."
@@ -75,3 +81,8 @@ notice:
   not_opened: "Ekki tókst að opna skrána, ekkert forrit tekur við henni"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "Síðan opnaðist ekki í vafranum. Afritaðu tengilinn og límdu hann í veffangastikuna."
+  copy: "Afrita tengil"
+  copied: "Tengillinn var afritaður"
+  again: "Reyna aftur"

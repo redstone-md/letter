@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Copiar"
+  copy_code: "Copiar %{code}"
+  code_until: "Código de utilização única de %{domain}, válido até: %{time}"
+  copied: "Copiado: %{code}. Sai da área de transferência dentro de 3 minutos."
+  copied_here: "Copiado: %{code}. Volte ao Letter passados 3 minutos para que saia da área de transferência."
+  copied_late: "Copiado: %{code}. Pode já ter expirado."
+  no_code: "Não há nenhum código recente, ou já expirou."
+  over: "Já expirou."
+  confirm: "Confirmar o e-mail"
+  confirm_at: "Confirmar o e-mail, abre %{domain}"
+  confirm_line: "Abre %{domain} no navegador"

@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Vous avez gagné, répondez sous 24 heures"
     body: "Félicitations ! Votre adresse a été tirée au sort. Envoyez vos coordonnées bancaires pour recevoir le prix."
+  sign_in:
+    subject: "Votre code de connexion"
+    body: "Saisissez ce code pour accéder à votre carte de bibliothèque :\n\n482 913\n\nIl est valable 20 minutes. Si vous ne l’avez pas demandé, ne faites rien."
+  confirm:
+    subject: "Plus qu’une étape pour votre carte de membre"
+    body: "Bienvenue au Ferry Club. Confirmez que cette adresse est bien la vôtre, et la carte est prête."
+    button: "Confirmer votre adresse e-mail"
   weekly:
     tools:
       subject: "Numéro %{number} : des outils pour un petit atelier"

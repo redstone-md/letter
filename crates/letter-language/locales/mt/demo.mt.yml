@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "Irbaħt, itlob il-premju fi żmien 24 siegħa"
     body: "Prosit! L-indirizz tiegħek intgħażel. Ibgħat id-dettalji tal-karta biex tirċievi l-premju."
+  sign_in:
+    subject: "Il-kodiċi tad-dħul tiegħek"
+    body: "Daħħal dan il-kodiċi biex tidħol fil-karta tal-librerija tiegħek:\n\n482 913\n\nHuwa validu għal 20 minuta. Jekk ma tlabtux int, m’għandek tagħmel xejn."
+  confirm:
+    subject: "Pass ieħor għall-karta tal-klabb tiegħek"
+    body: "Merħba fil-Klabb tal-Vapur. Ikkonferma li dan l-indirizz huwa tiegħek, u l-karta tkun lesta."
+    button: "Ikkonferma l-indirizz tal-email"
   weekly:
     tools:
       subject: "Ħarġa %{number}: għodda għal workshop żgħir"

@@ -13,6 +13,10 @@ first_look:
   looking: "Revisando tu correo…"
   nothing_yet: "Nada pendiente en %{read} de %{total} mensajes sin leer. La lectura continúa."
   nothing_read: "Aún no se ha comprobado nada."
+  need_sign_in:
+    one: "Hay que iniciar sesión en %{count} buzón."
+    other: "Hay que iniciar sesión en %{count} buzones."
+  sign_in: "Iniciar sesión"
   nothing:
     one: "Nada pendiente en %{count} mensaje sin leer."
     other: "Nada pendiente en %{count} mensajes sin leer."

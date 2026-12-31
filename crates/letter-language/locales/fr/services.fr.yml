@@ -1,0 +1,83 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Ouvrez la page de votre compte Apple et connectez-vous."
+      open: "Dans « Connexion et sécurité », ouvrez « Mots de passe pour applications ». Cette rubrique n’existe que si l’identification à deux facteurs est activée."
+      create: "Créez un mot de passe et nommez-le Letter, par exemple."
+      paste: "Copiez le mot de passe et collez-le ici avec ses tirets."
+    check:
+      app_password: "C’est un mot de passe d’application, pas celui de votre compte Apple. Changer le mot de passe Apple annule tous les mots de passe d’application : dans ce cas, créez-en un nouveau."
+      two_factor: "L’identification à deux facteurs est activée pour votre compte Apple."
+      mailbox: "Vous avez une adresse Mail iCloud. Un compte Apple créé avec une adresse Gmail, par exemple, n’en a pas forcément. Sur l’iPhone : Réglages, votre nom, iCloud, Mail iCloud."
+      address: "L’adresse ci-dessus est bien celle en @icloud.com, @me.com ou @mac.com, sans faute de frappe."
+  gmail:
+    browser:
+      open: "Cliquez sur « Se connecter avec Google ». La page de Google s’ouvre dans votre navigateur."
+      choose: "Choisissez le compte de cette boîte mail."
+      unverified: "Google signale qu’il n’a pas validé l’application : son examen de Letter n’a pas encore eu lieu. Cliquez sur « Paramètres avancés », puis sur « Accéder à Letter »."
+      access: "Cochez l’accès à Gmail et continuez. Sans lui, Letter ne peut ni lire ni envoyer de courrier."
+      back: "Revenez à Letter. La boîte mail se connecte toute seule."
+    step:
+      two_factor: "Activez la validation en deux étapes dans votre compte Google, si elle ne l’est pas."
+      open: "Ouvrez la page « Mots de passe d’application »."
+      create: "Saisissez un nom, Letter par exemple, et créez le mot de passe."
+      paste: "Copiez les 16 lettres et collez-les ici. Les espaces ne gênent pas."
+    check:
+      app_password: "C’est un mot de passe d’application de 16 lettres, pas celui de votre compte Google."
+      two_factor: "La validation en deux étapes est activée. Sans elle, il n’y a pas de mots de passe d’application."
+      changed: "Vous n’avez pas changé de mot de passe Google depuis : cela annule les mots de passe d’application."
+      work: "Sur un compte professionnel ou scolaire, l’administrateur a peut-être désactivé IMAP ou les mots de passe d’application. Sur un compte personnel, IMAP est toujours activé."
+  yandex:
+    step:
+      imap: "Dans les paramètres de Yandex Mail, rubrique « Email clients », autorisez l’accès « From the imap.yandex.ru server via IMAP » avec « App passwords and OAuth tokens », puis enregistrez."
+      open: "Dans Yandex ID, ouvrez « App passwords » (mots de passe d’application)."
+      create: "Choisissez « Mail », saisissez un nom et créez le mot de passe. Il n’est affiché qu’une fois."
+      paste: "Collez-le ici. Chez Yandex, il peut s’écouler 2 à 3 heures avant qu’il fonctionne."
+    check:
+      imap: "IMAP est autorisé : Yandex Mail, paramètres, « Email clients ». Les deux options y sont activées, IMAP et les mots de passe d’application."
+      app_password: "C’est un mot de passe d’application de type « Mail », pas celui de Yandex ID."
+      wait: "Un nouveau mot de passe d’application peut ne fonctionner qu’après 2 à 3 heures."
+  mail_ru:
+    step:
+      phone: "Associez un numéro de téléphone à la boîte mail, si ce n’est pas fait. Sans lui, Mail.ru ne donne pas de mots de passe d’application."
+      open: "Dans les paramètres de sécurité, ouvrez « Passwords for external apps » (mots de passe pour applications externes)."
+      create: "Créez un mot de passe et nommez-le Letter, par exemple."
+      access: "Choisissez l’accès complet au courrier, pour que Letter puisse lire et envoyer."
+      paste: "Copiez le mot de passe et collez-le ici."
+    check:
+      app_password: "C’est un mot de passe pour applications externes, pas celui de la boîte mail."
+      access: "Le mot de passe a été créé avec l’accès complet au courrier. S’il ne sert qu’à l’envoi, il ne permet pas de lire."
+      plan: "Pour certaines boîtes mail, Mail.ru n’autorise d’autres programmes qu’avec une offre payante. Il l’indique à la création du mot de passe."
+  seznam:
+    step:
+      need: "Si la validation en deux étapes est désactivée, saisissez votre mot de passe habituel et passez les autres étapes."
+      open: "Si elle est activée, connectez-vous à votre compte Seznam et ouvrez la rubrique sur la sécurité du compte."
+      set: "Dans la partie « Dvoufázové ověření » (validation en deux étapes), cherchez « Heslo pro aplikace » et définissez un mot de passe. Il doit être différent de votre mot de passe habituel."
+      paste: "Saisissez ce même mot de passe ici."
+    check:
+      two_factor: "Si la validation en deux étapes est activée, seul le mot de passe d’application fonctionne ici, pas votre mot de passe habituel."
+      password: "Sinon, c’est le mot de passe avec lequel vous vous connectez sur seznam.cz. Quand on désactive la validation en deux étapes, le mot de passe d’application cesse de fonctionner."
+      address: "L’adresse est complète et sans faute. IMAP est toujours activé chez Seznam."
+  yahoo:
+    step:
+      open: "Ouvrez la page de sécurité du compte et connectez-vous."
+      create: "Choisissez de créer un mot de passe d’application, saisissez un nom et générez-le."
+      paste: "Copiez le mot de passe et collez-le ici."
+    check:
+      app_password: "C’est un mot de passe d’application, pas votre mot de passe habituel."
+      missing: "Si la page de sécurité ne propose pas de mots de passe d’application, utilisez un navigateur où votre session est ouverte depuis quelques jours. Tous les comptes n’en disposent pas."
+  fastmail:
+    step:
+      open: "Dans Fastmail, ouvrez les paramètres, « Privacy & Security »."
+      create: "Sous « Connected apps & API tokens », ouvrez les mots de passe d’application et ajoutez-en un."
+      access: "Laissez l’accès sur « Mail, Contacts & Calendars » et générez le mot de passe."
+      paste: "Copiez le mot de passe et collez-le ici."
+    check:
+      app_password: "C’est un mot de passe d’application avec accès au courrier, pas votre mot de passe habituel."
+      plan: "Votre offre n’est pas Basic : celle-ci n’autorise pas d’autres logiciels de messagerie."
+  other:
+    check:
+      password: "Le mot de passe est bien celui de cette boîte mail. Essayez-le sur le site du service."
+      app_password: "Certains services demandent un mot de passe d’application, surtout avec la validation en deux étapes, et veulent qu’IMAP soit activé dans leurs paramètres."
+      name: "Le serveur vous connaît peut-être sous un autre nom que l’adresse. Corrigez-le sous « Serveurs »."

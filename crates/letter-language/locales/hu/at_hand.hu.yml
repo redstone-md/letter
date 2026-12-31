@@ -1,0 +1,13 @@
+_version: 1
+at_hand:
+  copy: "Másolás"
+  copy_code: "%{code} másolása"
+  code_until: "Egyszer használatos kód (%{domain}), érvényes eddig: %{time}"
+  copied: "Másolva: %{code}. A kód 3 perc múlva eltűnik a vágólapról."
+  copied_here: "Másolva: %{code}. Térjen vissza 3 perc múlva a Letterhez, és a kód eltűnik a vágólapról."
+  copied_late: "Másolva: %{code}. Lehet, hogy a kód már lejárt."
+  no_code: "Nem jött új kód, vagy már lejárt."
+  over: "A kód lejárt."
+  confirm: "E-mail-cím megerősítése"
+  confirm_at: "E-mail-cím megerősítése, megnyílik: %{domain}"
+  confirm_line: "A böngészőben megnyílik: %{domain}"
