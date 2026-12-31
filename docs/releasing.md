@@ -29,8 +29,14 @@ cannot be tried, which stands as a warning in the run.
 | Package | Tool |
 |---|---|
 | `.deb` | [cargo-deb](https://github.com/kornelski/cargo-deb), settings in `crates/letter-app/Cargo.toml` |
-| `Letter.app` | [cargo-bundle](https://github.com/burtonageo/cargo-bundle), settings in the same file; `codesign` and `hdiutil` of macOS do the rest |
+| `Letter.app` | [cargo-bundle](https://github.com/burtonageo/cargo-bundle), settings in the same file; `codesign` of macOS signs it without a name |
+| `.dmg` | [dmgbuild](https://github.com/dmgbuild/dmgbuild), with the window in `packaging/macos/window.py` |
+| `-setup.exe` | [Inno Setup](https://jrsoftware.org/isinfo.php), with `packaging/windows/setup.iss` |
 | `.zip`, `.tar.gz` | 7-Zip and tar |
+
+The runners bring an older Inno Setup. `packaging/windows/setup.sh` fetches 7.1.1 and checks its
+hash, because only 7 makes a 64-bit setup that follows the dark mode. `packaging/art/build.py` draws
+the pictures of the setup and of the disk image; run it again after a change of the banner.
 
 [cargo-dist](https://github.com/axodotdev/cargo-dist) would write the whole workflow, but it makes
 neither an `.app` nor a `.deb` and has no place for a test of the packed program before it
@@ -40,3 +46,34 @@ libraries it needs.
 Linux packages come from the oldest Ubuntu that GitHub offers, since a program needs at least the
 glibc of the system it was built on. macOS packages come from an image with Xcode 16, because the
 compiler for Metal is a separate download from Xcode 26 on.
+
+## Signing
+
+Nothing is signed with a name yet, so SmartScreen and Gatekeeper warn. Looked up in December 2026:
+
+| Way | Price | What speaks for and against it |
+|---|---|---|
+| [SignPath Foundation](https://signpath.org/terms) | free for open source | The publisher in Windows is "SignPath Foundation". It decides whom it takes, and also looks at the reputation of the project |
+| Microsoft Store, as MSIX | [free](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) | Microsoft signs, and nobody sees a warning. It needs a package of another kind, which Letter does not have |
+| [Certum Open Source](https://shop.certum.eu/code-signing.html) | about 49 euros a year in the cloud, before tax | For a person, whose own name becomes the publisher |
+| [Azure Artifact Signing](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) | about 10 dollars a month | Organisations in the USA, Canada, the EU and the United Kingdom; persons only in the USA and Canada |
+| [Apple Developer Program](https://developer.apple.com/support/fee-waiver/) | 99 dollars a year | The only way past the warning of macOS. Apple waives the price for registered non-profits, schools and authorities, not for persons |
+
+A signature does not end the warning of SmartScreen at once: since 2024 every kind of certificate
+[earns its reputation](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
+with downloads. An unsigned file starts from nothing with each version, a signed one does not.
+
+The way to begin with is SignPath Foundation. Letter has an accepted licence, public sources and a
+build by GitHub from the sources. What only the owner can do:
+
+1. Switch on two-factor sign-in on GitHub, for everybody who may write to the repository.
+2. Add a section "Code signing policy" to `README.md`: "Free code signing provided by SignPath.io,
+   certificate by SignPath Foundation", who writes, reviews and approves, and a link to a page
+   about privacy. Write it only once the project is accepted, except for the privacy page.
+3. Apply at [signpath.org/apply](https://signpath.org/apply) with the address of the repository and of
+   a published release.
+4. After the answer, create the project in SignPath, install its app for GitHub, and store the
+   token as the secret `SIGNPATH_API_TOKEN`.
+5. Then the workflow changes: `letter.exe` and `letter-cli.exe` are signed between "Build" and
+   "Pack for Windows", and the setup after it. Each release waits until a person approves it in
+   SignPath.
