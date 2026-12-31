@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Programmi collegati"
+  serve: "Permetti ai programmi di leggere la posta"
+  serve_hint: "Il programma che colleghi può leggere questa posta e potrebbe inviarla al proprio provider. Non può modificare, inviare o decidere nulla."
+  accounts: "Account che i programmi possono leggere"
+  none: "Nessun account è spuntato, quindi i programmi non ricevono posta."
+  others: "I programmi leggono solo gli account spuntati."
+  security: "Anche codici e messaggi di sicurezza"
+  security_hint: "Codici monouso, accessi e password. Senza la spunta Letter li esclude, insieme ai messaggi che non ha ancora esaminato."
+  connect: "Collega un programma"
+  connect_hint: "Dai al programma questo comando. Funziona con ogni programma che usa MCP."
+  copy: "Copia il comando"
+  copied: "Comando copiato"
+  log: "Che cosa hanno letto i programmi"
+  log_hint: "Una riga per ogni programma e giorno, conservata per un anno."
+  log_note: "Il nome è quello che il programma dà a sé stesso."
+  log_empty: "Nessun programma ha ancora letto la posta"
+  log_reading: "Lettura dell'elenco"
+  log_failed: "Impossibile leggere l'elenco"
+  again: "Leggi di nuovo"
+  searches:
+    one: "%{count} ricerca"
+    other: "%{count} ricerche"
+  mails:
+    one: "%{count} messaggio letto"
+    other: "%{count} messaggi letti"
+  gone:
+    one: "%{count} account rimosso"
+    other: "%{count} account rimossi"

@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Adesso"
+  mail: "Posta"
+  messenger: "Messenger"
+  accounts: "Account"
+place:
+  needs_me: "Tocca a me"
+  needs_me_short: "Tocca a me"
+  unclear: "Da chiarire"
+  later: "Rimandati"
+  quiet: "Silenziati"
+  spam: "Spam"
+thing:
+  notices: "avvisi"
+  newsletters: "newsletter"
+act:
+  clear: "Letto, tutto chiaro"
+  done: "Fatto"
+  later: "Rimanda"
+  needs_me: "Tocca a me"
+  stay_visible: "Tieni in vista"
+  quiet: "Silenzia"
+  spam: "Spam"
+  not_spam: "Non è spam"
+  archive: "Archivia"
+  delete: "Elimina"
+  why: "Perché è qui"
+  undo: "Annulla"
+  open: "Apri"
+  sort_out: "Chiarisci"
+now:
+  title:
+    one: "%{count} questione ti aspetta"
+    other: "%{count} questioni ti aspettano"
+  nearest_in: "la più vicina tra %{time}"
+  nearest_on: "la più vicina: %{time}"
+  late:
+    one: "%{count} è in ritardo"
+    other: "%{count} sono in ritardo"
+  new:
+    one: "Mostra %{count} nuova"
+    other: "Mostra %{count} nuove"
+  no_place:
+    one: "%{count} messaggio non rientra in nessuna sezione"
+    other: "%{count} messaggi non rientrano in nessuna sezione"
+  closed: "chiusa"
+  more_unclear:
+    one: "ancora %{count}, il più vecchio: %{time}"
+    other: "altri %{count}, il più vecchio: %{time}"
+  people: "Da persone a cui hai scritto"
+  people_new:
+    one: "%{count} nuovo:"
+    other: "%{count} nuovi:"
+  people_left:
+    one: "%{count} letto, senza risposta:"
+    other: "%{count} letti, senza risposta:"
+  people_none: "niente di nuovo"
+  and_more: "e altri %{count}"
+  unreadable: "Letter non è riuscito a leggere i suoi file: questa pagina potrebbe non essere aggiornata. Riprova ogni minuto."
+  later_none: "nessun messaggio rimandato"
+  later_today:
+    one: "%{count} torna oggi:"
+    other: "%{count} tornano oggi:"
+  later_next: "il prossimo %{date}:"
+  since: "%{count} da ieri, %{time}"
+  need_sign_in:
+    one: "%{count} casella richiede l'accesso"
+    other: "%{count} caselle richiedono l'accesso"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: ancora %{count} come questo"
+    other: "%{who}: altri %{count} come questo"
+  old:
+    one: "Mostra %{count} questione più vecchia senza novità"
+    other: "Mostra %{count} questioni più vecchie senza novità"
+  old_open:
+    one: "Nascondi %{count} questione più vecchia senza novità"
+    other: "Nascondi %{count} questioni più vecchie senza novità"
+  more_pressing:
+    one: "%{count} indica una perdita o una data"
+    other: "%{count} indicano una perdita o una data"
+case:
+  open_panel: "Apri area clienti"
+  reply: "Rispondi"
+  answer_leaving: "la tua risposta sta partendo"
+  answer_stuck: "la tua risposta non è stata inviata"
+  answer_unclear: "la tua risposta potrebbe non essere arrivata"
+group:
+  text:
+    one: "%{count} messaggio con questo testo, non hai ancora deciso"
+    other: "%{count} messaggi con lo stesso testo, non hai ancora deciso"
+  first_seen:
+    one: "%{count} testo nuovo, non hai ancora deciso"
+    other: "%{count} testi diversi, non hai ancora deciso"
+  unconfirmed:
+    one: "%{count} messaggio urgente, mittente non confermato"
+    other: "%{count} messaggi urgenti, mittente non confermato"
+  urgent_bulk:
+    one: "%{count} invio di massa con parole urgenti"
+    other: "%{count} invii di massa con parole urgenti"
+  bulk:
+    one: "%{count} newsletter: una richiesta o un'altra lingua"
+    other: "%{count} newsletter: richieste o un'altra lingua"
+  people:
+    one: "Ha scritto %{count} persona nuova"
+    other: "Hanno scritto %{count} persone nuove"
+  services:
+    one: "Ha scritto %{count} servizio nuovo"
+    other: "Hanno scritto %{count} servizi nuovi"
+  unnoticed:
+    one: "%{count} messaggio da un mittente che conosci, niente di particolare"
+    other: "%{count} messaggi da mittenti che conosci, niente di particolare"
+  doubted:
+    one: "%{count} messaggio da un mittente che conosci, qualcosa potrebbe essere importante"
+    other: "%{count} messaggi da mittenti che conosci, qualcosa potrebbe essere importante"
+unclear:
+  position: "%{index} di %{total}"
+  why: "Che cosa non è chiaro"
+  to: "a %{account}"
+  next: "Poi: %{names}"
+  last: "Questo è l'ultimo"
+  whole: "Messaggio intero"
+  links: "I link portano a %{domains}"
+  no_text: "Qui non c'è testo. Apri il messaggio intero."
+  nothing: "Niente da chiarire."
+  cut: "Il testo completo è nel messaggio."
+  finish:
+    one: "Letto: %{count}"
+    other: "Letti: tutti e %{count}"
+  answer_by: "Scadenza indicata nel messaggio: %{date}"
+  was_due: "La data indicata nel messaggio è passata: %{date}"
+  loading: "Ancora in caricamento: %{count}"
+  sorting: "smistamento in corso"
+  older: "Precedenti alla data di inizio: %{count}, apri"
+waiting:
+  until_answer: "Fino alla risposta"
+  until_date: "Fino a una data"
+  asked: "Domande senza risposta"
+  asked_note: "le tue domande di più di 3 giorni lavorativi fa"
+  since: "in attesa da: %{date}"
+  asked_on: "domanda inviata: %{date}"
+  today: "oggi"
+  tomorrow: "domani"
+  write: "Scrivi"
+  nothing: "Nessun messaggio rimandato."
+  no_mail: "Messaggio non ancora caricato"
+later:
+  title: "Fino a quando?"
+  date_title: "Qual è la data giusta?"
+  today: "Oggi, più tardi"
+  tomorrow: "Domani"
+  monday: "Lunedì"
+  working_days: "Tra 3 giorni lavorativi"
+  before: "2 giorni prima della data"
+  other: "Un altro momento"
+  example: "14 feb 9:00, ven, 18:30"
+  answer: "o quando rispondono"
+  note: "Nota per quel momento"
+  put_away: "Rimanda"
+  set_date: "Imposta la data"
+  past: "Questo momento è già passato."
+  too_late: "Scadenza della questione: %{date}. Scegli un momento precedente."
+  small_words: "alle il a ore"
+  not_understood: "Scrivi un giorno, un'ora o entrambi."
+  late_case: "La data di questa questione è vicina o già passata. Meglio non rimandarla."
+  stated: "Data nel messaggio: %{date}"
+  after_date: "dopo la data"
+bar:
+  done_mail: "Tutto chiaro: solo questo messaggio"
+  done: "Fatto"
+  back: "Rimandato. Torna: %{date}"
+  back_or_answer: "Rimandato. Torna: %{date}, o quando rispondono"
+  now_a_case: "Ora è una questione. Portare sempre in primo piano i messaggi come questo?"
+  always:
+    one: "Sempre in primo piano: finora %{count} come questo"
+    other: "Sempre in primo piano: finora %{count} come questo"
+  always_not: "Solo questo messaggio: non ha un testo da cui riconoscerne altri"
+  no_case:
+    one: "Non è una questione: %{count} come questo"
+    other: "Non è una questione: %{count} come questo"
+  no_case_one: "Non è una questione: solo questo messaggio"
+  visible:
+    one: "Resta in vista: %{count} come questo"
+    other: "Restano in vista: %{count} come questo"
+  visible_sender: "Resta in vista: tutto da %{who}"
+  visible_one: "Resta in vista: solo questo messaggio"
+  spam_sender: "Spam: tutto da %{who}"
+  spam_domain: "Spam: tutto da @%{who}"
+  spam_text: "Spam: solo questo testo. %{who} resta in vista"
+  spam_text_only: "Spam: solo questo testo"
+  spam_one: "Spam: solo questo messaggio"
+  not_spam: "Non è spam"
+  date: "Data impostata: %{date}"
+  case_stays: "La questione resta aperta"
+  unclear_stays: "Resta in «Da chiarire»"
+  not_a_case: "Non è una questione, non c'è niente da chiudere"
+  case_visible: "Una questione aperta resta in vista. Solo «Fatto» la chiude"
+  is_a_case: "È già una questione"
+  not_here: "Il messaggio di questa questione non è su questo computer"
+  no_panel: "Non hai salvato l'indirizzo della loro area clienti"
+  gone: "Il messaggio precedente è già stato gestito altrove"
+  typed: "Sembra che tu stia scrivendo un testo: non è cambiato nulla"
+  undone:
+    decision: "Decisione annullata"
+    mail: "Aspetta di nuovo che tu lo guardi"
+    case: "Tocca di nuovo a te"
+    later: "Non più rimandato"
+    needs_me: "Non è più una questione"
+    visible: "Non più sempre in vista"
+    spam: "Non è più spam"
+    not_spam: "Di nuovo spam"
+    date: "È tornata la data precedente"
+  done_group:
+    one: "Letto: %{count} messaggio"
+    other: "Letti: %{count} messaggi"
+offer:
+  remind: "Ricordamelo se non confermano"
+  always: "Sì"
+  close: "Fatto"
+  search: "Cerca «%{text}»"
+  save: "Salva"
+keys:
+  then: "poi"
+  drafts: "Bozze"
+  top: "Inizio dell'elenco"
+shelf:
+  total:
+    one: "messaggio da ieri, %{time}"
+    other: "messaggi da ieri, %{time}"
+  none: "Nessun messaggio da ieri, %{time}"
+  now: "adesso"
+  needs_me:
+    one: "tocca a me"
+    other: "tocca a me"
+  unclear:
+    one: "da chiarire"
+    other: "da chiarire"
+  later:
+    one: "rimandato"
+    other: "rimandati"
+  ordinary:
+    one: "altro"
+    other: "altri"
+  quiet:
+    one: "silenziato"
+    other: "silenziati"
+  spam:
+    one: "spam"
+    other: "spam"
+  mails:
+    one: "%{count} messaggio"
+    other: "%{count} messaggi"
+  shared:
+    one: "1 barra vale %{count} messaggio"
+    other: "1 barra vale fino a %{count} messaggi"
+  show: "Mostra lo scaffale"
+  fold: "Nascondi lo scaffale"

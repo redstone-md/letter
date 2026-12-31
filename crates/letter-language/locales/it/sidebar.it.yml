@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Aggiungi una casella"
+  settings: "Impostazioni"
+  sync: "Controlla la posta"
+sidebar:
+  fold: "Comprimi la barra laterale"
+  syncing:
+    one: "Controllo di %{count} account"
+    other: "Controllo di %{count} account"
+window:
+  minimize: "Riduci a icona"
+  maximize: "Ingrandisci"
+  close: "Chiudi"
+tree:
+  all: "Tutti gli account"
+  no_sign_in: "senza accesso"
+  not_read: "non aggiornato"
+safety:
+  more_cases:
+    one: "e un'altra questione"
+    other: "e altre %{count} questioni"
+  not_read_since: "%{account} non aggiornato, ultimo controllo: %{since}"
+  never_read: "%{account} non ancora controllato"
+  never_read_because: "%{account} non aggiornato: %{reason}"
+  none_read: "Nessun account viene aggiornato: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} account non viene aggiornato"
+    other: "%{count} account non vengono aggiornati"
+status:
+  no_accounts: "Ancora nessun account"
+  all_read:
+    one: "%{count} account aggiornato"
+    other: "%{count} account aggiornati"
+  some_read: "%{read} di %{total} aggiornati"
+  few_read: "%{read} su %{total} aggiornati"
+  of_mailboxes:
+    one: "%{count} account"
+    other: "%{count} account"
+  ago: "%{time} fa"
+  just_now: "proprio ora"
+  oldest: "controllo più vecchio: %{time} fa"
+  reading_old: "Caricamento della posta meno recente"
+  judging: "Aggiornamento delle sezioni"
+  oldest_short: "controllo %{time} fa"
+  missing:
+    one: "ancora %{count} messaggio"
+    other: "ancora %{count} messaggi"
+due:
+  none: "senza data"
+  unsure: "data incerta"
+  this_day: "oggi"
+  passed: "scaduta da %{time}"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} h"
+    other: "%{count} h"
+  days:
+    one: "%{count} g"
+    other: "%{count} gg"
+  today: "Oggi, %{date}"
+  yesterday: "Ieri, %{date}"
+  at_today: "alle %{time}"
+  at_tomorrow: "domani, %{time}"
+  said: "%{time} fa"
+  year: "%{year}"
+moved:
+  inbox: "Spostato nella posta in arrivo"
+  archive: "Archiviato"
+  spam: "Spostato nello spam"
+  trash: "Spostato nel cestino"

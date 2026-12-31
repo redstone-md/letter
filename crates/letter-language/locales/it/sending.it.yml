@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Invio"
+  undo: "Tempo per richiamare un messaggio"
+  undo_hint: "Per questo tempo il messaggio aspetta dopo «Invia». Se chiudi Letter resta fermo, e al prossimo avvio Letter ti chiede che cosa farne."
+  at_once: "Nessuno"
+  seconds: "%{count} s"
+  awaits: "Aspetta la risposta a una domanda"
+  awaits_hint: "Quando un messaggio chiede qualcosa, Letter propone di riportartelo se nessuno risponde. Puoi cambiarlo per ogni messaggio."
+  signs: "Firma sotto le risposte"
+  signs_hint: "Un nuovo messaggio ha sempre la firma del suo indirizzo."
