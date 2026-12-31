@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Lähettäminen"
+  undo: "Aika lähetyksen perumiseen"
+  undo_hint: "Näin kauan viesti odottaa, kun olet valinnut ”Lähetä”. Jos suljet Letterin, viesti ei lähde, ja Letter kysyy siitä seuraavassa käynnistyksessä."
+  at_once: "Heti"
+  seconds: "%{count} s"
+  awaits: "Odota vastausta kysymykseen"
+  awaits_hint: "Kun viestissä kysytään jotain, Letter ehdottaa sen palauttamista, jos kukaan ei vastaa. Voit muuttaa tätä jokaisessa viestissä."
+  signs: "Allekirjoitus vastauksissa"
+  signs_hint: "Uudessa viestissä on aina osoitteensa allekirjoitus."

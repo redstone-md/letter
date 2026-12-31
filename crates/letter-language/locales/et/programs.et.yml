@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Ühendatud programmid"
+  serve: "Luba programmidel kirju lugeda"
+  serve_hint: "Teie ühendatud programm saab neid kirju lugeda ja võib need saata oma teenusepakkujale. Muuta, saata ega otsustada ei saa see midagi."
+  accounts: "Kontod, mida programmid tohivad lugeda"
+  none: "Ühtegi kontot pole märgitud, seega programmid kirju ei saa."
+  others: "Programmid loevad ainult märgitud kontosid."
+  security: "Ka koodid ja turvakirjad"
+  security_hint: "Ühekordsed koodid, sisselogimised ja paroolid. Ilma märgistuseta jätab Letter välja need ja ka kirjad, mida see pole veel läbi vaadanud."
+  connect: "Ühenda programm"
+  connect_hint: "Andke programmile see käsk. See töötab kõigi programmidega, mis toetavad MCP-d."
+  copy: "Kopeeri käsk"
+  copied: "Käsk on kopeeritud"
+  log: "Mida programmid on lugenud"
+  log_hint: "Üks rida iga programmi ja päeva kohta, hoitakse alles aasta."
+  log_note: "Nimi on see, mille programm endale ise annab."
+  log_empty: "Ükski programm pole veel kirju lugenud"
+  log_reading: "Loendi lugemine"
+  log_failed: "Loendit ei saanud lugeda"
+  again: "Loe uuesti"
+  searches:
+    one: "%{count} otsing"
+    other: "%{count} otsingut"
+  mails:
+    one: "%{count} kiri loetud"
+    other: "%{count} kirja loetud"
+  gone:
+    one: "%{count} eemaldatud konto"
+    other: "%{count} eemaldatud kontot"

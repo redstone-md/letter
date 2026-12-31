@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Hiljennetäänkö tällaiset viestit?"
+    newsletter: "Hiljennetäänkö tämä uutiskirje?"
+    every_newsletter: "Hiljennetäänkö kaikki uutiskirjeet?"
+    impossible: "Tällaiset viestit pysyvät näkyvissä"
+    agreed: "Tämä on jo hiljennetty"
+    rare:
+      one: "Nähty kerran. Hiljennetäänkö tästä lähtien juuri tämä teksti?"
+      other: "Nähty %{count} kertaa. Hiljennetäänkö tästä lähtien juuri tämä teksti?"
+    reading: "Hiljennetäänkö?"
+  last_90_days: "viimeiset 90 päivää"
+  based_on:
+    one: "%{count} päivän viestien perusteella"
+    other: "%{count} päivän viestien perusteella"
+  reading: "Kokeillaan viimeisten 90 päivän viesteillä…"
+  reading_mail: "Luetaan viestiä…"
+  no_text: "Tässä ei ole tekstiä."
+  failed: "Esikatselua ei voitu tehdä, mitään ei muutettu. %{reason}"
+  gone: "Tätä viestiä ei enää ole täällä."
+  back: "Takaisin viesteihin"
+  of: "%{some}/%{all}"
+  start: "häiriö alkaa"
+  end: "häiriö päättyy"
+  seen_only:
+    one: "nähty vain kerran"
+    other: "nähty vain %{count} kertaa"
+  along:
+    one: "%{count} seuraa valittuja"
+    other: "%{count} seuraa valittuja"
+  other_mail: "Muut viestit tältä lähettäjältä"
+  sentences: "Oltava jokaisessa tällaisessa viestissä"
+  may_differ: "Merkin # paikalla voi olla muita numeroita, nimiä ja päiviä"
+  missing_in: "puuttui %{some}/%{all} viestistä"
+  may_be_missing: "voi puuttua"
+  stays:
+    one: "Pysyy näkyvissä, %{count} viesti"
+    other: "Pysyy näkyvissä, %{count} viestiä"
+  why:
+    you_decided: "päätit toisin"
+    from_person: "ihmiseltä, jolle olet kirjoittanut"
+    raised: "siinä on kysymys, määräaika tai vaatimus"
+    unknown_end: "Letter ei tiedä, mikä viesti päättää tämän. Se pysyy näkyvissä, kunnes sellainen tulee"
+    not_confirmed: "lähettäjää ei vahvistettu"
+    unclear_state: "kertoo häiriöstä, mutta ei selvästi mistä"
+    other_subject: "eri aihe"
+    new_sentence: "siinä on uusi virke"
+    missing_sentence: "siitä puuttuu virke"
+    new_part: "siinä on uusi tiedosto, linkki tai kuva"
+    other_name: "eri lähettäjän nimi"
+    not_ticked:
+      one: "ei valittu yllä"
+      other: "ei valittu yllä"
+    needs_you:
+      one: "odottaa sinua"
+      other: "odottavat sinua"
+    not_only_to_read:
+      one: "ei ole vain luettavaksi"
+      other: "eivät ole vain luettavaksi"
+    invitation:
+      one: "se on kutsu"
+      other: "ne ovat kutsuja"
+    not_delivered:
+      one: "kertoo, että viestisi ei mennyt perille"
+      other: "kertovat, että viestisi ei mennyt perille"
+    answers_you:
+      one: "se vastaa viestiisi"
+      other: "ne vastaavat viestiisi"
+    may_matter:
+      one: "se voi koskea sinua"
+      other: "ne voivat koskea sinua"
+    rare:
+      one: "tullut liian harvoin, jotta voisi olla varma"
+      other: "tulleet liian harvoin, jotta voisi olla varma"
+    not_read:
+      one: "Letter ei voinut lukea sitä kokonaan"
+      other: "Letter ei voinut lukea niitä kokonaan"
+    points_elsewhere:
+      one: "kertoo vain, että jotain odottaa muualla"
+      other: "kertovat vain, että jotain odottaa muualla"
+    not_loaded: "tekstiä ei ole vielä ladattu. Päätös koskee sitä, kun se on ladattu"
+  already:
+    one: "%{count} viesti tältä lähettäjältä on jo hiljennetty."
+    other: "%{count} viestiä tältä lähettäjältä on jo hiljennetty."
+  forward:
+    title: "Nousee esiin itsestään"
+    trouble: "uusi tai puuttuva virke, kysymys, määräaika, tiedosto, häiriö, joka ei pääty ajoissa"
+    notice: "uusi tai puuttuva virke, kysymys, määräaika, tiedosto"
+    newsletter: "sinua koskeva vaatimus tai määräaika, vahvistamaton lähettäjä"
+  server: "Palvelin: mikään ei muutu"
+  cancel: "Peruuta"
+  close: "Sulje"
+  only_try: "Kokeile vain 7 päivää"
+  counting: "Lasketaan…"
+  tick_first: "Valitse teksti"
+  agree: "Hiljennä %{quiet}, jätä näkyviin %{kept}"
+  agree_all: "Hiljennä %{quiet}"
+  stop: "Lopeta hiljentäminen"
+  end_trial: "Lopeta kokeilu"
+  one_at_a_time: "Hiljentämisestä päätetään yksi viestilaji kerrallaan. Valitse vain yksi"
+  agreed:
+    like_this: "Hiljensit tällaiset viestit %{date}."
+    newsletter: "Hiljensit tämän uutiskirjeen %{date}."
+    every_newsletter: "Hiljensit kaikki uutiskirjeet %{date}."
+  bar:
+    no_longer: "Ei enää hiljennetty: %{who}"
+    quiet_again: "Taas hiljennetty"
+    agreed: "Hiljennetty: tällaiset viestit, myös vanhat, lähettäjältä %{who}"
+    newsletter: "Hiljennetty: kaikki lähettäjältä %{who}"
+    every_newsletter: "Hiljennetty: kaikki uutiskirjeet"
+    trial: "Kokeilu päättyy %{date}. Kaikki pysyy näkyvissä"
+    stopped: "Taas näkyvissä"
+    still_with_all: "Yhä hiljennetty kaikkien uutiskirjeiden mukana"
+    trial_ended: "Kokeilu on päättynyt"
+  trying_on:
+    one: "Kokeillaan %{count} viestillä viimeisten 90 päivän ajalta…"
+    other: "Kokeillaan %{count} viestillä viimeisten 90 päivän ajalta…"

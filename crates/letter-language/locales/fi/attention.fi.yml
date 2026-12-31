@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Nyt"
+  mail: "Posti"
+  messenger: "Keskustelut"
+  accounts: "Tilit"
+place:
+  needs_me: "Odottaa minua"
+  needs_me_short: "Odottaa minua"
+  unclear: "Epäselvät"
+  later: "Myöhemmin"
+  quiet: "Hiljennetyt"
+  spam: "Roskaposti"
+thing:
+  notices: "palveluviestit"
+  newsletters: "uutiskirjeet"
+act:
+  clear: "Luettu, selvä"
+  done: "Valmis"
+  later: "Siirrä myöhemmäksi"
+  needs_me: "Odottaa minua"
+  stay_visible: "Pidä näkyvissä"
+  quiet: "Hiljennä"
+  spam: "Roskaposti"
+  not_spam: "Ei roskapostia"
+  archive: "Arkistoi"
+  delete: "Poista"
+  why: "Miksi"
+  undo: "Kumoa"
+  open: "Avaa"
+  sort_out: "Käy läpi"
+now:
+  title:
+    one: "%{count} asia odottaa sinua"
+    other: "%{count} asiaa odottaa sinua"
+  nearest_in: "seuraavaan aikaa %{time}"
+  nearest_on: "seuraava: %{time}"
+  late:
+    one: "%{count} on myöhässä"
+    other: "%{count} on myöhässä"
+  new:
+    one: "Näytä %{count} uusi"
+    other: "Näytä %{count} uutta"
+  no_place:
+    one: "%{count} viesti on ilman paikkaa"
+    other: "%{count} viestiä on ilman paikkaa"
+  closed: "hoidettu"
+  more_unclear:
+    one: "vielä %{count}, vanhin: %{time}"
+    other: "vielä %{count}, vanhin: %{time}"
+  people: "Niiltä, joille olet kirjoittanut"
+  people_new:
+    one: "%{count} uusi:"
+    other: "%{count} uutta:"
+  people_left:
+    one: "%{count} luettu, vastaamatta:"
+    other: "%{count} luettu, vastaamatta:"
+  people_none: "ei uutta"
+  and_more: "ja vielä %{count}"
+  unreadable: "Letter ei voinut lukea tiedostojaan, joten tämä sivu voi olla vanhentunut. Uusi yritys tehdään joka minuutti."
+  later_none: "mitään ei ole siirretty myöhemmäksi"
+  later_today:
+    one: "%{count} palaa tänään:"
+    other: "%{count} palaa tänään:"
+  later_next: "seuraava %{date}:"
+  since: "%{count} eilisestä klo %{time} alkaen"
+  need_sign_in:
+    one: "%{count} postilaatikko vaatii kirjautumisen"
+    other: "%{count} postilaatikkoa vaatii kirjautumisen"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: vielä %{count} samanlainen"
+    other: "%{who}: vielä %{count} samanlaista"
+  old:
+    one: "Näytä %{count} vanha asia, josta ei ole kuulunut uutta"
+    other: "Näytä %{count} vanhaa asiaa, joista ei ole kuulunut uutta"
+  old_open:
+    one: "Piilota %{count} vanha asia, josta ei ole kuulunut uutta"
+    other: "Piilota %{count} vanhaa asiaa, joista ei ole kuulunut uutta"
+  more_pressing:
+    one: "%{count} mainitsee menetyksen tai määräajan"
+    other: "%{count} mainitsee menetyksen tai määräajan"
+case:
+  open_panel: "Avaa asiakassivut"
+  reply: "Vastaa"
+  answer_leaving: "vastauksesi on lähdössä"
+  answer_stuck: "vastaustasi ei lähetetty"
+  answer_unclear: "vastauksesi ei ehkä mennyt perille"
+group:
+  text:
+    one: "%{count} viesti tällä tekstillä, ei vielä päätetty"
+    other: "%{count} viestiä samalla tekstillä, ei vielä päätetty"
+  first_seen:
+    one: "%{count} uusi teksti, ei vielä päätetty"
+    other: "%{count} eri tekstiä, ei vielä päätetty"
+  unconfirmed:
+    one: "%{count} kiireinen viesti, lähettäjää ei vahvistettu"
+    other: "%{count} kiireistä viestiä, lähettäjää ei vahvistettu"
+  urgent_bulk:
+    one: "%{count} joukkoviesti vetoaa kiireeseen"
+    other: "%{count} joukkoviestiä vetoaa kiireeseen"
+  bulk:
+    one: "%{count} uutiskirje: pyyntö tai muu kieli"
+    other: "%{count} uutiskirjettä: pyyntöjä tai muu kieli"
+  people:
+    one: "%{count} uusi ihminen kirjoitti"
+    other: "%{count} uutta ihmistä kirjoitti"
+  services:
+    one: "%{count} uusi palvelu kirjoitti"
+    other: "%{count} uutta palvelua kirjoitti"
+  unnoticed:
+    one: "%{count} viesti tutulta lähettäjältä, mikään ei pistänyt silmään"
+    other: "%{count} viestiä tutuilta lähettäjiltä, mikään ei pistänyt silmään"
+  doubted:
+    one: "%{count} viesti tutulta lähettäjältä, siinä voi olla jotain tärkeää"
+    other: "%{count} viestiä tutuilta lähettäjiltä, niissä voi olla jotain tärkeää"
+unclear:
+  position: "%{index}/%{total}"
+  why: "Mikä on epäselvää"
+  to: "tilille %{account}"
+  next: "Seuraavaksi: %{names}"
+  last: "Tämä on viimeinen"
+  whole: "Koko viesti"
+  links: "Linkkien kohde: %{domains}"
+  no_text: "Tässä ei ole tekstiä. Avaa koko viesti."
+  nothing: "Ei mitään epäselvää."
+  cut: "Koko teksti on itse viestissä."
+  finish:
+    one: "Luettu: %{count}"
+    other: "Luettu: kaikki %{count}"
+  answer_by: "Määräaika viestissä: %{date}"
+  was_due: "Viestissä mainittu aika on ohi: %{date}"
+  loading: "Vielä latautumassa: %{count}"
+  sorting: "lajitellaan vielä"
+  older: "Ennen aloituspäivää: %{count}, avaa"
+waiting:
+  until_answer: "Kunnes vastataan"
+  until_date: "Päivämäärään asti"
+  asked: "Kysytty, ei vastausta"
+  asked_note: "yli 3 työpäivää vanhat kysymyksesi"
+  since: "%{date} alkaen"
+  asked_on: "kysytty %{date}"
+  today: "tänään"
+  tomorrow: "huomenna"
+  write: "Kirjoita"
+  nothing: "Mitään ei ole siirretty myöhemmäksi."
+  no_mail: "Viesti, joka ei ole vielä täällä"
+later:
+  title: "Mihin asti?"
+  date_title: "Mikä päivä on oikea?"
+  today: "Myöhemmin tänään"
+  tomorrow: "Huomenna"
+  monday: "Maanantaina"
+  working_days: "3 työpäivän päästä"
+  before: "2 päivää ennen määräaikaa"
+  other: "Muu aika"
+  example: "14.2. 9.00, pe, 18.30"
+  answer: "tai kun he vastaavat"
+  note: "Muistiinpano siihen hetkeen"
+  put_away: "Siirrä myöhemmäksi"
+  set_date: "Aseta määräaika"
+  past: "Tämä aika on jo mennyt."
+  too_late: "Asian määräaika: %{date}. Valitse aikaisempi aika."
+  small_words: "klo kello"
+  not_understood: "Kirjoita päivä, kellonaika tai molemmat."
+  late_case: "Tämän asian määräaika on lähellä tai jo ohi. Sitä ei pitäisi siirtää."
+  stated: "Viestissä mainittu aika: %{date}"
+  after_date: "määräajan jälkeen"
+bar:
+  done_mail: "Selvä: vain tämä viesti"
+  done: "Valmis"
+  back: "Siirretty: palaa %{date}"
+  back_or_answer: "Siirretty: palaa %{date} tai kun he vastaavat"
+  now_a_case: "Nyt tämä odottaa sinua. Nostetaanko tällaiset aina esiin?"
+  always:
+    one: "Nostetaan aina esiin: tähän mennessä %{count} tällainen"
+    other: "Nostetaan aina esiin: tähän mennessä %{count} tällaista"
+  always_not: "Vain tämä viesti: siinä ei ole tekstiä, josta muut tunnistaisi"
+  no_case:
+    one: "Ei vaadi toimia: %{count} tällainen"
+    other: "Ei vaadi toimia: %{count} tällaista"
+  no_case_one: "Ei vaadi toimia: vain tämä viesti"
+  visible:
+    one: "Pysyy näkyvissä: %{count} tällainen"
+    other: "Pysyy näkyvissä: %{count} tällaista"
+  visible_sender: "Pysyy näkyvissä: kaikki lähettäjältä %{who}"
+  visible_one: "Pysyy näkyvissä: vain tämä viesti"
+  spam_sender: "Roskapostia: kaikki lähettäjältä %{who}"
+  spam_domain: "Roskapostia: kaikki osoitteista @%{who}"
+  spam_text: "Roskapostia: vain tämä teksti. %{who} pysyy näkyvissä"
+  spam_text_only: "Roskapostia: vain tämä teksti"
+  spam_one: "Roskapostia: vain tämä viesti"
+  not_spam: "Ei roskapostia"
+  date: "Määräaika asetettu: %{date}"
+  case_stays: "Asia jää avoimeksi"
+  unclear_stays: "Se on yhä kohdassa Epäselvät"
+  not_a_case: "Tämä ei vaadi toimia, joten mitään ei tarvitse sulkea"
+  case_visible: "Avoin asia pysyy näkyvissä. Vain Valmis sulkee sen"
+  is_a_case: "Tämä odottaa sinua jo"
+  not_here: "Tämän asian viesti ei ole tällä tietokoneella"
+  no_panel: "Asiakassivujen osoitetta ei ole tallennettu"
+  gone: "Tätä edeltävä viesti hoidettiin muualla"
+  typed: "Tämä näyttää kirjoittamiselta, mitään ei muutettu"
+  undone:
+    decision: "Päätös on kumottu"
+    mail: "Odottaa taas katsomistasi"
+    case: "Odottaa taas sinua"
+    later: "Ei enää siirretty myöhemmäksi"
+    needs_me: "Ei enää odota sinua"
+    visible: "Ei enää aina näkyvissä"
+    spam: "Ei enää roskapostia"
+    not_spam: "Taas roskapostia"
+    date: "Aiempi määräaika palautettiin"
+  done_group:
+    one: "Luettu: %{count} viesti"
+    other: "Luettu: %{count} viestiä"
+offer:
+  remind: "Muistuta minua, jos he eivät vahvista"
+  always: "Kyllä"
+  close: "Asiakin valmis"
+  search: "Hae ”%{text}”"
+  save: "Tallenna"
+keys:
+  then: "sitten"
+  drafts: "Luonnokset"
+  top: "Luettelon alkuun"
+shelf:
+  total:
+    one: "viesti eilisestä klo %{time} alkaen"
+    other: "viestiä eilisestä klo %{time} alkaen"
+  none: "Ei uusia viestejä eilisestä klo %{time} alkaen"
+  now: "nyt"
+  needs_me:
+    one: "odottaa minua"
+    other: "odottaa minua"
+  unclear:
+    one: "epäselvä"
+    other: "epäselvää"
+  later:
+    one: "myöhemmin"
+    other: "myöhemmin"
+  ordinary:
+    one: "muu"
+    other: "muuta"
+  quiet:
+    one: "hiljennetty"
+    other: "hiljennettyä"
+  spam:
+    one: "roskapostia"
+    other: "roskapostia"
+  mails:
+    one: "%{count} viesti"
+    other: "%{count} viestiä"
+  shared:
+    one: "1 palkki on %{count} viesti"
+    other: "1 palkki on enintään %{count} viestiä"
+  show: "Näytä hylly"
+  fold: "Piilota hylly"

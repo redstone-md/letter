@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Lisa postkast"
+  settings: "Seaded"
+  sync: "Kontrolli kirju"
+sidebar:
+  fold: "Peida külgriba"
+  syncing:
+    one: "Kontrollitakse %{count} kontot"
+    other: "Kontrollitakse %{count} kontot"
+window:
+  minimize: "Minimeeri"
+  maximize: "Maksimeeri"
+  close: "Sulge"
+tree:
+  all: "Kõik kontod"
+  no_sign_in: "sisse logimata"
+  not_read: "ei laadita"
+safety:
+  more_cases:
+    one: "ja veel %{count} asi"
+    other: "ja veel %{count} asja"
+  not_read_since: "%{account}: ei laadita, viimati laaditud %{since}"
+  never_read: "%{account}: kirju pole veel laaditud"
+  never_read_because: "%{account}: kirju ei laadita, %{reason}"
+  none_read: "Ühegi konto kirju ei laadita: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} konto kirju ei laadita"
+    other: "%{count} konto kirju ei laadita"
+status:
+  no_accounts: "Kontosid veel pole"
+  all_read:
+    one: "%{count} konto kontrollitud"
+    other: "%{count} kontot kontrollitud"
+  some_read: "%{read}/%{total} kontrollitud"
+  few_read: "%{read}/%{total} kontot kontrollitud"
+  of_mailboxes:
+    one: "%{count} konto"
+    other: "%{count} kontot"
+  ago: "%{time} tagasi"
+  just_now: "äsja"
+  oldest: "vanim kontroll: %{time} tagasi"
+  reading_old: "Vanemate kirjade laadimine"
+  judging: "Kohtade uuendamine"
+  oldest_short: "kontroll %{time} tagasi"
+  missing:
+    one: "%{count} kiri jäänud"
+    other: "%{count} kirja jäänud"
+due:
+  none: "tähtajata"
+  unsure: "aeg ebakindel"
+  this_day: "täna"
+  passed: "möödas %{time}"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} t"
+    other: "%{count} t"
+  days:
+    one: "%{count} päev"
+    other: "%{count} päeva"
+  today: "Täna, %{date}"
+  yesterday: "Eile, %{date}"
+  at_today: "kell %{time}"
+  at_tomorrow: "homme kell %{time}"
+  said: "%{time} tagasi"
+  year: "%{year}"
+moved:
+  inbox: "Teisaldatud saabunute hulka"
+  archive: "Arhiveeritud"
+  spam: "Teisaldatud rämpsposti"
+  trash: "Teisaldatud prügikasti"

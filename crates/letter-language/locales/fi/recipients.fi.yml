@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Poista %{name}"
+  broken: "Tämä ei ole osoite"
+  more_later: "Lisää ihmisiä ilmestyy, kun vanhoja viestejä luetaan."
+  name: "Nimi"
+  rename: "Tallenna nimi"
+  renamed: "Osoitteen %{address} nimi on nyt %{name}"
+  as_before: "Osoitekirja on taas ennallaan"
+  same_as: "Sama henkilö kuin…"
+  merged: "%{name} ja %{other} ovat sama henkilö"
+  separate: "Erota"
+  separated: "%{address} on taas oma henkilönsä"
+  forget: "Älä ehdota enää"
+  forgotten: "Osoitetta %{address} ei enää ehdoteta"
+  take_out: "Poista viestistä"
+  new: "Et ole koskaan kirjoittanut tähän osoitteeseen"

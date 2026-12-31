@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "OpenAI-ga ühilduva API aadress"
+  description: "Kokkuvõtted ja vastuste mustandid. Kasutab kohalikku Ollama serverit, kui te teist ei määra."
+  key: "API võti, kui server seda vajab"
+  model: "Mudel"
+  name: "Tehisaru abiline"
+  reply: "Koosta vastuse mustand"
+  save: "Salvesta"
+  saved: "Tehisaru seaded on salvestatud"
+  summarize: "Tee kokkuvõte"
+modules:
+  access: "Juurdepääs: %{list}"
+  hint: "Kopeerige mooduli kaust moodulite kausta ja see ilmub kohe siia. Moodul on programm, mis töötab teie kasutajaõigustega, seega lubage ainult neid, mida usaldate."
+  open_folder: "Ava moodulite kaust"
+  running: "Töötab…"
+  title: "Moodulid"
+permission:
+  network: "võrk"
+  read_body: "avatud kirja tekst"
+  read_headers: "saatja, teema ja kuupäev"

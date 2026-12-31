@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Syksyn numeron taitto"
+    fair: "Ilta painotuotemessuilla"
+    place: "Studio, toinen kerros"
+    invitation: "Kutsu: %{title}"
+    called_off: "Peruttu: %{title}"
+  cover:
+    subject: "Kansi, kolmas versio"
+    body: "Hei Mira,\n\nnostin otsikkoa ylemmäs ja annoin majakalle enemmän tilaa. Sininen on nyt sama kuin julisteessa, joten ne sopivat hyvin hyllyyn vierekkäin.\n\nEhtisitkö katsoa selkämystä, ennen kuin lähetän tämän painoon? Vedos on osoitteessa https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Lauantai"
+    body: "Juna lähtee klo 8.12 raiteelta 4. Minulla on molemmat liput, ota sinä vain termari mukaan."
+  review-1:
+    subject: "Huomioita syksyn numerosta"
+    body: "Haastattelu on vahva. Lyhentäisin toista sivua kolmanneksella ja aloittaisin myrskystä, siinä juttu herää eloon."
+  review-2:
+    subject: "Re: Huomioita syksyn numerosta"
+    body: "Myrskystä olen samaa mieltä. Jos poistamme satamakappaleenkin, kuva saa koko sivun.\n\n> Lyhentäisin toista sivua kolmanneksella ja aloittaisin myrskystä"
+  review-3:
+    subject: "Re: Huomioita syksyn numerosta"
+    body: "Kyllä, tehdään niin. Voitko lähettää minulle uuden taiton torstaihin mennessä? Perjantaina istun lentokoneessa."
+  news:
+    subject: "Kirjaston tammikuu"
+    button: "Kaikki tapahtumat"
+    body: "Pitkät illat on tehty lukemiselle. Tässä uuden vuoden ohjelmamme.\n\nMajakanvartijan päiväkirja\nTomas Lind lukee kirjastaan ja vastaa kysymyksiin. 16. tammikuuta klo 19.00, pääsali.\n\nKarttoja käsin\nTyöpaja kaikille, jotka ovat joskus eksyneet mielellään. 21. tammikuuta klo 18.00, kolmas kerros.\n\nYö kirjastossa\nVilttejä, teetä ja kummitustarinoita aamuun asti. 30. tammikuuta, ota oma taskulamppu mukaan."
+  library:
+    subject: "Kirjasi on noudettavissa"
+    body: "”Majakanvartijan päiväkirja” on varattuna sinulle palvelutiskillä 14. tammikuuta asti."
+  print:
+    subject: "Tarjous 1187"
+    body: "Hyvää iltapäivää,\n\n500 kappaletta päällystämättömälle 120 g:n paperille maksaa 1 140 toimitus mukaan lukien. Hinta on voimassa kaksi viikkoa. Tarjous on liitteenä.\n\nHarbour Print"
+  tent-1:
+    subject: "Teltta"
+    body: "Onko sinulla vielä se vihreä teltta? Omani ei selvinnyt elokuusta."
+  tent-2:
+    subject: "Re: Teltta"
+    body: "On, ja kaikki kiilatkin. Tuon sen lauantaina."
+  palette-1:
+    subject: "Talvinumeron värit"
+    body: "Arvon kylmän sinisen ja punaisen korostusvärin sekä lämpimän voimapaperin välillä. Kumpi tuntuu sinusta talvelta?"
+  palette-2:
+    subject: "Re: Talvinumeron värit"
+    body: "Sininen ja punainen. Siitä tulevat mieleen lentopostikuoret."
+  lottery:
+    subject: "Olet voittanut, lunasta 24 tunnin kuluessa"
+    body: "Onnittelut! Osoitteesi on valittu. Lähetä korttisi tiedot, niin saat palkinnon."
+  weekly:
+    tools:
+      subject: "Numero %{number}: työkaluja pieneen verstaaseen"
+      body: "Vertailussa kolme höylää, ohjeet taltan pitämiseen terävänä vuoden ajan ja penkki, jonka voi taittaa kokoon."
+    prints:
+      subject: "Viikon uudet vedokset, nro %{number}"
+      body: "Puupiirroksia rannikolta, vanhojen lauttojen kartta ja kehyksiä, jotka myytiin keväällä loppuun."
+    fonts:
+      subject: "Kirjainkirje %{number}"
+      body: "Miksi pienet kirjaimet kasvoivat, ilmainen antiikva pitkiin teksteihin ja viisi lukijoiden kuvaamaa kylttiä."
+    trains:
+      subject: "Viikonlopun lippuhinnat, viikko %{number}"
+      body: "Yöjunat merelle alkaen 29. Hidas juna joen vartta kulkee taas sunnuntaisin."
+    books:
+      subject: "Hyllystä, nro %{number}"
+      body: "Romaani majakasta, leivän historia ja kaksi kirjaa, jotka lukijamme palauttivat."
+    talks:
+      subject: "Iltapuheet, kooste %{number}"
+      body: "Kuusi uutta tallennetta: puutarhoja katoilla, radioiden korjaamista ja neulomisen matematiikkaa."

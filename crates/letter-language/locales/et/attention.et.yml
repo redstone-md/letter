@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Praegu"
+  mail: "Kirjad"
+  messenger: "Vestlused"
+  accounts: "Kontod"
+place:
+  needs_me: "Ootab mind"
+  needs_me_short: "Ootab mind"
+  unclear: "Selgusetud"
+  later: "Hiljem"
+  quiet: "Vaigistatud"
+  spam: "Rämpspost"
+thing:
+  notices: "teated"
+  newsletters: "uudiskirjad"
+act:
+  clear: "Loetud, kõik selge"
+  done: "Valmis"
+  later: "Lükka edasi"
+  needs_me: "Ootab mind"
+  stay_visible: "Jäta nähtavale"
+  quiet: "Vaigista"
+  spam: "Rämpspost"
+  not_spam: "Pole rämpspost"
+  archive: "Arhiveeri"
+  delete: "Kustuta"
+  why: "Miks"
+  undo: "Võta tagasi"
+  open: "Ava"
+  sort_out: "Vaata läbi"
+now:
+  title:
+    one: "%{count} asi ootab teid"
+    other: "%{count} asja ootab teid"
+  nearest_in: "järgmiseni on %{time}"
+  nearest_on: "järgmine: %{time}"
+  late:
+    one: "%{count} on üle tähtaja"
+    other: "%{count} on üle tähtaja"
+  new:
+    one: "Näita %{count} uut"
+    other: "Näita %{count} uut"
+  no_place:
+    one: "%{count} kiri on kohata"
+    other: "%{count} kirja on kohata"
+  closed: "suletud"
+  more_unclear:
+    one: "veel %{count}, vanim: %{time}"
+    other: "veel %{count}, vanim: %{time}"
+  people: "Neilt, kellele olete kirjutanud"
+  people_new:
+    one: "%{count} uus:"
+    other: "%{count} uut:"
+  people_left:
+    one: "%{count} loetud, vastamata:"
+    other: "%{count} loetud, vastamata:"
+  people_none: "uut pole"
+  and_more: "ja veel %{count}"
+  unreadable: "Letter ei saanud oma faile lugeda, seega võib see leht olla aegunud. Uuesti proovitakse iga minut."
+  later_none: "midagi pole edasi lükatud"
+  later_today:
+    one: "%{count} tuleb täna tagasi:"
+    other: "%{count} tuleb täna tagasi:"
+  later_next: "järgmine %{date}:"
+  since: "%{count} alates eilsest, kell %{time}"
+  need_sign_in:
+    one: "%{count} postkast vajab sisselogimist"
+    other: "%{count} postkasti vajab sisselogimist"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: veel %{count} samasugune"
+    other: "%{who}: veel %{count} samasugust"
+  old:
+    one: "Näita %{count} vanemat asja, millest pole uut kuulda"
+    other: "Näita %{count} vanemat asja, millest pole uut kuulda"
+  old_open:
+    one: "Peida %{count} vanem asi, millest pole uut kuulda"
+    other: "Peida %{count} vanemat asja, millest pole uut kuulda"
+  more_pressing:
+    one: "%{count} nimetab kaotust või tähtaega"
+    other: "%{count} nimetab kaotust või tähtaega"
+case:
+  open_panel: "Ava iseteenindus"
+  reply: "Vasta"
+  answer_leaving: "teie vastus on teele minemas"
+  answer_stuck: "teie vastust ei saadetud"
+  answer_unclear: "teie vastus ei pruukinud kohale jõuda"
+group:
+  text:
+    one: "%{count} selle tekstiga kiri, veel otsustamata"
+    other: "%{count} sama tekstiga kirja, veel otsustamata"
+  first_seen:
+    one: "%{count} uus tekst, veel otsustamata"
+    other: "%{count} erinevat teksti, veel otsustamata"
+  unconfirmed:
+    one: "%{count} kiireloomuline kiri, saatja kinnitamata"
+    other: "%{count} kiireloomulist kirja, saatja kinnitamata"
+  urgent_bulk:
+    one: "%{count} masskiri kiirustab tagant"
+    other: "%{count} masskirja kiirustab tagant"
+  bulk:
+    one: "%{count} uudiskiri: palve või muu keel"
+    other: "%{count} uudiskirja: palved või muu keel"
+  people:
+    one: "Kirjutas %{count} uus inimene"
+    other: "Kirjutas %{count} uut inimest"
+  services:
+    one: "Kirjutas %{count} uus teenus"
+    other: "Kirjutas %{count} uut teenust"
+  unnoticed:
+    one: "%{count} kiri tuttavalt saatjalt, miski ei torganud silma"
+    other: "%{count} kirja tuttavatelt saatjatelt, miski ei torganud silma"
+  doubted:
+    one: "%{count} kiri tuttavalt saatjalt, selles võib olla midagi tähtsat"
+    other: "%{count} kirja tuttavatelt saatjatelt, neis võib olla midagi tähtsat"
+unclear:
+  position: "%{index}/%{total}"
+  why: "Mis on selgusetu"
+  to: "kontole %{account}"
+  next: "Järgmisena: %{names}"
+  last: "See on viimane"
+  whole: "Kogu kiri"
+  links: "Lingid viivad siia: %{domains}"
+  no_text: "Siin pole teksti. Avage kogu kiri."
+  nothing: "Selgusetuid kirju pole."
+  cut: "Kogu tekst on kirjas endas."
+  finish:
+    one: "Loetud: %{count}"
+    other: "Loetud: kõik %{count}"
+  answer_by: "Tähtaeg kirjas: %{date}"
+  was_due: "Kirjas nimetatud tähtaeg on möödas: %{date}"
+  loading: "Veel laadimisel: %{count}"
+  sorting: "veel sortimisel"
+  older: "Enne alguskuupäeva: %{count}, ava"
+waiting:
+  until_answer: "Kuni vastatakse"
+  until_date: "Kuni kuupäevani"
+  asked: "Küsitud, vastust pole"
+  asked_note: "teie üle 3 tööpäeva vanused küsimused"
+  since: "alates %{date}"
+  asked_on: "küsitud %{date}"
+  today: "täna"
+  tomorrow: "homme"
+  write: "Kirjuta"
+  nothing: "Midagi pole edasi lükatud."
+  no_mail: "Kiri, mida veel siin pole"
+later:
+  title: "Mis ajani?"
+  date_title: "Milline kuupäev on õige?"
+  today: "Täna hiljem"
+  tomorrow: "Homme"
+  monday: "Esmaspäeval"
+  working_days: "3 tööpäeva pärast"
+  before: "2 päeva enne tähtaega"
+  other: "Muu aeg"
+  example: "14. veebr 9:00, reede, 18:30"
+  answer: "või kui nad vastavad"
+  note: "Märkus selleks hetkeks"
+  put_away: "Lükka edasi"
+  set_date: "Määra tähtaeg"
+  past: "See aeg on juba möödas."
+  too_late: "Asja tähtaeg: %{date}. Valige varasem aeg."
+  small_words: "kell kella"
+  not_understood: "Kirjutage päev, kellaaeg või mõlemad."
+  late_case: "Selle asja tähtaeg on lähedal või juba möödas. Seda ei tohiks edasi lükata."
+  stated: "Tähtaeg kirjas: %{date}"
+  after_date: "pärast tähtaega"
+bar:
+  done_mail: "Selge: ainult see kiri"
+  done: "Valmis"
+  back: "Edasi lükatud: tuleb tagasi %{date}"
+  back_or_answer: "Edasi lükatud: tuleb tagasi %{date} või kui nad vastavad"
+  now_a_case: "Nüüd ootab see teid. Kas tuua sellised kirjad alati esile?"
+  always:
+    one: "Tuuakse alati esile: seni %{count} selline"
+    other: "Tuuakse alati esile: seni %{count} sellist"
+  always_not: "Ainult see kiri: selles pole teksti, mille järgi teisi ära tunda"
+  no_case:
+    one: "Ei vaja tegutsemist: %{count} selline"
+    other: "Ei vaja tegutsemist: %{count} sellist"
+  no_case_one: "Ei vaja tegutsemist: ainult see kiri"
+  visible:
+    one: "Jääb nähtavale: %{count} selline"
+    other: "Jääb nähtavale: %{count} sellist"
+  visible_sender: "Jääb nähtavale: kõik saatjalt %{who}"
+  visible_one: "Jääb nähtavale: ainult see kiri"
+  spam_sender: "Rämpspost: kõik saatjalt %{who}"
+  spam_domain: "Rämpspost: kõik aadressidelt @%{who}"
+  spam_text: "Rämpspost: ainult see tekst. %{who} jääb nähtavale"
+  spam_text_only: "Rämpspost: ainult see tekst"
+  spam_one: "Rämpspost: ainult see kiri"
+  not_spam: "Pole rämpspost"
+  date: "Tähtaeg on määratud: %{date}"
+  case_stays: "Asi jääb avatuks"
+  unclear_stays: "See on endiselt jaotises Selgusetud"
+  not_a_case: "See ei vaja tegutsemist, sulgeda pole midagi"
+  case_visible: "Avatud asi jääb nähtavale. Selle sulgeb ainult Valmis"
+  is_a_case: "See juba ootab teid"
+  not_here: "Selle asja kirja pole selles arvutis"
+  no_panel: "Nende iseteeninduse aadressi pole salvestatud"
+  gone: "Eelmise kirjaga tegeldi mujal"
+  typed: "See näib tippimisena, midagi ei muudetud"
+  undone:
+    decision: "Otsus on tagasi võetud"
+    mail: "Ootab taas teie pilku"
+    case: "Ootab taas teid"
+    later: "Pole enam edasi lükatud"
+    needs_me: "Ei oota teid enam"
+    visible: "Pole enam alati nähtav"
+    spam: "Pole enam rämpspost"
+    not_spam: "Taas rämpspost"
+    date: "Varasem tähtaeg on taastatud"
+  done_group:
+    one: "Loetud: %{count} kiri"
+    other: "Loetud: %{count} kirja"
+offer:
+  remind: "Tuleta meelde, kui nad ei kinnita"
+  always: "Jah"
+  close: "Ka asi valmis"
+  search: "Otsi „%{text}“"
+  save: "Salvesta"
+keys:
+  then: "seejärel"
+  drafts: "Mustandid"
+  top: "Loendi algusse"
+shelf:
+  total:
+    one: "kiri alates eilsest, kell %{time}"
+    other: "kirja alates eilsest, kell %{time}"
+  none: "Ühtegi kirja pole tulnud alates eilsest, kell %{time}"
+  now: "praegu"
+  needs_me:
+    one: "ootab mind"
+    other: "ootab mind"
+  unclear:
+    one: "selgusetu"
+    other: "selgusetut"
+  later:
+    one: "hiljem"
+    other: "hiljem"
+  ordinary:
+    one: "muu"
+    other: "muud"
+  quiet:
+    one: "vaigistatud"
+    other: "vaigistatud"
+  spam:
+    one: "rämpspost"
+    other: "rämpsposti"
+  mails:
+    one: "%{count} kiri"
+    other: "%{count} kirja"
+  shared:
+    one: "1 tulp on %{count} kiri"
+    other: "1 tulp on kuni %{count} kirja"
+  show: "Näita riiulit"
+  fold: "Peida riiul"

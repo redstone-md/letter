@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Ajalugu"
+  terms: "logi tagasi võtta mis juhtus toimingud"
+  hint: "Mida tehti, kes tegi ja miks. Kõike saab 30 päeva jooksul tagasi võtta ja aasta jooksul lugeda."
+  open: "Ava ajalugu"
+  reading: "Ajaloo lugemine…"
+  failed: "Ajalugu ei saanud lugeda"
+  again: "Loe uuesti"
+  empty: "Sel ajal ei juhtunud midagi"
+  cut: "Selle aja vanemaid toiminguid ei näidata. Valige lühem aeg."
+  period:
+    today: "Täna"
+    week: "7 päeva"
+    month: "30 päeva"
+    year: "Aasta"
+  by:
+    all: "Kõik"
+    you: "Teie"
+    letter: "Letter"
+    programs: "Programmid"
+  received:
+    one: "%{count} saabunud"
+    other: "%{count} saabunud"
+  place:
+    needs_me:
+      one: "%{count} ootab mind"
+      other: "%{count} ootab mind"
+    unclear:
+      one: "%{count} selgusetu"
+      other: "%{count} selgusetut"
+    later:
+      one: "%{count} hiljem"
+      other: "%{count} hiljem"
+    quiet:
+      one: "%{count} vaigistatud"
+      other: "%{count} vaigistatud"
+    spam:
+      one: "%{count} rämpspostis"
+      other: "%{count} rämpspostis"
+    ordinary:
+      one: "%{count} muu"
+      other: "%{count} muud"
+  adds_up: "Klapib, ükski kiri pole puudu"
+  missing:
+    one: "%{count} kiri pole omal kohal"
+    other: "%{count} kirja pole omal kohal"
+  made_quiet: "Vaigistatud"
+  bulk: "uudiskirjad ja pakkumised"
+  no_reason: "põhjuseta"
+  new_senders: "Uued uudiskirjad"
+  senders:
+    one: "%{count} saatja"
+    other: "%{count} saatjat"
+  spam: "Peetud rämpspostiks"
+  found_in_spam: "Leitud rämpsposti kaustast"
+  read: "Programmi loetud"
+  keys_locked: "selle arvuti võtmehoidla oli lukus"
+  not_sent: "Saatmata"
+  sent_unclear: "Saadetud, kinnitamata"
+  sent_again: "Saadetud uuel katsel"
+  acts:
+    one: "%{count} toiming"
+    other: "%{count} toimingut"
+  decisions:
+    one: "%{count} otsus"
+    other: "%{count} otsust"
+  every_newsletter: "kõik uudiskirjad"
+  gone: "Seda kirja pole enam siin"
+  act:
+    done: "Valmis"
+    later: "Edasi lükatud"
+    needs_me: "Ootab mind"
+    forward: "Tuuakse alati esile"
+    visible: "Jäetud nähtavale"
+    quiet: "Vaigistatud"
+    spam: "Märgitud rämpspostiks"
+    not_spam: "Pole rämpspost"
+    no_case: "Ei vaja tegutsemist"
+    date: "Tähtaeg kinnitatud"
+    pin: "Märgitud tähtsaks"
+  reach:
+    text: "kehtib kõigi selle tekstiga kirjade kohta"
+    sender: "kehtib saatja kohta"
+    organisation: "kehtib asutuse kohta"
+    newsletter: "kehtib uudiskirja kohta"
+  outcome:
+    refused: "server keeldus"
+    refused_because: "server keeldus: %{reason}"
+    elsewhere: "vahepeal mujal muudetud, kehtima jääb uuem muudatus"
+    gone: "pole enam serveris"
+    ambiguous: "ei õnnestunud teisest kirjast eristada, seega jäeti puutumata"
+  until: "Saab tagasi võtta kuni %{date}"
+  taken_back: "tagasi võetud"
+  final: "ei saa tagasi võtta"
+  expired: "vanem kui 30 päeva"
+  sent: "Saadetud"

@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} postilaatikko"
+    other: "%{count} postilaatikkoa"
+  some_never_checked:
+    one: "%{count} postilaatikon viestejä ei haeta, eikä niitä ole koskaan haettu."
+    other: "%{count} postilaatikon viestejä ei haeta, eikä osaa niistä ole koskaan haettu."
+  no_mailbox: "Ei vielä postilaatikkoa"
+  no_mailbox_hint: "Letter lukee postilaatikkosi ja näyttää täällä, mikä vaatii vastauksen tai päätöksen."
+  add_mailbox: "Lisää postilaatikko"
+  open_accounts: "Avaa tilit"
+  unexamined:
+    one: "%{count} viesti saapui, mutta sitä ei ole vielä käyty läpi."
+    other: "%{count} viestiä saapui, mutta niitä ei ole vielä käyty läpi."
+  unexamined_hint: "Letter yrittää uudelleen itsestään."
+  catching_up: "Letter oli suljettuna %{from} – %{to}. Tarkistettu %{read}/%{total}."
+  not_read:
+    one: "Ei mitään %{count} postilaatikossa."
+    other: "Ei mitään %{count} postilaatikossa."
+  none_read: "Minkään postilaatikon viestejä ei haeta."
+  never_checked: "%{account}: viestejä ei ole koskaan haettu."
+  not_found_yet: "Toistaiseksi ei löytynyt mitään."
+  history: "Viesteistä on haettu %{percent} %."
+  history_unknown: "Osaa postilaatikoista ei ole vielä tarkistettu."
+  not_certain: "Ei mitään varmaa."
+  pressing:
+    one: "Ei mitään varmaa, mutta %{count} kiireinen viesti on epäselvä."
+    other: "Ei mitään varmaa, mutta %{count} kiireistä viestiä on epäselviä."
+  unclear:
+    one: "%{count} epäselvä."
+    other: "%{count} epäselvää."
+  proved: "Mikään ei vaadi vastausta tai päätöstä."
+  checked:
+    one: "%{count} postilaatikko tarkistettu, %{age}."
+    other: "Kaikki %{count} postilaatikkoa tarkistettu, %{age}."
+  next: "Seuraavaksi: %{date}, %{title}."
+  unreadable: "Ei ole tiedossa, mikä odottaa sinua."
+  loading: "Katsotaan, mikä odottaa sinua…"
+  all_checked_at:
+    one: "%{count} postilaatikko, viimeksi tarkistettu klo %{time}."
+    other: "%{count} postilaatikkoa, viimeksi tarkistettu klo %{time}."
+  all_checked_on:
+    one: "%{count} postilaatikko, viimeksi tarkistettu %{date}."
+    other: "%{count} postilaatikkoa, viimeksi tarkistettu %{date}."
+  last_checked_at: "%{account}: viimeksi tarkistettu klo %{time}."
+  last_checked_on: "%{account}: viimeksi tarkistettu %{date}."

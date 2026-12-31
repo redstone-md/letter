@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Eemalda %{name}"
+  broken: "See ei ole aadress"
+  more_later: "Inimesi lisandub, kui vanu kirju loetakse."
+  name: "Nimi"
+  rename: "Salvesta nimi"
+  renamed: "Aadressi %{address} nimi on nüüd %{name}"
+  as_before: "Aadressiraamat on jälle endine"
+  same_as: "Sama inimene kui…"
+  merged: "%{name} ja %{other} on üks inimene"
+  separate: "Eralda"
+  separated: "%{address} on taas eraldi inimene"
+  forget: "Ära paku enam"
+  forgotten: "Aadressi %{address} enam ei pakuta"
+  take_out: "Eemalda kirjast"
+  new: "Te pole sellele aadressile kunagi kirjutanud"

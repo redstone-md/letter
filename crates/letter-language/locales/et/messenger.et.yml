@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Vestlused ilmuvad siia, kui mõni inimene teile kirjutab."
+  choose: "Valige vestlus, mida lugeda"
+  placeholder: "Kirjutage sõnum"
+  you: "Teie: %{text}"
+  leaving: "Teele minemas"
+  not_sent: "Saatmata"
+  unclear: "Server ei kinnitanud saatmist"
+  retry: "Proovi uuesti"
+  edit: "Võta tagasi"

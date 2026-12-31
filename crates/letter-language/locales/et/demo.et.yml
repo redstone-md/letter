@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Sügisnumbri küljendus"
+    fair: "Õhtu trükimessil"
+    place: "Stuudio, teine korrus"
+    invitation: "Kutse: %{title}"
+    called_off: "Jääb ära: %{title}"
+  cover:
+    subject: "Kaas, kolmas versioon"
+    body: "Tere, Mira!\n\nTõstsin pealkirja ülespoole ja andsin majakale rohkem õhku. Sinine on nüüd sama mis plakatil, nii et need sobivad riiulil hästi kõrvuti.\n\nKas saaksid selja üle vaadata, enne kui ma selle trükikotta saadan? Proov on siin: https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Laupäev"
+    body: "Rong väljub kell 8.12 neljandalt teelt. Mõlemad piletid on minu käes, võta ainult termos kaasa."
+  review-1:
+    subject: "Märkusi sügisnumbri kohta"
+    body: "Intervjuu on tugev. Kärbiksin teist lehekülge kolmandiku võrra ja alustaksin tormist, seal läheb lugu elama."
+  review-2:
+    subject: "Re: Märkusi sügisnumbri kohta"
+    body: "Tormi osas olen nõus. Kui võtame ka sadamalõigu välja, saab foto terve lehekülje.\n\n> Kärbiksin teist lehekülge kolmandiku võrra ja alustaksin tormist"
+  review-3:
+    subject: "Re: Märkusi sügisnumbri kohta"
+    body: "Jah, tee nii. Kas saad mulle uue küljenduse neljapäevaks saata? Reedel olen lennukis."
+  news:
+    subject: "Jaanuar raamatukogus"
+    button: "Kõik üritused"
+    body: "Pikad õhtud on loodud lugemiseks. Siin on meie plaanid uueks aastaks.\n\nMajakavahi päevik\nTomas Lind loeb oma raamatust ja vastab küsimustele. 16. jaanuaril kell 19.00, suur saal.\n\nKäsitsi joonistatud kaardid\nTöötuba kõigile, kes on kunagi mõnuga ära eksinud. 21. jaanuaril kell 18.00, kolmas korrus.\n\nÖö raamatukogus\nTekid, tee ja kummituslood hommikuni. 30. jaanuaril, taskulamp võtke ise kaasa."
+  library:
+    subject: "Teie raamat ootab järeletulemist"
+    body: "„Majakavahi päevik“ on teie jaoks teenindusletis hoiul 14. jaanuarini."
+  print:
+    subject: "Hinnapakkumine 1187"
+    body: "Tere päevast!\n\n500 eksemplari katmata 120 g paberil maksab 1140 koos kohaletoimetamisega. Hind kehtib kaks nädalat. Pakkumine on manuses.\n\nHarbour Print"
+  tent-1:
+    subject: "Telk"
+    body: "Kas sul on see roheline telk veel alles? Minu oma ei elanud augustit üle."
+  tent-2:
+    subject: "Re: Telk"
+    body: "On, ja kõik vaiad ka. Toon selle laupäeval kaasa."
+  palette-1:
+    subject: "Talvenumbri värvid"
+    body: "Kõhklen külma sinise ja punase aktsendi ning sooja jõupaberi vahel. Kumb tundub sulle talve moodi?"
+  palette-2:
+    subject: "Re: Talvenumbri värvid"
+    body: "Sinine punasega. See meenutab mulle lennuposti ümbrikke."
+  lottery:
+    subject: "Olete võitja, võtke auhind vastu 24 tunni jooksul"
+    body: "Palju õnne! Teie aadress osutus valituks. Auhinna saamiseks saatke oma kaardi andmed."
+  weekly:
+    tools:
+      subject: "Number %{number}: tööriistad väikesesse töökotta"
+      body: "Võrdluses kolm höövlit, kuidas hoida peitel aasta otsa teravana ja höövelpink, mille saab kokku panna."
+    prints:
+      subject: "Nädala uued tõmmised, nr %{number}"
+      body: "Puulõiked rannikult, vanade praamide kaart ja raamid, mis kevadel läbi müüdi."
+    fonts:
+      subject: "Kirjatüübimärkmed %{number}"
+      body: "Miks väiketähed kasvasid, tasuta antiikvakiri pikkade tekstide jaoks ja viis lugejate pildistatud silti."
+    trains:
+      subject: "Nädalavahetuse piletihinnad, %{number}. nädal"
+      body: "Öörongid mere äärde alates 29. Aeglane liin piki jõge sõidab jälle pühapäeviti."
+    books:
+      subject: "Riiulilt, nr %{number}"
+      body: "Romaan majakast, leiva ajalugu ja kaks raamatut, mille lugejad tagasi saatsid."
+    talks:
+      subject: "Õhtuste loengute kokkuvõte %{number}"
+      body: "Kuus uut salvestist: aiad katustel, raadiote parandamine ja kudumise matemaatika."
