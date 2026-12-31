@@ -19,7 +19,7 @@ If Playwright is installed elsewhere, name its folder: `PLAYWRIGHT=/path/to/node
 | Changed                                                                                                                       | Run                       |
 | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | Texts or looks of the paper (`print.py`)                                                                                      | `print`, `stills`         |
-| The window of the program (`source/screen-<language>.webp`, 2424 x 1656 px)                                                   | `print`, `stills`         |
+| The window of the program (`source/screen-<language>[-dark].webp`, 2424 x 1656 px)                                            | `print`, `stills`         |
 | The heap, its shape or the way of the three letters (`heap/`, `features/scene/heap/hill.ts`, `features/scene/letter/path.ts`) | `heap`, `light`, `stills` |
 | Camera, colours, materials (`features/scene/`)                                                                                | `stills`                  |
 

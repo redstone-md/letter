@@ -22,17 +22,15 @@ const WIDE = { width: 1440, height: 900, sharp: 1.15 };
 const SMALL = { width: 390, height: 844, sharp: 2, below: 265 };
 
 const PICTURES = [
-  { name: "heap", themes: ["light", "dark"], wide: HEAP, small: HEAP_SMALL, quality: [82, 70] },
+  { name: "heap", wide: HEAP, small: HEAP_SMALL, quality: [82, 70] },
   {
     name: "reason",
-    themes: ["light"],
     wide: { ...WIDE, moment: { progress: 0.7 } },
     small: { ...SMALL, moment: { progress: 0.7 } },
     quality: [80, 76],
   },
   {
     name: "order",
-    themes: ["light"],
     wide: { ...WIDE, moment: { progress: 1 } },
     small: { ...SMALL, moment: { progress: 1 } },
     quality: [82, 80],
@@ -40,9 +38,9 @@ const PICTURES = [
 ];
 
 const studio = await Studio.open();
-for (const { name, themes, quality, ...sizes } of PICTURES) {
+for (const { name, quality, ...sizes } of PICTURES) {
   for (const locale of ["en", "ru"]) {
-    for (const theme of themes) {
+    for (const theme of ["light", "dark"]) {
       for (const [i, size] of ["wide", "small"].entries()) {
         const { moment, below = 0, ...view } = sizes[size];
         const set = await studio.set({ ...view, locale, theme, small: size === "small" });

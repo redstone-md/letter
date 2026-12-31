@@ -9,6 +9,7 @@ export const THEMES = {
     shade: "#2f4079",
     glow: 0.3,
     slab: "#24346f",
+    sheet: "#c4cfee",
   },
   dark: {
     ambient: "#b9c8ff",
@@ -19,7 +20,12 @@ export const THEMES = {
     shade: "#02061c",
     glow: 0.42,
     slab: "#5f7be6",
+    sheet: "#33427f",
   },
 } as const;
 
 export type Theme = keyof typeof THEMES;
+
+/** The theme follows the system. */
+export const nightQuery = () => matchMedia("(prefers-color-scheme: dark)");
+export const themeOf = ({ matches }: MediaQueryList): Theme => (matches ? "dark" : "light");

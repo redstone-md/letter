@@ -13,8 +13,9 @@ export interface Take {
 const query = new URLSearchParams(location.search);
 const small = query.has("small");
 const canvas = document.querySelector("canvas") as HTMLCanvasElement;
-const world = new World(canvas, await loadAssets(query.get("locale") as Locale, small), small);
-world.theme = query.get("theme") as Theme;
+const theme = query.get("theme") as Theme;
+const world = new World(canvas, await loadAssets(query.get("locale") as Locale, theme, small), small);
+world.theme = theme;
 world.resize(innerWidth, innerHeight, devicePixelRatio);
 await world.prepare();
 

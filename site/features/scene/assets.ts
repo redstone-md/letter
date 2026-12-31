@@ -2,6 +2,7 @@ import { LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace,
 import type { Locale } from "@/features/i18n/words";
 import { asset } from "@/features/site/site";
 import { type Heap, readHeap, unzip } from "./heap/data";
+import type { Theme } from "./theme";
 
 export interface SceneAssets {
   heap: Heap;
@@ -27,8 +28,12 @@ async function texture(name: string, kind: "color" | "values", flipped = false):
   return result;
 }
 
+/** The window of the program in the look, the language and the size of the page. */
+export const loadScreen = (locale: Locale, theme: Theme, small: boolean): Promise<Texture> =>
+  texture(`screen-${locale}${theme === "dark" ? "-dark" : ""}${small ? "-small" : ""}`, "color", true);
+
 /** Everything the stage needs, in the size of the device and the language of the page. */
-export async function loadAssets(locale: Locale, small: boolean): Promise<SceneAssets> {
+export async function loadAssets(locale: Locale, theme: Theme, small: boolean): Promise<SceneAssets> {
   const size = small ? "-small" : "";
   const [heap, print, heroes, grain, light, floor, screen] = await Promise.all([
     fetch(file("heap.bin")).then(unzip).then(readHeap),
@@ -37,7 +42,7 @@ export async function loadAssets(locale: Locale, small: boolean): Promise<SceneA
     texture("grain", "values"),
     texture("light", "values"),
     texture("floor", "values"),
-    texture(`screen-${locale}${size}`, "color", true),
+    loadScreen(locale, theme, small),
   ]);
   grain.wrapS = grain.wrapT = RepeatWrapping;
   // Cells must not run into each other, so the stored light has no smaller copies.

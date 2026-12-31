@@ -1,5 +1,4 @@
 import {
-  Color,
   ExtrudeGeometry,
   Group,
   Mesh,
@@ -39,6 +38,7 @@ function rounded({ left, top, right, bottom }: Box, radius: number, inset = 0): 
 /** The real window of Letter as a slab. Rows wait empty until their flag has arrived. */
 export class ProgramWindow extends Group {
   readonly slab = new MeshStandardMaterial({ roughness: 0.42 });
+  readonly edge = new MeshStandardMaterial({ roughness: 0.6 });
   private readonly arrived = { value: [0, 0, 0] };
 
   constructor(
@@ -53,8 +53,7 @@ export class ProgramWindow extends Group {
     const body = new ExtrudeGeometry(rounded(slab, 0.17, 0.03), { depth: WINDOW.depth - 0.06, ...bevel });
     this.solid(body.translate(0, 0, -WINDOW.depth + 0.022), this.slab);
     const plate = { depth: WINDOW.sheet - 0.004, bevelEnabled: false, curveSegments: 8 };
-    const edge = new MeshStandardMaterial({ color: new Color("#c4cfee"), roughness: 0.6 });
-    this.solid(new ExtrudeGeometry(rounded(sheet, 0.1), plate), edge);
+    this.solid(new ExtrudeGeometry(rounded(sheet, 0.1), plate), this.edge);
 
     const print = this.print(picture, frame);
     const face = new Mesh(new ShapeGeometry(rounded(slab, 0.2), 10), print);

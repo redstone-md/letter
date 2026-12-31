@@ -12,7 +12,7 @@ interface StillProps {
   /** Sizes of the desktop's and the phone's file. */
   wide: [width: number, height: number];
   small: [width: number, height: number];
-  /** The first picture of the page: it has its own light for the night and must come at once. */
+  /** The first picture of the page: it must come at once. */
   first?: boolean;
   className?: string;
 }
@@ -23,11 +23,9 @@ export function Still({ name, locale, alt, wide, small, first = false, className
   const [smallWidth, smallHeight] = small;
   return (
     <picture className={className}>
-      {first && (
-        <source media={`${NARROW} and ${DARK}`} srcSet={file("-dark-small")} width={smallWidth} height={smallHeight} />
-      )}
+      <source media={`${NARROW} and ${DARK}`} srcSet={file("-dark-small")} width={smallWidth} height={smallHeight} />
       <source media={NARROW} srcSet={file("-small")} width={smallWidth} height={smallHeight} />
-      {first && <source media={DARK} srcSet={file("-dark")} width={wide[0]} height={wide[1]} />}
+      <source media={DARK} srcSet={file("-dark")} width={wide[0]} height={wide[1]} />
       <img
         src={file("")}
         alt={alt}

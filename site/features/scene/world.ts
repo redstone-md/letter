@@ -47,6 +47,7 @@ export class World {
   private readonly ribbons: Ribbon[];
   private readonly window: ProgramWindow;
   private readonly textures: Texture[];
+  private readonly picture: { value: Texture };
   private last = "";
 
   constructor(
@@ -67,7 +68,8 @@ export class World {
 
     const screen = SCREENS[small ? "phone" : "desk"];
     const { left, top, right, bottom } = screen.slab;
-    const picture = { value: textures.screen };
+    this.picture = { value: textures.screen };
+    const { picture } = this;
     const frame: RibbonLook["frame"] = { value: [left, top, right - left, bottom - top] };
     const print = { letter: textures.heroes, blank, grain: textures.grain };
     const ribbon: RibbonLook = { screen: picture, frame, grain: { value: textures.grain }, glow: this.glow };
@@ -109,6 +111,14 @@ export class World {
     this.shade.value.set(look.shade);
     this.glow.value = look.glow;
     this.window.slab.color.set(look.slab);
+    this.window.edge.color.set(look.sheet);
+  }
+
+  /** Changes the look of the program on the window. */
+  set screen(screen: Texture) {
+    this.textures.splice(this.textures.indexOf(this.picture.value), 1, screen);
+    this.picture.value.dispose();
+    this.picture.value = screen;
   }
 
   resize(width: number, height: number, ratio: number): void {

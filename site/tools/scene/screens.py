@@ -38,7 +38,8 @@ def phone(window):
 
 
 for language in ("en", "ru"):
-    window = Image.open(HERE / "source" / f"screen-{language}.webp").convert("RGB")
-    window.resize((1920, round(1920 * 690 / 1010)), Image.Resampling.LANCZOS).save(
-        OUT / f"screen-{language}.webp", quality=84, method=6)
-    phone(window).save(OUT / f"screen-{language}-small.webp", quality=84, method=6)
+    for look in ("", "-dark"):
+        window = Image.open(HERE / "source" / f"screen-{language}{look}.webp").convert("RGB")
+        window.resize((1920, round(1920 * 690 / 1010)), Image.Resampling.LANCZOS).save(
+            OUT / f"screen-{language}{look}.webp", quality=84, method=6)
+        phone(window).save(OUT / f"screen-{language}{look}-small.webp", quality=84, method=6)
