@@ -19,6 +19,10 @@ pub struct Anchor {
     pub is_ending: bool,
     /// It has happened: "the payment failed on 28 December".
     pub is_event: bool,
+    /// The sender ends something of his: "free plans are being retired".
+    pub is_closing: bool,
+    /// Nobody has to do it, and nothing is lost: "please review".
+    pub is_request: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,6 +67,8 @@ impl<'a> Context<'a> {
                 kind,
                 is_ending: false,
                 is_event: false,
+                is_closing: false,
+                is_request: kind == Kind::Request,
             }
         };
         let losses = hits.losses.iter().map(|(loss, words)| Anchor {
@@ -70,6 +76,8 @@ impl<'a> Context<'a> {
             kind: Kind::Loss,
             is_ending: matches!(loss, Loss::Suspended | Loss::Closed | Loss::Expires),
             is_event: *loss == Loss::PaymentFailed,
+            is_closing: matches!(loss, Loss::Closed | Loss::Expires),
+            is_request: false,
         });
         let anchors = losses
             .chain(hits.demands.iter().map(plain(Kind::Demand)))
@@ -168,9 +176,35 @@ impl<'a> Context<'a> {
             .any(|anchor| anchor.kind == Kind::Loss)
     }
 
-    /// "Immediately" says something only about its own sentence.
+    /// Whether the reader is asked for something in the sentence.
+    pub fn is_asked_beside(&self, date: Span) -> bool {
+        self.in_sentence(self.hits.text.sentence_of(date))
+            .any(|anchor| matches!(anchor.kind, Kind::Demand | Kind::Request))
+    }
+
+    /// "Our updated terms take effect on 7 January", in a text that threatens
+    /// and demands nothing and speaks of no price. The day is worth a look, but
+    /// the reader has nothing to do by then.
+    pub fn starts_terms(&self, date: Span) -> bool {
+        let text = self.hits.text;
+        let sentence = text.sentence_of(date);
+        let costs = &self.hits.lexicon.vocabulary.costs;
+        let mut starts = self.hits.lexicon.find(Topic::TakesEffect, text).into_iter();
+        starts.any(|words| text.sentence_of(words) == sentence)
+            && self.hits.losses.is_empty()
+            && self.hits.demands.is_empty()
+            && !(0..text.tokens().len())
+                .filter_map(|at| text.word(at))
+                .any(|word| costs.has(word))
+    }
+
+    /// "Immediately" says something only about its own sentence, and nothing to
+    /// a reader who knows that he signed in himself.
     pub fn belongs_to_sentence(&self, words: Span) -> bool {
-        self.anchor(words, Manner::Plain).is_some()
+        let sentence = self.hits.text.sentence_of(words);
+        let is_if_not_you =
+            self.hits.not_you.get(sentence) == Some(&true) && !self.has_loss_beside(words);
+        !is_if_not_you && self.anchor(words, Manner::Plain).is_some()
     }
 
     fn in_sentence(&self, index: usize) -> impl Iterator<Item = &Anchor> {

@@ -138,6 +138,11 @@ If a server checks nobody, the route of earlier mail has to do, or
 - With two readings, such as 03/04, the earlier one counts. The sentence always stands beside
   the date, and a click on the date corrects it.
 - How long something took is no date: "failed in 3 minutes".
+- The day on which new terms take effect is no date to do anything by, unless the mail speaks of a
+  loss, a demand or a price. Days that a mail grants ("you have at least 30 days") count from its
+  arrival, and not the day on which the sender changes something. The notice of an ordinary new
+  sign-in sets no date with "if this was not you, reset your password immediately". These three rules
+  read English only; other languages keep the case.
 - A date is never made up. A loss without one says "no date" and stands with the cases of today.
 - The row of a case offers **Reply** only where the other side is known to read answers: a person, or
   a mail or an organisation that says so. Otherwise it opens the mail, where the reply stands too.

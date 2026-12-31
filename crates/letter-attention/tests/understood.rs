@@ -20,6 +20,8 @@ mod ledger;
 mod letters;
 #[path = "understood/newsletters.rs"]
 mod newsletters;
+#[path = "understood/notices.rs"]
+mod notices;
 #[path = "understood/people.rs"]
 mod people;
 #[path = "understood/plain_words.rs"]

@@ -35,6 +35,8 @@ pub struct Found {
     pub other_reading: Option<DateTime<Utc>>,
     pub basis: DeadlineBasis,
     pub is_uncertain: bool,
+    /// The day on which the sender changes something: "discontinued as of today".
+    is_start: bool,
 }
 
 /// What a date is, before it is known whether it belongs to a demand.
@@ -129,8 +131,26 @@ impl<'a> Reader<'a> {
                     other_reading: None,
                     basis: DeadlineBasis::AtOnce,
                     is_uncertain: self.clock.is_uncertain,
+                    is_start: self.is_start_at_once(&context, words),
                 }),
         );
+        self.without_starts(found)
+    }
+
+    /// "Effective immediately".
+    fn is_start_at_once(&self, context: &Context<'_>, words: Span) -> bool {
+        self.lead(Topic::Ends, words.first).is_some() && !context.is_asked_beside(words)
+    }
+
+    /// "Discontinued as of today. You have at least 30 days to keep your files":
+    /// the days that are granted count, and not the day of the change.
+    fn without_starts(&self, mut found: Vec<Found>) -> Vec<Found> {
+        let granted = self.hits.lexicon.find(Topic::Granted, self.hits.text);
+        let is_granted = found.iter().any(|found| {
+            matches!(found.basis, DeadlineBasis::Within { .. })
+                && granted.iter().any(|words| words.overlaps(found.words))
+        });
+        found.retain(|found| !(is_granted && found.is_start));
         found
     }
 

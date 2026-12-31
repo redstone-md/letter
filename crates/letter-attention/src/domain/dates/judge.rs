@@ -39,7 +39,7 @@ impl Reader<'_> {
         let is_implied = matches!(meaning, Meaning::Span(amount) if amount.is_implied);
         let is_plain = lead == Lead::None && !matches!(meaning, Meaning::Span(_));
         let anchor = context.anchor(words, self.manner(lead, meaning, words))?;
-        if self.is_length(meaning, words) {
+        if self.is_length(meaning, words) || anchor.is_request && context.starts_terms(words) {
             return None;
         }
         let ends = lead == Lead::Ends || (lead == Lead::None && anchor.is_ending);
@@ -109,6 +109,9 @@ impl Reader<'_> {
             other_reading,
             basis,
             is_uncertain,
+            is_start: matches!(meaning, Meaning::Day(day) if day.date <= self.clock.today())
+                && (lead == Lead::Ends || anchor.is_closing)
+                && !context.is_asked_beside(words),
         })
     }
 

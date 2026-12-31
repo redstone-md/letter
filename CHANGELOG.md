@@ -17,6 +17,13 @@ after the first start, which takes a few minutes in a large mailbox.
 - The same work that fails again joins its open case and does not ring again: twelve failed runs of
   one workflow on one branch are one case with twelve mails. A mail that says more than the failure
   (a payment, a lock, a deletion, a date) has a case of its own.
+- New terms of a service are no case for the day they take effect. With a loss, a demand, a price or a
+  date to answer by they are one, as before. The mail stands in Unclear, with its day.
+- "You have at least 30 days after this notice" counts from the mail. The day of the change itself
+  stood there, so the case looked overdue the next morning.
+- "New sign-in. If this was not you, reset your password immediately" is no overdue case and stands in
+  Unclear. A sign-in that is called suspicious or of somebody else, a changed address and a locked
+  account still open one.
 - A date or a loss that older rules misread goes from a case when its mail is judged again. A date
   that you set, or that another mail of the case named, stays.
 - The note that the middle of a long mail was not read leaves its case when the mail is read whole,

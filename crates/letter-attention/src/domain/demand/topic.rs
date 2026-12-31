@@ -35,6 +35,12 @@ topics! {
     Other,
     NotNeeded,
     Offer,
+    /// "New sign-in on Windows."
+    SignIn,
+    /// "If this was not you": whoever did it himself has nothing to do.
+    NotYou,
+    /// "If this was you, there is nothing to do."
+    WasYou,
     /// "Something missing in your parcel?"
     MissingGoods,
     ServiceQuestion,
@@ -74,6 +80,10 @@ topics! {
     ByAfter,
     Ends,
     CalledOff,
+    /// "Our new terms take effect on 7 January."
+    TakesEffect,
+    /// "You have at least 30 days."
+    Granted,
     Today,
     Tomorrow,
     AfterTomorrow,
@@ -126,6 +136,11 @@ impl Topic {
                     | Self::MissingGoods
                     | Self::Delivery
                     | Self::Sale
+                    | Self::TakesEffect
+                    | Self::Granted
+                    | Self::SignIn
+                    | Self::NotYou
+                    | Self::WasYou
             )
     }
 
@@ -139,6 +154,11 @@ impl Topic {
                 // Without them such mail only stays in sight more often.
                 | Self::MissingGoods
                 | Self::Exposed
+                | Self::TakesEffect
+                | Self::Granted
+                | Self::SignIn
+                    | Self::NotYou
+                    | Self::WasYou
         )
     }
 }
