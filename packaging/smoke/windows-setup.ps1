@@ -69,6 +69,21 @@ function Uninstall([string]$For, [string[]]$Also = @()) {
     Assert ($left.Count -eq 0) "nothing of the setup is left for $For, there is: $($left -join ', ')"
 }
 
+# As an AI program does: `letter mcp` with pipes that stay open.
+function Start-Guest {
+    $settings = Join-Path $env:APPDATA 'Redstone\Letter\config\settings.toml'
+    $null = New-Item -ItemType Directory -Force (Split-Path $settings)
+    $kept = @(if (Test-Path $settings) { Get-Content $settings | Where-Object { $_ -notmatch '^mcp-server' } })
+    Set-Content $settings (@('mcp-server = true') + $kept)
+    $start = [System.Diagnostics.ProcessStartInfo]::new("$($places.CURRENTUSER.App)\letter.exe", 'mcp')
+    $start.UseShellExecute = $false
+    $start.RedirectStandardInput = $start.RedirectStandardOutput = $true
+    $guest = [System.Diagnostics.Process]::Start($start)
+    Start-Sleep -Seconds 3
+    Assert (-not $guest.HasExited) 'letter mcp serves'
+    $guest
+}
+
 function Find-Letter { Get-Process letter -ErrorAction SilentlyContinue | Where-Object Path -like "$($places.CURRENTUSER.App)*" }
 
 # The first page, for people to look at. No picture is no failure.
@@ -92,17 +107,31 @@ if ($LASTEXITCODE) { exit 1 }
 
 Write-Host '--- over a running Letter'
 $letter = Start-Process "$($places.CURRENTUSER.App)\letter.exe" -ArgumentList '--background' -PassThru
+# Something of the user, which no update may delete.
+$foreign = "$($places.CURRENTUSER.App)\licences\mine.txt"
+Set-Content $foreign 'mine'
 Start-Sleep -Seconds 15
 Assert (-not $letter.HasExited) 'Letter runs beside the clock'
+$guest = Start-Guest
 Install CURRENTUSER 'desktopicon,terminal'
 Assert $letter.HasExited 'the running Letter ended when the setup asked'
+Assert $guest.HasExited 'what an AI program started ended as well'
+Assert (Test-Path $foreign) 'a file of the user in the folder of Letter stays'
+Remove-Item $foreign
 Start-Sleep -Seconds 10
 Assert ([bool](Find-Letter)) 'the new Letter runs again'
 
 Write-Host '--- removal'
+$guest = Start-Guest
 Uninstall CURRENTUSER
+Assert $guest.HasExited 'the removal ends what an AI program started'
 Assert (-not (Find-Letter)) 'no Letter runs after the removal'
 Assert (Test-Path $data) 'the mail and the settings of the user stay'
+
+Write-Host '--- removal without letter-cli'
+Install CURRENTUSER ''
+Remove-Item "$($places.CURRENTUSER.App)\letter-cli.exe"
+Uninstall CURRENTUSER
 
 Write-Host '--- for all users'
 Install ALLUSERS 'desktopicon,terminal'

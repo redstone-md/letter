@@ -43,8 +43,8 @@ SetupMutex=LetterSetup
 ; follow a data folder that its user moved to another disk with a junction.
 RedirectionGuard=no
 
-; Letter itself is asked in running.iss. This is for what else holds its files,
-; such as `letter mcp`, which only reads.
+; Letter and its `letter mcp` are asked in running.iss. This is for what else
+; holds the files.
 CloseApplications=yes
 RestartApplications=no
 ChangesAssociations=yes
@@ -64,10 +64,6 @@ WizardSmallImageFileDynamicDark=art\corner-*.png
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 Name: "terminal"; Description: "{cm:Terminal}"; Flags: unchecked
-
-[InstallDelete]
-; An older version may have had other files there.
-Type: filesandordirs; Name: "{app}\licences"
 
 [Files]
 ; First, because running.iss takes it out before the others.
