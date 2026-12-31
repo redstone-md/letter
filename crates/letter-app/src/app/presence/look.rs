@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
-    Alert, AlertBook, AlertCause, AlertSort, Case, CaseId, CaseState, Ledger, MessageKey,
+    Address, Alert, AlertBook, AlertCause, AlertSort, Case, CaseId, CaseState, Ledger, MessageKey,
     OrganisationId, Party, Place, ReasonValue, Rule, read_records,
 };
 use letter_mail::{MailError, MailStore, MessageId, MessageSummary};
@@ -19,7 +19,7 @@ use super::{
 };
 use crate::{
     app::triage::Fault,
-    at_hand::{AtHand, FreshCode},
+    at_hand::{AtHand, FreshCode, sender_domain},
     shared::zone::local_zone,
 };
 
@@ -98,12 +98,16 @@ impl Look {
                 None
             });
             if let Some(message) = message {
+                let code = match alert.request.cause {
+                    AlertCause::Code => code_of(store, message.id, message.place),
+                    _ => None,
+                };
                 let letter = Letter {
-                    who: message.from.display_name().to_owned(),
-                    code: match alert.request.cause {
-                        AlertCause::Code => code_of(store, message.id),
-                        _ => None,
+                    who: match &code {
+                        Some(_) => with_domain(&message.from),
+                        None => message.from.display_name().to_owned(),
                     },
+                    code,
                     sentence: match alert.request.cause {
                         AlertCause::Guess => sentence_of(store, message.id),
                         _ => None,
@@ -235,12 +239,12 @@ fn open_copy(store: &MailStore, key: &MessageKey) -> Result<Option<MessageSummar
 }
 
 /// Only that of a proven sender: nobody shall be led to type in another one.
-fn code_of(store: &MailStore, id: MessageId) -> Option<FreshCode> {
+fn code_of(store: &MailStore, id: MessageId, place: Place) -> Option<FreshCode> {
     let read = || {
         let Some(facts) = read_records(&store.facts(id)?).facts else {
             return Ok(None);
         };
-        AtHand::read(store, id, &facts)
+        AtHand::read(store, id, place, &facts)
     };
     let read: Result<_, MailError> = read();
     let offer = read
@@ -250,6 +254,14 @@ fn code_of(store: &MailStore, id: MessageId) -> Option<FreshCode> {
         AtHand::Code(code) => Some(code),
         AtHand::Confirm(_) => None,
     }
+}
+
+/// "Example Bank, evil.test": the name is whatever the sender likes.
+fn with_domain(from: &Address) -> String {
+    if from.name.is_empty() {
+        return from.email.clone();
+    }
+    format!("{}, {}", from.name, sender_domain(&from.email))
 }
 
 /// What the small reader stopped at.

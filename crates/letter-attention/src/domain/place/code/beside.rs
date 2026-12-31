@@ -5,7 +5,7 @@
 use std::{ops::Range, sync::LazyLock};
 
 use super::{
-    ANY_NUMBER, AUTHORISES, COUNTED, OTHER_CODE, any, compile, is_year, waits_at_a_place,
+    ANY_NUMBER, AUTHORISES, COUNTED, OTHER_CODE, any, belongs_elsewhere, compile, is_year,
     written::stands_alone,
 };
 use crate::domain::expression::Expression;
@@ -98,10 +98,7 @@ impl<'t> Around<'t> {
 
 fn is_code(text: &str, at: &Range<usize>, has_letters: bool) -> bool {
     let word = &text[at.clone()];
-    if !stands_alone(text, at)
-        || COUNTED.is_match(&text[at.end..])
-        || waits_at_a_place(text, at.start)
-    {
+    if !stands_alone(text, at) || COUNTED.is_match(&text[at.end..]) || belongs_elsewhere(text, at) {
         return false;
     }
     let around = Around::of(text, at);

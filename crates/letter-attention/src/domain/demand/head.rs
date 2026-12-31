@@ -58,13 +58,23 @@ pub struct CodeWords {
     /// Where a parcel waits to be collected, and collecting it: "locker",
     /// "pick-up". Its code is good for days.
     pub pickup: Vec<String>,
+    /// Where a voucher is shown, and what it brings: "checkout", "discount".
+    pub till: Vec<String>,
+    /// "The code was sent to": the number behind it is no code.
+    pub sent: Vec<String>,
+    /// What says how long a code is good: "valid", "expires".
+    pub valid: Vec<String>,
     /// What is done with a code: "sign in", "verify". Only believed right
     /// beside something that looks like a code.
     pub enter: Vec<String>,
-    /// The whole words of a button that confirms an address: "verify email".
+    /// The whole words of a button that confirms an e-mail address: "verify
+    /// email". "Confirm your address" alone may ask where a parcel goes.
     pub confirm_address: Vec<String>,
     /// The same without the address, which the subject then has to name.
     pub confirm: Vec<String>,
+    /// A subject about one of these asks for something else: a delivery, an
+    /// order, a payment.
+    pub purchase: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]

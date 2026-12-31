@@ -12,7 +12,7 @@ use super::{
     link_card::trust_words,
 };
 use crate::{
-    at_hand::at_hand_line,
+    at_hand::{at_hand_line, sender_domain},
     shared::{
         palette::Palette,
         ui::{Button, FaultLine, IconName, TypeScale, dp, icon},
@@ -41,8 +41,10 @@ impl Reader {
             .has_gap(&Gap::BrokenCalendar)
             .then(|| note(IconName::Calendar, t!("meeting.broken").into_owned(), cx));
         let newsletter = self.newsletter_note(message, cx);
-        let at_hand = letter.at_hand.as_ref();
-        let at_hand = at_hand.and_then(|offer| at_hand_line(message.id, offer, &self.session));
+        let at_hand = letter.at_hand.as_ref().and_then(|offer| {
+            let from = sender_domain(&message.from.email);
+            at_hand_line(message.id, offer, from, &self.session)
+        });
         [doubt, at_hand, lost, elsewhere, undrawn, broken, newsletter]
             .into_iter()
             .flatten()

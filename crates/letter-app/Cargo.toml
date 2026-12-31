@@ -63,6 +63,7 @@ url.workspace = true
 [target.'cfg(target_os = "linux")'.dependencies]
 mimalloc.workspace = true
 notify-rust.workspace = true
+wl-clipboard-rs.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-registry.workspace = true

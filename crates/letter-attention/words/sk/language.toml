@@ -66,12 +66,16 @@ enter = [
   "prihlás*", "prihláse*", "overte", "potvrď*",
 ]
 confirm_address = [
-  "potvrdiť e-mail", "potvrdiť email", "potvrdiť e-mailovú adresu", "potvrdiť adresu",
+  "potvrdiť e-mail", "potvrdiť email", "potvrdiť e-mailovú adresu",
   "overiť e-mail", "overiť email", "overiť e-mailovú adresu",
 ]
 confirm = [
   "potvrdiť", "overiť",
 ]
+till = ["pokladn*", "zľav*", "poukaz*", "poukáž*", "darčekov*"]
+sent = ["odosl*", "posl*", "zasl*"]
+valid = ["platí", "platn*", "vyprší", "vypršal*"]
+purchase = ["doruč*", "objednávk*", "platb*", "faktúr*", "nákup*", "zásielk*"]
 pickup = ["výdajn*", "vyzdvihn*", "balíkobox*", "balíkomat*"]
 code = ["kód", "kod"]
 sign_in = ["jednorazov*", "overovac*", "prihlasovac*", "bezpečnostn*", "potvrdzovac*", "prístupov*"]
@@ -80,6 +84,7 @@ your = ["váš", "tvoj"]
 is = ["je"]
 other = [
   "tovar*", "výrobk*", "objednávk*", "zľavov*", "psč", "poštov*", "chyb*", "schránk*", "dver*",
-  "domofon*",
-  "rezerváci*", "zákazní*", "darčekov*", "sledovan*",
+  "domofon*", "rezerváci*", "zákazní*", "darčekov*", "sledovan*", "zásielk*", "poukaz*",
+  "poukáž*", "poisten*", "variabiln*", "budov*", "poboč*", "certifikát*", "platiteľ*", "člensk*",
+  "bank*",
 ]

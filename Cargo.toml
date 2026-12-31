@@ -126,6 +126,7 @@ webpki-roots = "1.0"
 whatlang = "0.18"
 windows = { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "UI_Notifications"] }
 windows-registry = "0.6"
+wl-clipboard-rs = "0.9"
 winresource = { version = "0.1", default-features = false }
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 

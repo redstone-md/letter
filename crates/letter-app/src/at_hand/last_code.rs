@@ -6,7 +6,7 @@ use letter_attention::{ContentMark, Place, Standing, read_records};
 use letter_mail::{MailStore, MessageId};
 use rust_i18n::t;
 
-use super::{AtHand, FreshCode, copy_code};
+use super::{AtHand, FreshCode, clipboard::Stay, copy_code};
 use crate::session::Session;
 
 /// No code lives longer.
@@ -29,14 +29,18 @@ impl Session {
 
     /// Copies it and says so.
     pub fn take_code(&mut self, fresh: &FreshCode, cx: &mut Context<Self>) {
-        copy_code(fresh.code.copied(), cx);
-        let code = fresh.code.shown();
-        let words = if fresh.is_fresh(Utc::now()) {
-            t!("at_hand.copied", code = code)
-        } else {
-            t!("at_hand.copied_late", code = code)
-        };
-        self.inform(words, cx);
+        let session = cx.weak_entity();
+        let fresh = fresh.clone();
+        copy_code(fresh.code.copied(), cx, move |stay, cx| {
+            let code = fresh.code.shown();
+            let words = match stay {
+                _ if !fresh.is_fresh(Utc::now()) => t!("at_hand.copied_late", code = code),
+                Stay::Minutes => t!("at_hand.copied", code = code),
+                Stay::UntilReturn => t!("at_hand.copied_here", code = code),
+            };
+            let told = session.update(cx, |session, cx| session.inform(words, cx));
+            told.ok();
+        });
     }
 
     pub fn copy_text(&mut self, text: String, cx: &mut Context<Self>) {
@@ -47,16 +51,17 @@ impl Session {
 
 /// The code that came last and is still good.
 fn last_code(store: &MailStore, now: DateTime<Utc>) -> anyhow::Result<Option<FreshCode>> {
-    let mut ids: Vec<MessageId> = store
+    let mut mails: Vec<(MessageId, Place)> = store
         .arrivals_since(now - LOOKED_BACK)?
         .into_iter()
         .filter(|mail| mail.place != Place::Spam)
-        .map(|mail| mail.id)
+        .map(|mail| (mail.id, mail.place))
         .collect();
-    ids.reverse();
-    for some in ids.chunks(AT_ONCE) {
-        let mut records = store.facts_of(some)?;
-        for id in some {
+    mails.reverse();
+    for some in mails.chunks(AT_ONCE) {
+        let ids: Vec<_> = some.iter().map(|(id, _)| *id).collect();
+        let mut records = store.facts_of(&ids)?;
+        for (id, place) in some {
             let facts = records.remove(id).and_then(|it| read_records(&it).facts);
             let facts = facts.filter(|facts| {
                 facts.sender.standing == Standing::Proven
@@ -65,7 +70,7 @@ fn last_code(store: &MailStore, now: DateTime<Utc>) -> anyhow::Result<Option<Fre
             let Some(facts) = facts else {
                 continue;
             };
-            if let Some(AtHand::Code(code)) = AtHand::read(store, *id, &facts)?
+            if let Some(AtHand::Code(code)) = AtHand::read(store, *id, *place, &facts)?
                 && code.is_fresh(now)
             {
                 return Ok(Some(code));

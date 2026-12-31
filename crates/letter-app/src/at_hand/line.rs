@@ -13,7 +13,6 @@ use super::{
     button::{take, watch_end},
 };
 use crate::{
-    mail::domain_label,
     session::Session,
     shared::{
         dates::DateLabel,
@@ -26,6 +25,8 @@ use crate::{
 struct AtHandLine {
     id: ElementId,
     offer: AtHand,
+    /// The domain that the sender proved.
+    from: String,
     session: Entity<Session>,
 }
 
@@ -33,11 +34,13 @@ struct AtHandLine {
 pub fn at_hand_line(
     message: MessageId,
     offer: &AtHand,
+    from: String,
     session: &Entity<Session>,
 ) -> Option<AnyElement> {
     let line = AtHandLine {
         id: ("at-hand-line", message.0 as u64).into(),
         offer: offer.clone(),
+        from,
         session: session.clone(),
     };
     offer.is_fresh(Utc::now()).then(|| line.into_any_element())
@@ -51,14 +54,18 @@ impl RenderOnce for AtHandLine {
         let (code, words, button) = match &self.offer {
             AtHand::Code(it) => (
                 Some(it.code.shown()),
-                t!("at_hand.code_until", time = DateLabel::new(it.until).time()),
+                t!(
+                    "at_hand.code_until",
+                    domain = self.from,
+                    time = DateLabel::new(it.until).time()
+                ),
                 Button::new(id, t!("at_hand.copy"))
                     .icon(IconName::Copy)
                     .key("C"),
             ),
             AtHand::Confirm(link) => (
                 None,
-                t!("at_hand.confirm_line", domain = domain_label(&link.target)),
+                t!("at_hand.confirm_line", domain = link.domain()),
                 Button::new(id, t!("at_hand.confirm")).icon(IconName::ExternalLink),
             ),
         };
@@ -68,8 +75,8 @@ impl RenderOnce for AtHandLine {
             .small()
             .on_click(move |_, _, cx| take(&offer, &session, cx));
         let words = div()
+            .flex_1()
             .min_w_0()
-            .truncate()
             .type_note()
             .text_color(palette.muted)
             .child(words.into_owned());

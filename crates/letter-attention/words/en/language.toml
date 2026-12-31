@@ -65,12 +65,22 @@ enter = [
 confirm_address = [
   "confirm email", "confirm e-mail", "confirm your email", "confirm your e-mail",
   "confirm my email", "confirm email address", "confirm your email address",
-  "confirm my email address", "confirm address", "confirm your address", "verify email",
+  "confirm my email address", "verify email",
   "verify e-mail", "verify your email", "verify my email", "verify email address",
   "verify your email address", "verify my email address", "validate email", "activate email",
 ]
 confirm = [
   "confirm", "verify",
+]
+till = [
+  "checkout", "till", "cashier", "cash desk", "discount*", "voucher*", "coupon*", "gift card*",
+  "in store", "check-in desk", "reception",
+]
+sent = ["sent"]
+valid = ["valid", "expire*", "expiry", "expiration"]
+purchase = [
+  "delivery", "shipping", "shipment", "order", "orders", "payment", "payments", "invoice",
+  "purchase",
 ]
 pickup = ["pick-up", "pickup", "pick up", "locker*", "parcel shop", "collection point", "to collect"]
 code = ["code"]
@@ -84,6 +94,8 @@ your = ["your"]
 is = ["is"]
 other = [
   "postal", "post", "zip", "order", "product", "item", "article", "promo*", "discount", "voucher",
-  "coupon", "area", "country", "error", "bank", "sort", "vat", "tax",
-  "booking", "reservation", "customer", "client", "tracking", "gift", "referral", "swift",
+  "coupon", "area", "country", "error", "bank", "sort", "vat", "tax", "booking", "reservation",
+  "customer", "client", "tracking", "gift", "referral", "swift", "door", "doors", "gate",
+  "building", "conduct", "member", "membership", "club", "insurance", "payer", "subscriber",
+  "parcel", "shipment", "region", "certificate", "branch", "network", "wifi", "wi-fi",
 ]

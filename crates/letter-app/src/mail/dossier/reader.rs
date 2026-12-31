@@ -2,7 +2,7 @@ use std::{collections::HashMap, sync::Arc};
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    Case, CaseState, History, Ledger, MessageKey, Party, ReturnItem, Returns, SenderHistory,
+    Case, CaseState, History, Ledger, MessageKey, Party, Place, ReturnItem, Returns, SenderHistory,
     read_records,
 };
 use letter_mail::{MailError, MailStore, Message, MessageId};
@@ -35,7 +35,7 @@ impl DossierReader {
     pub fn read(&self, thread: &[Message], selected: Option<MessageId>) -> Result<Dossier, Fault> {
         let mut letters = HashMap::new();
         for message in thread {
-            if let Some(letter) = self.letter(message.id, message.outgoing)? {
+            if let Some(letter) = self.letter(message.id, message.place, message.outgoing)? {
                 letters.insert(message.id, letter);
             }
         }
@@ -81,11 +81,16 @@ impl DossierReader {
     }
 
     /// `None` when the message went away meanwhile. The others are still known.
-    fn letter(&self, id: MessageId, is_outgoing: bool) -> Result<Option<Letter>, Fault> {
+    fn letter(
+        &self,
+        id: MessageId,
+        place: Place,
+        is_outgoing: bool,
+    ) -> Result<Option<Letter>, Fault> {
         let read = || {
             let facts = read_records(&self.store.facts(id)?).facts;
             let received = facts.as_ref().filter(|_| !is_outgoing);
-            let at_hand = received.map(|facts| AtHand::read(&self.store, id, facts));
+            let at_hand = received.map(|facts| AtHand::read(&self.store, id, place, facts));
             Ok(Letter {
                 content: self.store.content(id)?,
                 at_hand: at_hand.transpose()?.flatten(),
@@ -141,7 +146,7 @@ impl DossierReader {
             let letter = match opened.get(&id) {
                 Some(letter) => Some(letter.clone()),
                 None => match self.store.message(id) {
-                    Ok(message) => self.letter(id, message.outgoing)?,
+                    Ok(message) => self.letter(id, message.place, message.outgoing)?,
                     Err(MailError::MessageNotFound(_)) => None,
                     Err(error) => return Err(error.into()),
                 },

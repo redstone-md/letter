@@ -38,7 +38,7 @@ impl Herald {
                 }),
             ) => {
                 let code = code.code.copied();
-                cx.update(|cx| copy_code(code, cx));
+                cx.update(|cx| copy_code(code, cx, |_, _| {}));
             }
             (
                 Some(DONE),

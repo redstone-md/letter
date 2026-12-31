@@ -55,6 +55,23 @@ fn a_code_is_found_however_it_is_written() {
             "Zum Anmelden diesen Code eingeben:\n\n482913\n\nEr gilt 10 Minuten.",
             "482913",
         ),
+        ("Your code: 482913. Do not share it.", "482913"),
+        (
+            "Your Example Account code is: 482913. Don't share it with anyone.",
+            "482913",
+        ),
+        (
+            "Your verification code for Example Shop is 482913.",
+            "482913",
+        ),
+        (
+            "Your verification code for Example Shop\n\n482913\n\nThank you.",
+            "482913",
+        ),
+        ("The security code for card 4829 is 739201.", "739201"),
+        ("Код подтверждения номера телефона: 482913", "482913"),
+        ("Ihr Bestätigungscode lautet: 482913", "482913"),
+        ("Twój kod weryfikacyjny to 482913.", "482913"),
         // The same one in the subject and in the text.
         (
             "482913 is your sign-in code\nYour sign-in code is 482 913.",
@@ -117,6 +134,53 @@ fn other_numbers_are_no_codes() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// A mail that speaks of a code names its card, account or order as well.
+#[test]
+fn a_number_beside_a_code_is_not_the_code() {
+    let mut wrong = Vec::new();
+    for text in [
+        "We sent the verification code to 4829.",
+        "Your verification code was sent to 4829.",
+        "Your verification code for account 482913 was sent by SMS.",
+        "The login code for user 482913 has been changed.",
+        "Код подтверждения отправлен на номер 4829.",
+        "Код подтверждения отправлен на номер: 4829.",
+        "Код подтверждения для карты 4829 отправлен в SMS.",
+        "Код доступа к договору 482913 изменён.",
+        "Ověřovací kód pro kartu 4829 jsme odeslali v SMS.",
+        "Bezpečnostní kód karty 4829 zablokován.",
+        "Ihr Sicherheitscode für die Karte 4829 wurde geändert.",
+        "Ihr Bestätigungscode für Auftrag 482913 kommt per SMS.",
+        // Codes of shops, members, houses and forms.
+        "Ваш код: 482913. Покажите его на кассе, чтобы получить скидку.",
+        "Код абонента 482913, подтвердите показания счётчика.",
+        "Код плательщика: 482913. Подтвердите оплату.",
+        "Код подразделения 482-913, подтвердите паспортные данные.",
+        "Код ОКПО: 48291345. Подтвердите реквизиты.",
+        "Код сертификата: 482913. Активируйте его до 1 марта.",
+        "Код вакансии: 482913. Подтвердите участие.",
+        "Kód zásilky 48291345. Potvrďte doručení.",
+        "Kód poukazu: 482913. Aktivace do 1. března.",
+        "Kód pojištěnce 48291345, potvrďte údaje.",
+        "Variabilní kód 482913, potvrďte platbu.",
+        "Váš kód: 482913. Ukažte jej u pokladny.",
+        "Ihr Code: 482913. Zeigen Sie ihn an der Kasse.",
+        "Der Zugangscode zum Gebäude lautet 482913.",
+        "Code der Filiale 48291, bitte bestätigen.",
+        "Your access code for the door is 4829.",
+        "Activate your gift card. Code: 48291345",
+        "Verify your account by calling us. Code: 800-482",
+        "Confirm your visit. Code of conduct 482913",
+        "Your Example Club code is: 482913",
+        "Confirm your booking\n\n48291345\n\nShow this code at the reception.",
+    ] {
+        if let Some(code) = copied(text) {
+            wrong.push((text, code));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 #[test]
 fn a_hostile_text_is_read_in_time() {
     let lines = "code 482913\n\nAB12C\n".repeat(20_000);
@@ -166,10 +230,38 @@ fn only_a_certain_link_confirms_an_address() {
         ("Welcome", "Confirm your email address"),
         ("Welcome", "Verify email →"),
         ("Verify your email", "Confirm"),
-        ("Добро пожаловать", "Подтвердить адрес"),
+        ("Добро пожаловать", "Подтвердить адрес электронной почты"),
         ("Vítejte", "Potvrdit e-mail"),
     ] {
         assert_eq!(offered(subject, &[(label, page)]).as_deref(), Some(page));
+    }
+    // The page behind it may send the reader on, but only within the shop.
+    let onward = "https://shop.example/confirm?next=https://www.shop.example/welcome";
+    assert!(offered("Welcome", &[("Verify email", onward)]).is_some());
+    for target in [
+        "https://shop.example/go?to=https://evil.test/",
+        "https://shop.example/go?to=//evil.test/",
+        "https://shop.example/go?to=https:%5C%5Cevil.test/",
+        "https://shop.example/go?to=https%253A%252F%252Fevil.test",
+        "https://shop.example/go/https://evil.test/",
+        "https://shop.example/go#https://evil.test/",
+        "https://shop.example/go?a=https://shop.example/?b=https://evil.test/",
+    ] {
+        assert_eq!(
+            offered("Welcome", &[("Verify email", target)]),
+            None,
+            "{target}"
+        );
+    }
+    // The address may be the one that a parcel goes to.
+    for (subject, label) in [
+        ("Your order", "Confirm your address"),
+        ("Confirm your address for the delivery", "Confirm"),
+        ("Confirm your email for the delivery", "Confirm"),
+        ("Подтвердите адрес доставки", "Подтвердить"),
+        ("Potvrdit adresu doručení", "Potvrdit"),
+    ] {
+        assert_eq!(offered(subject, &[(label, page)]), None, "{subject}");
     }
     for (subject, links) in [
         ("Welcome", vec![("Confirm", page)]),
@@ -197,4 +289,11 @@ fn only_a_certain_link_confirms_an_address() {
     for standing in [Standing::NotConfirmed, Standing::Contradicted] {
         assert!(confirming_link(&content, &sender(standing)).is_none());
     }
+    // Anybody may have an address there.
+    let public = SenderFacts {
+        address: "somebody@gmail.com".into(),
+        ..sender(Standing::Proven)
+    };
+    let content = mail("Welcome", &[("Verify email", "https://gmail.com/1")]);
+    assert!(confirming_link(&content, &public).is_none());
 }

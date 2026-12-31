@@ -6,7 +6,6 @@ use rust_i18n::t;
 
 use super::AtHand;
 use crate::{
-    mail::domain_label,
     session::Session,
     shared::{
         palette::Palette,
@@ -51,10 +50,7 @@ impl AtHand {
     pub fn words(&self) -> String {
         match self {
             Self::Code(it) => t!("at_hand.copy_code", code = it.code.shown()).into_owned(),
-            Self::Confirm(link) => {
-                let domain = domain_label(&link.target);
-                t!("at_hand.confirm_at", domain = domain).into_owned()
-            }
+            Self::Confirm(link) => t!("at_hand.confirm_at", domain = link.domain()).into_owned(),
         }
     }
 }
@@ -94,7 +90,7 @@ impl RenderOnce for AtHandButton {
             AtHand::Confirm(link) => (
                 IconName::ExternalLink,
                 t!("at_hand.confirm").into_owned(),
-                Some(domain_label(&link.target)),
+                Some(link.domain()),
             ),
         };
         let height = if self.is_short { 22. } else { 26. };
@@ -126,12 +122,6 @@ impl RenderOnce for AtHandButton {
             })
             .child(icon(symbol, dp(14.), palette.ink))
             .child(div().font_weight(FontWeight::MEDIUM).child(label))
-            .children(note.map(|domain| {
-                div()
-                    .max_w(dp(180.))
-                    .truncate()
-                    .text_color(palette.muted)
-                    .child(domain)
-            }))
+            .children(note.map(|domain| div().text_color(palette.muted).child(domain)))
     }
 }

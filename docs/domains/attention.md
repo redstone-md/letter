@@ -227,23 +227,31 @@ of the opened mail, on C, and as "Copy the last code" (Shift+C, or in the comman
   it ("Enter this code to sign in"). Forms such as `482 913`, `G-482913`, `123-456` and
   `ABCD-EFGH` count. Numbers of orders, invoices, telephones, postcodes, vouchers, parcels
   and years do not, and a mail with two different codes offers none: a wrong code is worse
-  than none.
+  than none. A number that is only mentioned ("The code for card 4829 was sent") is no code
+  either: when other words stand between, it needs an "is", a colon or a line of its own.
 - **What is copied.** Digits alone, without spaces, hyphens and the letter in front, because
   fields often take only so many signs. Codes with letters are copied as they are written.
-- **How long.** Until the time that the mail names, else for 15 minutes; never more than a
-  day. After that there is no button, and the alert goes. C still copies the code of the mail
+- **How long.** Until the time that the mail names as the end of the code ("valid for", "expires
+  in"), the shortest one if there are several, else for 15 minutes; never more than a day. After that there is no button, and the alert goes. C still copies the code of the mail
   you look at, and says that its time may be over.
-- **From whom.** Only from a proven sender. A code of somebody else may open your account to
-  them.
+- **From whom.** Only from a proven sender, and never in Spam. A code of somebody else may open
+  your account to them. The alert and the opened mail name the domain of the sender, because the
+  name beside it is whatever the sender likes.
 - **Hidden content.** Alerts also stand on locked screens. With `notifications.hide-content`,
   which is the default, the alert says "One-time code" and its button "Copy code", without
   the digits. One press does the same, so nothing is lost but the sight of the code.
 - **Clipboard.** Letter asks the system to keep the code out of the history of the clipboard
-  and out of the cloud, and takes it away after three minutes if it is still there.
+  and out of the cloud, and takes it away after three minutes if it is still there. Some Wayland
+  desktops, such as GNOME, let only the window in front change the clipboard. There the
+  history cannot be told, and the code goes when you come back to Letter; the notice says so.
 
-"Confirm address" is offered when all of this is certain: the sender is proven, it is no
-newsletter, the words of the one link say that it confirms an address, and it leads over HTTPS to
-the domain of the sender without a detour. The button shows the domain. Letter never opens such a
+"Confirm email" is offered when all of this is certain: the sender is proven and not at a public
+provider, the mail is no newsletter and not in Spam, the words of the one link say that it confirms
+an e-mail address, the subject speaks of no delivery, order or payment, and the link leads over HTTPS
+to the domain of the sender and names no other one to go on to. The button shows the registered
+domain, never the part in front that its owner can choose. A proven sender may still be a stranger
+with a domain of his own, so for one who writes for the first time the button stands only in the
+opened mail. Letter never opens such a
 link by itself. Many shops send their links through a counting service; those have no button.
 
 ### What the systems can do

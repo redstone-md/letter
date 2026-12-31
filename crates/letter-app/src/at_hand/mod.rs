@@ -14,7 +14,7 @@ pub use self::{
     button::AtHandButton,
     clipboard::copy_code,
     line::at_hand_line,
-    offer::{AtHand, FreshCode, came_at},
+    offer::{AtHand, FreshCode, came_at, sender_domain},
 };
 use crate::{
     areas::{Area, bind_letters},
