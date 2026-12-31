@@ -68,18 +68,19 @@ day = ["lá", "laethanta"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-code = ["cód", "chód", "chóid", "an cód", "an cód seo", "an chóid"]
+code = ["cód", "chód", "chóid", "an cód", "an cód seo", "an chóid", "gcód"]
 sign_in = [
   "fíoraithe", "slándála", "logála", "deimhnithe", "aonuaire", "rochtana", "fíorú",
   "fíordheimhnithe", "logáil", "dearbhaithe", "dearbhú", "deimhniú", "slándáil", "aon uaire",
   "aon-uaire", "gníomhachtaithe", "gníomhachtú", "dhá fhachtóir", "dhá chéim", "rochtain",
-  "sínithe",
+  "sínithe", "athshocraithe",
 ]
 pin = ["uimhir phearsanta"]
 behind = ["do chód", "an cód", "bhur gcód"]
 enter = [
   "logáil isteach", "logála isteach", "fíoraigh", "fhíorú", "fíorú", "deimhnigh", "dheimhniú",
   "dearbhaigh", "dhearbhú", "gníomhachtaigh", "ghníomhachtú", "síniú isteach", "síneadh isteach",
+  "clárú", "chlárú", "clárúchán", "athshocr*",
 ]
 password = ["focal faire", "pasfhocal*"]
 your = ["do", "bhur"]
@@ -107,3 +108,30 @@ confirm = ["deimhnigh", "fíoraigh", "dearbhaigh"]
 purchase = [
   "seachadadh", "seachadta", "ordú", "íocaíocht", "íocaíochta", "sonrasc", "ceannachán", "beartán",
 ]
+lasting = [
+  "thréimhse i", "aíonna", "nuair a thagann tú", "teacht isteach ó", "óstán", "óstáin", "árasán",
+  "árasáin", "d'áirithint", "d'ordú", "cruinniú", "chruinnithe", "cruinnithe", "seimineár gréasáin",
+  "comhdháil", "conradh", "conartha", "doiciméad", "cáipéis", "oideas", "dochtúir", "cógaslann",
+  "saotharlann", "torthaí", "ceadúnas", "cheadúnas", "cheannachán eile", "chéad cheannach",
+  "chiseán", "ciseán", "chárta bronntanais", "cárta bronntanais", "bronntanas", "suirbhé",
+  "ceistneoir", "do cheist", "don (cheist|iarratas) seo", "taisceadán", "dtaisceadán",
+  "taisceadáin", "bord do", "bialann", "bialainne", "giomnáisiam", "táimid ag súil", "ticéad",
+  "ticéid", "ródaire",
+]
+told = [
+  "duine éigin", "glaoigh", "cuir glaoch", "caimiléirí", "stopann", "stop", "theip", "earráid",
+  "as feidhm cheana", "úsáidte cheana", "custaiméirí", "níl sé bailí a thuilleadh",
+  "níl feidhm leis",
+]
+typing = ["cuir isteach", "clóscríobh", "iontráil", "úsáid", "scríobh"]
+threat = [
+  "(dúnfar|scriosfar|cuirfear ar fionraí|glasálfar)", "faoi ghlas", "(dúnadh|cuireadh ar fionraí)",
+  "fionraí", "neamhghnách", "amhrasach",
+]
+copy = ["cóipeáil", "cóipeáil an cód"]
+card = ["cárta", "chárta"]
+whole = [
+  "focal faire aonuaire", "pasfhocal aonuaire", "cód deimhnithe", "cód fíoraithe",
+  "chód deimhnithe", "chód fíoraithe",
+]
+access = ["rochtana", "rochtain"]

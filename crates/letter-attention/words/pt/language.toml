@@ -77,15 +77,17 @@ sign_in = [
   "verificação", "segurança", "acesso", "confirmação", "autenticação", "uso único", "login",
   "validação", "ativação", "activação", "autorização", "identificação", "início de sessão",
   "utilização única", "um único uso", "dois fatores", "dois factores", "duas etapas", "dois passos",
+  "redefinição", "reposição", "recuperação",
 ]
 whole = [
   "senha de uso único", "senha descartável", "palavra-passe de utilização única",
-  "palavra-passe única", "senha única",
+  "palavra-passe única", "senha única", "senha de utilização única", "palavra-passe de uso único",
 ]
 enter = [
   "iniciar sessão", "inicie sessão", "inicia sessão", "aceder", "aceda", "acessar", "acesse",
   "entrar", "fazer login", "faça login", "login", "confirm*", "verific*", "ativar", "ative",
-  "ativação", "activar", "validar", "autentic*",
+  "ativação", "activar", "validar", "autentic*", "registo", "registro", "registar", "redefinir",
+  "repor a",
 ]
 password = ["senha", "senhas", "palavra-passe"]
 your = ["seu", "teu", "sua", "o seu", "o teu"]
@@ -130,3 +132,32 @@ confirm = ["confirmar", "confirme", "verificar", "verifique"]
 purchase = [
   "entrega*", "envio*", "encomenda*", "pedido*", "pagamento*", "fatura*", "factura*", "compra*",
 ]
+lasting = [
+  "estadia", "hóspedes", "duas pessoas", "à chegada", "chegada", "hotel", "apartamento",
+  "a sua reserva", "sua reserva", "a sua encomenda", "seu pedido", "reunião", "reuniões",
+  "webinar*", "conferência", "contrato", "documento", "receita médica", "médico", "farmácia",
+  "laboratório", "resultados", "licença", "próxima compra", "carrinho", "cartão-presente",
+  "cartão presente", "um presente", "questionário", "inquérito", "pesquisa de satisfação",
+  "a sua pergunta", "sua pergunta", "para este (pedido|assunto)", "para esta (pergunta|questão)",
+  "cacifo", "mesa para", "restaurante*", "ginásio", "academia", "torniquete", "catraca",
+  "esperamos por si", "esperamos por você", "contamos consigo", "bilhete", "bilhetes", "ingressos",
+  "router", "roteador",
+]
+told = [
+  "alguém", "ligue", "telefone", "ligue-nos", "burlões", "golpistas", "criminosos", "para com",
+  "interrompe", "falha", "falhou", "erro", "expirou", "já usado", "já utilizado", "foi usado",
+  "clientes", "já não é válido", "não é mais válido", "já não funciona",
+]
+typing = [
+  "introduza", "introduz", "introduzir", "insira", "insere", "inserir", "escreva", "escreve",
+  "digite", "digita", "digitar", "use", "usa", "utilize",
+]
+threat = [
+
+  "será (fechada|fechado|encerrada|encerrado|eliminada|eliminado|bloqueada|bloqueado|suspensa|suspenso)",
+  "(foi|está) (fechada|encerrada|bloqueada|bloqueado|suspensa|suspenso|limitada)", "suspensão",
+  "encerramento", "invulgar", "incomum", "suspeita", "suspeito",
+]
+copy = ["copiar", "copiar código"]
+card = ["cartão", "cartões"]
+access = ["acesso"]

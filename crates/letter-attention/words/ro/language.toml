@@ -64,13 +64,16 @@ sign_in = [
   "verificare", "securitate", "acces", "confirmare", "autentificare", "unic", "conectare",
   "validare", "verificării", "activare", "activării", "autorizare", "autentificării",
   "identificare", "confirmării", "doi factori", "doi pași", "unică folosință", "de unică folosință",
-  "logare", "login", "siguranță", "intrare în cont", "conectării",
+  "logare", "login", "siguranță", "intrare în cont", "conectării", "resetare", "recuperare",
 ]
-whole = ["parolă de unică folosință", "parola de unică folosință", "parolă unică", "parola unică"]
+whole = [
+  "parolă de unică folosință", "parola de unică folosință", "parolă unică", "parola unică",
+  "parolei de unică folosință",
+]
 enter = [
   "conecta*", "conectez*", "autentific*", "logh*", "loga", "confirm*", "verific*", "validez*",
   "validați", "intra în cont", "intri în cont", "intrați în cont", "accesa", "accesezi", "activa*",
-  "activez*",
+  "activez*", "înregistrare*", "înregistrez*", "reseta*", "resetez*", "alege*",
 ]
 password = ["parola", "parolă", "parole"]
 your = ["dumneavoastră", "tău", "dvs"]
@@ -110,3 +113,30 @@ confirm_address = [
 ]
 confirm = ["confirmă", "confirmați", "verifică"]
 purchase = ["livr*", "comand*", "comenz*", "plat*", "plăț*", "factur*", "cumpăr*", "colet*"]
+lasting = [
+  "sejur*", "oaspeți", "la sosire", "sosire*", "hotel*", "apartament*", "rezervarea dumneavoastră",
+  "comanda dumneavoastră", "ședință", "ședința", "ședinței", "întâlnire*", "webinar*", "conferinț*",
+  "contract", "contractul", "contractului", "document", "documentul", "documentului", "rețet*",
+  "medic", "medicul", "farmaci*", "laborator*", "rezultatele", "licenț*", "următoarea cumpărătură",
+  "următoarea comandă", "coș", "coșul", "card cadou", "cardul cadou", "un cadou", "chestionar*",
+  "sondaj*", "întrebarea dumneavoastră", "întrebarea către",
+  "pentru această (întrebare|solicitare)", "dulap*", "masă pentru", "masa pentru", "restaurant*",
+  "sala de sport", "sală de sport", "vă așteptăm", "biletul", "bilete", "biletele", "router*",
+]
+told = [
+  "cineva", "sunați", "sună-ne", "sunați-ne", "escrocii", "escroci", "infractorii", "se oprește",
+  "se întrerupe", "eșuează", "eșuat", "eroare", "a expirat", "deja folosit", "deja utilizat",
+  "clienții", "nu mai este valabil", "nu mai funcționează",
+]
+typing = [
+  "introduceți", "introdu", "introduce", "scrieți", "scrie", "tastați", "tastează", "folosiți",
+  "folosește",
+]
+threat = [
+  "va fi (închisă|închis|șters|ștearsă|blocat|blocată|suspendat)",
+  "(a fost|este) (blocat|blocată|închis|închisă|suspendat|limitat)", "suspendare*", "blocare*",
+  "închidere*", "neobișnuit*", "suspect*",
+]
+copy = ["copiază", "copiere", "copiază codul"]
+card = ["card", "cardul", "cardului"]
+access = ["acces"]

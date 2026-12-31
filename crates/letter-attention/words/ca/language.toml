@@ -64,11 +64,12 @@ code = ["codi", "el codi", "clau"]
 sign_in = [
   "verificació", "seguretat", "accés", "confirmació", "autenticació", "un sol ús", "activació",
   "validació", "autorització", "identificació", "inici de sessió", "doble factor", "dos factors",
-  "dos passos",
+  "dos passos", "restabliment", "recuperació",
 ]
 enter = [
   "accedir", "iniciar sessió", "inicia sessió", "inicieu sessió", "iniciar la sessió", "entrar",
   "confirm*", "verific*", "activar", "activa", "activeu", "activi", "validar", "valideu",
+  "registre", "registrar-te", "registrar-se", "restabl*",
 ]
 password = ["contrasenya", "contrasenyes"]
 your = ["seu", "teu", "vostre", "el teu", "el seu", "el vostre"]
@@ -103,6 +104,34 @@ confirm_address = [
   "(verifica|verificar|verifiqueu) (adreça de correu|la vostra adreça de correu)",
   "(confirma|confirmar|confirmeu|confirmi) (la seva adreça de correu|email|el teu email)",
   "(verifica|verificar|verifiqueu) (la seva adreça de correu|email|el teu email)",
+  "(confirma|confirmeu|verifica|verifiqueu) l'adreça electrònica",
+  "(confirma|confirmeu|verifica|verifiqueu) l’adreça electrònica",
 ]
 confirm = ["confirma", "confirmar", "verifica", "verificar"]
 purchase = ["lliurament*", "enviament*", "comand*", "pagament*", "factur*", "compr*"]
+lasting = [
+  "estada", "hostes", "dues persones", "en arribar", "arribada", "hotel", "pis", "apartament",
+  "la vostra reserva", "la teva reserva", "la teva comanda", "la vostra comanda", "reunió",
+  "reunions", "webinar*", "conferència", "contracte", "document", "recepta", "metge", "farmàcia",
+  "laboratori", "resultats", "llicència", "pròxima compra", "propera compra", "cistella",
+  "targeta regal", "un regal", "enquesta", "qüestionari", "la vostra pregunta", "la teva pregunta",
+  "la vostra consulta", "per a aquesta (consulta|pregunta)", "armariet", "taula per", "restaurant*",
+  "gimnàs", "torniquet", "us esperem", "t'esperem", "bitllet", "bitllets", "encaminador", "router",
+]
+told = [
+  "algú", "truqueu", "truca", "truqui", "estafadors", "s'atura", "falla", "ha fallat", "error",
+  "ha caducat", "ja s'ha fet servir", "ja utilitzat", "clients", "ja no és vàlid", "ja no funciona",
+]
+typing = [
+  "introdueix", "introduïu", "introduir", "escriu", "escriviu", "escriure", "posa", "poseu",
+  "tecleja", "fes servir", "feu servir", "utilitza",
+]
+threat = [
+  "es (tancarà|bloquejarà|suprimirà|suspendrà)", "serà (tancada|tancat|bloquejat|suprimit|suspès)",
+  "(està|estat) (tancat|tancada|bloquejat|bloquejada|suspès|suspesa)", "suspensió", "tancament",
+  "inusual", "sospitosa", "sospitós",
+]
+copy = ["copia", "copiar", "copia el codi"]
+card = ["targeta", "targetes"]
+whole = ["contrasenya d'un sol ús"]
+access = ["accés"]

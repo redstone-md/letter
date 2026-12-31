@@ -5,8 +5,11 @@ use std::{ops::Range, sync::LazyLock};
 use regex::Captures;
 
 use super::{
-    ANY_NUMBER, AUTHORISES, COUNTED, GAP, MOST, NUMBER, OTHER_CODE, QUOTES, any, belongs_elsewhere,
-    beside, compile, is_year, sign_in, written::stands_alone,
+    ANY_NUMBER, AUTHORISES, COUNTED, GAP, MOST, NUMBER, QUOTES,
+    around::is_ornament,
+    beside, is_year, sign_in,
+    words::{any, compile},
+    written::stands_alone,
 };
 use crate::domain::{demand::Packs, expression::Expression};
 
@@ -33,12 +36,27 @@ static BRANDED: LazyLock<Expression> = LazyLock::new(|| {
     ))
 });
 
+/// Up to four words that a brand may have: "Fern & Oak", "Example.com", and
+/// "Chirpline-" or "yw'r " directly before the name of the code.
+const BRAND: &str =
+    r#"(?:["„“”«»]?[\w&](?:[\w&.'-]*[\w&])?["„“”«»]?[^\S\n]+){0,4}?(?:[\w.]+['-])?"#;
+
 /// "482913 is your verification code".
 static LEADING: LazyLock<Expression> = LazyLock::new(|| {
     let (is, your) = (any(|words| &words.is), any(|words| &words.your));
     let (whole, code) = (any(|words| &words.whole), any(|words| &words.code));
     compile(&format!(
-        r"{NUMBER}{QUOTES}\s*(?:\b{is}\b|[—–-])\s*(?:{your})?\s*(?:[\w-]+\s+){{0,3}}?(?:\b{code}|{whole})\b"
+        r"{NUMBER}{QUOTES}[^\S\n]*(?:\b{is}(?:\b|[^\S\n])|[—–-])[^\S\n]*(?:{your}[^\S\n]+)?{BRAND}(?:\b{code}|\b{whole})\b"
+    ))
+});
+
+/// "482913 Example doğrulama kodunuz", "482913 a belépési kódod": Turkish and
+/// Hungarian need no "is". It has to be the whole line.
+static HEADLINE: LazyLock<Expression> = LazyLock::new(|| {
+    let (auth, whole) = (sign_in(), any(|words| &words.whole));
+    let code = any(|words| &words.code);
+    compile(&format!(
+        r"(?m)(?:^|:)[^\S\n]*{NUMBER}{QUOTES}[^\S\n]+{BRAND}(?:\b{whole}|{auth}[^\S\n]+{code})[.!]?[^\S\n]*$"
     ))
 });
 
@@ -69,7 +87,7 @@ fn neighbourhoods(text: &str) -> Vec<Range<usize>> {
 pub(super) fn found_in(text: &str) -> Vec<(usize, &str)> {
     let mut codes = Vec::new();
     for part in neighbourhoods(text) {
-        for pattern in [&*NAMED, &*BRANDED, &*LEADING] {
+        for pattern in [&*NAMED, &*BRANDED, &*LEADING, &*HEADLINE] {
             let found = pattern.captures_iter(&text[part.clone()]);
             codes.extend(found.filter_map(|found| {
                 let whole = found.get(0)?;
@@ -93,15 +111,13 @@ fn is_code(text: &str, found: &Captures<'_>, at: &Range<usize>) -> bool {
         && !(part("mark").is_some() && part("between").is_some_and(|it| SENT.is_match(it)))
         && (part("line").is_none() || ends_line(behind));
     let is_possible = is_told
-        && !OTHER_CODE.is_match(phrase)
         && stands_alone(text, at)
         && !beside::is_span_of_years(number)
         && !COUNTED.is_match(behind);
     let is_doubtful = || {
         is_mention(phrase, number)
             || is_year(number)
-            || belongs_elsewhere(text, at)
-            || beside::is_of_another_kind(text, at)
+            || beside::is_of_another_kind(text, at, phrase)
     };
     is_possible && (AUTHORISES.is_match(phrase) || !is_doubtful())
 }
@@ -124,13 +140,11 @@ pub(super) fn is_of_same_language(is: &str, phrase: &str) -> bool {
 }
 
 fn ends_line(behind: &str) -> bool {
-    let line = behind.split('\n').next().unwrap_or_default();
-    line.chars()
-        .all(|sign| sign.is_whitespace() || "*.\"„“”«»".contains(sign))
+    is_ornament(behind.split('\n').next().unwrap_or_default())
 }
 
 pub(super) fn prepare() {
-    for pattern in [&NAMED, &BRANDED, &LEADING, &SENT] {
+    for pattern in [&NAMED, &BRANDED, &LEADING, &HEADLINE, &SENT] {
         LazyLock::force(pattern);
     }
 }

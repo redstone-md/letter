@@ -65,9 +65,13 @@ sign_in = [
   "enkratn*", "potrditven*", "varnostn*", "preverit*", "prijav*", "dostop*", "potrjevaln*",
   "preverjanj*", "preverb*", "avtentikac*", "avtorizac*", "overitven*", "overovitven*",
   "aktivacij*", "dvostopenjsk*", "dvofaktorsk*", "verifikac*", "potrditev", "potrditve",
+  "ponastavitev", "obnovitev",
 ]
 whole = ["enkratno geslo", "enkratnega gesla"]
-enter = ["prijavi*", "prijava", "prijave", "prijavo", "potrdi*", "preveri*", "aktiviraj*"]
+enter = [
+  "prijavi*", "prijava", "prijave", "prijavo", "potrdi*", "preveri*", "aktiviraj*", "registracij*",
+  "registrir*", "ponastavi*",
+]
 password = ["gesl*"]
 your = ["vaša", "tvoja", "vaš", "vašo", "tvojo", "tvoj"]
 is = ["je", "se glasi"]
@@ -93,3 +97,25 @@ confirm_address = [
 ]
 confirm = ["potrdi", "potrdite", "potrditev"]
 purchase = ["dostav*", "naročil*", "plačil*", "račun*", "nakup*", "pošiljk*", "paket*"]
+lasting = [
+  "bivanj*", "gosta", "gostje", "gostov", "ob prihodu", "prihod od", "hotel*", "stanovanj*",
+  "vaša rezervacija", "vaše naročilo", "sestan*", "webinar*", "spletni seminar", "konferenc*",
+  "pogodb*", "dokument*", "recept", "recepta", "zdravnik*", "lekarn*", "laboratorij*", "izvidi",
+  "licenc*", "naslednji nakup", "košaric*", "darilna kartica", "darilo", "anket*", "vprašalnik*",
+  "vaše vprašanje", "za to (vprašanje|zahtevo)", "omarici", "miza za", "mizo za", "restavracij*",
+  "telovadnic*", "veselimo se", "vozovnic*", "vstopnic*", "usmerjevalnik*",
+]
+told = [
+  "nekdo", "pokličite", "pokliči", "goljufi", "ustavi", "prekine", "ni uspel*", "napaka", "potekla",
+  "že uporabljena", "stranke", "ne velja več", "ni več veljavna",
+]
+typing = ["vnesite", "vnesi", "vnesti", "vpišite", "vpiši", "vtipkajte", "uporabite", "uporabi"]
+threat = [
+  "bo (zaprt|zaprta|izbrisan|blokiran|zaklenjen|onemogočen)",
+  "je (zaklenjen|zaprt|blokiran|omejen|onemogočen)",
+  "je bil (zaklenjen|zaprt|blokiran|omejen|onemogočen)", "blokad*", "zaprtj*", "neobičajn*",
+  "nenavadn*", "sumljiv*",
+]
+copy = ["kopiraj", "kopiraj kodo"]
+card = ["kartica", "kartice", "kartico", "kartici"]
+access = ["dostop*"]

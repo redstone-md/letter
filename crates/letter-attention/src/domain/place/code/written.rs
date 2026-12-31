@@ -27,7 +27,11 @@ impl OneTimeCode {
     pub fn copied(&self) -> String {
         let has_letters = |part: &str| part.contains(|sign: char| sign.is_ascii_alphabetic());
         let digits = match self.written.split_once('-') {
-            Some((mark, number)) if !mark.contains(|sign: char| sign.is_ascii_digit()) => number,
+            Some((mark, number))
+                if number.len() >= 5 && !mark.contains(|sign: char| sign.is_ascii_digit()) =>
+            {
+                number
+            }
             _ => &self.written,
         };
         if has_letters(digits) {

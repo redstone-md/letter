@@ -54,23 +54,27 @@ prefixes = ["er", "bi"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["segundo", "segundu"]
-minute = ["min", "minutu", "minututan", "minutuz", "minutuan"]
+minute = ["min", "minutu", "minututan", "minutuz", "minutuan", "minuturen"]
 hour = ["h", "ordu", "ordutan", "orduz", "ordubete"]
 day = ["egun"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-code = ["kodea", "kodeak", "kode", "kodeaz", "kodearekin", "kodeari", "zure kodea"]
+code = [
+  "kodea", "kodeak", "kode", "kodeaz", "kodearekin", "kodeari", "zure kodea", "kode hau",
+  "kodearen",
+]
 sign_in = [
   "segurtasun*", "sarbide*", "berresp*", "saioa", "egiaztatze*", "egiaztap*", "aktibazio*",
   "aktibatze*", "autentifikazio*", "autentikazio*", "bi faktore*", "bi urrats*", "saio-hasier*",
   "saio hasier*", "baieztap*", "erabilera bakarre*", "behin-behineko sarrera*", "sartzeko",
-  "saioa hasteko", "identifikazio*",
+  "saioa hasteko", "identifikazio*", "berrezartze*",
 ]
 behind = ["kodea", "kode", "kodearekin", "kodeaz", "zure kodea"]
 enter = [
   "saioa hasteko", "saioa hasi", "hasi saioa", "hasteko saioa", "sartzeko", "sartu", "egiazta*",
-  "berrest*", "berret*", "baiezta*", "aktiba*",
+  "berrest*", "berret*", "baiezta*", "aktiba*", "izen-emate*", "izen emate*", "erregistr*",
+  "berrezarri*",
 ]
 password = ["pasahitz*"]
 your = ["zure", "zuen"]
@@ -99,3 +103,24 @@ confirm = ["berretsi", "egiaztatu", "baieztatu"]
 purchase = [
   "bidalket*", "entrega*", "eskaer*", "eskari*", "ordainket*", "faktur*", "erosket*", "pakete*",
 ]
+lasting = [
+  "egonaldi*", "lagun", "iristean", "hotel*", "etxebizitza*", "apartamentu*", "zure erreserba",
+  "zure eskaera", "bilera*", "webinar*", "kontratu*", "dokumentu*", "errezeta*", "mediku*",
+  "farmazia*", "laborategi*", "emaitzak", "lizentzia*", "hurrengo erosketa*", "saski*",
+  "opari-txartel*", "opari bat", "inkesta*", "galdetegi*", "zure galdera*", "galdera honetarako",
+  "eskaera honetarako", "armairu*", "mahaia", "jatetxe*", "gimnasio*", "zure zain gaude",
+  "txartelak", "sarrerak", "bideratzaile*",
+]
+told = [
+  "norbait", "norbaitek", "deitu", "iruzurgile*", "gelditzen", "eten", "huts egin", "errore*",
+  "iraungi da", "iraungita", "erabilita dago", "bezeroek", "jada ez du balio", "ez du balio",
+]
+typing = ["idatzi", "sartu", "sar ezazu", "erabili", "tekleatu"]
+threat = [
+  "(itxiko|blokeatuko|ezabatuko|etengo) da", "(blokeatuta|itxita|etenda|mugatuta) dago",
+  "ohiz kanpoko", "susmagarri*",
+]
+copy = ["kopiatu", "kopiatu kodea"]
+card = ["txartel*", "karta"]
+whole = ["erabilera bakarreko pasahitza", "erabilera bakarreko pasahitz"]
+access = ["sarbide*"]

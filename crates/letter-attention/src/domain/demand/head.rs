@@ -66,6 +66,20 @@ pub struct CodeWords {
     pub pickup: Vec<String>,
     /// Where a voucher is shown, and what it brings: "checkout", "discount".
     pub till: Vec<String>,
+    /// "Access": a door has such a code as well as an account.
+    pub access: Vec<String>,
+    /// What has codes that are good for days: a stay, a meeting, a licence, a
+    /// document, a survey.
+    pub lasting: Vec<String>,
+    /// What only tells about a code: somebody signed in with it, it has expired,
+    /// "call us and name it", "stops with code 50058".
+    pub told: Vec<String>,
+    /// Bringing a number to a page: "enter", "type".
+    pub typing: Vec<String>,
+    /// "Card": its PIN is none to sign in with.
+    pub card: Vec<String>,
+    /// The words of a button that copies a code.
+    pub copy: Vec<String>,
     /// "The code was sent to": the number behind it is no code.
     pub sent: Vec<String>,
     /// What says how long a code is good: "valid", "expires".
@@ -81,6 +95,8 @@ pub struct CodeWords {
     /// A subject about one of these asks for something else: a delivery, an
     /// order, a payment.
     pub purchase: Vec<String>,
+    /// A subject that frightens: "will be closed", "unusual activity".
+    pub threat: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]

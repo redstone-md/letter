@@ -5,15 +5,15 @@
 use std::{ops::Range, sync::LazyLock};
 
 use super::{
-    ANY_NUMBER, AUTHORISES, COUNTED, MOST, OTHER_CODE, QUOTES, any, any_name, belongs_elsewhere,
-    compile, is_year,
+    ANY_NUMBER, AUTHORISES, COUNTED, MOST, OTHER_CODE, QUOTES, any_name,
+    around::Around,
+    is_year,
     named::{SENT, is_of_same_language},
+    speakers,
+    words::{any, compile, whole_words},
     written::stands_alone,
 };
 use crate::domain::expression::Expression;
-
-/// So many bytes of a line are looked at on each side of a candidate.
-const LINE: usize = 160;
 
 /// "5F3KP", "ABCD-EFGH", "XKQPLM", always in capitals.
 static LETTERS: LazyLock<Expression> = LazyLock::new(|| {
@@ -22,12 +22,14 @@ static LETTERS: LazyLock<Expression> = LazyLock::new(|| {
 });
 
 /// A code by its name, as a word of its own.
-static NAME: LazyLock<Expression> = LazyLock::new(|| compile(&format!(r"\b{}\b", any_name())));
+static NAME: LazyLock<Expression> = LazyLock::new(|| whole_words(&any_name()));
 
 /// The name directly before a candidate: "code 482913", "code is: 482913".
 static NAME_BEFORE: LazyLock<Expression> = LazyLock::new(|| {
     let (name, is) = (any_name(), any(|words| &words.is));
-    compile(&format!(r"\b{name}\s*(?:\b{is})?\s*[:—–-]?\s*{QUOTES}$"))
+    compile(&format!(
+        r"\b{name}\s*(?:\b(?P<is>{is})\b)?\s*[:—–-]?\s*{QUOTES}$"
+    ))
 });
 
 /// "Use this code to sign in: 482913", "The code to confirm your address is
@@ -42,22 +44,21 @@ static ANNOUNCED: LazyLock<Expression> = LazyLock::new(|| {
 /// "482913 kodunu girin": the name behind it, as Turkish, Hungarian, Basque,
 /// Finnish, Estonian and Irish put it.
 static NAME_BEHIND: LazyLock<Expression> = LazyLock::new(|| {
-    let behind = any(|words| &words.behind);
+    let (behind, whole) = (any(|words| &words.behind), any(|words| &words.whole));
     compile(&format!(
-        r"^{QUOTES}(?:[^\S\n]+[\w-]+)?(?:[^\S\n]+|-){behind}\b"
+        r"^{QUOTES}(?:[^\S\n]+[\w-]+)?(?:[^\S\n]+|-)(?:{behind}|{whole})\b"
     ))
 });
 
 /// What is done with it: "sign in", "confirm".
-static ENTER: LazyLock<Expression> =
-    LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.enter))));
+pub(super) static ENTER: LazyLock<Expression> =
+    LazyLock::new(|| whole_words(&any(|words| &words.enter)));
 
-static WHOLE: LazyLock<Expression> =
-    LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.whole))));
+/// "With the code 482913 you can set a new password."
+static PASSWORD: LazyLock<Expression> =
+    LazyLock::new(|| whole_words(&any(|words| &words.password)));
 
-pub(super) fn has_letters(text: &str) -> bool {
-    LETTERS.is_match(text)
-}
+static WHOLE: LazyLock<Expression> = LazyLock::new(|| whole_words(&any(|words| &words.whole)));
 
 pub(super) fn found_in(text: &str) -> Vec<(usize, &str)> {
     let numbers = ANY_NUMBER.find_iter(text).take(MOST);
@@ -72,48 +73,16 @@ pub(super) fn found_in(text: &str) -> Vec<(usize, &str)> {
     codes
 }
 
-/// The words around a candidate.
-struct Around<'t> {
-    /// On its line, before and behind it.
-    before: &'t str,
-    behind: &'t str,
-    /// The nearest lines with words.
-    above: &'t str,
-    below: &'t str,
-}
-
-impl<'t> Around<'t> {
-    fn of(text: &'t str, at: &Range<usize>) -> Self {
-        let (head, tail) = (&text[..at.start], &text[at.end..]);
-        let (earlier, before) = head.rsplit_once('\n').unwrap_or(("", head));
-        let (behind, later) = tail.split_once('\n').unwrap_or((tail, ""));
-        let has_words = |line: &&str| !line.trim().is_empty();
-        Self {
-            before: end_of(before),
-            behind: start_of(behind),
-            above: end_of(earlier.lines().rev().find(has_words).unwrap_or_default()),
-            below: start_of(later.lines().find(has_words).unwrap_or_default()),
-        }
-    }
-
-    fn is_alone(&self) -> bool {
-        let is_empty = |text: &str| {
-            text.chars()
-                .all(|it| it.is_whitespace() || "*\"„“”«».".contains(it))
-        };
-        is_empty(self.before) && is_empty(self.behind)
-    }
-
-    fn says(&self, pattern: &Expression) -> bool {
-        [self.before, self.behind, self.above, self.below]
-            .into_iter()
-            .any(|line| pattern.is_match(line))
-    }
+/// Whether one of the lines around a candidate says it.
+fn says(around: &Around<'_>, pattern: &Expression) -> bool {
+    [around.before, around.behind, around.above, around.below]
+        .into_iter()
+        .any(|line| pattern.is_match(line))
 }
 
 fn is_code(text: &str, at: &Range<usize>, has_letters: bool) -> bool {
     let word = &text[at.clone()];
-    if !stands_alone(text, at) || COUNTED.is_match(&text[at.end..]) || belongs_elsewhere(text, at) {
+    if !stands_alone(text, at) || COUNTED.is_match(&text[at.end..]) {
         return false;
     }
     let around = Around::of(text, at);
@@ -122,7 +91,9 @@ fn is_code(text: &str, at: &Range<usize>, has_letters: bool) -> bool {
         !is_voucher(word) && (is_mixed(word) || (is_alone && is_capitals(word)))
     } else {
         // Shorter numbers count things too often.
-        word.bytes().filter(u8::is_ascii_digit).count() >= 5 && !is_span_of_years(word)
+        let digits = word.bytes().filter(u8::is_ascii_digit).count();
+        !is_span_of_years(word)
+            && (digits >= 5 || (!is_year(word) && is_told_what_for(&around, is_alone)))
     };
     if !is_shaped {
         return false;
@@ -130,26 +101,48 @@ fn is_code(text: &str, at: &Range<usize>, has_letters: bool) -> bool {
     let is_named = if is_alone {
         NAME.is_match(around.above) || NAME.is_match(around.below)
     } else {
-        NAME_BEFORE.is_match(around.before)
+        is_named_before(around.before)
             || is_announced(around.before)
             || NAME_BEHIND.is_match(around.behind)
     };
-    let is_other = if is_alone {
-        around.says(&OTHER_CODE)
-    } else {
-        OTHER_CODE.is_match(around.before) || OTHER_CODE.is_match(around.behind)
-    };
-    let said = [&*AUTHORISES, &*WHOLE, &*ENTER];
+    let said = [&*AUTHORISES, &*WHOLE, &*ENTER, &*PASSWORD];
     // Bookings and vouchers look like codes with letters, so within a sentence
     // those need their full name.
     let is_authorised = if has_letters && !is_alone {
         said[..2].iter().any(|it| it.is_match(around.before)) || is_announced(around.before)
     } else {
-        said.iter().any(|it| around.says(it))
+        said.iter().any(|it| says(&around, it))
             || (is_alone && !has_letters && (said[0].is_match(text) || said[2].is_match(text)))
     };
     let is_offer = has_letters && text.contains('%');
-    is_named && !is_other && is_authorised && !is_offer
+    is_named && is_authorised && !is_offer && !(is_alone && is_headed_otherwise(around.above))
+}
+
+fn is_named_before(before: &str) -> bool {
+    NAME_BEFORE
+        .captures_iter(before)
+        .next()
+        .is_some_and(|found| {
+            let is_said = found.name("is").map(|is| is.as_str());
+            is_said.is_none_or(|is| is_of_same_language(is, &found[0]))
+        })
+}
+
+/// "Order number", and the number below.
+fn is_headed_otherwise(above: &str) -> bool {
+    OTHER_CODE.is_match(above) && !NAME.is_match(above) && !above.trim_end().ends_with([',', '!'])
+}
+
+/// "Enter this code to sign in: 4829": the words before a short number name both
+/// the code and what it is for.
+fn is_told_what_for(around: &Around<'_>, is_alone: bool) -> bool {
+    let (naming, purpose) = if is_alone {
+        (around.above, [around.above, ""])
+    } else {
+        (around.before, [around.before, around.behind])
+    };
+    let is_said = |words: &str| [&*AUTHORISES, &*ENTER].iter().any(|it| it.is_match(words));
+    NAME.is_match(naming) && purpose.into_iter().any(is_said)
 }
 
 /// "The code was sent to this number: 48291" announces something else, and so
@@ -164,7 +157,7 @@ fn is_announced(before: &str) -> bool {
     if is_said.is_some_and(|is| !is_of_same_language(is, &found[0])) {
         return false;
     }
-    if SENT.is_match(words) || !ENTER.is_match(before) {
+    if SENT.is_match(words) || !(ENTER.is_match(before) || WHOLE.is_match(&found[0])) {
         return false;
     }
     let Some((_, purpose)) = words.rsplit_once(',') else {
@@ -174,12 +167,15 @@ fn is_announced(before: &str) -> bool {
     entering.any(|it| it.end() == purpose.len())
 }
 
-/// "Your order", and on the next line "Code: 482913".
-pub(super) fn is_of_another_kind(text: &str, at: &Range<usize>) -> bool {
+/// "Your order", and on the next line "Code: 482913". The phrase that names the
+/// code says in which language the words are read.
+pub(super) fn is_of_another_kind(text: &str, at: &Range<usize>, phrase: &str) -> bool {
     let around = Around::of(text, at);
-    [around.before, around.behind, around.above]
-        .into_iter()
-        .any(|line| OTHER_CODE.is_match(line))
+    speakers::of(phrase).into_iter().any(|speaker| {
+        [around.before, around.above]
+            .into_iter()
+            .any(|line| speaker.mentions_another_kind(line))
+    })
 }
 
 /// Letters and digits together. "ABCD-EFGH" has its hyphen instead.
@@ -190,7 +186,7 @@ fn is_mixed(word: &str) -> bool {
 }
 
 /// "WINTER26": a word that people remember, with a number behind it.
-fn is_voucher(word: &str) -> bool {
+pub(super) fn is_voucher(word: &str) -> bool {
     let name = word.trim_end_matches(|sign: char| sign.is_ascii_digit());
     name.len() >= 4 && name.len() < word.len() && is_capitals(name)
 }
@@ -205,14 +201,6 @@ pub(super) fn is_span_of_years(word: &str) -> bool {
     parts.clone().count() > 1 && parts.all(is_year)
 }
 
-fn end_of(line: &str) -> &str {
-    &line[line.ceil_char_boundary(line.len().saturating_sub(LINE))..]
-}
-
-fn start_of(line: &str) -> &str {
-    &line[..line.floor_char_boundary(LINE)]
-}
-
 pub(super) fn prepare() {
     for pattern in [
         &LETTERS,
@@ -221,6 +209,7 @@ pub(super) fn prepare() {
         &ANNOUNCED,
         &NAME_BEHIND,
         &ENTER,
+        &PASSWORD,
         &WHOLE,
     ] {
         LazyLock::force(pattern);

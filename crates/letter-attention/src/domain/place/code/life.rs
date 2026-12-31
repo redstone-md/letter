@@ -8,7 +8,11 @@ use std::{
 
 use chrono::TimeDelta;
 
-use super::{any, any_name, compile};
+use super::{
+    any_name,
+    sentences::sentences,
+    words::{any, compile},
+};
 use crate::domain::{demand::Packs, expression::Expression, mask::within};
 
 /// For a mail that names no time. Most codes end between five and fifteen
@@ -46,40 +50,64 @@ static VALID: LazyLock<Expression> =
 
 static NAME: LazyLock<Expression> = LazyLock::new(|| compile(&format!(r"\b{}\b", any_name())));
 
-/// The end of a sentence or of a paragraph.
-static END: LazyLock<Expression> =
-    LazyLock::new(|| Expression::new(r"[.!?]\s|\n\s*\n").expect("constant pattern"));
+/// The times that a text names around a code.
+#[derive(Default)]
+struct Times {
+    /// Beside a word such as "valid" or "expires".
+    said: Vec<TimeDelta>,
+    /// In a sentence about the code, or in the one directly behind it: "You have
+    /// 30 minutes".
+    likely: Vec<TimeDelta>,
+}
+
+impl Times {
+    fn around(text: &str, code: Range<usize>) -> Self {
+        let behind = within(&text[code.end..], BEHIND);
+        let before = &text[text.ceil_char_boundary(code.start.saturating_sub(BEFORE))..code.start];
+        let mut found = Self::default();
+        let last = sentences(before).count() - 1;
+        for (position, sentence) in sentences(before).enumerate() {
+            found.read(sentence, position == last);
+        }
+        // A code at the end of its sentence leaves an empty rest of it.
+        for (position, sentence) in sentences(behind).enumerate() {
+            found.read(sentence, position <= 1);
+        }
+        found
+    }
+
+    fn read(&mut self, sentence: &str, is_near: bool) {
+        let times = times(sentence);
+        if VALID.is_match(sentence) {
+            self.said.extend(times);
+        } else if is_near || NAME.is_match(sentence) {
+            self.likely
+                .extend(times.filter(|time| LIKELY.contains(time)));
+        }
+    }
+}
 
 /// The time that the text names for the code at this place, the shortest of
 /// several. A support that "answers within 24 hours" says nothing about it.
 pub(super) fn stated(text: &str, code: Range<usize>) -> TimeDelta {
-    let behind = within(&text[code.end..], BEHIND);
-    let before = &text[text.ceil_char_boundary(code.start.saturating_sub(BEFORE))..code.start];
-    let (mut said, mut likely) = (Vec::new(), Vec::new());
-    for (window, is_behind) in [(before, false), (behind, true)] {
-        let count = sentences(window).count();
-        for (position, sentence) in sentences(window).enumerate() {
-            let holds_code = position == if is_behind { 0 } else { count - 1 };
-            let times = times(sentence);
-            if VALID.is_match(sentence) {
-                said.extend(times);
-            } else if holds_code || NAME.is_match(sentence) {
-                likely.extend(times.filter(|time| LIKELY.contains(time)));
-            }
-        }
-    }
-    let time = said.into_iter().min().or(likely.into_iter().min());
+    let times = Times::around(text, code);
+    let time = times
+        .said
+        .into_iter()
+        .min()
+        .or(times.likely.into_iter().min());
     time.map_or(USUAL, |time| time.clamp(SHORTEST, LONGEST))
 }
 
-fn sentences(text: &str) -> impl Iterator<Item = &str> {
-    let mut rest = Some(text);
-    std::iter::from_fn(move || {
-        let left = rest?;
-        let end = END.find_iter(left).next();
-        rest = end.as_ref().map(|end| &left[end.end()..]);
-        Some(end.map_or(left, |end| &left[..end.start()]))
-    })
+/// "You have 30 minutes."
+pub(super) fn names_minutes(sentence: &str) -> bool {
+    times(sentence).any(|time| LIKELY.contains(&time))
+}
+
+/// Whether the mail says that the code ends so soon.
+pub(super) fn ends_within_the_hour(text: &str, code: Range<usize>) -> bool {
+    let said = Times::around(text, code).said;
+    said.into_iter().any(|time| time <= TimeDelta::hours(1))
 }
 
 fn times(text: &str) -> impl Iterator<Item = TimeDelta> {
@@ -94,7 +122,7 @@ fn times(text: &str) -> impl Iterator<Item = TimeDelta> {
 }
 
 pub(super) fn prepare() {
-    for pattern in [&TIME, &VALID, &NAME, &END] {
+    for pattern in [&TIME, &VALID, &NAME] {
         LazyLock::force(pattern);
     }
 }

@@ -63,11 +63,22 @@ too common for it. `till` names where a voucher is shown and what it brings, "ch
 happens to a code, "sent": the number behind "sent to number:" is no code. `valid` says that a time
 is the end of the code: "valid", "expires". `confirm_address` holds the whole words of a button that
 confirms an e-mail address and always names the e-mail, `confirm` the same without it, and
-`purchase` what a subject with another meaning speaks of: a delivery, an order, a payment. `*` is
+`purchase` what a subject with another meaning speaks of: a delivery, an order, a payment. `access` is
+"access" alone, because a door has an access code as well: such a code needs a word of `enter`
+in the mail or a life of minutes. `lasting` names what has codes that are good for days: a stay, a
+meeting, a licence, a document, a survey. Near the number it refuses the code, unless the mail says
+that it ends within the hour. `told` stands in a sentence that only tells about a code: "somebody",
+"expired", "call us", "error". `typing` is bringing a number to a page ("enter", "type"), `copy` the
+button beside a code, `card` the card whose PIN is no code. `threat` is what a mail says that frightens
+its reader into a click ("will be closed", "unusual activity"): it gets no button to confirm. `*` is
 any ending, and `(confirm|verify) (email|e-mail)` holds a choice in each pair of brackets.
 
 - Write every form that stands in a mail: Czech "kód", "kódem", "kódu". `code` takes no `*`,
   because "kod*" would also find "kodeks".
+- `other`, `pickup`, `till`, `lasting`, `told` and `access` are asked only in the languages that
+  name the code. "Врати" is a door in Bulgarian and "go back" in Macedonian.
+- `other` counts beside the name of the code ("order code", "code of the door"). Leave out who
+  signs people in, such as a bank.
 - Every language needs all of these lists, `other`, `pickup` and `till` above all: a missing word
   in `code` costs a button, a missing one there offers the number of an order as a code.
 - A Turkish word that begins with "i" is written with "İ" as well.

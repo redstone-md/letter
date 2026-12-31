@@ -73,12 +73,13 @@ code = ["codice", "il codice", "codici"]
 sign_in = [
   "verifica", "sicurezza", "accesso", "conferma", "autenticazione", "monouso", "login",
   "attivazione", "autorizzazione", "convalida", "identificazione", "due fattori", "due passaggi",
-  "uso singolo", "un solo uso", "temporaneo", "otp",
+  "uso singolo", "un solo uso", "temporaneo", "otp", "reimpostazione", "ripristino", "recupero",
 ]
 whole = ["password monouso", "codice otp", "pin monouso"]
 enter = [
   "accedere", "accedi", "acceda", "accesso", "conferm*", "verific*", "attiva*", "convalid*",
-  "autentic*", "completare la registrazione",
+  "autentic*", "completare la registrazione", "registrazione", "registrarti", "reimposta*",
+  "ripristina*",
 ]
 password = ["password"]
 your = ["suo", "tuo", "il tuo", "il suo", "vostro"]
@@ -128,3 +129,29 @@ confirm = ["conferma", "verifica", "confermare", "confermi", "verificare"]
 purchase = [
   "consegna*", "spedizion*", "ordine", "ordini", "pagament*", "fattur*", "acquist*", "pacc*",
 ]
+lasting = [
+  "soggiorno", "ospiti", "arrivo", "hotel", "appartamento", "la tua prenotazione",
+  "la sua prenotazione", "il tuo ordine", "il suo ordine", "riunione", "riunioni", "webinar*",
+  "conferenza", "contratto", "documento", "ricetta", "medico", "farmacia", "laboratorio", "referto",
+  "referti", "licenza", "prossimo acquisto", "carrello", "carta regalo", "buono regalo",
+  "un regalo", "questionario", "sondaggio", "la tua domanda", "la sua domanda",
+  "per questa (richiesta|domanda)", "armadietto", "tavolo per", "ristorante", "palestra",
+  "tornello", "ti aspettiamo", "la aspettiamo", "vi aspettiamo", "biglietto", "biglietti", "router",
+]
+told = [
+  "qualcuno", "chiama", "chiami", "chiamate", "chiamaci", "telefona", "truffatori", "si ferma",
+  "si blocca", "si interrompe", "fallisce", "fallito", "errore", "è scaduto", "già usato",
+  "già utilizzato", "clienti", "non è più valido", "non funziona più",
+]
+typing = [
+  "inserisci", "inserisca", "inserire", "digita", "digiti", "digitare", "scrivi", "scriva",
+  "immetti", "usa", "usi", "utilizza",
+]
+threat = [
+  "sarà (chiusa|chiuso|eliminata|eliminato|bloccata|bloccato|sospesa|sospeso)",
+  "(è|stato|stata) (chiusa|chiuso|bloccata|bloccato|sospesa|sospeso|limitato)", "sospensione",
+  "chiusura", "insolita", "insolito", "sospetta", "sospetto",
+]
+copy = ["copia", "copia codice"]
+card = ["carta", "carte"]
+access = ["accesso"]

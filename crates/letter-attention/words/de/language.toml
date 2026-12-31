@@ -82,24 +82,26 @@ whole = [
   "2-faktor-code*", "einmal-passwort*", "einmal-pin", "einmalpin", "einmalkennwort*",
   "einmal-kennwort*", "authentisierungscode*", "bestätigungs-pin", "mtan", "smstan", "sms-tan",
   "mobile tan", "push-tan", "pushtan", "ihre tan", "deine tan", "einmaliges passwort",
+  "pin zur anmeldung",
 ]
 pin = ["die tan", "der tan", "eine tan", "einer tan", "mit tan", "tan-nummer"]
 enter = [
   "anmelden", "anzumelden", "einloggen", "einzuloggen", "anmeldung*", "melden sie sich an",
   "melde dich an", "login", "bestätig*", "zu bestätigen", "verifizier*", "aktivier*", "freigeben",
-  "freizugeben", "legitimieren", "abzuschließen", "authentifizier*",
+  "freizugeben", "legitimieren", "abzuschließen", "authentifizier*", "registrierung*",
+  "registrieren", "zurücksetzen", "zurückzusetzen",
 ]
 password = ["passwort*", "kennwort*", "passwörter", "pin"]
 your = ["ihr", "dein", "ihren", "deinen", "ihrem", "deinem", "euer"]
 is = ["ist", "lautet", "heißt", "heisst"]
 other = [
   "gutschein*", "rabatt*", "aktion*", "artikel*", "bestell*", "postleitzahl", "plz", "fehler*",
-  "länder*", "bank*", "steuer*", "produkt*", "schlüssel*", "tür*", "buchung*", "reservierung*",
-  "kunden*", "geschenk*", "sendung*", "filiale*", "gebäude*", "mitglied*", "versicher*", "vertrag*",
+  "länder*", "steuer*", "produkt*", "schlüssel*", "tür*", "buchung*", "reservierung*", "kunden*",
+  "geschenk*", "sendung*", "filiale*", "gebäude*", "mitglied*", "versicher*", "vertrag*",
   "zertifikat*", "region*", "paket*", "zähler*", "coupon*", "kupon*", "promo*", "auftrag*",
   "rechnung*", "warencode*", "warennummer*", "lieferung*", "storn*", "tracking*", "empfehlung*",
   "wlan*", "wifi", "ticket*", "voucher*", "vorwahl*", "eintritt*", "sitzplatz*", "haustür*",
-  "qr-code*", "abhol*",
+  "qr-code*", "abhol*", "bankleitzahl*", "bankcode*",
 ]
 pickup = ["packstation*", "abhol*", "paket*", "päckchen", "sendung*"]
 till = [
@@ -132,3 +134,31 @@ purchase = [
   "liefer*", "bestell*", "zahlung*", "bezahl*", "rechnung*", "versand*", "einkauf*", "paket*",
   "sendung*", "kauf*", "auftrag*",
 ]
+lasting = [
+  "aufenthalt*", "gäste", "gästen", "ankunft", "hotel*", "wohnung*", "check-in", "buchung*",
+  "reservierung*", "ihre bestellung", "deine bestellung", "meeting*", "besprechung*", "webinar*",
+  "konferenz*", "vertrag", "vertrags", "verträge", "dokument*", "rezept*", "arzt", "ärztin",
+  "apotheke*", "labor*", "befund*", "lizenz*", "nächste einkauf", "nächsten einkauf", "warenkorb*",
+  "geschenkkarte*", "gutschein*", "geschenk", "umfrage*", "fragebogen", "ihre frage", "deine frage",
+  "für diese (anfrage|frage)", "zu dieser (anfrage|frage)", "tisch für", "restaurant*", "studio",
+  "fitness*", "drehkreuz*", "mitgliedschaft*", "wir freuen uns auf", "wir erwarten sie",
+  "fahrkarte*", "eintrittskarte*", "tickets", "router*",
+]
+told = [
+  "jemand", "rufen sie", "ruf uns", "ruf an", "anrufen", "anruf*", "betrüger*", "kriminelle",
+  "abbricht", "abgebrochen", "bricht ab", "scheitert", "fehlgeschlagen", "fehler", "abgelaufen",
+  "bereits verwendet", "schon verwendet", "kunden", "nicht mehr gültig", "gilt nicht mehr",
+  "ungültig", "funktioniert nicht mehr",
+]
+typing = [
+  "geben sie", "gib", "eingeben", "einzugeben", "eintippen", "tippen sie", "tippe", "tragen sie",
+  "trage", "verwenden sie", "verwende", "nutzen sie", "nutze",
+]
+threat = [
+  "wird (geschlossen|gelöscht|gesperrt|deaktiviert)",
+  "(wurde|ist) (gesperrt|geschlossen|eingeschränkt|deaktiviert)", "gesperrt", "sperrung",
+  "schließung", "ungewöhnliche*", "verdächtige*",
+]
+copy = ["kopieren", "code kopieren"]
+card = ["karte", "karten", "bankkarte", "kreditkarte"]
+access = ["zugang*"]

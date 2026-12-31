@@ -73,12 +73,14 @@ code = ["código", "codigo", "o código", "clave", "contrasinal temporal"]
 sign_in = [
   "verificación", "seguridade", "acceso", "confirmación", "autenticación", "un só uso",
   "activación", "validación", "autorización", "identificación", "inicio de sesión", "un único uso",
-  "uso único", "dous factores", "dobre factor", "dous pasos", "unha soa vez",
+  "uso único", "dous factores", "dobre factor", "dous pasos", "unha soa vez", "restablecemento",
+  "recuperación",
 ]
 whole = ["contrasinal dun só uso", "contrasinal de uso único", "contrasinal dun único uso"]
 enter = [
   "iniciar sesión", "inicie sesión", "inicia sesión", "acceder", "acceda", "accede", "entrar",
-  "confirm*", "verific*", "activar", "activa", "active", "validar",
+  "confirm*", "verific*", "activar", "activa", "active", "validar", "rexistro", "rexistrarte",
+  "rexistrarse", "restablec*",
 ]
 password = ["contrasinal", "contrasinais"]
 your = ["seu", "teu", "o seu", "o teu", "súa", "túa"]
@@ -121,3 +123,30 @@ confirm_address = [
 ]
 confirm = ["confirmar", "confirma", "confirme", "verificar", "verifique"]
 purchase = ["entrega*", "envío*", "pedido*", "pagamento*", "factura*", "compra*"]
+lasting = [
+  "estadía", "hóspedes", "persoas", "ao chegar", "chegada", "hotel", "piso", "apartamento",
+  "a súa reserva", "a túa reserva", "o seu pedido", "o teu pedido", "reunión", "reunións",
+  "webinar*", "conferencia", "contrato", "documento", "receita", "médico", "farmacia",
+  "laboratorio", "resultados", "licenza", "próxima compra", "no carro", "carriño",
+  "tarxeta agasallo", "tarxeta regalo", "un agasallo", "enquisa", "cuestionario", "a súa pregunta",
+  "a túa pregunta", "a súa consulta", "para esta (consulta|pregunta|solicitude)", "armario",
+  "mesa para", "restaurante*", "ximnasio", "torno", "agardámoste", "agardámolo", "billete",
+  "billetes", "router",
+]
+told = [
+  "alguén", "chame", "chama", "chámenos", "estafadores", "para co", "detense", "falla", "fallou",
+  "erro", "caducou", "xa usado", "xa utilizado", "clientes", "xa non é válido", "xa non funciona",
+]
+typing = [
+  "introduce", "introduza", "introducir", "escribe", "escriba", "escribir", "teclea", "pon", "poña",
+  "usa", "use", "utiliza",
+]
+threat = [
+  "(pecharase|eliminarase|bloquearase|suspenderase)",
+  "será (pechada|pechado|eliminada|bloqueada|suspendida)",
+  "(está|foi) (pechada|pechado|bloqueada|bloqueado|suspendida|suspendido)", "suspensión", "peche",
+  "inusual", "sospeitosa", "sospeitoso",
+]
+copy = ["copiar", "copiar código"]
+card = ["tarxeta", "tarxetas"]
+access = ["acceso"]

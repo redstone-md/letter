@@ -64,7 +64,7 @@ sign_in = [
   "one-time", "verification", "security", "login", "log-in", "sign-in", "signin", "authentication",
   "confirmation", "access", "activation", "two-factor", "two factor", "2fa", "two-step", "2-step",
   "multi-factor", "mfa", "authorisation", "authorization", "validation", "one time", "single-use",
-  "single use", "sign-on",
+  "single use", "sign-on", "reset", "recovery",
 ]
 whole = [
   "otp", "passcode", "one-time password", "sign in code", "log in code", "one time password",
@@ -75,20 +75,21 @@ pin = ["pin", "pincode"]
 enter = [
   "sign in", "log in", "signing in", "logging in", "verify*", "confirm*", "activat*", "signin",
   "sign-in", "sign on", "authenticat*", "validat*", "authoris*", "authoriz*", "two-factor",
-  "finish signing up", "complete your registration", "complete your sign-up",
+  "finish signing up", "complete your registration", "complete your sign-up", "registration",
+  "registering", "sign up", "signing up", "reset*", "recover*",
 ]
 password = ["password", "passwords", "passcodes", "passphrase", "pin"]
 your = ["your"]
 is = ["is"]
 other = [
   "postal", "zip", "order", "product", "item", "article", "promo*", "discount", "voucher", "coupon",
-  "area", "country", "error", "bank", "sort", "vat", "tax", "booking", "reservation", "customer",
-  "client", "tracking", "gift", "referral", "swift", "doors", "gate", "building", "conduct",
-  "member", "membership", "club", "insurance", "payer", "subscriber", "parcel", "shipment",
-  "region", "certificate", "branch", "network", "wifi", "wi-fi", "postcode*", "post code*",
-  "coupons", "invoice", "delivery", "sku", "barcode", "ticket", "reference", "house", "room",
-  "seat", "dress", "source", "dialling", "dialing", "licence plate", "postage", "flight", "hotel",
-  "refund", "the door", "your door", "front door", "door code*", "door access", "pick-up", "pickup",
+  "area", "country", "error", "sort", "vat", "tax", "booking", "reservation", "customer", "client",
+  "tracking", "gift", "referral", "swift", "doors", "gate", "building", "conduct", "member",
+  "membership", "club", "insurance", "payer", "subscriber", "parcel", "shipment", "region",
+  "certificate", "branch", "network", "wifi", "wi-fi", "postcode*", "post code*", "coupons",
+  "invoice", "delivery", "sku", "barcode", "ticket", "reference", "house", "room", "seat", "dress",
+  "source", "dialling", "dialing", "licence plate", "postage", "flight", "hotel", "refund",
+  "the door", "your door", "front door", "door code*", "door access", "pick-up", "pickup",
   "collection", "package",
 ]
 pickup = [
@@ -114,3 +115,28 @@ purchase = [
   "delivery", "shipping", "shipment", "order", "orders", "payment", "payments", "invoice",
   "purchase", "parcel", "parcels", "booking", "checkout", "refund",
 ]
+lasting = [
+  "your stay", "guests", "arrival", "hotel", "flat", "apartment", "check-in", "your booking",
+  "your reservation", "your order", "meeting", "webinar*", "conference", "contract", "document",
+  "prescription", "doctor", "pharmacy", "laboratory", "your results", "licence", "license",
+  "next purchase", "next order", "basket", "shopping cart", "gift card*", "a present", "a gift",
+  "survey", "questionnaire", "your question", "for this (request|question|enquiry|inquiry|case)",
+  "table for", "restaurant", "gym", "fitness", "turnstile", "membership", "we look forward to",
+  "we expect you", "your ticket to", "ticket to", "router",
+]
+told = [
+  "somebody", "someone", "call us", "call now", "call at once", "please call", "phone us",
+  "fraudsters", "scammers", "criminals", "stops", "breaks off", "fails", "failed", "error",
+  "cannot (sign|log) in", "has expired", "was used", "already used", "customers", "no longer works",
+  "no longer valid", "not valid any more", "blocked", "used the code",
+]
+typing = ["enter", "type", "type in", "key in", "input", "put", "pop", "use"]
+threat = [
+  "will be (closed|deleted|locked|suspended|blocked|disabled|deactivated)",
+  "(is|was|been) (locked|suspended|blocked|closed|limited|restricted)",
+  "(account|mailbox) (locked|suspended|blocked|closed)", "unusual (activity|sign-in|login)",
+  "suspicious (activity|sign-in|login)", "suspension", "closure",
+]
+copy = ["copy", "copy code"]
+card = ["card", "cards"]
+access = ["access"]

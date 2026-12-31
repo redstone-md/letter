@@ -66,7 +66,7 @@ prefixes = ["ynt", "i̇lt", "ilt"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["saniye", "sn"]
-minute = ["dk", "dakika", "dakikalık", "dakikadır"]
+minute = ["dk", "dakika", "dakikalık", "dakikadır", "dakikanız", "dakikan"]
 hour = ["saat", "saatlik"]
 day = ["gün"]
 
@@ -74,33 +74,36 @@ day = ["gün"]
 [code]
 code = [
   "kodu", "kodunuz", "kod", "kodun", "şifresi", "şifreniz", "kodunuzu", "kodunu", "kodla",
-  "kodumuz", "koduyla", "kodunuzla", "kodunuzdur", "kodudur",
+  "kodumuz", "koduyla", "kodunuzla", "kodunuzdur", "kodudur", "kodunun",
 ]
 sign_in = [
   "doğrulama", "güvenlik", "giriş", "onay", "tek kullanımlık", "erişim", "doğrulaması",
   "oturum açma", "oturum", "girişi", "onaylama", "aktivasyon", "etkinleştirme", "iki faktörlü",
   "iki adımlı", "iki aşamalı", "kimlik doğrulama", "tek seferlik", "geçici giriş", "yetkilendirme",
-  "teyit", "üyelik onay", "İki faktörlü", "İki adımlı", "İki aşamalı",
+  "teyit", "üyelik onay", "İki faktörlü", "İki adımlı", "İki aşamalı", "sıfırlama",
 ]
 whole = [
   "tek kullanımlık şifre", "tek kullanımlık şifreniz", "tek kullanımlık parola",
   "tek kullanımlık parolanız", "tek seferlik şifre", "tek seferlik şifreniz", "sms kodu",
-  "sms şifresi",
+  "sms şifresi", "onay kodu", "onay kodunu", "onay kodunuz", "onay kodun",
 ]
 pin = ["pin kodu"]
 behind = [
   "kodu", "kodunu", "kodunuz", "koduyla", "kodunuzu", "şifresi", "şifresini", "kodunuzdur",
   "kodudur",
 ]
-enter = ["giriş", "oturum aç*", "doğrula*", "onayla*", "etkinleştir*", "aktive*", "teyit*"]
+enter = [
+  "giriş", "oturum aç*", "doğrula*", "onayla*", "etkinleştir*", "aktive*", "teyit*", "kayıt",
+  "kaydınızı", "kaydını", "üyelik*", "sıfırla*", "belirle*",
+]
 password = ["şifre*", "parola*"]
 is = ["şudur", "şu"]
 other = [
   "indirim*", "ürün*", "sipariş*", "banka", "kapı*", "kasa*", "posta kod*", "promosyon*", "kupon*",
-  "hediye*", "kargo*", "takip*", "gönderi*", "paket*", "rezervasyon*", "müşteri*", "fatura*",
-  "sigorta*", "poliçe*", "sertifika*", "bina*", "şube*", "ülke*", "alan kodu", "bölge*", "vergi*",
-  "hata*", "barkod*", "referans*", "bilet*", "stok*", "davet*", "apartman*", "kampanya*",
-  "İndirim*", "teslim*", "belge*",
+  "hediye*", "kargo*", "takip*", "paket*", "rezervasyon*", "müşteri*", "fatura*", "sigorta*",
+  "poliçe*", "sertifika*", "bina*", "şube*", "ülke*", "alan kodu", "bölge*", "vergi*", "hata*",
+  "barkod*", "referans*", "bilet*", "stok*", "davet*", "apartman*", "kampanya*", "İndirim*",
+  "teslim*", "belge*", "gönderi", "gönderinin", "gönderiniz", "gönderinizin",
 ]
 pickup = [
   "teslim noktası*", "teslim alma*", "dolab*", "teslim alabil*", "teslimat noktası*", "kargo*",
@@ -120,3 +123,25 @@ confirm_address = [
 ]
 confirm = ["onayla", "onaylayın", "doğrula", "doğrulayın"]
 purchase = ["teslim*", "kargo*", "sipariş*", "ödeme*", "fatura*", "satın al*", "alışveriş*"]
+lasting = [
+  "konaklama*", "misafir", "misafirler", "varışta", "varış", "otel*", "daire", "daireye",
+  "dairenin", "rezervasyonunuz", "siparişiniz", "toplantı*", "webinar*", "konferans*", "sözleşme*",
+  "belge", "belgenin", "reçete*", "doktor*", "eczane*", "laboratuvar*", "sonuçlarınız", "lisans*",
+  "sonraki alışveriş*", "sepet*", "hediye kart*", "hediye", "anket*", "sorunuzu", "sorunuz",
+  "bu (soru|talep) için", "talebiniz", "dolap*", "kişilik masa", "masanız", "restoran*",
+  "spor salon*", "turnike*", "sizi bekliyoruz", "biletiniz", "bilet", "yönlendirici*",
+]
+told = [
+  "biri", "birisi", "arayın", "bizi arayın", "dolandırıcılar", "durduğunu", "durdu", "kesiliyor",
+  "başarısız", "hata", "süresi doldu", "zaten kullanıldı", "müşteriler", "artık geçerli değil",
+  "artık geçersiz",
+]
+typing = ["girin", "gir", "yazın", "yaz", "girerek", "yazarak", "kullanın", "kullan"]
+threat = [
+  "(kapatılacak|silinecek|engellenecek|askıya alınacak|kilitlenecek)",
+  "(kilitlendi|kapatıldı|engellendi|askıya alındı|kısıtlandı)", "olağan dışı", "olağandışı",
+  "şüpheli",
+]
+copy = ["kopyala", "kodu kopyala"]
+card = ["kart", "kartı", "kartınız", "kartınızın"]
+access = ["erişim", "giriş"]

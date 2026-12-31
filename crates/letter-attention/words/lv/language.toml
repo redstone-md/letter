@@ -82,12 +82,14 @@ sign_in = [
   "apstiprinājuma", "drošības", "pieteikšanās", "verifikācijas", "piekļuves", "autorizācijas",
   "pieslēgšanās", "apstiprināšanas", "verificēšanas", "autentifikācijas", "aktivizācijas",
   "aktivizēšanas", "aktivācijas", "pierakstīšanās", "ielogošanās", "ieejas", "pārbaudes",
-  "divfaktoru", "divpakāpju", "divu faktoru", "vienreiz*", "autorizēšanās",
+  "divfaktoru", "divpakāpju", "divu faktoru", "vienreiz*", "autorizēšanās", "atiestatīšanas",
+  "atjaunošanas",
 ]
 whole = ["vienreizējā parole", "vienreizējo paroli", "vienreizlietojama parole"]
 enter = [
   "pierakstīt*", "pierakstie*", "pieteikt*", "piesakie*", "pieslēg*", "ielogo*", "ieiet",
-  "apstiprin*", "verific*", "aktiviz*", "autoriz*", "autentific*",
+  "apstiprin*", "verific*", "aktiviz*", "autoriz*", "autentific*", "reģistrācij*", "reģistrēt*",
+  "atiestat*", "atjaun*",
 ]
 password = ["parole", "paroli", "paroles"]
 your = ["jūsu", "tavs", "tavu"]
@@ -115,3 +117,24 @@ confirm_address = [
 ]
 confirm = ["apstiprināt", "apstipriniet", "apstiprini"]
 purchase = ["piegād*", "sūtījum*", "pasūtījum*", "maksājum*", "apmaks*", "rēķin*", "pirkum*"]
+lasting = [
+  "uzturēšan*", "viesi", "viesiem", "ierodoties", "ierašan*", "viesnīc*", "dzīvok*",
+  "jūsu rezervācija", "jūsu pasūtījums", "sapulc*", "vebinār*", "konferenc*", "līgum*", "dokument*",
+  "recept*", "ārst*", "aptiek*", "laboratorij*", "rezultāti", "licenc*", "nākamais pirkums",
+  "nākamajam pirkumam", "groz*", "dāvanu kart*", "dāvana", "aptauj*", "anket*", "jūsu jautājum*",
+  "šim (jautājumam|pieprasījumam)", "skapīt*", "galdiņ*", "restorān*", "sporta zāl*", "gaidīsim",
+  "biļet*", "maršrutētāj*",
+]
+told = [
+  "kāds", "zvaniet", "zvani", "piezvaniet", "krāpnieki", "apstājas", "pārtrūkst", "neizdodas",
+  "neizdevās", "kļūda", "beidzies", "jau izmantots", "klienti", "vairs nav derīgs", "vairs neder",
+]
+typing = ["ievadi", "ievadiet", "ievadīt", "ierakstiet", "ieraksti", "izmantojiet", "izmanto"]
+threat = [
+  "tiks (slēgta|slēgts|dzēsta|dzēsts|bloķēts|bloķēta|apturēts)",
+  "ir (bloķēts|bloķēta|slēgts|slēgta|apturēts|ierobežots)", "bloķēšan*", "slēgšan*", "neparast*",
+  "aizdomīg*",
+]
+copy = ["kopēt", "kopēt kodu"]
+card = ["karte", "kartes", "karti", "bankas karte"]
+access = ["piekļuves"]

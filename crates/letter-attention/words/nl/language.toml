@@ -70,31 +70,32 @@ code = ["code", "codes"]
 sign_in = [
   "verificatie*", "beveiliging*", "inlog*", "bevestiging*", "eenmalig*", "toegang*", "aanmeld*",
   "activatie*", "tweestaps*", "twee-staps*", "twee-factor*", "tweefactor*", "authenticatie*",
-  "autorisatie*", "identificatie*", "validatie*", "controle*", "login*", "log-in*",
+  "autorisatie*", "identificatie*", "validatie*", "controle*", "login*", "log-in*", "herstel*",
 ]
 whole = [
   "verificatiecode*", "beveiligingscode*", "inlogcode*", "bevestigingscode*", "toegangscode*",
   "activatiecode*", "activeringscode*", "authenticatiecode*", "autorisatiecode*", "controlecode*",
   "validatiecode*", "logincode*", "login-code*", "inlog-code*", "aanmeldcode*", "tweestapscode*",
   "eenmalig wachtwoord", "eenmalige pincode", "identificatiecode*", "sms-code*", "tan-code*",
-  "tancode*",
+  "tancode*", "eenmalige wachtwoord",
 ]
 pin = ["pincode*", "pin-code*"]
 enter = [
   "inloggen", "in te loggen", "log in", "logt in", "aan te melden", "aanmelden", "meld je aan",
   "te bevestigen", "bevestig*", "verifi*", "activeer*", "activeren", "te activeren", "controleer*",
-  "toegang",
+  "toegang", "registratie", "registreren", "aanmelding", "opnieuw in te stellen",
+  "opnieuw instellen",
 ]
 password = ["wachtwoord*", "pin"]
-your = ["uw", "je", "jouw"]
+your = ["uw", "je", "jouw", "jullie"]
 is = ["is", "luidt"]
 other = [
-  "korting*", "actie*", "artikel*", "product*", "bestel*", "fout*", "bank*", "belasting*",
-  "sleutel*", "deur*", "postcode*", "post code", "cadeau*", "waardebon*", "tegoed*", "coupon*",
-  "voucher*", "zending*", "pakket*", "track*", "volgcode*", "reserver*", "boeking*", "klant*",
-  "factuur*", "verzekering*", "certificaat*", "gebouw*", "voordeur*", "filiaal*", "vestiging*",
-  "landcode*", "landnummer*", "netnummer*", "wifi*", "ticket*", "barcode*", "aanbieding*",
-  "streepjescode*", "lidmaatschap*", "lidnummer*", "kassabon*", "afhaal*", "afhalen",
+  "korting*", "actie*", "artikel*", "product*", "bestel*", "fout*", "belasting*", "sleutel*",
+  "deur*", "postcode*", "post code", "cadeau*", "waardebon*", "tegoed*", "coupon*", "voucher*",
+  "zending*", "pakket*", "track*", "volgcode*", "reserver*", "boeking*", "klant*", "factuur*",
+  "verzekering*", "certificaat*", "gebouw*", "voordeur*", "filiaal*", "vestiging*", "landcode*",
+  "landnummer*", "netnummer*", "wifi*", "ticket*", "barcode*", "aanbieding*", "streepjescode*",
+  "lidmaatschap*", "lidnummer*", "kassabon*", "afhaal*", "afhalen", "bankcode*",
 ]
 pickup = [
   "afhaal*", "afhalen", "ophaalpunt*", "ophalen", "op te halen", "postkantoor", "pakket*", "pakje",
@@ -115,3 +116,30 @@ purchase = [
   "lever*", "bezorg*", "bestel*", "betaal*", "betaling*", "factu*", "aankoop*", "aankopen",
   "pakket*", "zending*",
 ]
+lasting = [
+  "verblijf", "gasten", "aankomst", "hotel*", "appartement*", "je boeking", "uw boeking",
+  "je reservering", "uw reservering", "je bestelling", "uw bestelling", "vergadering*", "overleg",
+  "webinar*", "conferentie", "contract", "document", "documenten", "recept", "huisarts", "apotheek",
+  "laboratorium", "uitslag*", "licentie*", "volgende aankoop", "winkelmand*", "winkelwagen",
+  "cadeaukaart*", "cadeaubon*", "een cadeau", "enquête", "vragenlijst*", "je vraag", "uw vraag",
+  "voor deze (vraag|aanvraag|melding)", "kluisje*", "tafel voor", "restaurant*", "sportschool",
+  "tourniquet", "tot zaterdag", "we zien je graag", "we verwachten u", "kaartje", "kaartjes",
+  "treinkaartje*", "router",
+]
+told = [
+  "iemand", "bel", "bel ons", "belt u", "oplichters", "criminelen", "stopt", "breekt af", "mislukt",
+  "mislukte", "fout", "is verlopen", "al gebruikt", "klanten", "niet meer geldig",
+  "werkt niet meer",
+]
+typing = [
+  "typ", "typt", "voer", "voert u", "invoeren", "in te voeren", "vul", "vult u", "invullen",
+  "gebruik", "gebruikt u",
+]
+threat = [
+  "wordt (gesloten|verwijderd|geblokkeerd|opgeschort|gedeactiveerd)",
+  "(is|werd) (gesloten|geblokkeerd|opgeschort|beperkt)", "blokkering", "opschorting",
+  "ongebruikelijke*", "ongewone", "verdachte",
+]
+copy = ["kopieer", "kopiëren", "kopieer code"]
+card = ["kaart", "pas", "betaalpas", "bankpas"]
+access = ["toegang*"]

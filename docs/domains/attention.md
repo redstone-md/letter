@@ -231,6 +231,11 @@ of the opened mail, on C, and as "Copy the last code" (Shift+C, or in the comman
   different codes offers none: a wrong code is worse than none. A number that is only mentioned
   ("The code for card 4829 was sent") is no code either: when other words stand between, it needs
   an "is", a colon or a line of its own.
+- **What is doubted.** Codes that are good for days are no codes to sign in with: those of a stay, a
+  meeting, a licence, a document, a survey, a locker or a gift card, unless the mail says that the code
+  ends within the hour. Neither is a code that the mail only tells about: somebody used it, it
+  has expired, it stands in a quotation, or you are asked to call and name it. An "access code" needs
+  another word about signing in, because doors have one as well.
 - **What is copied.** Digits alone, without spaces, hyphens and the letter in front, because
   fields often take only so many signs. Codes with letters are copied as they are written.
 - **How long.** Until the time that the mail names as the end of the code ("valid for", "expires
@@ -249,7 +254,8 @@ of the opened mail, on C, and as "Copy the last code" (Shift+C, or in the comman
 
 "Confirm email" is offered when all of this is certain: the sender is proven and not at a public
 provider, the mail is no newsletter and not in Spam, the words of the one link say in one of the 39 languages
-that it confirms an e-mail address, the subject speaks of no delivery, order or payment, and the link leads over HTTPS
+that it confirms an e-mail address, the subject speaks of no delivery, order or payment, nothing threatens a loss
+("Your mailbox will be closed", "Unusual activity"), and the link leads over HTTPS
 to the domain of the sender and names no other one to go on to. The button shows the registered
 domain, never the part in front that its owner can choose. A proven sender may still be a stranger
 with a domain of his own, so for one who writes for the first time the button stands only in the
@@ -291,6 +297,10 @@ shown, with the digits in one piece. Its own button does not depend on that.
 - A demand that stands only in a picture or a file, from a sender you do not know. The text of
   PDF files reaches the rules as `file_texts`; no rule reads it yet.
 - Unconfirmed mail of an unknown person in the spam folder of the server.
+- A code to sign in at a hotel, a pharmacy or a laboratory whose mail does not say that the code
+  ends in minutes: it looks like the code of a stay or a prescription.
+- The other way round, a "confirmation", "security" or "activation code" of something that the word
+  lists do not name, such as a school trip, may still be offered as a code to sign in with.
 - A one-time code in a wording that the word lists do not have. They were written for 39 languages, but
   no native speaker has read most of them.
 - A loss without a date at night, from an organisation that may not wake you: it rings in the

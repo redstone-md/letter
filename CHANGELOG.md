@@ -42,6 +42,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   were missed, such as "Týmto kódom sa prihlásite" or "482913 kodunu girin".
 - The code of a parcel, an order, a booking, a voucher or a postal address is no longer offered as a
   code to sign in, in the same languages.
+- Codes to reset a password, codes of four digits below "Enter this code to sign in", a PIN that ends
+  a registration, codes drawn in boxes or brackets, and codes in mail that names a bank, a customer
+  or a brand such as "Fern & Oak" are found.
+- The codes of a stay, a meeting, a licence, a document, a survey, a locker or a gift card, and codes
+  that a mail only tells about or asks you to say on the telephone, are no longer offered.
+- "Confirm email" is no longer offered in a mail that threatens to close an account, nor in Czech
+  for the address of a delivery.
 
 ## [0.0.2] - 2026-12-31
 

@@ -65,12 +65,13 @@ code = ["kod", "kodu", "kodem", "kodzie", "kodowi"]
 sign_in = [
   "jednorazow*", "weryfikacyjn*", "bezpieczeństw*", "logowani*", "potwierdz*", "autoryzacyjn*",
   "uwierzytelni*", "dostęp*", "aktywacyjn*", "aktywacj*", "dwuetapow*", "dwuskładnikow*",
-  "dwustopniow*", "weryfikacj*", "autoryzacj*", "zabezpiecz*", "zalogowani*",
+  "dwustopniow*", "weryfikacj*", "autoryzacj*", "zabezpiecz*", "zalogowani*", "resetowani*",
+  "odzyskiwani*", "potwierdzając*",
 ]
 whole = ["hasło jednorazowe", "jednorazowe hasło", "kod sms", "kod pin do logowania"]
 enter = [
   "zalogować", "zaloguj*", "logowan*", "potwierd*", "zweryfik*", "weryfik*", "aktywow*", "aktywuj*",
-  "uwierzyteln*", "autoryz*",
+  "uwierzyteln*", "autoryz*", "rejestracj*", "zarejestr*", "zresetować", "zresetuj", "resetowan*",
 ]
 password = ["hasł*", "pin"]
 your = ["twój", "pański", "twojego", "twoim", "swój", "pana", "pani", "państwa"]
@@ -112,3 +113,27 @@ purchase = [
   "dostaw*", "zamówieni*", "płatnoś*", "faktur*", "zakup*", "przesył*", "paczk*", "płac*",
   "zapłat*",
 ]
+lasting = [
+  "pobyt*", "gości", "goście", "osoby", "po przyjeździe", "przyjazd*", "hotel*", "mieszkani*",
+  "twoja rezerwacja", "twoje zamówienie", "spotkani*", "webinar*", "konferencj*", "umowa", "umowy",
+  "dokument*", "recept*", "lekarz*", "aptec*", "aptek*", "laboratori*", "wyniki", "licencj*",
+  "następnych zakupach", "następne zakupy", "kolejne zakupy", "koszyk*", "karta podarunkowa",
+  "karty podarunkowej", "prezent", "ankiet*", "kwestionariusz*", "twoje pytanie",
+  "twoje zgłoszenie", "dla tego (zgłoszenia|pytania)", "do tego (zgłoszenia|pytania)", "skrytce",
+  "skrytk*", "stolik*", "restauracj*", "siłowni*", "do zobaczenia", "czekamy na", "bilet", "bilety",
+  "biletu", "router*",
+]
+told = [
+  "ktoś", "zadzwoń", "zadzwonić", "dzwoń", "oszuści", "przerywa", "przerywana", "zatrzymuje",
+  "nie powiodło", "błąd", "błędem", "wygasł", "już użyty", "wykorzystany", "klienci",
+  "już nie działa", "nie jest już ważny", "stracił ważność",
+]
+typing = ["wpisz", "wpisać", "wprowadź", "wprowadzić", "podaj", "podać", "użyj", "przepisz"]
+threat = [
+  "zostanie (zamknięta|zamknięte|usunięta|usunięte|zablokowane|zablokowana|zawieszone)",
+  "(zablokowano|zamknięto|zawieszono)", "jest (zablokowane|zawieszone)",
+  "został* (zablokowane|zawieszone)", "blokad*", "zawieszeni*", "nietypow*", "podejrzan*",
+]
+copy = ["kopiuj", "skopiuj", "kopiuj kod"]
+card = ["karta", "karty", "kartą", "karcie"]
+access = ["dostęp*"]

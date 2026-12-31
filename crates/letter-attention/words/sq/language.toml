@@ -73,12 +73,16 @@ sign_in = [
   "verifikim*", "siguri*", "hyrje*", "konfirmim*", "njëpërdorim*", "aksesi*", "vërtetim*",
   "verifikues*", "konfirmues*", "identifikim*", "autentifikim*", "autentikim*", "vërtetues*",
   "aktivizim*", "autorizim*", "dyfaktorësh", "dy faktorë*", "dy hapa", "dy-faktor*", "qasje*",
-  "kyçje*",
+  "kyçje*", "rivendosje*",
 ]
-whole = ["fjalëkalim njëpërdorimsh", "fjalëkalimi njëpërdorimsh"]
+whole = [
+  "fjalëkalim njëpërdorimsh", "fjalëkalimi njëpërdorimsh", "fjalëkalimin njëpërdorimsh",
+  "fjalëkalimin njëpërdorimësh", "fjalëkalimi njëpërdorimësh",
+]
 enter = [
   "hyrë", "hyni", "hyrje*", "hyr", "kyçur", "kyçuni", "kyçje*", "identifik*", "konfirm*",
-  "verifik*", "vërtet*", "aktiviz*", "autentifik*", "loguar", "logohu*", "qasur",
+  "verifik*", "vërtet*", "aktiviz*", "autentifik*", "loguar", "logohu*", "qasur", "regjistrim*",
+  "regjistrohu*", "rivendos*",
 ]
 password = ["fjalëkalim*"]
 your = ["juaj", "yt", "tuaj", "tënd"]
@@ -117,3 +121,28 @@ confirm_address = [
 ]
 confirm = ["konfirmo", "konfirmoni", "verifiko", "verifikoni"]
 purchase = ["dorëzim*", "dërges*", "porosi*", "pages*", "fatur*", "blerj*", "pako*"]
+lasting = [
+  "qëndrimi*", "dy persona", "mysafirë*", "në mbërritje", "mbërritj*", "hotel*", "apartament*",
+  "rezervimi juaj", "porosia juaj", "takimi", "takimit", "takim", "webinar*", "konferenc*",
+  "kontrat*", "dokument*", "recet*", "mjek*", "farmaci*", "laborator*", "rezultatet", "licenc*",
+  "blerja tjetër", "blerjen tjetër", "shport*", "kartë dhuratë", "karta dhuratë",
+  "karta juaj dhuratë", "dhuratë", "pyetësor*", "sondazh*", "pyetja juaj", "pyetjen tuaj",
+  "për këtë (pyetje|kërkesë)", "dollap*", "tavolinë", "tavolina", "restorant*", "palestr*",
+  "ju presim", "bileta", "biletën", "ruter*",
+]
+told = [
+  "dikush", "telefononi", "telefono", "merrni në telefon", "mashtruesit", "mashtrues", "ndalet",
+  "ndërpritet", "dështo*", "gabim", "ka skaduar", "i përdorur", "klientët", "nuk vlen më",
+  "nuk është më i vlefshëm",
+]
+typing = [
+  "vendosni", "vendos", "vendosur", "shkruani", "shkruaj", "futni", "fut", "përdorni", "përdor",
+]
+threat = [
+  "do të (mbyllet|fshihet|bllokohet|pezullohet)", "(u bllokua|u mbyll|u pezullua)",
+  "është (bllokuar|mbyllur|pezulluar|kufizuar)", "bllokim*", "pezullim*", "mbyllj*", "të pazakon*",
+  "pazakon*", "dyshimt*",
+]
+copy = ["kopjo", "kopjoni", "kopjo kodin"]
+card = ["karta", "kartë", "kartën", "kartës"]
+access = ["aksesi*", "qasje*"]

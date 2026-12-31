@@ -75,18 +75,20 @@ code = ["code", "coden", "de code", "ären code"]
 sign_in = [
   "verificatioun*", "sécherheet*", "bestätegung*", "umeldung*", "zougang*", "aktivéierung*",
   "authentifizéierung*", "authentifikatioun*", "zwee-faktor*", "zweefaktor*", "login*", "log-in*",
-  "autorisatioun*", "eemol*", "eemools*", "konfirmatioun*", "validatioun*",
+  "autorisatioun*", "eemol*", "eemools*", "konfirmatioun*", "validatioun*", "confirmatioun*",
 ]
 whole = [
   "bestätegungscode*", "sécherheetscode*", "zougangscode*", "verificatiounscode*",
   "verifikatiounscode*", "umeldungscode*", "umeldecode*", "logincode*", "login-code*",
   "aktivéierungscode*", "eemolcode*", "eemol-code*", "authentifizéierungscode*",
   "authentifikatiounscode*", "konfirmatiounscode*", "validatiounscode*", "prüfcode*",
-  "eemolegt passwuert", "eenmolegt passwuert",
+  "eemolegt passwuert", "eenmolegt passwuert", "confirmatiounscode*", "eemolpasswuert*",
+  "eemolegpasswuert*", "bestätegungs-code*",
 ]
 enter = [
   "umellen", "unzemellen", "umeldung*", "anzeloggen", "aloggen", "anloggen", "login", "bestäteg*",
-  "ze bestätegen", "verifizéier*", "aktivéier*", "zougang*",
+  "ze bestätegen", "verifizéier*", "aktivéier*", "zougang*", "registréierung*", "registréier*",
+  "zerécksetz*", "zeréckzesetzen",
 ]
 password = ["passwuert*", "passwierder"]
 your = ["ären", "däin", "är", "äre", "ärem", "däi", "dengem", "dein"]
@@ -116,3 +118,23 @@ confirm_address = [
 ]
 confirm = ["bestätegen", "bestätegt", "bestäteg", "confirméieren"]
 purchase = ["liwwer*", "bestell*", "commande*", "bezuel*", "rechnung*", "akaf*", "pak", "sendung*"]
+lasting = [
+  "openthalt*", "gäscht", "arrivée", "hotel*", "wunneng*", "är reservatioun", "är bestellung",
+  "är commande", "reunioun*", "wochereunioun*", "meeting*", "webinar*", "konferenz*", "kontrakt*",
+  "vertrag", "dokument*", "rezept*", "dokter*", "apdikt*", "laboratoire*", "resultater", "lizenz*",
+  "nächsten akaf", "nächste akaf", "kuerf", "cadeauskaart*", "kaddoskaart*", "kaddo", "ëmfro*",
+  "froebou", "är fro", "fir dës (fro|ufro)", "am schaf", "dësch fir", "restaurant*", "fitness*",
+  "mir freeën eis", "ticket", "tickets", "billjee*", "router*",
+]
+told = [
+  "een huet", "iergendeen", "rufft", "ruff", "bedréier*", "ophält", "hält op", "feelgeschloen",
+  "feeler", "ofgelaf", "scho benotzt", "clienten", "net méi gülteg", "gëllt net méi",
+]
+typing = ["gitt", "gëff", "tippt", "tipp", "aginn", "anzeginn", "benotzt", "benotz"]
+threat = [
+  "gëtt (zougemaach|geläscht|gespaart|deaktivéiert)", "ass (gespaart|zou|gesperrt|deaktivéiert)",
+  "spär*", "ongewéinlech*", "verdächteg*",
+]
+copy = ["kopéieren", "code kopéieren"]
+card = ["kaart", "kaarten", "bankkaart*"]
+access = ["zougang*"]

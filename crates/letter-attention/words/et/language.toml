@@ -88,6 +88,7 @@ sign_in = [
   "ühekordne", "ühekordse", "kinnitus*", "turva*", "sisselogimis*", "kontroll*", "ühekordset",
   "ühekordseks", "kahefaktoril*", "kaheastmeli*", "aktiveerimis*", "autentimis*",
   "verifitseerimis*", "ligipääsu*", "juurdepääsu*", "tuvastamis*", "tuvastus*", "kinnitamis*",
+  "lähtestami*", "taastami*",
 ]
 whole = [
   "kinnituskood*", "turvakood*", "pin-kood*", "sisselogimiskood*", "aktiveerimiskood*",
@@ -98,7 +99,8 @@ pin = ["pin-kood*", "pinkood*"]
 behind = ["koodi", "koodiga"]
 enter = [
   "logi sisse", "logida sisse", "logige sisse", "sisse logida", "sisselogimi*", "sisenemi*",
-  "siseneda", "sisene", "kinnita*", "aktiveeri*", "tuvasta*",
+  "siseneda", "sisene", "kinnita*", "aktiveeri*", "tuvasta*", "registreerimi*", "registreeru*",
+  "lähtesta*",
 ]
 password = ["parool*", "salasõna*"]
 your = ["teie", "sinu", "sinu uus", "oma"]
@@ -128,3 +130,26 @@ confirm = ["kinnita", "kinnitage", "kinnitan"]
 purchase = [
   "tarne*", "kohaletoimetami*", "tellimus*", "makse*", "arve*", "ostu*", "ost", "saadetis*",
 ]
+lasting = [
+  "peatumi*", "külalist", "külalised", "saabumi*", "hotell*", "korter*", "teie broneering",
+  "sinu broneering", "teie tellimus", "sinu tellimus", "koosolek*", "webinar*", "veebiseminar*",
+  "konverents*", "leping*", "dokument*", "retsept*", "arst", "apteek*", "labor*", "tulemused",
+  "litsents*", "järgmine ost", "ostukorv*", "kinkekaar*", "kingitus", "küsimustik*", "küsitlus*",
+  "teie küsimus*", "sinu küsimus*", "selle (küsimuse|päringu) jaoks", "kapis", "laud neljale",
+  "lauabroneering*", "restoran*", "jõusaal*", "ootame teid", "pilet", "piletid", "ruuter*",
+]
+told = [
+  "keegi", "helista", "helistage", "petturid", "katkeb", "peatub", "ebaõnnestu*", "viga", "aegus",
+  "on aegunud", "juba kasutatud", "kliendid", "ei kehti enam", "enam ei kehti",
+]
+typing = [
+  "sisesta", "sisestage", "sisestada", "tippige", "tipi", "kirjutage", "kirjuta", "kasuta",
+  "kasutage",
+]
+threat = [
+  "(suletakse|kustutatakse|blokeeritakse|peatatakse)",
+  "on (lukus|suletud|blokeeritud|peatatud|piiratud)", "sulgemi*", "ebatavali*", "kahtla*",
+]
+copy = ["kopeeri", "kopeeri kood"]
+card = ["kaart", "kaardi", "pangakaar*"]
+access = ["ligipääsu*", "juurdepääsu*"]

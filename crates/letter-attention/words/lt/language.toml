@@ -82,12 +82,13 @@ sign_in = [
   "vienkartin*", "saugos", "tapatybės", "prieigos", "patvirtinim*", "saugumo", "prisijungim*",
   "aktyvinimo", "aktyvavimo", "tapatybės patvirtinimo", "autentifikavimo", "autentifikacijos",
   "tikrinimo", "patikros", "patikrinimo", "dviejų veiksnių", "dviejų žingsnių", "dviejų etapų",
-  "autorizacijos", "autorizavimo",
+  "autorizacijos", "autorizavimo", "atkūrimo",
 ]
 whole = ["vienkartinis slaptažodis", "vienkartinį slaptažodį"]
 enter = [
   "prisijungt*", "prisijunk*", "prisijungim*", "patvirtin*", "aktyvuo*", "aktyvin*", "patikrin*",
-  "autentifik*",
+  "autentifik*", "suaktyvin*", "registracij*", "registruotis", "užsiregistr*", "atkurti",
+  "atkurkite", "nustatyti iš naujo",
 ]
 password = ["slaptažod*"]
 your = ["tavo", "jūsų"]
@@ -115,3 +116,25 @@ confirm = ["patvirtinti", "patvirtinkite", "patvirtink"]
 purchase = [
   "pristatym*", "siunt*", "užsakym*", "mokėjim*", "apmokėjim*", "sąskait*", "pirkim*", "pirkin*",
 ]
+lasting = [
+  "viešnag*", "svečiai", "svečių", "atvykimas", "atvykus", "atvykimo", "viešbut*", "butą", "bute",
+  "butas", "jūsų rezervacija", "jūsų užsakymas", "susitikim*", "posėd*", "vebinar*", "konferencij*",
+  "sutart*", "dokument*", "recept*", "gydytoj*", "vaistin*", "laboratorij*", "rezultatai",
+  "licencij*", "kitas pirkinys", "kitam pirkiniui", "krepšel*", "dovanų kortel*", "dovana",
+  "apklaus*", "anket*", "jūsų klausim*", "šiam (klausimui|prašymui)", "spintel*", "staliuk*",
+  "restoran*", "sporto klub*", "lauksime", "biliet*", "maršrutizatori*",
+]
+told = [
+  "kažkas", "skambinkite", "skambink", "paskambinkite", "sukčiai", "nutrūksta", "sustoja",
+  "nepavyko", "nepavyksta", "klaida", "baigėsi", "jau panaudotas", "klientai", "nebegalioja",
+  "daugiau negalioja",
+]
+typing = ["įvesk", "įveskite", "įvesti", "įrašykite", "įrašyk", "naudokite", "naudok"]
+threat = [
+  "bus (uždaryta|uždarytas|ištrinta|užblokuota|sustabdyta)",
+  "yra (užblokuota|uždaryta|sustabdyta|apribota)", "(paskyra|dėžutė) (užblokuota|uždaryta)",
+  "blokavim*", "uždarym*", "neįprast*", "įtartin*",
+]
+copy = ["kopijuoti", "nukopijuoti", "kopijuoti kodą"]
+card = ["kortelė", "kortelės", "kortelę"]
+access = ["prieigos"]

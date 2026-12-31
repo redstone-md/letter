@@ -74,13 +74,14 @@ sign_in = [
   "jednorázov*", "ověřovací*", "přihlašovací*", "potvrzovací*", "aktivační*", "ověření",
   "přihlášení", "potvrzení", "aktivac*", "autorizační*", "autentizační*", "autentifikační*",
   "verifikační*", "dvoufázov*", "dvoufaktorov*", "přístupov*", "zabezpečen*", "bezpečnost*",
+  "obnoven*", "registrační",
 ]
 whole = [
   "jednorázové heslo", "jednorázové sms heslo", "jednorázový pin", "smskód*", "sms kód", "sms-kód",
 ]
 enter = [
   "přihlás*", "přihlaš*", "přihláš*", "potvrď*", "potvrzen*", "aktivac*", "ověř*", "aktivuj*",
-  "aktivovat", "potvrd*", "přihlas*",
+  "aktivovat", "potvrd*", "přihlas*", "registrac*", "registrov*", "obnov*", "resetov*",
 ]
 password = ["hesl*"]
 your = ["váš", "tvůj", "vaším", "tvým", "vašeho"]
@@ -108,7 +109,33 @@ confirm_address = [
   "(ověřte|potvrzení|ověření) (vaši emailovou adresu|váš e-mail|váš email)",
   "(potvrdit|potvrďte|ověřit) (e-mailové adresy|emailové adresy|e-mailu)",
   "(ověřte|potvrzení|ověření) (e-mailové adresy|emailové adresy|e-mailu)",
-  "(potvrdit|potvrďte|ověřit|ověřte|potvrzení|ověření) (emailu|můj e-mail|adresu)",
+  "(potvrdit|potvrďte|ověřit|ověřte|potvrzení|ověření) (emailu|můj e-mail)",
 ]
 confirm = ["potvrdit", "ověřit", "potvrďte", "ověřte"]
 purchase = ["doruč*", "objednávk*", "platb*", "faktur*", "nákup*", "zásilk*", "doprav*", "dodán*"]
+lasting = [
+  "pobyt*", "hosté", "hosty", "hostů", "příjezd*", "hotel*", "byt", "bytu", "bytě",
+  "vaše rezervace", "vaše objednávka", "schůzk*", "porad*", "webinář*", "konferenc*", "smlouv*",
+  "dokument*", "recept*", "lékař*", "lékárn*", "laboratoř*", "výsledky", "licenc*", "příští nákup",
+  "další nákup", "košík*", "dárková karta", "dárkové karty", "dárek", "dotazník*", "průzkum*",
+  "váš dotaz", "vaši otázku", "pro tento (dotaz|požadavek)", "k tomuto (dotazu|požadavku)",
+  "schránce", "stůl pro", "restaurac*", "posilovn*", "turniket*", "členstv*", "těšíme se",
+  "jízdenk*", "vstupenk*", "letenk*", "router*",
+]
+told = [
+  "někdo", "zavolejte", "zavolej", "volejte", "podvodníci", "končí s", "selhal*", "selže",
+  "přeruší", "chyba", "chybou", "už vypršel", "vypršel", "již použit", "byl použit", "zákazníci",
+  "už neplatí", "již neplatí", "není platný", "přestal platit",
+]
+typing = [
+  "zadejte", "zadej", "zadat", "napište", "napiš", "opište", "opiš", "vepište", "vyplňte",
+  "použijte", "použij",
+]
+threat = [
+  "bude (zrušena|zrušen|uzavřena|smazána|smazán|zablokována|zablokován|pozastaven)",
+  "byl* (zablokován|zablokována|zrušen|uzamčen|omezen|pozastaven)",
+  "je (zablokován|zablokována|uzamčen)", "zablokování", "pozastavení", "neobvykl*", "podezřel*",
+]
+copy = ["kopírovat", "zkopírovat", "kopírovat kód"]
+card = ["karta", "karty", "kartě", "kartu", "kartou"]
+access = ["přístup*"]

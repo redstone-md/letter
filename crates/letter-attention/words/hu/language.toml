@@ -54,7 +54,7 @@ prefixes = ["vá", "vál", "továbbítás"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["mp", "másodperc"]
-minute = ["perc", "percig", "percen"]
+minute = ["perc", "perce", "perced", "percig", "percen"]
 hour = ["óra", "óráig", "órán"]
 day = ["nap"]
 
@@ -68,17 +68,17 @@ sign_in = [
   "egyszer*", "megerősít*", "biztonsági", "belépési", "bejelentkezési", "hitelesít*", "ellenőrző",
   "hozzáférési", "azonosító", "aktiváló", "aktiválási", "aktivációs", "kétfaktoros", "kétlépcsős",
   "kétlépéses", "igazoló", "visszaigazoló", "belépő", "bejelentkező", "jóváhagyó",
-  "bejelentkezéshez", "belépéshez", "ellenőrzési", "regisztrációt megerősítő",
+  "bejelentkezéshez", "belépéshez", "ellenőrzési", "regisztrációt megerősítő", "visszaállítási",
 ]
 whole = [
   "jelszava", "egyszer használatos jelszó", "egyszeri jelszó", "egyszer használatos jelszava",
-  "sms-kód*", "smskód*",
+  "sms-kód*", "smskód*", "egyszer használatos jelszót",
 ]
 behind = ["kód", "kódot", "kóddal", "kódja"]
 enter = [
   "bejelentkez*", "belép*", "léphet be", "lépj be", "lépjen be", "jelentkezzen be", "jelentkezz be",
   "megerősít*", "erősítse meg", "erősítsd meg", "hitelesít*", "aktivál*", "igazol*",
-  "visszaigazol*", "ellenőriz*",
+  "visszaigazol*", "ellenőriz*", "regisztrác*", "regisztrál*", "visszaállít*", "beállít*",
 ]
 password = ["jelszó", "jelszav*"]
 your = ["ön", "te"]
@@ -106,3 +106,29 @@ confirm_address = [
 ]
 confirm = ["megerősítés", "megerősítem", "erősítse meg", "igazolás"]
 purchase = ["szállít*", "kiszállít*", "rendelés*", "fizetés*", "számla*", "vásárl*", "csomag*"]
+lasting = [
+  "szállás*", "vendég", "vendégek", "érkezés*", "hotel*", "szálloda*", "lakás*", "foglalása",
+  "foglalásod", "rendelése", "rendelésed", "megbeszélés*", "értekezlet*", "webinárium*",
+  "konferenci*", "szerződés*", "dokumentum*", "recept*", "orvos*", "gyógyszertár*", "patika*",
+  "labor*", "lelet*", "licenc*", "következő vásárlás*", "kosár*", "ajándékkárty*", "ajándék",
+  "kérdőív*", "felmérés*", "kérdését", "kérdése", "kérdésed", "ehhez a (kérdéshez|kéréshez)",
+  "rekesz*", "asztal*", "étterem*", "edzőterem*", "várjuk önt", "szeretettel várjuk", "jegye",
+  "jegyed", "menetjegy*", "router*",
+]
+told = [
+  "valaki", "hívjon", "hívj", "hívja", "telefonáljon", "csalók", "megszakad", "leáll",
+  "sikertelen*", "nem sikerül*", "hiba", "hibával", "lejárt", "már felhasznált*", "ügyfelek",
+  "már nem érvényes", "érvényét vesztette",
+]
+typing = [
+  "írja be", "írd be", "írja", "írd", "adja meg", "add meg", "beírás*", "beírni", "használja",
+  "használd", "gépelje be",
+]
+threat = [
+  "(bezárjuk|töröljük|zároljuk|felfüggesztjük|letiltjuk)",
+  "(zároltuk|bezártuk|felfüggesztettük|letiltottuk|korlátoztuk)", "felfüggesztés*", "zárolás*",
+  "szokatlan*", "gyanús*",
+]
+copy = ["másolás", "másolása", "kód másolása"]
+card = ["kártya", "kártyája", "kártyád", "kártyához", "bankkártya*"]
+access = ["hozzáférési", "belépési", "belépő"]

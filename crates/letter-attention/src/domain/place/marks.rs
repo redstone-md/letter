@@ -11,7 +11,7 @@ use std::sync::LazyLock;
 use letter_core::{ContentMark, SectionKind};
 
 use super::{
-    code::{COUNTED, OTHER_CODE, any, compile, is_year, stands_in},
+    code::{COUNTED, OTHER_CODE, any, compile, is_year, may_stand_in},
     kind::{is_person, speaks_of_security},
 };
 use crate::{
@@ -59,9 +59,10 @@ pub(crate) fn marks(evidence: &Evidence, sender: &SenderFacts) -> Vec<ContentMar
     let texts = content.alternatives.iter().map(|part| part.text.as_str());
     // Two people may well write about a new login.
     let is_between_people = evidence.is_outgoing || is_person(sender);
-    let has_code = std::iter::once(subject)
-        .chain(texts)
-        .any(|text| stands_in(text) || (!is_between_people && brings_secret(text)));
+    let has_code = std::iter::once(subject).chain(texts).any(|text| {
+        // The subject may say what the number in the text is for.
+        may_stand_in(&format!("{subject}\n{text}")) || (!is_between_people && brings_secret(text))
+    });
     let speaks_of_sign_in = |kind| {
         let parts = content.alternatives.iter();
         parts

@@ -70,16 +70,16 @@ code = ["cod", "côd", "gôd", "chôd", "y cod", "y cod hwn", "dy god", "â chod
 sign_in = [
   "dilysu", "diogelwch", "mewngofnodi", "cadarnhau", "untro", "gwirio", "mynediad", "ddilysu",
   "cadarnhad", "gadarnhau", "dau ffactor", "actifadu", "fewngofnodi", "mynedfa", "awdurdodi",
-  "wirio", "defnydd untro", "un-tro",
+  "wirio", "defnydd untro", "un-tro", "ailosod", "adfer",
 ]
 pin = ["rhif pin"]
 enter = [
   "mewngofnodi", "fewngofnodi", "cadarnhau", "gadarnhau", "cadarnhewch", "dilysu", "ddilysu",
-  "dilyswch", "gwirio", "wirio", "actifadu", "mynd i mewn",
+  "dilyswch", "gwirio", "wirio", "actifadu", "mynd i mewn", "cofrestru", "gofrestru", "ailosod",
 ]
 password = ["cyfrinair", "chyfrinair"]
 your = ["eich", "dy", "ch"]
-is = ["yw"]
+is = ["yw", "yw'r"]
 other = [
   "disgownt", "cynnyrch", "archeb", "gwall", "gwlad", "hyrwyddo", "cod post", "chod post",
   "côd post", "archebu", "archebion", "harcheb", "ddisgownt", "gostyngiad", "ostyngiad", "taleb",
@@ -102,3 +102,24 @@ purchase = [
   "dosbarthu", "ddosbarthu", "danfon", "archeb", "harcheb", "taliad", "thaliad", "anfoneb",
   "pryniant", "parsel",
 ]
+lasting = [
+  "arhosiad", "westai", "wrth gyrraedd", "cyrraedd o", "gwesty", "fflat", "eich archeb", "cyfarfod",
+  "gweminar", "cynhadledd", "contract", "dogfen", "presgripsiwn", "meddyg", "fferyllfa", "labordy",
+  "canlyniadau", "trwydded", "drwydded", "pryniant nesaf", "archeb nesaf", "fasged", "basged",
+  "cerdyn rhodd", "cerdyn anrheg", "anrheg", "arolwg", "holiadur", "eich cwestiwn",
+  "ar gyfer y (cwestiwn|cais) hwn", "locer", "bwrdd i", "bwyty", "campfa", "edrychwn ymlaen",
+  "tocyn", "tocynnau", "llwybrydd",
+]
+told = [
+  "rhywun", "ffoniwch", "twyllwyr", "stopio", "methu", "methodd", "gwall", "wedi dod i ben",
+  "eisoes wedi'i ddefnyddio", "cwsmeriaid", "nid yw'n ddilys mwyach", "ddim yn ddilys mwyach",
+]
+typing = ["rhowch", "rho", "teipiwch", "teipia", "nodwch", "defnyddiwch", "mewnbynnwch"]
+threat = [
+  "bydd eich (blwch post|cyfrif) yn (cau|cael)", "(wedi'i|wedi'i) (gloi|atal|gau|gyfyngu)",
+  "atal dros dro", "anarferol", "amheus",
+]
+copy = ["copïo", "copïo'r cod"]
+card = ["cerdyn", "gerdyn"]
+whole = ["cyfrinair untro", "gyfrinair untro", "cod cadarnhau", "cod dilysu", "cod diogelwch"]
+access = ["mynediad", "mynedfa"]

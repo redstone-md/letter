@@ -73,7 +73,7 @@ code = ["kode", "koden", "koder"]
 sign_in = [
   "engangs*", "bekræftelse*", "sikkerhed*", "login*", "verifikation*", "adgang*", "aktivering*",
   "to-faktor*", "tofaktor*", "totrins*", "godkendelse*", "autentificering*", "autorisation*",
-  "log ind", "log-ind",
+  "log ind", "log-ind", "nulstilling*", "gendannelse*",
 ]
 whole = [
   "engangskode*", "bekræftelseskode*", "sikkerhedskode*", "loginkode*", "verifikationskode*",
@@ -84,7 +84,7 @@ whole = [
 pin = ["pinkode*"]
 enter = [
   "log ind", "logge ind", "logger ind", "log på", "logge på", "login", "bekræft*", "verificer*",
-  "aktiver*", "godkend*",
+  "aktiver*", "godkend*", "tilmelding*", "registrering*", "oprettelse", "nulstil*",
 ]
 password = ["adgangskode*", "kodeord*"]
 your = ["din", "jeres", "dit"]
@@ -116,3 +116,26 @@ confirm = ["bekræft", "verificer", "godkend"]
 purchase = [
   "lever*", "bestilling*", "ordre*", "betaling*", "faktura*", "køb*", "forsendelse*", "pakke*",
 ]
+lasting = [
+  "ophold*", "gæster", "ankomst", "hotel*", "lejlighed*", "din booking", "din reservation",
+  "din bestilling", "din ordre", "møde*", "ugemøde*", "webinar*", "konference*", "aftale",
+  "aftalen", "kontrakt*", "dokument*", "recept*", "læge*", "apotek*", "laboratori*", "prøvesvar",
+  "licens*", "næste køb", "kurven", "indkøbskurv*", "gavekort*", "en gave", "spørgeskema*",
+  "undersøgelse*", "dit spørgsmål", "til denne sag", "til dette spørgsmål", "pakkeboks*", "boks",
+  "bord til", "restaurant*", "fitness*", "vi glæder os til", "vi ses", "billet", "billetten",
+  "billetter", "router*",
+]
+told = [
+  "nogen", "ring", "ring til os", "ringe", "svindlere", "stopper", "afbrydes", "mislykkes",
+  "mislykkedes", "fejl", "er udløbet", "allerede brugt", "kunder", "gælder ikke længere",
+  "ikke længere gyldig", "virker ikke længere",
+]
+typing = ["skriv", "skrive", "indtast", "indtaste", "tast", "brug", "bruge", "angiv"]
+threat = [
+  "(lukkes|slettes|spærres|deaktiveres)", "bliver (lukket|slettet|spærret)",
+  "er (låst|lukket|spærret|begrænset|deaktiveret)", "lukning", "spærring", "usædvanlig*",
+  "mistænkelig*",
+]
+copy = ["kopiér", "kopier", "kopiér kode"]
+card = ["kort", "kortet", "betalingskort*", "dankort*"]
+access = ["adgang*"]

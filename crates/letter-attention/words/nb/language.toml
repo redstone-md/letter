@@ -74,6 +74,7 @@ sign_in = [
   "engangs*", "bekreftelse*", "sikkerhet*", "innlogging*", "verifisering*", "tilgang*",
   "aktivering*", "to-faktor*", "tofaktor*", "totrinn*", "to-trinn*", "godkjenning*",
   "autentisering*", "autorisasjon*", "pålogging*", "logg inn", "identifisering*",
+  "tilbakestilling*", "gjenoppretting*",
 ]
 whole = [
   "engangskode*", "bekreftelseskode*", "sikkerhetskode*", "innloggingskode*", "verifiseringskode*",
@@ -85,7 +86,7 @@ whole = [
 pin = ["pinkode*", "pin-kode*"]
 enter = [
   "logg inn", "logge inn", "logger inn", "logg på", "logge på", "innlogging*", "pålogging*",
-  "bekreft*", "verifiser*", "aktiver*", "godkjenn*",
+  "bekreft*", "verifiser*", "aktiver*", "godkjenn*", "registrering*", "tilbakestill*",
 ]
 password = ["passord*"]
 your = ["din", "deres", "ditt"]
@@ -117,3 +118,25 @@ confirm = ["bekreft", "verifiser", "godkjenn"]
 purchase = [
   "lever*", "bestilling*", "ordre*", "betaling*", "faktura*", "kjøp*", "forsendelse*", "pakke*",
 ]
+lasting = [
+  "opphold*", "gjester", "ankomst", "hotell*", "leilighet*", "din booking", "bestillingen din",
+  "reservasjonen din", "ordren din", "møte*", "ukemøte*", "webinar*", "konferanse*", "avtale",
+  "avtalen", "kontrakt*", "dokument*", "resept*", "lege", "legen", "apotek*", "laboratori*",
+  "prøvesvar", "lisens*", "neste kjøp", "handlekurv*", "gavekort*", "en gave", "undersøkelse*",
+  "spørreskjema*", "skjemaet", "spørsmålet ditt", "for denne saken", "for dette spørsmålet", "skap",
+  "bord til", "restaurant*", "treningssenter*", "vi gleder oss til", "vi ses", "billett*", "ruter*",
+]
+told = [
+  "noen", "ring", "ring oss", "ringe", "svindlere", "stopper", "avbrytes", "mislykkes", "mislyktes",
+  "feil", "har utløpt", "er utløpt", "allerede brukt", "kunder", "gjelder ikke lenger",
+  "ikke lenger gyldig", "virker ikke lenger",
+]
+typing = ["skriv", "skrive", "skriver", "tast", "taste", "oppgi", "bruk", "bruke", "angi"]
+threat = [
+  "(stenges|slettes|sperres|deaktiveres)", "blir (stengt|slettet|sperret)",
+  "er (låst|stengt|sperret|begrenset|deaktivert)", "stenging", "sperring", "uvanlig*",
+  "mistenkelig*",
+]
+copy = ["kopier", "kopier kode"]
+card = ["kort", "kortet", "bankkort*"]
+access = ["tilgang*"]

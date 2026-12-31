@@ -8,6 +8,7 @@ use super::code::{any, compile};
 use crate::{
     domain::{
         expression::Expression,
+        mask::within,
         organisation::{is_public_domain, is_same_owner},
     },
     model::{facts::SenderFacts, sender::Standing},
@@ -27,6 +28,14 @@ static PURCHASE: LazyLock<Expression> =
 static SUBJECT: LazyLock<Expression> =
     LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.confirm_address))));
 
+/// "Your mailbox will be closed", "unusual activity": who frightens the reader
+/// into a click may be anybody who bought a domain.
+static THREAT: LazyLock<Expression> =
+    LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.threat))));
+
+/// So many bytes of a text are read for it. A mail that confirms is short.
+const READ: usize = 4000;
+
 fn only(words: &str) -> Expression {
     compile(&format!(r"^\W*{words}\W*$"))
 }
@@ -40,7 +49,14 @@ pub fn confirming_link<'c>(content: &'c MessageContent, sender: &SenderFacts) ->
         return None;
     }
     let (_, domain) = sender.address.rsplit_once('@')?;
-    if is_public_domain(domain) || PURCHASE.is_match(&content.subject) {
+    let texts = content.alternatives.iter().map(|part| part.text.as_str());
+    let is_threat = |text: &str| THREAT.is_match(within(text, READ));
+    if is_public_domain(domain)
+        || PURCHASE.is_match(&content.subject)
+        || std::iter::once(content.subject.as_str())
+            .chain(texts)
+            .any(is_threat)
+    {
         return None;
     }
     let mut confirming = content

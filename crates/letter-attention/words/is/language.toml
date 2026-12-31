@@ -83,17 +83,17 @@ day = ["dagur", "dag", "dagar", "daga", "dögum"]
 code = ["kóði", "kóðinn", "kóðann", "kóða", "kóðanum", "kóðans", "kóðinn þinn", "kóðann þinn"]
 sign_in = [
   "einnota", "staðfesting*", "öryggis*", "innskráning*", "aðgang*", "tveggja þátta", "tvíþætt*",
-  "auðkenning*", "virkjunar*", "einskiptis*", "eins skiptis",
+  "auðkenning*", "virkjunar*", "einskiptis*", "eins skiptis", "endurstilling*",
 ]
 whole = [
   "staðfestingarkóð*", "öryggiskóð*", "innskráningarkóð*", "auðkenniskóð*", "auðkenningarkóð*",
   "aðgangskóð*", "virkjunarkóð*", "einskiptiskóð*", "einnota lykilorð*", "einskiptislykilorð*",
-  "tveggja þátta kóð*",
+  "tveggja þátta kóð*", "einnota lykilorðið",
 ]
-pin = ["pin-númer", "pinnúmer"]
+pin = ["pin-númer", "pinnúmer", "pin-númerið", "pinnúmerið"]
 enter = [
   "skrá þig inn", "skráðu þig inn", "skrá mig inn", "innskráning*", "staðfest*", "virkja*",
-  "auðkenn*", "skrá inn",
+  "auðkenn*", "skrá inn", "skráning*", "skráningu*", "endurstill*",
 ]
 password = ["lykilorð*"]
 your = ["þinn", "þín", "þitt"]
@@ -122,3 +122,25 @@ confirm = ["staðfesta", "staðfestu"]
 purchase = [
   "afhending*", "sending*", "pöntun*", "pantan*", "greiðsl*", "reikning*", "kaup*", "pakk*",
 ]
+lasting = [
+  "dvöl*", "gestir", "gestum", "við komu", "hótel*", "íbúð*", "bókunin þín", "pöntunin þín",
+  "fundur*", "vikufund*", "fundar*", "vefnámskeið*", "ráðstefn*", "samning*", "skjal", "skjalið",
+  "skjals", "lyfseðil*", "læknir*", "apótek*", "rannsókn*", "niðurstöð*", "leyfið", "leyfi",
+  "næstu kaup", "næstu kaupum", "körfu*", "innkaupakörfu*", "gjafakort*", "gjöf", "könnun*",
+  "spurningalist*", "spurninguna þína", "spurning þín", "fyrir þetta mál",
+  "fyrir þessa (spurningu|beiðni)", "hólfi", "skáp", "borð fyrir", "veitingast*", "líkamsrækt*",
+  "hlökkum til", "farmiði*", "aðgöngumið*", "beinir",
+]
+told = [
+  "einhver", "hringdu", "hringið", "svindlarar", "stöðvist", "stöðvast", "mistekst", "mistókst",
+  "villa", "er útrunninn", "rann út", "þegar notaður", "viðskiptavinir", "gildir ekki lengur",
+  "ekki lengur gilt",
+]
+typing = ["sláðu", "slá inn", "sláið", "skrifaðu", "notaðu", "notið", "setja inn"]
+threat = [
+  "verður (lokað|eytt|læst)", "var (lokað|læst|takmarkaður)", "er (lokaður|læstur|takmarkaður)",
+  "lokun", "óvenjuleg*", "grunsamleg*",
+]
+copy = ["afrita", "afrita kóða"]
+card = ["kort", "kortið", "greiðslukort*"]
+access = ["aðgang*"]

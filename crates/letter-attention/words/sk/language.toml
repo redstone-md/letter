@@ -67,12 +67,12 @@ sign_in = [
   "jednorazov*", "overovac*", "prihlasovac*", "potvrdzovac*", "prístupov*", "aktivačn*",
   "aktiváci*", "overeni*", "prihláseni*", "potvrden*", "verifikačn*", "autorizačn*",
   "autentifikačn*", "autentizačn*", "dvojfaktorov*", "dvojstupňov*", "dvojfázov*", "zabezpečen*",
-  "bezpečnost*",
+  "bezpečnost*", "obnoven*", "registračný",
 ]
 whole = ["jednorazové heslo", "jednorazový pin", "sms kód", "sms-kód"]
 enter = [
   "prihlás*", "overte", "potvrď*", "prihlas*", "potvrd*", "overiť", "overen*", "aktivujte",
-  "aktivovať", "aktivác*",
+  "aktivovať", "aktivác*", "registráci*", "registrov*", "obnov*", "resetov*",
 ]
 password = ["hesl*"]
 your = ["váš", "tvoj", "vaším", "vášho", "tvojím", "svoj"]
@@ -103,3 +103,29 @@ confirm_address = [
 ]
 confirm = ["potvrdiť", "overiť", "potvrďte", "overte"]
 purchase = ["doruč*", "objednávk*", "platb*", "faktúr*", "nákup*", "zásielk*", "doprav*", "balík*"]
+lasting = [
+  "pobyt*", "hostia", "hostí", "príchod*", "hotel*", "byt", "bytu", "byte", "vaša rezervácia",
+  "vaša objednávka", "schôdz*", "porad*", "webinár*", "konferenci*", "zmluv*", "dokument*",
+  "recept*", "lekár*", "laboratóri*", "výsledky", "licenci*", "ďalší nákup", "košík*",
+  "darčeková karta", "darčekovej karty", "darček", "dotazník*", "prieskum*", "vašu otázku",
+  "váš dopyt", "vaša otázka", "pre (túto otázku|tento dopyt|túto požiadavku)", "schránke",
+  "stôl pre", "reštauráci*", "posilňov*", "turniket*", "členstv*", "tešíme sa", "cestovný lístok",
+  "vstupenk*", "letenk*", "router*",
+]
+told = [
+  "niekto", "zavolajte", "zavolaj", "volajte", "podvodníci", "končí s", "zlyhal*", "zlyhá",
+  "preruší", "chyba", "chybou", "vypršal", "už použitý", "bol použitý", "zákazníci", "už neplatí",
+  "nie je platný", "prestal platiť",
+]
+typing = [
+  "zadajte", "zadaj", "zadať", "napíšte", "napíš", "opíšte", "opíš", "vyplňte", "použite", "použi",
+]
+threat = [
+  "bude (zrušená|zrušený|zatvorená|vymazaná|vymazaný|zablokovaný|zablokovaná|pozastavený)",
+  "bol* (zablokovaný|zablokovaná|zrušený|uzamknutý|obmedzený|pozastavený)",
+  "je (zablokovaný|zablokovaná|uzamknutý)", "zablokovanie", "pozastavenie", "neobvykl*",
+  "nezvyčajn*", "podozriv*",
+]
+copy = ["kopírovať", "skopírovať", "kopírovať kód"]
+card = ["karta", "karty", "karte", "kartu", "kartou"]
+access = ["prístup*"]

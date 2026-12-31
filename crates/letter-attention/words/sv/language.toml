@@ -72,7 +72,7 @@ code = ["kod", "koden", "koder", "kodens"]
 sign_in = [
   "engångs*", "verifiering*", "säkerhet*", "inloggning*", "bekräftelse*", "åtkomst*", "aktivering*",
   "tvåfaktor*", "två-faktor*", "tvåsteg*", "autentisering*", "auktorisering*", "godkännande*",
-  "identifiering*", "logga in", "behörighet*",
+  "identifiering*", "logga in", "behörighet*", "återställning*",
 ]
 whole = [
   "engångskod*", "verifieringskod*", "säkerhetskod*", "inloggningskod*", "bekräftelsekod*",
@@ -81,7 +81,10 @@ whole = [
   "inloggnings-kod*", "logga in-kod*",
 ]
 pin = ["pinkod*", "pin-kod*"]
-enter = ["logga in", "loggar in", "inlogg*", "bekräft*", "verifier*", "aktiver*", "godkänn*"]
+enter = [
+  "logga in", "loggar in", "inlogg*", "bekräft*", "verifier*", "aktiver*", "godkänn*",
+  "registrering*", "återställ*",
+]
 password = ["lösenord*"]
 your = ["din", "er", "ditt"]
 is = ["är", "lyder"]
@@ -111,3 +114,26 @@ confirm = ["bekräfta", "verifiera"]
 purchase = [
   "leverans*", "beställning*", "order*", "betalning*", "faktura*", "köp*", "försändelse*", "paket*",
 ]
+lasting = [
+  "vistelse*", "gäster", "ankomst", "när du kommer", "hotell*", "lägenhet*", "din bokning",
+  "din beställning", "din order", "möte", "mötet", "mötes-id", "veckomöte*", "webbinari*",
+  "webinar*", "konferens*", "avtal", "avtalet", "kontrakt*", "dokument*", "recept*", "läkare*",
+  "apotek*", "laboratori*", "provsvar", "licens*", "nästa köp", "varukorg*", "kundvagn*",
+  "presentkort*", "en present", "enkät*", "undersökning*", "din fråga",
+  "för (det här|detta) ärendet", "för den här frågan", "skåp", "bord för", "restaurang*", "gymmet",
+  "gym", "vi ser fram emot", "välkomna på", "biljett*", "router*",
+]
+told = [
+  "någon", "ring", "ring oss", "ringa", "bedragare", "stannar", "avbryts", "misslyckas",
+  "misslyckades", "fel", "har gått ut", "redan använd", "redan använts", "kunder",
+  "gäller inte längre", "inte längre giltig", "fungerar inte längre",
+]
+typing = ["skriv", "skriva", "skriver", "ange", "anger", "knappa", "mata", "fyll", "använd"]
+threat = [
+  "(stängs|raderas|spärras|inaktiveras)", "kommer att (stängas|raderas|spärras)",
+  "är (låst|stängt|spärrat|begränsat)", "har (låsts|spärrats|stängts)", "avstängning", "spärrning",
+  "ovanlig*", "misstänkt*",
+]
+copy = ["kopiera", "kopiera kod"]
+card = ["kort", "kortet", "bankkort*"]
+access = ["åtkomst*", "behörighet*"]
