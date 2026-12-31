@@ -16,6 +16,8 @@ Fewer false cases, and no important mail less.
 - The same work that fails again joins its open case and does not ring again: twelve failed runs of
   one workflow on one branch are one case with twelve mails. A mail that says more than the failure
   (a payment, a lock, a deletion, a date) has a case of its own.
+- A date or a loss that older rules misread goes from a case when its mail is judged again. A date
+  that you set, or that another mail of the case named, stays.
 
 ## [0.0.4] - 2026-12-31
 

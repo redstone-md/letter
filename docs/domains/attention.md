@@ -139,6 +139,9 @@ If a server checks nobody, the route of earlier mail has to do, or
   the date, and a click on the date corrects it.
 - How long something took is no date: "failed in 3 minutes".
 - A date is never made up. A loss without one says so and stands with the cases of today.
+- When newer rules judge the mail of a case again and read no date in it any more, a date that came
+  from this very mail goes. One that you set or that another mail named stays. The same holds for
+  the consequence.
 - After its date a case stays and says how long ago that was.
 
 ## Cases

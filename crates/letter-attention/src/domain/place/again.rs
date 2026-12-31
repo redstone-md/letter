@@ -4,9 +4,13 @@ use super::context::Context;
 use crate::{
     domain::{
         cases::{self, Joined, Tie},
+        mask::one_line,
         rules::Hits,
     },
-    model::case::{Case, CaseDraft},
+    model::{
+        case::{Case, CaseDraft},
+        deadline::{Deadline, DeadlineBasis, Quote},
+    },
 };
 
 /// Keeps what the user or later mail made of the case.
@@ -18,8 +22,18 @@ pub(super) fn repeated_draft(context: &Context, case: &Case, hits: &Hits) -> Cas
     };
     let update = cases::update(context, &joined, hits);
     draft.title.clone_from(&case.content.title);
-    draft.due = update.due.or_else(|| case.content.due.clone());
-    draft.consequence = update.consequence.or(case.content.consequence.clone());
+    // A sender who is not known any more sets no date in an update. That is no
+    // sign that the mail names none.
+    let names_date = draft.due.is_some();
+    draft.due = update.due.or_else(|| {
+        let standing = case.content.due.clone();
+        standing.filter(|due| names_date || !is_misread(context, due))
+    });
+    let names_loss = draft.consequence.is_some();
+    draft.consequence = update.consequence.or_else(|| {
+        let standing = case.content.consequence.clone();
+        standing.filter(|quote| names_loss || !is_said_here(context, quote))
+    });
     // The draft counts down for its own date. One that an unconfirmed mail added
     // later does not become sure because the first mail was.
     draft.has_countdown = draft.due.is_some()
@@ -34,4 +48,18 @@ pub(super) fn repeated_draft(context: &Context, case: &Case, hits: &Hits) -> Cas
         draft.reasons.clone_from(&case.content.reasons);
     }
     draft
+}
+
+/// A date that this mail was once read to name, and no longer is. What the user
+/// set and what another mail said stay.
+fn is_misread(context: &Context, due: &Deadline) -> bool {
+    due.basis != DeadlineBasis::SetByUser && is_said_here(context, &due.quote)
+}
+
+/// Whether the words stand at their place in this very mail.
+fn is_said_here(context: &Context, quote: &Quote) -> bool {
+    let text = context.evidence.content.text_of(quote.source.part);
+    let words = text.and_then(|text| text.get(quote.source.start..quote.source.end));
+    // A date keeps the line breaks of the mail, and a long quote is cut.
+    words.is_some_and(|words| one_line(words).starts_with(&one_line(&quote.text)))
 }
