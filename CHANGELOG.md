@@ -18,6 +18,8 @@ Fewer false cases, and no important mail less.
   (a payment, a lock, a deletion, a date) has a case of its own.
 - A date or a loss that older rules misread goes from a case when its mail is judged again. A date
   that you set, or that another mail of the case named, stays.
+- The note that the middle of a long mail was not read leaves its case when the mail is read whole,
+  and the row does not show it beside a loss or a date.
 
 ## [0.0.4] - 2026-12-31
 

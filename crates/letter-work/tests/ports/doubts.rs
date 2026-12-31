@@ -1,7 +1,10 @@
 //! What a later judgement takes back.
 
 use crate::support::*;
-use letter_attention::{CaseDraft, CaseId, Ledger, Reason, ReasonValue, Rule};
+use letter_attention::{
+    CaseChange, CaseDraft, CaseId, CaseUpdate, Ledger, Reason, ReasonValue, Rule,
+};
+use letter_core::Gap;
 use letter_work::WorkStore;
 
 fn apply(store: &WorkStore, draft: CaseDraft) -> CaseId {
@@ -28,4 +31,32 @@ fn a_doubt_about_the_sender_ends_with_the_judgement_that_has_none() {
         store.case(id).expect("read").expect("case").content.reasons,
         ticket().reasons
     );
+}
+
+/// The first look at a long mail reads its beginning and its end.
+#[test]
+fn a_note_about_missing_text_ends_when_the_mail_is_read_whole() {
+    let store = store();
+    let mut excerpt = ticket();
+    excerpt.reasons.push(Reason {
+        rule: Rule::NotReadHere,
+        value: ReasonValue::NotRead(Gap::MiddleMissing),
+        source: None,
+    });
+    let partly = excerpt.reasons.clone();
+    let id = apply(&store, excerpt);
+    let reasons = || store.case(id).expect("read").expect("case").content.reasons;
+
+    let older = CaseChange::Update {
+        case: id,
+        update: Box::new(CaseUpdate {
+            reasons: ticket().reasons,
+            ..CaseUpdate::default()
+        }),
+    };
+    store.apply(&key(2), hour(-1), &older).expect("apply");
+    assert_eq!(reasons(), partly, "an older mail says nothing about it");
+
+    assert_eq!(apply(&store, ticket()), id);
+    assert_eq!(reasons(), ticket().reasons);
 }
