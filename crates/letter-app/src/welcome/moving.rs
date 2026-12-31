@@ -1,6 +1,7 @@
 //! Mailboxes on their way from another program, and what became of them.
 
 use gpui::{App, Context, Div, Hsla, div, prelude::*, px, relative};
+use letter_accounts::Account;
 use letter_settings::SetupStep;
 use rust_i18n::t;
 
@@ -13,7 +14,7 @@ use crate::{
     shared::{
         palette::Palette,
         plural::{plural, plural_with},
-        ui::{Button, IconName, Stamp, TypeScale, dp, icon},
+        ui::{Button, IconName, Stamp, Tooltip, TypeScale, dp, icon},
     },
 };
 
@@ -92,13 +93,36 @@ impl Welcome {
                     .border_color(palette.border)
                     .children(rows),
             );
-        let page = Page::new(content).next(t!("welcome.setup.next").into_owned(), !is_moving);
+        let content = content.children(self.left_behind(cx));
+        let onward = t!("welcome.setup.next").into_owned();
         if is_moving {
-            return page;
+            return Page::new(content).next(onward, false);
         }
+        let page = Page::new(content);
+        // Without a mailbox the next pages would ask about mail that is not
+        // there.
+        let page = if self.first_step(cx).is_some() {
+            page.out(onward, |this, _, cx| this.leave_mail(cx))
+                .next(t!("welcome.moved.enter").into_owned(), true)
+        } else {
+            page.next(onward, true)
+        };
         page.out(t!("welcome.joined.more").into_owned(), |this, _, cx| {
             this.show_page(MailPage::Where, cx);
         })
+    }
+
+    /// The next mailbox of the list that lacks its password.
+    pub(super) fn next_open(&self, cx: &App) -> Option<Account> {
+        let mut moved = self.moved(cx).into_iter();
+        let is_open = |it: &Found| matches!(it.state, Move::NeedsPassword | Move::Refused);
+        moved.find(is_open).map(|it| it.account.clone())
+    }
+
+    /// The same while nothing at all is connected.
+    pub(super) fn first_step(&self, cx: &App) -> Option<Account> {
+        let has_none = !self.session.read(cx).has_connected();
+        self.next_open(cx).filter(|_| has_none)
     }
 
     /// The other mailboxes of the list, so that no two stamps look the same.
@@ -122,7 +146,12 @@ impl Welcome {
         let account = mailbox.account.clone();
         let enter = Button::new(("enter", index), t!("welcome.moved.enter"))
             .small()
-            .on_click(cx.listener(move |this, _, _, cx| this.enter_password(&account, cx)));
+            .on_click({
+                let account = account.clone();
+                cx.listener(move |this, _, _, cx| this.enter_password(&account, cx))
+            });
+        let session = self.session.read(cx);
+        let cannot_send = session.cannot_send.get(&account.id).cloned();
         let is_moving = self.is_moving(cx);
         let row = div()
             .h(dp(40.))
@@ -145,6 +174,19 @@ impl Welcome {
                 row.child(state(t!("welcome.moving.queued").into_owned(), muted))
             }
             Move::Checking => row.child(state(t!("welcome.moving.checking").into_owned(), muted)),
+            Move::Connected | Move::Known if cannot_send.is_some() => {
+                let correct = Button::new(("correct", index), t!("welcome.moved.correct"))
+                    .small()
+                    .on_click(cx.listener(move |this, _, _, cx| this.enter_password(&account, cx)));
+                let why = cannot_send.map(|it| it.short).unwrap_or_default();
+                let words = state(t!("welcome.moved.cannot_send").into_owned(), palette.signal);
+                row.child(
+                    words
+                        .id(("cannot-send", index))
+                        .tooltip(Tooltip::of(why, None)),
+                )
+                .when(!is_moving, |row| row.child(correct))
+            }
             Move::Connected | Move::Known => row
                 .child(icon(IconName::Check, dp(16.), palette.accent))
                 .child(state(

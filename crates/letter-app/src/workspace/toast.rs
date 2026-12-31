@@ -13,6 +13,9 @@ use crate::{
 
 /// Of words that were typed without a field.
 const SHOWN_LETTERS: usize = 24;
+/// A notice of a word or two stays on one line.
+const SHORT: usize = 16;
+const SHORT_ROOM: f32 = 128.;
 
 /// The answer to the last action, in the title bar, where it covers nothing.
 pub struct Toast {
@@ -137,6 +140,7 @@ impl Render for Toast {
         let capsule = self.capsule(cx);
         let line = div().min_w_0().flex().items_center().children(capsule);
         line.children(notice.map(|notice| {
+            let is_short = notice.text.chars().count() <= SHORT;
             let fault = notice
                 .is_error
                 .then(|| icon(IconName::Alert, dp(16.), palette.desk_signal));
@@ -148,7 +152,9 @@ impl Render for Toast {
                 .children(fault)
                 .child(
                     div()
-                        .min_w_0()
+                        // The buttons beside it must not break its words.
+                        .min_w(dp(if is_short { 0. } else { SHORT_ROOM }))
+                        .when(is_short, |this| this.flex_none().whitespace_nowrap())
                         // Two lines fit into the title bar.
                         .when(notice.text.chars().count() > 70, TypeScale::type_note)
                         .line_clamp(2)

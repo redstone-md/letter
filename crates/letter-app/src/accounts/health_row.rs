@@ -41,7 +41,10 @@ impl RenderOnce for HealthRow {
         let repair = mailbox
             .filter(|_| is_lost)
             .map(|mailbox| remedy(&self.session, &self.account, &mailbox.state));
-        let cannot_send = session.cannot_send.get(&self.account.id).cloned();
+        let cannot_send = session
+            .cannot_send
+            .get(&self.account.id)
+            .map(|it| it.short.clone());
         let repair = repair.or_else(|| {
             cannot_send.as_ref()?;
             Some(sign_in_again(&self.session, &self.account))

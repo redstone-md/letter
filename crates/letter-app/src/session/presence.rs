@@ -46,7 +46,7 @@ pub enum PresenceLine {
     KeepWatching,
     /// Once, and only when there is somebody to ask.
     AskForUpdates,
-    /// For those who used Letter before it had a tour.
+    /// For everybody who has not taken the tour yet.
     TakeTour,
 }
 

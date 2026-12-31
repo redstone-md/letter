@@ -23,7 +23,9 @@ impl Session {
         let id = id.clone();
         let removal = cx.background_spawn(async move {
             services.accounts.remove(&id)?;
-            services.secrets.remove(&SecretKey::account(&id))?;
+            for key in SecretKey::all_of(&id) {
+                services.secrets.remove(&key)?;
+            }
             services.store.remove_account(&id)?;
             anyhow::Ok(())
         });

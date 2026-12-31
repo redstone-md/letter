@@ -83,6 +83,7 @@ fn describe_credential(error: &CredentialError) -> Option<String> {
         CredentialError::Secret(error) => return Some(describe_secret(error)),
         CredentialError::NotRegistered => t!("error.not_registered"),
         CredentialError::SignInAgain => t!("error.sign_in_again"),
+        CredentialError::NoSendingPassword => t!("error.no_sending_password"),
         CredentialError::NoMailAccess => t!("error.no_mail_access"),
         CredentialError::OtherUser(user) => t!("error.other_user", user = user),
         CredentialError::SignInTimeout => t!("error.sign_in_timeout"),

@@ -24,7 +24,9 @@ impl Services {
     pub(super) fn forget_secrets_of(&self, accounts: &[Account]) -> Result<(), SecretError> {
         for account in accounts {
             self.credentials.forget_token(&account.id);
-            self.secrets.remove(&SecretKey::account(&account.id))?;
+            for key in SecretKey::all_of(&account.id) {
+                self.secrets.remove(&key)?;
+            }
         }
         Ok(())
     }

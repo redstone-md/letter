@@ -5,7 +5,8 @@ use letter_accounts::{AppPassword, MailProvider};
 use rust_i18n::t;
 
 use super::{
-    import_list::{Candidate, EditByHand, ImportList},
+    import_candidate::Candidate,
+    import_list::{EditByHand, ImportList},
     import_words::note,
     refused::advice,
 };
@@ -19,6 +20,7 @@ impl ImportList {
         let fault = known.fault.as_ref()?;
         let provider = MailProvider::of_account(&known.account);
         let account = known.account.clone();
+        let brought = self.brought(&account.id);
         // Servers that refused a password are the right ones, but the name may
         // be missing.
         let hides_login = provider.is_some_and(|it| it.hides_login_of(&account.address));
@@ -26,7 +28,9 @@ impl ImportList {
             TextLink::new(
                 ("by-hand", index),
                 t!("import.by_hand"),
-                cx.listener(move |_, _, _, cx| cx.emit(EditByHand(account.clone()))),
+                cx.listener(move |_, _, _, cx| {
+                    cx.emit(EditByHand(account.clone(), brought.clone()))
+                }),
             )
         });
         let line = note(cx)

@@ -127,6 +127,11 @@ impl TextField {
         self
     }
 
+    /// Where it was drawn last.
+    pub fn place(&self) -> Option<Bounds<Pixels>> {
+        self.layout.as_ref().map(|layout| layout.bounds)
+    }
+
     pub fn text(&self) -> &str {
         self.buffer.text()
     }

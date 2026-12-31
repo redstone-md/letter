@@ -23,8 +23,8 @@ pub type Act = fn(&mut Welcome, &mut Window, &mut Context<Welcome>);
 pub struct Page {
     pub content: Div,
     pub is_wide: bool,
-    /// The quiet way out and its words.
-    pub out: Option<(SharedString, Act)>,
+    /// The quiet ways out and their words.
+    pub out: Vec<(SharedString, Act)>,
     /// The main button. `None` where the page has it itself.
     pub next: Option<(SharedString, bool)>,
 }
@@ -34,7 +34,7 @@ impl Page {
         Self {
             content,
             is_wide: false,
-            out: None,
+            out: Vec::new(),
             next: None,
         }
     }
@@ -45,7 +45,7 @@ impl Page {
     }
 
     pub fn out(mut self, words: impl Into<SharedString>, act: Act) -> Self {
-        self.out = Some((words.into(), act));
+        self.out.push((words.into(), act));
         self
     }
 
@@ -141,7 +141,7 @@ impl Welcome {
 
     fn footer(
         &self,
-        out: Option<(SharedString, Act)>,
+        out: Vec<(SharedString, Act)>,
         next: Option<(SharedString, bool)>,
         cx: &Context<Self>,
     ) -> Div {
@@ -164,12 +164,17 @@ impl Welcome {
             .rounded_b(RADIUS)
             .child(back)
             .child(div().flex_1())
-            .children(out.map(|(words, act)| {
-                Button::new("out", words)
-                    .large()
-                    .quiet()
-                    .on_click(cx.listener(move |this, _, window, cx| act(this, window, cx)))
-            }))
+            .children(
+                out.into_iter()
+                    .rev()
+                    .enumerate()
+                    .map(|(index, (words, act))| {
+                        Button::new(("out", index), words)
+                            .large()
+                            .quiet()
+                            .on_click(cx.listener(move |this, _, window, cx| act(this, window, cx)))
+                    }),
+            )
             .children(next.map(|(words, is_open)| {
                 Button::new("next", words)
                     .primary()

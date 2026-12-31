@@ -64,7 +64,7 @@ impl Tour {
             }
             _ => corner,
         };
-        let is_lost = meant.is_none() && !is_typing && stop != TourStop::End;
+        let is_lost = meant.is_none() && self.session.read(cx).is_off_tour();
         let words = self.words(stop, is_typing, is_lost, cx);
         let card = div()
             .id("tour-card")

@@ -1,4 +1,4 @@
-use gpui::{Context, Div, Entity, div, prelude::*};
+use gpui::{App, Context, Div, Entity, div, prelude::*};
 use letter_accounts::{AccountId, Registration, SignIn};
 use rust_i18n::t;
 
@@ -15,7 +15,7 @@ const GUIDE: &str =
 
 impl AccountForm {
     /// How the account signs in: as chosen, or else in the usual way.
-    pub(super) fn service(&self, cx: &Context<Self>) -> SignIn {
+    pub(super) fn service(&self, cx: &App) -> SignIn {
         // A password chosen for one address does not work for every other.
         let is_refused = self.choice == Some(SignIn::Password) && self.needs_browser(cx);
         if let Some(choice) = self.choice.filter(|_| !is_refused) {
@@ -90,6 +90,34 @@ impl AccountForm {
             });
         });
         cx.notify();
+    }
+
+    /// Outlook takes a sign-in only from registered programs, and this Letter
+    /// is not one.
+    pub fn is_outlook_unready(&self, cx: &App) -> bool {
+        let settings = &self.session.read(cx).settings;
+        self.service(cx) == SignIn::Microsoft
+            && !is_built_in(SignIn::Microsoft)
+            && registration(SignIn::Microsoft, settings)
+                .client_id
+                .is_empty()
+    }
+
+    /// The same in the card of the setting up, where only somebody who can
+    /// register a program is shown how.
+    pub(super) fn card_browser(&self, service: SignIn, cx: &Context<Self>) -> Div {
+        if !self.is_outlook_unready(cx) || self.shows_servers {
+            return self.browser_part(service, cx);
+        }
+        let open = cx.listener(|this: &mut Self, _, _, cx| {
+            this.shows_servers = true;
+            cx.notify();
+        });
+        div().flex().child(
+            Button::new("experts", t!("welcome.guide.experts"))
+                .quiet()
+                .on_click(open),
+        )
     }
 
     /// Replaces the password: the service asks for it on its own page.
@@ -171,7 +199,7 @@ impl AccountForm {
     }
 
     /// Whether the server refuses passwords.
-    fn needs_browser(&self, cx: &Context<Self>) -> bool {
+    fn needs_browser(&self, cx: &App) -> bool {
         self.account(cx)
             .is_ok_and(|account| account.sign_in == SignIn::Microsoft)
     }

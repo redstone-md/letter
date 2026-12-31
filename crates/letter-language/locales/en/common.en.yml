@@ -46,6 +46,7 @@ error:
   timeout: "%{host} did not answer in time"
   unencrypted: "%{host} would receive the password without encryption"
   no_mail_access: "Letter was not allowed to read mail. Sign in again and tick access to Gmail."
+  no_sending_password: "The outgoing mail server wants a password of its own. Enter it on the Accounts page: “Sign in again”, then “Servers”."
   sign_in_unreachable: "Cannot reach the sign-in service: %{reason}"
   act_lost: "Letter could not finish this act. Look at what came of it and try again."
   login_app_password: "The usual password does not work here: an app password is needed."

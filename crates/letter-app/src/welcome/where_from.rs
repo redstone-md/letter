@@ -21,7 +21,8 @@ impl Welcome {
     pub(super) fn where_from(&self, window: &Window, cx: &Context<Self>) -> Page {
         let palette = Palette::of(cx);
         let import = self.import.read(cx);
-        let has_nothing = import.was_searched() && !import.is_searching();
+        let has_nothing =
+            import.was_searched() && !import.is_searching() && import.not_taken().is_empty();
         let is_known = !import.found(cx).is_empty();
         let hint = t!("welcome.where.hint");
         let hint = if has_nothing && !is_known && !self.has_mailboxes(cx) {
@@ -121,7 +122,8 @@ impl Welcome {
                     .child(t!("welcome.where.or").into_owned()),
             )
             .child(div().flex().flex_col().gap(dp(8.)).children(tiles))
-            .child(links);
+            .child(links)
+            .children((!is_known).then(|| self.left_behind(cx)).flatten());
         Page::new(content).out(self.out_words(cx), |this, _, cx| this.put_off(cx))
     }
 

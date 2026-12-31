@@ -1,20 +1,21 @@
 //! Mailboxes of other mail programs, brought over all at once.
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::VecDeque;
 
 use gpui::{App, Context, Entity, EventEmitter, prelude::*};
-use letter_accounts::{Account, AccountId, MailProvider, SignIn, complete_stamps};
-use letter_import::{ImportError, ImportService, ImportedAccounts};
-use rust_i18n::t;
+use letter_accounts::{Account, AccountId, MailProvider, Passwords, SignIn, complete_stamps};
+use letter_import::{ImportError, ImportService, ImportedAccounts, SkippedAccount};
 
+use super::import_candidate::{Candidate, FoundMailbox};
 use crate::{
     app::registrations::is_built_in,
-    session::{Refusal, Session},
+    session::Session,
     shared::ui::{TextField, TextFieldEvent},
 };
 
 /// The user wants to look at the servers of an account before connecting it.
-pub struct EditByHand(pub Account);
+/// Its passwords come along when another program had them.
+pub struct EditByHand(pub Account, pub Option<Passwords>);
 
 /// How far the search in the other programs is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -32,37 +33,18 @@ pub(super) enum Secrets {
     Done,
 }
 
-/// A mailbox of another program.
-pub(super) struct Candidate {
-    pub account: Account,
-    /// The program it came from, as `scan` named it.
-    pub source: &'static str,
-    pub service: SignIn,
-    pub is_chosen: bool,
-    pub is_checking: bool,
-    /// Waits until fewer servers are asked at once.
-    pub is_queued: bool,
-    /// It was connected from this list and not before.
-    pub came_over: bool,
-    /// Why the last try did not succeed.
-    pub fault: Option<Refusal>,
-    pub shows_answer: bool,
-    /// Only for those that take one.
-    pub password: Option<Entity<TextField>>,
-    /// A password was brought over from the other program and stands ready.
-    pub has_password: bool,
-}
-
 pub struct ImportList {
     pub(super) session: Entity<Session>,
     pub(super) search: Search,
     is_first_run: bool,
     /// Programs with accounts that can be used.
     pub(super) sources: Vec<&'static str>,
-    /// Those among them whose passwords can come along.
-    pub(super) open_sources: Vec<&'static str>,
+    /// Those that keep their passwords under one of their own.
+    pub(super) sealed_sources: Vec<&'static str>,
     pub(super) candidates: Vec<Candidate>,
-    /// Programs and accounts that could not be read, in words.
+    /// Mailboxes that Letter cannot take.
+    pub(super) left_behind: Vec<SkippedAccount>,
+    /// Programs that could not be read, in words.
     pub(super) unusable: Vec<String>,
     /// Passwords that are checked after those that run.
     pub(super) queue: VecDeque<AccountId>,
@@ -74,6 +56,9 @@ pub struct ImportList {
     pub(super) secrets: Secrets,
     /// Programs whose passwords could not be read; the user types those.
     pub(super) no_passwords: Vec<&'static str>,
+    /// The password that seals the others in another program.
+    pub(super) primary: Entity<TextField>,
+    pub(super) is_primary_wrong: bool,
 }
 
 impl EventEmitter<EditByHand> for ImportList {}
@@ -85,12 +70,22 @@ impl ImportList {
         cx.observe(&session, |_, _, cx| cx.notify()).detach();
         let known = session.read(cx);
         let is_first_run = known.accounts.is_empty() && known.services.is_online;
+        let primary = cx.new(|cx| TextField::new("import.primary", cx).masked());
+        cx.subscribe(&primary, |this, _, event, cx| {
+            match event {
+                TextFieldEvent::Submitted => this.bring_over(cx),
+                TextFieldEvent::Changed => this.is_primary_wrong = false,
+            }
+            cx.notify();
+        })
+        .detach();
         let mut list = Self {
             session,
             search: Search::NotAsked,
             is_first_run,
             sources: Vec::new(),
-            open_sources: Vec::new(),
+            sealed_sources: Vec::new(),
+            left_behind: Vec::new(),
             candidates: Vec::new(),
             unusable: Vec::new(),
             queue: VecDeque::new(),
@@ -98,6 +93,8 @@ impl ImportList {
             is_news: false,
             secrets: Secrets::NotTried,
             no_passwords: Vec::new(),
+            is_primary_wrong: false,
+            primary,
         };
         if is_first_run {
             list.search(cx);
@@ -123,78 +120,53 @@ impl ImportList {
         cx: &mut Context<Self>,
     ) {
         self.search = Search::Done;
-        let service = ImportService::default();
-        let mut accounts = Vec::new();
-        let mut from: HashMap<AccountId, &'static str> = HashMap::new();
+        let mut mailboxes = Vec::new();
         for program in found {
             match program {
-                Ok(program) => {
-                    if !program.accounts.is_empty() {
-                        self.sources.push(program.source);
-                        if service.gives_passwords(program.source) {
-                            self.open_sources.push(program.source);
-                        }
-                    }
-                    for account in &program.accounts {
-                        from.entry(account.id.clone()).or_insert(program.source);
-                    }
-                    accounts.extend(program.accounts);
-                    let skipped = program.skipped.iter();
-                    let words = skipped.map(|it| t!("import.skipped", account = it).into_owned());
-                    self.unusable.extend(words);
-                }
+                Ok(program) => self.take_program(program, &mut mailboxes),
                 Err(error) => self.unusable.push(error.to_string()),
             }
         }
-        let mut accounts = once_each(accounts);
+        let mailboxes = best_of_each(mailboxes);
+        let here = self.session.read(cx).accounts.clone();
+        // What one program cannot give, another one may have.
+        self.left_behind.retain(|it| {
+            let id = AccountId::from_address(&it.name);
+            let is_found = mailboxes.iter().any(|it| it.account.id == id);
+            !is_found && !here.iter().any(|it| it.id == id)
+        });
         // They stand beside each other before they are saved.
-        let mut all = self.session.read(cx).accounts.clone();
-        let here = all.len();
-        all.append(&mut accounts);
+        let mut all = here;
+        let new = all.len();
+        all.extend(mailboxes.iter().map(|it| it.account.clone()));
         complete_stamps(&mut all);
-        for account in all.split_off(here) {
-            let source = from.get(&account.id).copied().unwrap_or("");
-            let candidate = self.candidate(account, source, cx);
+        let found = all.split_off(new);
+        for (mut mailbox, account) in mailboxes.into_iter().zip(found) {
+            let known = all.iter().find(|it| it.id == account.id);
+            mailbox.account.stamp = known.unwrap_or(&account).stamp.clone();
+            let candidate = Candidate::new(mailbox, cx);
             self.candidates.push(candidate);
         }
         self.is_news = true;
         cx.notify();
     }
 
-    fn candidate(
-        &self,
-        account: Account,
-        source: &'static str,
-        cx: &mut Context<Self>,
-    ) -> Candidate {
-        let service = usual_service(&account);
-        let password = service.is_password().then(|| {
-            let field = cx.new(|cx| {
-                let field = TextField::new("account.password", cx);
-                field.masked()
-            });
-            cx.subscribe(&field, |this, _, event, cx| {
-                if *event == TextFieldEvent::Submitted {
-                    this.connect(cx);
-                }
-                cx.notify();
-            })
-            .detach();
-            field
-        });
-        Candidate {
-            is_chosen: true,
-            is_checking: false,
-            is_queued: false,
-            came_over: false,
-            fault: None,
-            shows_answer: false,
-            password,
-            has_password: false,
-            service,
-            source,
-            account,
+    fn take_program(&mut self, program: ImportedAccounts, mailboxes: &mut Vec<FoundMailbox>) {
+        let source = program.source;
+        if !program.accounts.is_empty() {
+            self.sources.push(source);
         }
+        if program.asks_primary {
+            self.sealed_sources.push(source);
+        }
+        self.left_behind.extend(program.skipped);
+        let with_password = program.with_password;
+        let accounts = program.accounts.into_iter();
+        mailboxes.extend(accounts.map(|account| FoundMailbox {
+            has_password: with_password.contains(&account.id),
+            account,
+            source,
+        }));
     }
 
     /// Whether there is something to bring over that the user did not ask for.
@@ -222,12 +194,21 @@ pub(super) fn usual_service(account: &Account) -> SignIn {
     account.sign_in
 }
 
-/// Two programs often know the same mailbox. The first one is right.
-fn once_each(accounts: Vec<Account>) -> Vec<Account> {
-    let mut seen = HashSet::new();
-    let mut accounts = accounts;
-    accounts.retain(|account| seen.insert(account.id.clone()));
-    accounts
+/// Two programs often know the same mailbox. The one that has its password is
+/// right, with its servers, or else the first one.
+fn best_of_each(mailboxes: Vec<FoundMailbox>) -> Vec<FoundMailbox> {
+    let mut best: Vec<FoundMailbox> = Vec::new();
+    for mailbox in mailboxes {
+        let known = best
+            .iter_mut()
+            .find(|it| it.account.id == mailbox.account.id);
+        match known {
+            Some(known) if mailbox.has_password && !known.has_password => *known = mailbox,
+            Some(_) => {}
+            None => best.push(mailbox),
+        }
+    }
+    best
 }
 
 #[cfg(test)]
@@ -235,18 +216,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_mailbox_of_two_programs_comes_once() {
-        let account = |address: &str| {
+    fn a_mailbox_comes_once_and_from_who_has_its_password() {
+        let found = |address: &str, source, has_password| {
             let (imap, smtp) = MailProvider::guess(address);
-            Account::new("Mira", address, imap, smtp).expect("an account")
+            FoundMailbox {
+                account: Account::new("Mira", address, imap, smtp).expect("an account"),
+                source,
+                has_password,
+            }
         };
-        let found = vec![
-            account("ops@host.example"),
-            account("mira@host.example"),
-            account("Ops@host.example"),
+        let kept = best_of_each(vec![
+            found("ops@host.example", "First", false),
+            found("mira@host.example", "First", true),
+            found("Ops@host.example", "Second", true),
+            found("mira@host.example", "Second", true),
+        ]);
+        let kept: Vec<_> = kept
+            .iter()
+            .map(|it| (it.account.address.as_str(), it.source))
+            .collect();
+        let wanted = [
+            ("Ops@host.example", "Second"),
+            ("mira@host.example", "First"),
         ];
-        let kept = once_each(found);
-        assert_eq!(kept.len(), 2);
-        assert_eq!(kept[0].address, "ops@host.example");
+        assert_eq!(kept, wanted);
     }
 }

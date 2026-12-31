@@ -1,6 +1,8 @@
 //! Why a mailbox is not connected, or cannot send.
 
-use letter_accounts::{Account, Credential, SecretError, SignIn};
+use letter_accounts::{
+    Account, Credential, Passwords, SecretError, SecretKey, SecretStore, SendingPassword, SignIn,
+};
 use letter_mail::{Admitted, FailureKind, FirstLogin, ImapConnection, MailError, SendResult};
 use rust_i18n::t;
 
@@ -53,9 +55,40 @@ pub(super) async fn told<T>(
     work: impl Future<Output = anyhow::Result<T>>,
 ) -> anyhow::Result<Result<T, Refusal>> {
     Ok(work.await.map_err(|error| {
-        tracing::warn!(%error, "an account was not accepted");
-        Refusal::of(&error)
+        let refusal = Refusal::of(&error);
+        // The words of a server may repeat what somebody typed.
+        tracing::warn!(kind = ?refusal.kind, "an account was not accepted");
+        refusal
     }))
+}
+
+/// Signs in with passwords and keeps those that were accepted.
+pub(super) async fn enter_with(
+    mut account: Account,
+    mut passwords: Passwords,
+    secrets: &dyn SecretStore,
+) -> anyhow::Result<Admitted> {
+    if passwords.kind() == SendingPassword::Own && passwords.sending().is_none() {
+        let receiving = passwords.receiving;
+        passwords = match secrets.get(&SecretKey::sending(&account.id)) {
+            Ok(own) => Passwords::different(receiving, own),
+            Err(_) => Passwords::only_receiving(receiving),
+        };
+    }
+    account.sending_password = passwords.kind();
+    let receiving = Credential::Password(passwords.receiving.clone());
+    let sending = passwords.sending().cloned().map(Credential::Password);
+    let login = FirstLogin::default();
+    let login = login.run_with(account, &receiving, sending.as_ref());
+    let admitted = login.await?;
+    let id = &admitted.account.id;
+    secrets.set(&SecretKey::account(id), passwords.receiving.clone())?;
+    let own = passwords.sending().filter(|_| !passwords.kind().is_same());
+    match own {
+        Some(own) => secrets.set(&SecretKey::sending(id), own.clone())?,
+        None => secrets.remove(&SecretKey::sending(id))?,
+    }
+    Ok(admitted)
 }
 
 /// Signs in to both servers of an account that is not saved yet.
@@ -71,20 +104,44 @@ pub(super) async fn enter(account: Account, credential: &Credential) -> anyhow::
     Ok(FirstLogin::default().run(account, credential).await?)
 }
 
-/// Why nothing can be sent from an account that is read: for a notice, and in
-/// short for the row of the mailbox.
-pub(super) fn sending_words(account: &Account, fault: &SendResult) -> (String, String) {
-    let host = &account.smtp.host;
-    let address = &account.address;
-    tracing::warn!(host, ?fault, "mail cannot be sent from a new account");
-    if matches!(fault, SendResult::Refused { .. }) {
-        return (
-            t!("sending_check.refused", account = address, host = host).into_owned(),
-            t!("sending_check.refused_short", host = host).into_owned(),
-        );
+/// Why nothing can be sent from an account that is read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SendingFault {
+    /// For a notice, with the address of the mailbox.
+    pub notice: String,
+    /// For the row of the mailbox.
+    pub short: String,
+}
+
+impl SendingFault {
+    pub(super) fn of(account: &Account, sending: &Result<(), SendResult>) -> Option<Self> {
+        let host = &account.smtp.host;
+        let address = &account.address;
+        let is_refused = matches!(sending, Err(SendResult::Refused { .. }));
+        let is_unknown = account.sending_password == SendingPassword::Unknown;
+        if sending.is_ok() && !is_unknown {
+            return None;
+        }
+        tracing::warn!(host, is_refused, is_unknown, "a new account cannot send");
+        let (notice, short) = if is_unknown {
+            (
+                t!("sending_check.unknown", account = address, host = host),
+                t!("sending_check.unknown_short", host = host),
+            )
+        } else if is_refused {
+            (
+                t!("sending_check.refused", account = address, host = host),
+                t!("sending_check.refused_short", host = host),
+            )
+        } else {
+            (
+                t!("sending_check.no_answer", account = address, host = host),
+                t!("sending_check.no_answer_short", host = host),
+            )
+        };
+        Some(Self {
+            notice: notice.into_owned(),
+            short: short.into_owned(),
+        })
     }
-    (
-        t!("sending_check.no_answer", account = address, host = host).into_owned(),
-        t!("sending_check.no_answer_short", host = host).into_owned(),
-    )
 }

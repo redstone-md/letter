@@ -87,7 +87,9 @@ impl Welcome {
                             .child(t!(why).into_owned()),
                     ),
             );
-        let explained = if self.hides_steps(cx) {
+        let explained = if form.is_outlook_unready(cx) {
+            div().child(t!("welcome.own.outlook").into_owned())
+        } else if self.hides_steps(cx) {
             self.trouble(cx)
         } else {
             self.steps(provider, cx)

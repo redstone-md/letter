@@ -1,17 +1,16 @@
 use gpui::Context;
 use letter_accounts::{
-    Account, AccountId, BrowserPages, Credential, CredentialError, MailProvider, ProviderDiscovery,
-    Registration, SecretKey, SignIn,
+    Account, AccountId, BrowserPages, Credential, CredentialError, MailProvider, Passwords,
+    ProviderDiscovery, Registration, SignIn,
 };
 use letter_mail::Admitted;
 use rust_i18n::t;
-use secrecy::SecretString;
 use tokio::sync::oneshot;
 
 use super::{
     Page, Session,
     notices::Notice,
-    refusal::{Refusal, enter, sending_words, told},
+    refusal::{Refusal, SendingFault, enter, enter_with, told},
 };
 use crate::app::registrations::registration;
 
@@ -25,15 +24,13 @@ impl Session {
     pub fn try_password(
         &mut self,
         account: Account,
-        password: SecretString,
+        passwords: Passwords,
         cx: &mut Context<Self>,
         finish: impl FnOnce(&mut Self, Outcome, &mut Context<Self>) + 'static,
     ) {
         let secrets = self.services.secrets.clone();
         let work = async move {
-            let credential = Credential::Password(password.clone());
-            let admitted = enter(account, &credential).await?;
-            secrets.set(&SecretKey::account(&admitted.account.id), password)?;
+            let admitted = enter_with(account, passwords, secrets.as_ref()).await?;
             Ok(Some(admitted))
         };
         self.run(told(work), cx, move |session, accepted, cx| {
@@ -67,23 +64,34 @@ impl Session {
             return Ok(false);
         };
         let id = account.id.clone();
-        let fault = sending.err().map(|fault| sending_words(&account, &fault));
+        let fault = SendingFault::of(&account, &sending);
         self.store_account(account, cx)?;
+        self.unsigned.remove(&id);
         self.cannot_send.remove(&id);
-        if let Some((words, short)) = fault {
-            self.tell(words, cx);
-            self.cannot_send.insert(id, short);
+        if let Some(fault) = fault {
+            self.cannot_send.insert(id, fault);
         }
         Ok(true)
+    }
+
+    /// Says on its own that a new mailbox cannot send. Where its row or its
+    /// page is on screen, that says it.
+    pub fn tell_sending_fault(&mut self, id: &AccountId, cx: &mut Context<Self>) {
+        if let Some(fault) = self.cannot_send.get(id) {
+            self.tell(fault.notice.clone(), cx);
+        }
     }
 
     /// Accounts from another program that nobody signed in to yet. They stand
     /// in the list and count as not read.
     pub fn keep_accounts(&mut self, accounts: Vec<Account>, cx: &mut Context<Self>) {
         for account in accounts {
-            if self.account(&account.id).is_none()
-                && let Err(refusal) = self.store_account(account, cx)
-            {
+            if self.account(&account.id).is_some() {
+                continue;
+            }
+            // Its first check comes later, and it is not connected until then.
+            self.unsigned.insert(account.id.clone());
+            if let Err(refusal) = self.store_account(account, cx) {
                 self.notice = Some(Notice::error(&refusal.words));
             }
         }
@@ -99,8 +107,11 @@ impl Session {
         cx: &mut Context<Self>,
         finish: impl FnOnce(bool, &mut Context<Self>) + 'static,
     ) {
+        let asked = address.clone();
         self.try_browser(service, (name, address), cx, move |session, outcome, cx| {
-            finish(session.arrive(&outcome, cx), cx);
+            let arrived = session.arrive(&outcome, cx);
+            session.tell_sending_fault(&AccountId::from_address(&asked), cx);
+            finish(arrived, cx);
         });
     }
 
