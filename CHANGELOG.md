@@ -4,6 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+Fewer false cases, and no important mail less.
+
+### Fixed
+
+- "Failed in 3 minutes" says how long the work took and is no deadline. Such builds stood on Now as
+  overdue.
+
 ## [0.0.4] - 2026-12-31
 
 Settings in categories, a sidebar that unfolds again, and more one-time codes.

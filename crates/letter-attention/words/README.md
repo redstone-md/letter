@@ -291,6 +291,7 @@ do not. `a|b` belongs together in the lists with a fixed length.
 | `through` | between two dates or times: to, bis |
 | `ago` | behind a span in the past |
 | `loose` | before a span that starts no deadline by itself: "in ten minutes" |
+| `lasted` | right before a word of `loose`, for something that is over: "failed *in* 3 minutes" says how long it took. Words that also stand in a threat are missing: "will be cancelled in 3 days" |
 | `not_by` | before a span that is an amount: "overdue *by* 30 days" |
 | `price` | before a unit that is a price: "500 Kč *za* hodinu" |
 | `leads_to_day` | "do dne 5. 1." leads to a date and is no span of a day |

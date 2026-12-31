@@ -39,6 +39,9 @@ impl Reader<'_> {
         let is_implied = matches!(meaning, Meaning::Span(amount) if amount.is_implied);
         let is_plain = lead == Lead::None && !matches!(meaning, Meaning::Span(_));
         let anchor = context.anchor(words, self.manner(lead, meaning, words))?;
+        if self.is_length(meaning, words) {
+            return None;
+        }
         let ends = lead == Lead::Ends || (lead == Lead::None && anchor.is_ending);
         let is_today = matches!(meaning, Meaning::Day(day) if self.clock.today() == day.date);
         if is_plain && is_today && anchor.is_event {
@@ -124,6 +127,17 @@ impl Reader<'_> {
             Meaning::Day(day) if day.shape == Shape::Spoken => Manner::Spoken,
             Meaning::Day(_) | Meaning::Moment { .. } => Manner::Plain,
         }
+    }
+
+    /// "The build failed in 3 minutes": so long it took. A comma between them
+    /// begins another thought: "payment failed, in 3 days we close".
+    fn is_length(&self, meaning: Meaning, words: Span) -> bool {
+        let before = words.first.checked_sub(1);
+        matches!(meaning, Meaning::Span(_))
+            && self.is_loose(Some(words.first))
+            && before
+                .and_then(|before| self.hits.text.word(before))
+                .is_some_and(|word| self.words.lasted.has(word))
     }
 
     fn is_loose(&self, at: Option<usize>) -> bool {

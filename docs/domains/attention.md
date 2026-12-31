@@ -136,6 +136,7 @@ If a server checks nobody, the route of earlier mail has to do, or
   beginning.
 - With two readings, such as 03/04, the earlier one counts. The sentence always stands beside
   the date, and a click on the date corrects it.
+- How long something took is no date: "failed in 3 minutes".
 - A date is never made up. A loss without one says so and stands with the cases of today.
 - After its date a case stays and says how long ago that was.
 

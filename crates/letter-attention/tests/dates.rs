@@ -267,3 +267,23 @@ fn a_month_is_read_in_the_language_of_the_mail() {
                     vašu uslugu.";
     assert_eq!(on("2026-09-20", croatian), day("2026-10-05"));
 }
+
+/// "Failed in 3 minutes" says how long the work took.
+#[test]
+fn how_long_something_took_is_no_deadline() {
+    let dates = |text: &str| read_at(text, Some("2026-12-28T10:00"), None).len();
+    for text in [
+        "The build failed in 2 minutes and 41 seconds.",
+        "The backup failed after 3 hours.",
+    ] {
+        assert_eq!(dates(text), 0, "{text}");
+    }
+    for text in [
+        "Payment failed, pay in 3 days.",
+        "Your payment failed. We will try again in 3 days.",
+        "Your server will be disabled in 3 days.",
+        "Your server will be shut down in 30 minutes.",
+    ] {
+        assert_eq!(dates(text), 1, "{text}");
+    }
+}

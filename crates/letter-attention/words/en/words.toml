@@ -141,6 +141,8 @@ more_numbers = { 11 = "eleven", 12 = "twelve" }
 year = []
 # A span after these belongs to its own sentence: "it takes a day", "in ten minutes".
 loose = ["in", "after", "for", "over"]
+# What ended after that time: "failed in 3 minutes". Not "cancelled": "will be cancelled in 3 days".
+lasted = ["failed"]
 tens = ["twenty", "forty", "thirty"]
 noon = ["noon"]
 before_noon = ["am", "a.m"]
