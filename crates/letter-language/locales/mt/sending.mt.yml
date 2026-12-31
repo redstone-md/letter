@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Kif jintbagħtu l-messaġġi"
+  undo: "Ħin biex tieħu messaġġ lura"
+  undo_hint: "Daqshekk jistenna messaġġ wara “Ibgħat”. Jekk tagħlaq Letter il-messaġġ jinżamm, u Letter jistaqsik meta terġa’ tiftħu."
+  at_once: "Xejn"
+  seconds: "%{count} s"
+  awaits: "Stenna risposta għal mistoqsija"
+  awaits_hint: "Meta messaġġ jistaqsi xi ħaġa, Letter jipproponi li jġibu lura jekk ħadd ma jwieġeb. Tista’ tibdel dan għal kull messaġġ."
+  signs: "Firma taħt ir-risposti"
+  signs_hint: "Messaġġ ġdid dejjem ikollu l-firma tal-indirizz tiegħu."

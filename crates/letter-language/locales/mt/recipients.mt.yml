@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Neħħi %{name}"
+  broken: "Dan mhux indirizz"
+  more_later: "Jidhru aktar nies hekk kif tinqara l-posta l-qadima."
+  name: "Isem"
+  rename: "Issejvja l-isem"
+  renamed: "%{address} issa jismu %{name}"
+  as_before: "Il-ktieb tal-indirizzi reġa’ kif kien"
+  same_as: "L-istess persuna bħal…"
+  merged: "%{name} u %{other} huma persuna waħda"
+  separate: "Ifred"
+  separated: "%{address} reġa’ sar persuna għaliha"
+  forget: "Tissuġġerixxix aktar"
+  forgotten: "%{address} mhux se jibqa’ jiġi ssuġġerit"
+  take_out: "Neħħi mill-messaġġ"
+  new: "Qatt ma ktibt lil dan l-indirizz"

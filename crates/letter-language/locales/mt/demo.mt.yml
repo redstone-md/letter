@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "It-tqassim tal-ħarġa tal-ħarifa"
+    fair: "Serata fil-fiera tal-istampar"
+    place: "Studio, l-ewwel sular"
+    invitation: "Stedina: %{title}"
+    called_off: "Imħassra: %{title}"
+  cover:
+    subject: "Il-qoxra, it-tielet verżjoni"
+    body: "Bonġu Mira,\n\nTellajt it-titlu ’l fuq u tajt ftit aktar arja lill-fanal. Il-blu issa huwa dak tal-poster, allura t-tnejn joqogħdu sew ħdejn xulxin fuq l-ixkaffa.\n\nTista’ tagħti titwila lejn id-dahar qabel ma nibgħatha għand l-istampatur? Il-prova qiegħda hawn: https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Is-Sibt"
+    body: "Il-ferrovija titlaq fit-8:12 minn platform 4. Il-biljetti t-tnejn għandi, int ġib it-thermos biss."
+  review-1:
+    subject: "Noti dwar il-ħarġa tal-ħarifa"
+    body: "L-intervista hija b’saħħitha. Jien inqassar it-tieni paġna b’terz u niftaħ bil-maltempata, għax hemm tieħu l-ħajja."
+  review-2:
+    subject: "Re: Noti dwar il-ħarġa tal-ħarifa"
+    body: "Naqbel dwar il-maltempata. Jekk naqtgħu wkoll il-paragrafu dwar il-port, ir-ritratt ikun jista’ jieħu l-paġna kollha.\n\n> Jien inqassar it-tieni paġna b’terz u niftaħ bil-maltempata"
+  review-3:
+    subject: "Re: Noti dwar il-ħarġa tal-ħarifa"
+    body: "Iva, agħmel hekk. Tista’ tibgħatli t-tqassim il-ġdid sal-Ħamis? Il-Ġimgħa nkun fuq ajruplan."
+  news:
+    subject: "Jannar fil-librerija"
+    button: "L-avvenimenti kollha"
+    body: "Is-serati twal saru għall-qari. Dan hu li ħejjejna għas-sena l-ġdida.\n\nIl-Ġurnal tal-Gwardjan tal-Fanal\nTomas Lind jaqra mill-ktieb u jwieġeb il-mistoqsijiet. 16 ta’ Jannar, 19:00, is-sala prinċipali.\n\nMapep bl-idejn\nWorkshop għal kull min xi darba ntilef bi pjaċir. 21 ta’ Jannar, 18:00, it-tieni sular.\n\nLejl fil-librerija\nKutri, te u stejjer tal-ħares sa filgħodu. 30 ta’ Jannar, ġib it-torċa tiegħek."
+  library:
+    subject: "Il-ktieb tiegħek lest biex tiġbru"
+    body: "“Il-Ġurnal tal-Gwardjan tal-Fanal” qed jinżamm għalik sal-14 ta’ Jannar fuq il-bank tad-dħul."
+  print:
+    subject: "Kwotazzjoni 1187"
+    body: "Il-wara nofsinhar it-tajjeb,\n\n500 kopja fuq karta mhux miksija ta’ 120 g jiġu 1,140, bil-kunsinna inkluża. Il-prezz jibqa’ validu għal ġimagħtejn. Il-kwotazzjoni hija mehmuża.\n\nHarbour Print"
+  tent-1:
+    subject: "It-tinda"
+    body: "Għadha għandek it-tinda l-ħadra? Tiegħi ma ħarġitx ħajja minn Awwissu."
+  tent-2:
+    subject: "Re: It-tinda"
+    body: "Għandi, u bil-kunjardi kollha. Inġibha s-Sibt."
+  palette-1:
+    subject: "Il-kuluri għall-ħarġa tax-xitwa"
+    body: "Ninsab bejn blu kiesaħ b’laqta ħamra u karta kraft sħuna. Liema minnhom ittik togħma ta’ xitwa?"
+  palette-2:
+    subject: "Re: Il-kuluri għall-ħarġa tax-xitwa"
+    body: "Il-blu bl-aħmar. Ifakkarni fl-envelops tal-posta bl-ajru."
+  lottery:
+    subject: "Irbaħt, itlob il-premju fi żmien 24 siegħa"
+    body: "Prosit! L-indirizz tiegħek intgħażel. Ibgħat id-dettalji tal-karta biex tirċievi l-premju."
+  weekly:
+    tools:
+      subject: "Ħarġa %{number}: għodda għal workshop żgħir"
+      body: "Tliet mudelli ta’ ċana mqabbla, kif iżżomm skarpell jaqta’ sena sħiħa, u bank tax-xogħol li jintewa."
+    prints:
+      subject: "Stampi ġodda din il-ġimgħa, nru %{number}"
+      body: "Inċiżjonijiet fl-injam mill-kosta, mappa ta’ vapuri antiki, u gwarniċi li fir-rebbiegħa kienu nbiegħu kollha."
+    fonts:
+      subject: "Noti dwar it-tipi %{number}"
+      body: "Għaliex kibru l-ittri ż-żgħar, serif bla ħlas għal testi twal, u ħames tabelli rritrattati mill-qarrejja."
+    trains:
+      subject: "Prezzijiet ta’ tmiem il-ġimgħa, ġimgħa %{number}"
+      body: "Ferroviji ta’ billejl lejn il-baħar minn 29. Il-linja bil-mod tul ix-xmara reġgħet taħdem il-Ħdud."
+    books:
+      subject: "Mill-ixkaffa, nru %{number}"
+      body: "Rumanz dwar fanal, storja tal-ħobż, u żewġ kotba li l-qarrejja bagħtulna lura."
+    talks:
+      subject: "Taħditiet ta’ Filgħaxija, sommarju %{number}"
+      body: "Sitt reġistrazzjonijiet ġodda: ġonna fuq il-bjut, tiswija tar-radjijiet, u l-matematika tax-xogħol tal-labar."
