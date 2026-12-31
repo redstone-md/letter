@@ -58,7 +58,7 @@ macro_rules! letters {
         ]
     }};
 }
-#[cfg(windows)]
+#[cfg(any(windows, test))]
 use letters;
 
 pub fn bind_keys(cx: &mut App) {

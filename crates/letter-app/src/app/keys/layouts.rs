@@ -2,7 +2,8 @@
 //!
 //! Linux and macOS tell a letter by its Latin name on every layout. Windows is
 //! expected to, which was never measured; there the Cyrillic and Greek names are
-//! bound too.
+//! bound too, and in every test, because a name that means nothing ends Letter
+//! at its start.
 
 use gpui::{Action, App, KeyBinding};
 
@@ -23,7 +24,7 @@ pub fn binding(keys: &str, action: Box<dyn Action>, cx: &App) -> KeyBinding {
 /// Latin one goes last, because menus name it.
 pub fn with_twins(keys: &str, action: Box<dyn Action>, cx: &App) -> Vec<KeyBinding> {
     let mut names = vec![keys.to_owned()];
-    if cfg!(windows) {
+    if cfg!(any(windows, test)) {
         names.splice(0..0, rows(cx).iter().map(|row| twin(keys, row)));
     }
     let bind = |name: String| binding(&name, action.boxed_clone(), cx);
@@ -32,7 +33,7 @@ pub fn with_twins(keys: &str, action: Box<dyn Action>, cx: &App) -> Vec<KeyBindi
 
 /// Only names that the plain ones do not cover. They go first.
 pub fn bind_keys(cx: &mut App) {
-    #[cfg(windows)]
+    #[cfg(any(windows, test))]
     bind_twins(cx);
     let context = Some(KEY_CONTEXT);
     // Digits need Shift on a Czech or Slovak keyboard, and the keys bear these
@@ -77,7 +78,7 @@ fn is_one_of(layout: &str, code: &str, names: &[&str]) -> bool {
     is_coded || names.iter().any(|name| layout.contains(name))
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, test))]
 fn bind_twins(cx: &mut App) {
     for row in rows(cx) {
         let twins = super::letters!(|keys: &str, action| binding(&twin(keys, row), action, cx));
@@ -120,15 +121,24 @@ pub fn may_be_key(key: &str, latin: &str) -> bool {
     is_key(key, latin) || twin(latin, BULGARIAN) == key
 }
 
-/// The same keys as another keyboard names them: "к" for "r". Never capitals,
-/// which Caps Lock alone would hit.
+/// The same keys as another keyboard names them: "к" for "r", "shift-с" for
+/// "shift-c". Never capitals, which Caps Lock alone would hit.
 fn twin(keys: &str, row: &str) -> String {
-    let twin = |letter: char| {
-        let index = LATIN.chars().position(|known| known == letter);
-        let twin = index.and_then(|index| row.chars().nth(index));
-        twin.unwrap_or(letter)
-    };
-    keys.chars().map(twin).collect()
+    let twins = keys.split(' ').map(|stroke| {
+        let key = stroke.rfind('-').map_or(0, |hyphen| hyphen + 1);
+        let (modifiers, key) = stroke.split_at(key);
+        format!("{modifiers}{}", twin_of_key(key, row))
+    });
+    twins.collect::<Vec<_>>().join(" ")
+}
+
+/// A key with a longer name, such as "enter", is the same everywhere.
+fn twin_of_key<'a>(key: &'a str, row: &'a str) -> &'a str {
+    let index = LATIN
+        .char_indices()
+        .position(|(at, _)| &LATIN[at..=at] == key);
+    let twin = index.and_then(|index| row.char_indices().nth(index));
+    twin.map_or(key, |(at, letter)| &row[at..at + letter.len_utf8()])
 }
 
 #[cfg(test)]
@@ -145,6 +155,8 @@ mod tests {
         assert_eq!(twin("g m", GREEK), "γ μ");
         assert_eq!(twin("r", BULGARIAN), "и");
         assert_eq!(twin("g m", BULGARIAN), "ж п");
+        assert_eq!(twin("shift-c", RUSSIAN), "shift-с");
+        assert_eq!(twin("ctrl-enter", RUSSIAN), "ctrl-enter");
     }
 
     #[test]
