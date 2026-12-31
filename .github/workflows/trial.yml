@@ -11,17 +11,12 @@ jobs:
         with: { persist-credentials: false }
       - run: |
           set +e
-          export MSYS2_ARG_CONV_EXCL='*'
-          curl -fsSL -o inno.exe https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe
-          sha256sum inno.exe
-          try() {
-            name=$1; dir=$2; shift 2
-            ./inno.exe "$@" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/LOG=$(cygpath -w "$PWD/$name.log")" "/DIR=$(cygpath -w "$dir")"
-            echo "== $name: $?"; ls "$dir" | head; tail -25 "$name.log"
-          }
-          a=$(mktemp -d); cygpath -w "$a"
-          try as-now "$a/inno" /PORTABLE=1 /CURRENTUSER
-          b=$(cygpath -u "$RUNNER_TEMP")/b; mkdir -p "$b"
-          try runner-temp "$b/inno" /PORTABLE=1 /CURRENTUSER
-          try no-user "$b/inno2" /PORTABLE=1
-          try all-users "$b/inno3" /PORTABLE=1 /ALLUSERS
+          w=$(mktemp -d); touch "$w/inno.exe"; cygpath -w "$w/inno"
+          set -e
+          mkdir -p programs/licences dist
+          cp /c/Windows/System32/where.exe programs/letter.exe
+          cp /c/Windows/System32/where.exe programs/letter-cli.exe
+          cp packaging/windows/README.release.txt programs/README.txt
+          packaging/notices.sh programs/licences
+          packaging/windows/setup.sh 0.0.2 programs dist
+          ls -l dist
