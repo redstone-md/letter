@@ -10,24 +10,21 @@ import styles from "./dialogs.module.css";
 export function Dialog({ step }: { step: string }) {
   const { dialogs } = useWords().download;
   switch (step) {
-    case "extract":
+    case "me":
       return (
         <Drawing className={styles.menu}>
-          <span>{dialogs.extract.other}</span>
-          <span className={styles.press}>{dialogs.extract.press}</span>
+          <span className={styles.press}>{dialogs.me.press}</span>
+          <span>{dialogs.me.other}</span>
         </Drawing>
       );
-    case "start":
+    case "install":
       return (
         <Drawing className={styles.menu}>
           <span className={styles.press}>
             <Logo />
-            letter.exe
+            {dialogs.install.press}
           </span>
-          <span>
-            <i />
-            letter-cli.exe
-          </span>
+          <span>{dialogs.install.other}</span>
         </Drawing>
       );
     case "smartscreen":
