@@ -35,6 +35,7 @@ pub(crate) enum Key {
 impl Key {
     /// Derives the AES-128-CBC key from a keychain password, as Chromium does:
     /// PBKDF2-HMAC-SHA1 over the fixed salt. macOS uses 1003 rounds, Linux 1.
+    #[cfg_attr(windows, allow(dead_code, reason = "Windows keeps the key itself"))]
     pub(crate) fn from_password(password: &[u8], rounds: u32) -> Self {
         let mut key = [0u8; 16];
         // The function only fails for a zero-length output, which cannot happen.
