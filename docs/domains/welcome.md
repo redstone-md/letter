@@ -23,7 +23,8 @@ without a graphics card, or when two pictures in a row take longer than 24 ms.
 Four steps with one question per page. The first has pages of its own:
 
 1. **Mail.** Mailboxes of other mail programs, with their passwords where Letter can read them.
-   While none is connected, the main button leads to the next one that needs its password.
+   While none is connected, the main button leads to the next one that needs its password,
+   or to the page of Google for all mailboxes that sign in there.
    Otherwise the address or the service, then a guide: what to press at the service beside the
    form. When a server refuses the password, the guide gives way to what to check, and
    everything typed stays in its field.

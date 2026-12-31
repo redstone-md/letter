@@ -20,8 +20,18 @@ use crate::{
     shared::{
         palette::Palette,
         ui::{Button, IconName, TallStamp, TypeScale, dp, icon},
+        web_page::open_page,
     },
 };
+
+/// What comes on Google's pages, up to the way back.
+const GOOGLE_STEPS: [&str; 5] = [
+    "service.gmail.browser.open",
+    "service.gmail.browser.choose",
+    "service.gmail.browser.unverified",
+    "service.gmail.browser.access",
+    "service.gmail.browser.back",
+];
 
 /// Words in quotation marks are what stands on the page of a service.
 fn quoted(text: &str) -> Vec<(Range<usize>, HighlightStyle)> {
@@ -69,7 +79,11 @@ impl Welcome {
         let form = self.form.read(cx);
         let provider = form.standing(cx).provider;
         let choice = form.chosen();
-        let why = choice.and_then(|it| it.why).unwrap_or("welcome.own.why");
+        let why = if form.has_one_way(cx) {
+            "welcome.why.google"
+        } else {
+            choice.and_then(|it| it.why).unwrap_or("welcome.own.why")
+        };
         let title = self.guide_title(cx);
         let head = div()
             .flex()
@@ -137,6 +151,7 @@ impl Welcome {
         let guide = provider.and_then(|it| it.guide);
         let own = ["welcome.own.address", "welcome.own.password"];
         let steps: Vec<_> = match guide {
+            _ if form.has_one_way(cx) => GOOGLE_STEPS.map(|key| (key, None)).to_vec(),
             Some(guide) => guide.steps.iter().map(|it| (it.text, it.link)).collect(),
             None => own.map(|key| (key, None)).to_vec(),
         };
@@ -145,7 +160,7 @@ impl Welcome {
                 Button::new(("open-page", index), t!("welcome.guide.open"))
                     .small()
                     .icon(IconName::ExternalLink)
-                    .on_click(move |_, _, cx| cx.open_url(link))
+                    .on_click(move |_, _, cx| open_page(link, cx))
             });
             div()
                 .flex()

@@ -187,7 +187,7 @@ impl ImportList {
 
 /// The way that most owners of such an address sign in.
 pub(super) fn usual_service(account: &Account) -> SignIn {
-    let provider = MailProvider::of_address(&account.address);
+    let provider = MailProvider::of_account(account);
     if is_built_in(SignIn::Google) && provider.is_some_and(MailProvider::offers_google) {
         return SignIn::Google;
     }

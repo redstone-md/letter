@@ -193,7 +193,7 @@ A tour on invented mail then shows the program in five steps. You can put all of
 
 ### Connecting a mailbox
 
-Enter the address. Letter knows the servers of [Gmail, iCloud, Outlook, Seznam and others](docs/domains/accounts.md#mail-services), also behind company domains. Some services want an [app password](docs/getting-started.md#connecting-a-mailbox): a guide beside the form shows where to create it, and what to check when it is refused.
+Enter the address. Letter knows the servers of [Gmail, iCloud, Outlook, Seznam and others](docs/domains/accounts.md#mail-services), also behind company domains. Gmail signs in on the page of Google. Some services want an [app password](docs/getting-started.md#connecting-a-mailbox): a guide beside the form shows where to create it, and what to check when it is refused.
 
 ### Dry run
 

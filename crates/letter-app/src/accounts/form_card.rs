@@ -6,11 +6,7 @@ use gpui::{
 use letter_accounts::{Account, AccountId, MailProvider, Passwords, SignIn};
 
 use super::{AccountForm, provider_choice::ProviderChoice};
-use crate::{
-    app::registrations::{is_built_in, registration},
-    session::Refusal,
-    shared::ui::TextField,
-};
+use crate::{app::registrations::registration, session::Refusal, shared::ui::TextField};
 
 /// A mailbox was connected.
 pub struct Joined(pub AccountId);
@@ -83,6 +79,7 @@ impl AccountForm {
     }
 
     fn start_anew(&mut self, choice: ProviderChoice, cx: &mut Context<Self>) {
+        self.leave_try(cx);
         self.renewed = None;
         self.shows_servers = false;
         self.refusals = 0;
@@ -127,7 +124,8 @@ impl AccountForm {
 
     /// The main button of the card.
     pub fn submit(&mut self, cx: &mut Context<Self>) {
-        if self.is_filled(cx) && self.session.read(cx).services.is_online {
+        let is_filled = !self.service(cx).is_password() || self.is_filled(cx);
+        if is_filled && self.session.read(cx).services.is_online {
             self.connect(cx);
         }
     }
@@ -154,6 +152,8 @@ impl AccountForm {
             let address = self.address.read(cx).text().trim();
             address.contains('@') && !address.starts_with('@')
         };
+        // Google asks for the password itself.
+        let has_name = has_name && !self.has_one_way(cx);
         let field = if has_name {
             &self.password
         } else {
@@ -180,13 +180,11 @@ impl AccountForm {
         field.read(cx).place()
     }
 
-    /// Whether Google lets this Letter ask for a sign-in on its own page.
+    /// Whether Google's own page can be used instead of a password.
     pub fn offers_browser(&self, cx: &App) -> bool {
-        let is_google = self.provider(cx).is_some_and(MailProvider::offers_google);
         let settings = &self.session.read(cx).settings;
-        is_google
-            && (is_built_in(SignIn::Google)
-                || !registration(SignIn::Google, settings).client_id.is_empty())
+        let is_registered = !registration(SignIn::Google, settings).client_id.is_empty();
+        is_registered && self.is_with_google(cx) && !self.has_one_way(cx)
     }
 
     pub fn use_browser(&mut self, cx: &mut Context<Self>) {

@@ -11,11 +11,11 @@ use letter_modules::ModuleWatcher;
 use letter_settings::{Layout, MailMode, Settings, ThemeCatalog};
 
 use rust_i18n::t;
-use tokio::sync::oneshot;
 
 use super::{
     ModuleOutput,
     attention_state::AttentionState,
+    browser_sign_in::WaitingSignIn,
     health_state::HealthState,
     mail_state::MailState,
     notices::{Actions, Notice},
@@ -108,7 +108,7 @@ pub struct Session {
     /// See `Session::area`.
     pub(crate) areas: AreaStates,
     /// Dropping it cancels the sign-in that waits for the browser.
-    pub(super) sign_in: Option<oneshot::Sender<()>>,
+    pub(super) sign_in: Option<WaitingSignIn>,
     pub(super) recolouring: Option<Task<()>>,
     pub(super) sync_tasks: SyncTasks,
     /// They bring to the servers what the user did.

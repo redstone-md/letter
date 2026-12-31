@@ -84,7 +84,7 @@ fn session(known: Account, cx: &mut TestAppContext) -> (tempfile::TempDir, Entit
     (home, session)
 }
 
-fn wait(cx: &mut TestAppContext, mut is_over: impl FnMut(&mut TestAppContext) -> bool) {
+pub(super) fn wait(cx: &mut TestAppContext, mut is_over: impl FnMut(&mut TestAppContext) -> bool) {
     for _ in 0..500 {
         cx.run_until_parked();
         if is_over(cx) {

@@ -39,7 +39,7 @@ impl AccountForm {
     /// Somebody corrects what is being checked. Enter then asks anew.
     pub(super) fn forget_try(&mut self, cx: &mut Context<Self>) {
         // The page of a service in the browser has its own button to stop it.
-        if self.is_checking && !self.session.read(cx).is_signing_in() {
+        if self.is_checking && !self.is_waiting(cx) {
             self.is_checking = false;
             self.attempt += 1;
             cx.notify();

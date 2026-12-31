@@ -86,6 +86,7 @@ impl Welcome {
             Some(Layer::Setup(SetupStep::Mail)) => match self.page {
                 MailPage::Found => self.bring_over(cx),
                 MailPage::Moving if self.is_moving(cx) => {}
+                MailPage::Moving if self.signs_in_first(cx) => self.sign_in_moved(cx),
                 MailPage::Moving => match self.first_step(cx) {
                     Some(account) => self.enter_password(&account, cx),
                     None => self.leave_mail(cx),

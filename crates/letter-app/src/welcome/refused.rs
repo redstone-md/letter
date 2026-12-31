@@ -12,6 +12,7 @@ use crate::{
     shared::{
         palette::Palette,
         ui::{Button, IconName, TypeScale, dp, icon},
+        web_page::open_page,
     },
 };
 
@@ -86,7 +87,7 @@ impl Welcome {
             let words = t!("welcome.refused.help", service = service);
             Button::new("help-page", words)
                 .icon(IconName::ExternalLink)
-                .on_click(move |_, _, cx| cx.open_url(guide.help))
+                .on_click(move |_, _, cx| open_page(guide.help, cx))
         });
         let (first, last) = if refusals >= STUBBORN {
             (help, None)
@@ -97,7 +98,7 @@ impl Welcome {
             Some(AppPassword::Always(page) | AppPassword::WithTwoSteps(page)) => Some(
                 Button::new("new-password", t!("welcome.refused.new"))
                     .icon(IconName::ExternalLink)
-                    .on_click(move |_, _, cx| cx.open_url(page)),
+                    .on_click(move |_, _, cx| open_page(page, cx)),
             ),
             _ => None,
         };

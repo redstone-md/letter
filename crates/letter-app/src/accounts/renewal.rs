@@ -14,6 +14,8 @@ use crate::shared::{
 impl AccountForm {
     /// The form is filled except for the password.
     pub(super) fn renew(&mut self, account: Account, cx: &mut Context<Self>) {
+        self.leave_try(cx);
+        self.provider = None;
         self.fill(&account, cx);
         self.password.update(cx, |field, cx| field.set_text("", cx));
         let health = &self.session.read(cx).health;
@@ -28,8 +30,16 @@ impl AccountForm {
                     ..
                 })
             );
+        let service = account.sign_in;
         self.renewed = Some(account);
-        self.wants_password = true;
+        if service.is_password() {
+            // The service may still have another way for this mailbox.
+            self.wants_password = self.service(cx).is_password();
+            return;
+        }
+        self.choose(Some(service), cx);
+        // The press that led here asked for the page.
+        self.connect(cx);
     }
 
     pub(super) fn renewal_page(
@@ -70,12 +80,19 @@ impl AccountForm {
             .child(head);
         let all = Button::new("whole-form", t!("sign_in.other_mailbox")).on_click(cx.listener(
             |this, _, _, cx| {
+                this.leave_try(cx);
                 this.renewed = None;
                 this.shows_servers = false;
                 this.clear(cx);
                 cx.notify();
             },
         ));
+        let service = self.service(cx);
+        let form = if service.is_password() {
+            self.password_part(form, cx)
+        } else {
+            form.child(self.browser_part(service, cx))
+        };
         div()
             .size_full()
             .flex()
@@ -88,7 +105,7 @@ impl AccountForm {
                     .min_h_0()
                     .overflow_y_scroll()
                     .p(dp(24.))
-                    .child(self.password_part(form, cx)),
+                    .child(form),
             )
     }
 }

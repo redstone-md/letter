@@ -123,15 +123,11 @@ impl Session {
         })
     }
 
-    /// Lets the user sign in again: in the browser, or with the form filled
-    /// except for the password.
+    /// Lets the user sign in again, with the form filled except for the
+    /// password. It goes on in the browser by itself where there is none.
     pub fn repair_account(&mut self, account: &Account, cx: &mut Context<Self>) {
-        if account.sign_in.is_password() {
-            self.repairing = Some(account.clone());
-            return self.show(Page::AddAccount, cx);
-        }
-        let (name, address) = (account.name.clone(), account.address.clone());
-        self.sign_in_with(account.sign_in, name, address, cx, |_, _| {});
+        self.repairing = Some(account.clone());
+        self.show(Page::AddAccount, cx);
     }
 }
 

@@ -12,7 +12,7 @@ use super::{
 };
 use crate::{
     attention::TextLink,
-    shared::{palette::Palette, ui::dp},
+    shared::{palette::Palette, ui::dp, web_page::open_page},
 };
 
 impl ImportList {
@@ -24,7 +24,8 @@ impl ImportList {
         // Servers that refused a password are the right ones, but the name may
         // be missing.
         let hides_login = provider.is_some_and(|it| it.hides_login_of(&account.address));
-        let form = (!fault.is_login || hides_login).then(|| {
+        let has_servers = known.service.is_password() && !fault.is_login;
+        let form = (has_servers || hides_login).then(|| {
             TextLink::new(
                 ("by-hand", index),
                 t!("import.by_hand"),
@@ -68,7 +69,7 @@ impl ImportList {
         let link = TextLink::new(
             ("make-password", index),
             t!("account.app_password_open"),
-            move |_, _, cx| cx.open_url(page),
+            move |_, _, cx| open_page(page, cx),
         );
         Some(
             note(cx)

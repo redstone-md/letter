@@ -9,7 +9,7 @@ use super::{
     frame::{Page, heading},
 };
 use crate::{
-    accounts::{Found, Move},
+    accounts::{Found, Move, service_name},
     shared::{
         palette::Palette,
         plural::plural,
@@ -57,14 +57,18 @@ impl Welcome {
         }
         let palette = Palette::of(cx);
         let programs = import.programs();
+        let found = import.found(cx);
+        let mut open = found.iter().map(|it| it.service);
         let hint = match programs.as_slice() {
+            all if !open.any(|service| service.is_password()) => {
+                t!("welcome.found.hint_browser", programs = all.join(", "))
+            }
             [program] if import.brings_passwords() => {
                 t!("welcome.found.hint", program = program)
             }
             [program] => t!("welcome.found.hint_without", program = program),
             several => t!("welcome.found.hint_several", programs = several.join(", ")),
         };
-        let found = import.found(cx);
         let mut rows: Vec<AnyElement> = Vec::new();
         let mut index = 0;
         for program in &programs {
@@ -133,6 +137,10 @@ impl Welcome {
         let is_here = matches!(mailbox.state, Move::Known | Move::Connected);
         let words = match mailbox.state {
             Move::Known | Move::Connected => t!("welcome.found.already"),
+            _ if !mailbox.service.is_password() => {
+                let service = service_name(mailbox.service);
+                t!("welcome.found.with_service", service = service)
+            }
             Move::Open(true) => t!("welcome.found.with_password"),
             _ => t!("welcome.found.needs_sign_in"),
         };

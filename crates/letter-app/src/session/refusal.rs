@@ -39,6 +39,19 @@ impl Refusal {
         }
     }
 
+    /// After a sign-in in the browser there is no password to look at.
+    pub(super) fn after_browser(self) -> Self {
+        if !self.is_login {
+            return self;
+        }
+        Self {
+            words: t!("error.mail_after_sign_in").into_owned(),
+            is_login: false,
+            answer: None,
+            ..self
+        }
+    }
+
     /// Something that Letter sees without asking a server.
     pub fn of_entry(words: impl Into<String>) -> Self {
         Self {

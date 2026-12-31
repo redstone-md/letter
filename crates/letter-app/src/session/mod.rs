@@ -7,6 +7,7 @@ mod attachments;
 pub mod attention;
 pub mod attention_state;
 mod board_rows;
+mod browser_sign_in;
 mod chips;
 mod commands;
 mod couriers;

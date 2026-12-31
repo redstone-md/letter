@@ -193,7 +193,7 @@ Letter поздоровается и поможет настроить почт�
 
 ### Подключение ящика
 
-Введите адрес. Letter знает серверы [Gmail, iCloud, Outlook, Seznam и других служб](docs/domains/accounts.md#mail-services), в том числе для доменов компаний. Некоторым службам нужен [пароль приложения](docs/getting-started.md#connecting-a-mailbox): подсказка рядом с формой покажет, где его создать и что проверить, если его не приняли.
+Введите адрес. Letter знает серверы [Gmail, iCloud, Outlook, Seznam и других служб](docs/domains/accounts.md#mail-services), в том числе для доменов компаний. В Gmail входят на странице Google. Некоторым службам нужен [пароль приложения](docs/getting-started.md#connecting-a-mailbox): подсказка рядом с формой покажет, где его создать и что проверить, если его не приняли.
 
 ### Пробный прогон
 

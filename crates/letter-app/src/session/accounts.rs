@@ -1,16 +1,13 @@
 use gpui::Context;
 use letter_accounts::{
-    Account, AccountId, BrowserPages, Credential, CredentialError, MailProvider, Passwords,
-    ProviderDiscovery, Registration, SignIn,
+    Account, AccountId, MailProvider, Passwords, ProviderDiscovery, Registration, SignIn,
 };
 use letter_mail::Admitted;
-use rust_i18n::t;
-use tokio::sync::oneshot;
 
 use super::{
     Page, Session,
     notices::Notice,
-    refusal::{Refusal, SendingFault, enter, enter_with, told},
+    refusal::{Refusal, SendingFault, enter_with, told},
 };
 use crate::app::registrations::registration;
 
@@ -39,23 +36,13 @@ impl Session {
         });
     }
 
-    /// Says what went wrong, or goes to the new mail. True when it is there.
-    fn arrive(&mut self, outcome: &Outcome, cx: &mut Context<Self>) -> bool {
-        match outcome {
-            Ok(false) => {}
-            Ok(true) => self.show_new_mail(cx),
-            Err(refusal) => self.notice = Some(Notice::error(&refusal.words)),
-        }
-        *outcome == Ok(true)
-    }
-
     /// Where somebody goes who just connected a mailbox.
     pub fn show_new_mail(&mut self, cx: &mut Context<Self>) {
         let is_first = self.first_look().is_some();
         self.go_to(if is_first { Page::Now } else { Page::Mail }, cx);
     }
 
-    fn take_in(
+    pub(super) fn take_in(
         &mut self,
         accepted: Option<Result<Option<Admitted>, Refusal>>,
         cx: &mut Context<Self>,
@@ -95,95 +82,6 @@ impl Session {
                 self.notice = Some(Notice::error(&refusal.words));
             }
         }
-    }
-
-    /// Opens the page of `service` in the browser and waits for the user to sign in.
-    /// An empty name or address is taken from the user who signed in.
-    pub fn sign_in_with(
-        &mut self,
-        service: SignIn,
-        name: String,
-        address: String,
-        cx: &mut Context<Self>,
-        finish: impl FnOnce(bool, &mut Context<Self>) + 'static,
-    ) {
-        let asked = address.clone();
-        self.try_browser(service, (name, address), cx, move |session, outcome, cx| {
-            let arrived = session.arrive(&outcome, cx);
-            session.tell_sending_fault(&AccountId::from_address(&asked), cx);
-            finish(arrived, cx);
-        });
-    }
-
-    /// The same without leaving the page. `finish` gets what went wrong.
-    pub fn try_browser(
-        &mut self,
-        service: SignIn,
-        (name, address): (String, String),
-        cx: &mut Context<Self>,
-        finish: impl FnOnce(&mut Self, Outcome, &mut Context<Self>) + 'static,
-    ) {
-        self.cancel_sign_in(cx);
-        let owner = self
-            .account(&AccountId::from_address(&address))
-            .filter(|known| known.sign_in == service)
-            .map(|known| known.imap.username.clone());
-        let credentials = self.services.credentials.clone();
-        let pending = match credentials
-            .page(service)
-            .and_then(|page| page.begin(owner.as_ref().unwrap_or(&address)))
-        {
-            Ok(pending) => pending,
-            Err(error) => {
-                let refusal = Refusal::of(&error.into());
-                return finish(self, Err(refusal), cx);
-            }
-        };
-        cx.open_url(pending.url());
-        let (cancel, cancelled) = oneshot::channel::<()>();
-        self.sign_in = Some(cancel);
-        let pages = BrowserPages {
-            accepted: t!("sign_in.accepted").into_owned(),
-            refused: t!("sign_in.refused").into_owned(),
-        };
-        let work = async move {
-            let signed = tokio::select! {
-                signed = pending.finish(pages) => signed?,
-                _ = cancelled => return Ok(None),
-            };
-            let account = signed.account(&name, &address)?;
-            // Otherwise the mail of one user would land in the account of another.
-            let username = &account.imap.username;
-            if owner.is_some_and(|owner| !owner.eq_ignore_ascii_case(username)) {
-                return Err(CredentialError::OtherUser(username.clone()).into());
-            }
-            let credential = Credential::AccessToken(signed.access.secret().clone());
-            let admitted = enter(account, &credential).await?;
-            credentials.accept(&admitted.account.id, signed).await?;
-            Ok(Some(admitted))
-        };
-        self.run(told(work), cx, move |session, accepted, cx| {
-            // After a cancellation the field may belong to the next sign-in.
-            if session
-                .sign_in
-                .as_ref()
-                .is_some_and(oneshot::Sender::is_closed)
-            {
-                session.sign_in = None;
-            }
-            let outcome = session.take_in(accepted, cx);
-            finish(session, outcome, cx);
-        });
-        cx.notify();
-    }
-
-    pub fn is_signing_in(&self) -> bool {
-        self.sign_in.is_some()
-    }
-
-    pub fn cancel_sign_in(&mut self, cx: &mut Context<Self>) {
-        self.sign_in = None;
-        cx.notify();
     }
 
     /// Keeps the registration that the user made for Letter.

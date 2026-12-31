@@ -57,11 +57,23 @@ The first minutes are easier: a setup program, a welcome, and guides for signing
 
 ### Changed
 
+- Gmail and Google Workspace have one way to sign in: the button "Sign in with Google", also for
+  mailboxes from another program, where one press leads through all of them. App passwords are no
+  longer asked for. Mailboxes that work with one go on as before. A build without a registration
+  at Google still asks for an app password.
+- While Letter waits for the browser, the form offers to open the page again or to copy its link.
 - `updates.daily` is on unless you switched it off, and `updates.address` is gone. Nothing asks for
   consent on the page Now any more.
 
 ### Fixed
 
+- On Windows "Sign in with Google" could open no page and say nothing. Letter now starts the
+  default browser itself, and says so when a page does not open, with the link to copy. This holds
+  for every link.
+- A sign-in in the browser that failed at once could end Letter. Why it failed now stands on the
+  form, and the usual errors of Google are told in plain words.
+- A client ID or secret pasted with spaces, quotes or `https://` works.
+- Signing in to Gmail as another user no longer puts that user's mail into the mailbox.
 - A password that a server refused is not sent again until it is changed.
 - iCloud accepted no app password, because Letter always gave the whole address as the user name.
   Now it gives the part before the @ first, as Apple asks, and the address when that is refused.

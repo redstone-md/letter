@@ -34,6 +34,8 @@ pub struct AccountForm {
     pub(super) servers: ServerFields,
     pub(super) client_id: Entity<TextField>,
     pub(super) client_secret: Entity<TextField>,
+    /// The typed id cannot be one of Google.
+    pub(super) is_id_wrong: bool,
     pub(super) shows_servers: bool,
     /// Who hosts the entered address, once that is known.
     pub(super) hosting: Hosting,
@@ -100,6 +102,10 @@ impl AccountForm {
             })
             .detach();
         }
+        cx.subscribe(&client_id, |this, _, event: &TextFieldEvent, _| {
+            this.is_id_wrong &= *event != TextFieldEvent::Changed;
+        })
+        .detach();
         for input in [&address, &password, &sending, &login] {
             cx.subscribe(input, |this, _, event: &TextFieldEvent, cx| {
                 if *event == TextFieldEvent::Changed {
@@ -121,6 +127,8 @@ impl AccountForm {
         .detach();
         let import = cx.new(|cx| ImportList::new(session.clone(), cx));
         cx.subscribe(&import, |this, _, EditByHand(account, brought), cx| {
+            this.leave_try(cx);
+            this.provider = None;
             this.fill(account, cx);
             this.bring(brought.as_ref(), cx);
         })
@@ -137,6 +145,7 @@ impl AccountForm {
             servers,
             client_id,
             client_secret,
+            is_id_wrong: false,
             shows_servers: false,
             hosting: Hosting::default(),
             choice: None,

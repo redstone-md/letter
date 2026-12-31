@@ -13,6 +13,7 @@ mod joined;
 mod keys;
 mod left_behind;
 mod moving;
+mod moving_browser;
 mod opening;
 mod opening_choices;
 mod opening_sheet;

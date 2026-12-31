@@ -6,8 +6,10 @@ use letter_accounts::SignIn;
 use rust_i18n::t;
 
 use super::{
+    browser::service_name,
     import_list::{EditByHand, ImportList, Search, Secrets},
     import_words::{note, plain, state_words},
+    waiting::waiting_buttons,
 };
 use crate::{
     session::Session,
@@ -100,16 +102,13 @@ impl ImportList {
         let rows = self.of_service(service);
         let first = self.candidates.get(*rows.first()?)?.account.clone();
         let session = self.session.read(cx);
-        let name = if service == SignIn::Google {
-            "Google"
-        } else {
-            "Microsoft"
-        };
+        let name = service_name(service);
         let is_open = rows.iter().any(|index| {
             let known = &self.candidates[*index];
             known.is_chosen && !self.is_connected(known, cx)
         });
-        let button = if session.is_signing_in() {
+        let is_waiting = rows.iter().any(|index| self.candidates[*index].is_checking);
+        let button = if is_waiting {
             Button::new(("stop", service as usize), t!("sign_in.cancel"))
                 .on_click(cx.listener(|this, _, _, cx| this.stop_sign_in(cx)))
         } else if self.is_registered(service, cx) {
@@ -145,8 +144,12 @@ impl ImportList {
                     }),
             )
             .child(button);
+        let help = is_waiting.then(|| {
+            let buttons = waiting_buttons(&self.session);
+            div().flex().gap(dp(8.)).pt(dp(4.)).children(buttons)
+        });
         let rows = rows.into_iter().filter_map(|index| self.row(index, cx));
-        Some(div().pt(dp(8.)).child(head).children(rows))
+        Some(div().pt(dp(8.)).child(head).children(help).children(rows))
     }
 
     fn found_section(&self, section: Div, cx: &Context<Self>) -> Div {

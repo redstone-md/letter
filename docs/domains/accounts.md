@@ -22,7 +22,7 @@ MX record, for which Letter asks the DNS server of the computer.
 
 | Service | Sign-in | Company domains |
 |---|---|---|
-| Gmail, Google Workspace | App password or Google's page | yes |
+| Gmail, Google Workspace | Google's page; app password in a build [without a registration](#registering-letter) | yes |
 | Outlook.com, Microsoft 365 | Microsoft's page | yes |
 | iCloud | App password | yes |
 | Seznam Email, Email Profi, `@sreality.cz` | Password; app password with two-step sign-in | yes |
@@ -32,6 +32,9 @@ MX record, for which Letter asks the DNS server of the computer.
 
 - For other domains Letter tries `imap.` and `smtp.` before the domain. Both can be changed
   under "Servers".
+- A build that is registered with Google has one way to every Gmail and Google Workspace mailbox:
+  the button "Sign in with Google". Mailboxes that work with an app password go on with it, and
+  get the button once their password is refused.
 - When a service wants an app password, the form says so and opens the page that creates it.
 - Seznam offers OAuth for mail only to selected partners, and Apple offers none, so these
   use passwords.
@@ -87,6 +90,11 @@ Google and Microsoft ask for the password on their own page (OAuth 2.0 with PKCE
 Letter never sees it. The browser returns to a port on this computer that is open only
 during the sign-in.
 
+- While Letter waits, the form offers "Open the page again", "Copy the link" and "Cancel".
+- The usual errors of Google are told in plain words: `access_denied`, `invalid_client`,
+  `admin_policy_enforced`, and access to mail that was not ticked. Google shows some of them only
+  on its own page and never sends the browser back, so the form explains them while it waits.
+- Whoever signs in as another user than the mailbox belongs to is asked to choose again.
 - Letter asks for access to mail, and for the name and address.
 - The lasting token is kept in the system keychain. The short one, valid for about an
   hour, stays in memory.
@@ -95,6 +103,14 @@ during the sign-in.
 - Outlook.com: IMAP must be on under Settings, Mail, Forwarding and IMAP. In a work account
   the administrator decides, and may also have to approve Letter.
 - Microsoft files sent mail itself, so it appears after the next synchronisation.
+
+### Opening the page
+
+Every page goes through `shared/web_page.rs`. It takes `http`, `https` and `mailto` addresses only,
+and hands them over as an argument of their own, never inside a command line. On Windows Letter
+asks the system for the default browser and starts it directly; if that fails, and on the other
+systems, the program that the system uses for addresses opens the page. A page that does not open
+is told at the lower edge of the window, with its link to copy.
 
 ## Registering Letter
 
@@ -116,10 +132,13 @@ one registration serves all users of a build.
 2. Set up the consent screen for external users and add the scope
    `https://mail.google.com/`.
 3. Under Clients create one of the type "Desktop app". Copy its ID and secret. Google does
-   not treat the secret of a desktop program as confidential.
+   not treat the secret of a desktop program as confidential. Quotes, spaces, `https://` and a
+   slash around a pasted value are dropped. An ID that does not end in
+   `.apps.googleusercontent.com` is refused; built into a program it counts as missing.
 
 While the project is in the "Testing" status, a sign-in lasts seven days. A public release
-needs Google's verification for this scope. An app password has neither limit.
+needs Google's verification for this scope. Until then Google warns that the app is not verified,
+and lets in 100 people at most.
 
 ### Using the IDs
 
@@ -131,7 +150,11 @@ LETTER_MICROSOFT_CLIENT_ID=<id> LETTER_GOOGLE_CLIENT_ID=<id> LETTER_GOOGLE_CLIEN
 
 The [release workflow](../releasing.md) takes them for Google from the settings of the repository, **Secrets and
 variables**, **Actions**: the variable `LETTER_GOOGLE_CLIENT_ID` and the secret
-`LETTER_GOOGLE_CLIENT_SECRET`. Without them Letter offers the app password only.
+`LETTER_GOOGLE_CLIENT_SECRET`. With them the password fields for Gmail are gone, without them Letter
+offers the app password.
+
+An ID of your own in `settings.toml` goes before the built-in one. A Gmail mailbox that has to use a
+password can still be entered by hand: choose "Other", open "Servers", then type the address.
 
 ## Import
 
@@ -149,6 +172,9 @@ shown as not read. The first look follows, see `start` in
 Mailboxes that Letter cannot take, such as POP3 or a server without encryption, stand below the
 list with the reason. Where both programs know a mailbox, Letter takes it from the one that also
 gives its password.
+
+Mailboxes that sign in on the page of their service come without a password, even when the other
+program has saved one. One press leads through all of them, one page after another.
 
 ## Importing passwords
 

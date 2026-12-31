@@ -5,6 +5,9 @@ mod account_form;
 mod account_stamp;
 mod addresses;
 mod browser;
+#[cfg(test)]
+mod browser_tests;
+mod browser_view;
 mod details;
 mod filling;
 mod form_card;
@@ -35,9 +38,11 @@ mod renewal;
 mod servers;
 mod signatures;
 mod space_words;
+mod waiting;
 
 pub use account_form::AccountForm;
 pub use account_stamp::{account_stamp, short_address};
+pub use browser::service_name;
 pub use form_card::Joined;
 pub use health_page::HealthPage;
 pub use health_words::{checking, failure_words, fault_line, last_check, summary, summary_parts};
@@ -47,3 +52,4 @@ pub use import_skipped::NotTaken;
 pub use provider_choice::{OWN_DOMAIN, ProviderChoice, TILES};
 pub use refused::USUAL_CHECKS;
 pub use space_words::full_line;
+pub use waiting::waiting_buttons;

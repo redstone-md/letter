@@ -91,7 +91,8 @@ jobs:
       PACKAGE: ${{ matrix.package }}
       VERSION: ${{ needs.plan.outputs.version }}
       MACOSX_DEPLOYMENT_TARGET: "12.0"
-      # How Letter is known to Google. Without them only the app password is offered.
+      # How Letter is known to Google. With them Gmail signs in on Google's page only,
+      # without them only with an app password.
       LETTER_GOOGLE_CLIENT_ID: ${{ vars.LETTER_GOOGLE_CLIENT_ID }}
       LETTER_GOOGLE_CLIENT_SECRET: ${{ secrets.LETTER_GOOGLE_CLIENT_SECRET }}
     steps:

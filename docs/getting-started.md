@@ -37,7 +37,9 @@ Letter first offers the mailboxes that it finds in
 [other mail programs](domains/accounts.md#import). To connect one by hand, enter the address: Letter recognises the [service](domains/accounts.md#mail-services),
 also behind a company domain, and shows how it signs in.
 
-- Gmail, iCloud, Yahoo and some others want an app password. The form opens the page
+- Gmail and Google Workspace: press **Sign in with Google**. A build without a
+  [client ID](domains/accounts.md#registering-letter) asks for an app password instead.
+- iCloud, Yahoo and some others want an app password. The form opens the page
   that creates it.
 - Outlook.com and Microsoft 365: press **Sign in with Microsoft**. This needs a
   [client ID](domains/accounts.md#registering-letter).

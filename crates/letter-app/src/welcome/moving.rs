@@ -10,7 +10,7 @@ use super::{
     frame::{Page, heading},
 };
 use crate::{
-    accounts::{Found, ImportList, Move},
+    accounts::{Found, ImportList, Move, service_name},
     shared::{
         palette::Palette,
         plural::{plural, plural_with},
@@ -61,7 +61,18 @@ impl Welcome {
         let without = |state: Move| matches!(state, Move::NeedsPassword | Move::Refused);
         let lacking = moved.iter().filter(|it| without(it.state)).count() as u64;
         let left = moved.iter().filter(|it| it.state.needs_user()).count() as u64;
-        let hint = if self.import.read(cx).is_reading_passwords() {
+        let import = self.import.read(cx);
+        let is_waiting = import.is_signing_in(cx);
+        let to_ask = import.service_to_ask(cx).filter(|_| !is_moving);
+        let hint = if is_waiting {
+            t!("sign_in.waiting_hint").into_owned()
+        } else if let Some(service) = to_ask {
+            t!(
+                "welcome.moved.hint_browser",
+                service = service_name(service)
+            )
+            .into_owned()
+        } else if self.import.read(cx).is_reading_passwords() {
             t!("welcome.moving.reading").into_owned()
         } else if is_moving {
             t!("welcome.moving.hint").into_owned()
@@ -86,6 +97,8 @@ impl Welcome {
         let content = div()
             .child(heading(title, Some(hint), cx))
             .children(bar)
+            .children(is_waiting.then(|| self.waiting_row(cx)))
+            .children(to_ask.map(|service| self.browser_row(service, cx)))
             .child(
                 div()
                     .mt(dp(if is_moving { 12. } else { 20. }))
@@ -101,7 +114,11 @@ impl Welcome {
         let page = Page::new(content);
         // Without a mailbox the next pages would ask about mail that is not
         // there.
-        let page = if self.first_step(cx).is_some() {
+        let page = if let Some(service) = to_ask.filter(|_| self.signs_in_first(cx)) {
+            let words = t!("sign_in.with", service = service_name(service));
+            page.out(onward, |this, _, cx| this.leave_mail(cx))
+                .next(words.into_owned(), true)
+        } else if self.first_step(cx).is_some() {
             page.out(onward, |this, _, cx| this.leave_mail(cx))
                 .next(t!("welcome.moved.enter").into_owned(), true)
         } else {
@@ -173,6 +190,9 @@ impl Welcome {
             Move::Queued | Move::Open(_) => {
                 row.child(state(t!("welcome.moving.queued").into_owned(), muted))
             }
+            Move::Checking if !mailbox.service.is_password() => {
+                row.child(state(t!("sign_in.waiting").into_owned(), muted))
+            }
             Move::Checking => row.child(state(t!("welcome.moving.checking").into_owned(), muted)),
             Move::Connected | Move::Known if cannot_send.is_some() => {
                 let correct = Button::new(("correct", index), t!("welcome.moved.correct"))
@@ -199,6 +219,21 @@ impl Welcome {
                     muted,
                 ))
                 .when(!is_moving, |row| row.child(enter)),
+            Move::NeedsBrowser => {
+                let service = service_name(mailbox.service);
+                let words = t!("welcome.moved.needs_browser", service = service).into_owned();
+                match mailbox.fault {
+                    // Its words need more room than the end of a row has.
+                    Some(fault) => div().child(row.border_b_0()).child(
+                        state(fault.to_owned(), palette.signal)
+                            .pl(dp(34.))
+                            .pb(dp(8.))
+                            .border_b_1()
+                            .border_color(palette.border),
+                    ),
+                    None => row.child(state(words, muted)),
+                }
+            }
             Move::Refused => row
                 .child(state(
                     t!("welcome.moving.refused").into_owned(),
