@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Verbundene Programme"
+  serve: "Programme dürfen Nachrichten lesen"
+  serve_hint: "Das Programm, das Sie verbinden, kann diese Nachrichten lesen und sie an seinen eigenen Anbieter senden. Es kann nichts ändern, versenden oder entscheiden."
+  accounts: "Konten, die Programme lesen dürfen"
+  none: "Kein Konto ist ausgewählt, Programme bekommen also keine Nachrichten."
+  others: "Programme lesen nur die ausgewählten Konten."
+  security: "Auch Codes und Sicherheitsnachrichten"
+  security_hint: "Einmalcodes, Anmeldungen und Passwörter. Ohne das Häkchen lässt Letter sie weg, ebenso Nachrichten, die es noch nicht geprüft hat."
+  connect: "Programm verbinden"
+  connect_hint: "Geben Sie dem Programm diesen Befehl. Das geht mit jedem Programm, das MCP versteht."
+  copy: "Befehl kopieren"
+  copied: "Befehl kopiert"
+  log: "Was Programme lesen"
+  log_hint: "Eine Zeile je Programm und Tag, ein Jahr lang aufbewahrt."
+  log_note: "Es ist der Name, den das Programm sich selbst gibt."
+  log_empty: "Noch hat kein Programm Nachrichten gelesen"
+  log_reading: "Die Liste wird gelesen"
+  log_failed: "Die Liste konnte nicht gelesen werden"
+  again: "Erneut lesen"
+  searches:
+    one: "%{count} Suche"
+    other: "%{count} Suchen"
+  mails:
+    one: "%{count} Nachricht gelesen"
+    other: "%{count} Nachrichten gelesen"
+  gone:
+    one: "%{count} entferntes Konto"
+    other: "%{count} entfernte Konten"

@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Solche Nachrichten stummschalten?"
+    newsletter: "Diesen Newsletter stummschalten?"
+    every_newsletter: "Alle Newsletter stummschalten?"
+    impossible: "Solche Nachrichten bleiben sichtbar"
+    agreed: "Das ist schon stumm"
+    rare:
+      one: "Einmal gesehen. Ab jetzt genau diesen Text stummschalten?"
+      other: "%{count}-mal gesehen. Ab jetzt genau diesen Text stummschalten?"
+    reading: "Stummschalten?"
+  last_90_days: "letzte 90 Tage"
+  based_on:
+    one: "anhand der Nachrichten von %{count} Tag"
+    other: "anhand der Nachrichten von %{count} Tagen"
+  reading: "Wird an den Nachrichten der letzten 90 Tage geprüft …"
+  reading_mail: "Die Nachricht wird gelesen …"
+  no_text: "Hier ist kein Text."
+  failed: "Die Vorschau konnte nicht erstellt werden, nichts wurde geändert. %{reason}"
+  gone: "Diese Nachricht ist nicht mehr hier."
+  back: "Zurück zu den Nachrichten"
+  of: "%{some} von %{all}"
+  start: "Störung beginnt"
+  end: "Störung endet"
+  seen_only:
+    one: "nur einmal gesehen"
+    other: "nur %{count}-mal gesehen"
+  along:
+    one: "%{count} geht mit den ausgewählten mit"
+    other: "%{count} gehen mit den ausgewählten mit"
+  other_mail: "Andere Nachrichten dieses Absenders"
+  sentences: "Muss in jeder solchen Nachricht stehen"
+  may_differ: "Anstelle von # dürfen andere Zahlen, Namen und Daten stehen"
+  missing_in: "fehlte in %{some} von %{all}"
+  may_be_missing: "darf fehlen"
+  stays:
+    one: "Bleibt sichtbar, %{count} Nachricht"
+    other: "Bleiben sichtbar, %{count} Nachrichten"
+  why:
+    you_decided: "Sie haben anders entschieden"
+    from_person: "von einer Person, der Sie geschrieben haben"
+    raised: "eine Frage, ein Datum oder eine Forderung steht darin"
+    unknown_end: "Letter weiß nicht, welche Nachricht das Ende meldet. Bis eine kommt, bleibt sie sichtbar"
+    not_confirmed: "Absender nicht bestätigt"
+    unclear_state: "spricht von einer Störung, aber nicht klar, von welcher"
+    other_subject: "anderer Betreff"
+    new_sentence: "enthält einen neuen Satz"
+    missing_sentence: "ein Satz fehlt"
+    new_part: "enthält eine neue Datei, einen neuen Link oder ein neues Bild"
+    other_name: "anderer Absendername"
+    not_ticked:
+      one: "oben nicht ausgewählt"
+      other: "oben nicht ausgewählt"
+    needs_you:
+      one: "wartet auf Sie"
+      other: "warten auf Sie"
+    not_only_to_read:
+      one: "nicht nur zum Lesen da"
+      other: "nicht nur zum Lesen da"
+    invitation:
+      one: "ist eine Einladung"
+      other: "sind Einladungen"
+    not_delivered:
+      one: "meldet, dass Ihre Nachricht nicht zugestellt wurde"
+      other: "melden, dass Ihre Nachricht nicht zugestellt wurde"
+    answers_you:
+      one: "antwortet auf Ihre Nachricht"
+      other: "antworten auf Ihre Nachricht"
+    may_matter:
+      one: "betrifft Sie vielleicht"
+      other: "betreffen Sie vielleicht"
+    rare:
+      one: "kam zu selten, um sicher zu sein"
+      other: "kamen zu selten, um sicher zu sein"
+    not_read:
+      one: "Letter konnte sie nicht ganz lesen"
+      other: "Letter konnte sie nicht ganz lesen"
+    points_elsewhere:
+      one: "sagt nur, dass anderswo etwas wartet"
+      other: "sagen nur, dass anderswo etwas wartet"
+    not_loaded: "Text noch nicht geladen. Sobald er da ist, gilt die Entscheidung auch hier"
+  already:
+    one: "%{count} Nachricht dieses Absenders ist schon stumm."
+    other: "%{count} Nachrichten dieses Absenders sind schon stumm."
+  forward:
+    title: "Wird von selbst sichtbar"
+    trouble: "ein neuer oder fehlender Satz, eine Frage, ein Datum, eine Datei, eine Störung, die nicht rechtzeitig endet"
+    notice: "ein neuer oder fehlender Satz, eine Frage, ein Datum, eine Datei"
+    newsletter: "eine Forderung oder ein Datum, das Sie betrifft, ein nicht bestätigter Absender"
+  server: "Server: Nichts ändert sich"
+  cancel: "Abbrechen"
+  close: "Schließen"
+  only_try: "Nur 7 Tage ausprobieren"
+  counting: "Wird gezählt …"
+  tick_first: "Wählen Sie einen Text aus"
+  agree: "%{quiet} stummschalten, %{kept} lassen"
+  agree_all: "%{quiet} stummschalten"
+  stop: "Nicht mehr stummschalten"
+  end_trial: "Probe beenden"
+  one_at_a_time: "Stummschalten gilt jeweils für eine Art von Nachrichten. Wählen Sie nur eine Nachricht aus"
+  agreed:
+    like_this: "Sie haben solche Nachrichten am %{date} stummgeschaltet."
+    newsletter: "Sie haben diesen Newsletter am %{date} stummgeschaltet."
+    every_newsletter: "Sie haben alle Newsletter am %{date} stummgeschaltet."
+  bar:
+    no_longer: "Nicht mehr stumm: %{who}"
+    quiet_again: "Wieder stumm"
+    agreed: "Jetzt stumm: solche Nachrichten von %{who}, auch ältere"
+    newsletter: "Stumm: alles von %{who}"
+    every_newsletter: "Stumm: alle Newsletter"
+    trial: "Auf Probe bis %{date}. Alles bleibt sichtbar"
+    stopped: "Wieder sichtbar"
+    still_with_all: "Weiterhin stumm, zusammen mit allen Newslettern"
+    trial_ended: "Die Probe ist beendet"
+  trying_on:
+    one: "Wird an %{count} Nachricht der letzten 90 Tage geprüft …"
+    other: "Wird an %{count} Nachrichten der letzten 90 Tage geprüft …"

@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Adresse einer OpenAI-kompatiblen API"
+  description: "Zusammenfassungen und Antwortentwürfe. Verwendet einen lokalen Ollama-Server, sofern Sie keinen anderen angeben."
+  key: "API-Schlüssel, falls der Server einen verlangt"
+  model: "Modell"
+  name: "KI-Assistent"
+  reply: "Antwort entwerfen"
+  save: "Speichern"
+  saved: "KI-Einstellungen gespeichert"
+  summarize: "Zusammenfassen"
+modules:
+  access: "Zugriff: %{list}"
+  hint: "Kopieren Sie den Ordner eines Moduls in den Modulordner, dann erscheint es sofort hier. Ein Modul ist ein Programm, das mit Ihren Benutzerrechten läuft. Aktivieren Sie daher nur Module, denen Sie vertrauen."
+  open_folder: "Modulordner öffnen"
+  running: "In Arbeit …"
+  title: "Module"
+permission:
+  network: "Netzwerk"
+  read_body: "Text der geöffneten Nachricht"
+  read_headers: "Absender, Betreff und Datum"

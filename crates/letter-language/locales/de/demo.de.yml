@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Layout der Herbstausgabe"
+    fair: "Abend auf der Druckmesse"
+    place: "Atelier, erster Stock"
+    invitation: "Einladung: %{title}"
+    called_off: "Abgesagt: %{title}"
+  cover:
+    subject: "Titelblatt, dritte Fassung"
+    body: "Hallo Mira,\n\nich habe den Titel nach oben gesetzt und dem Leuchtturm mehr Luft gegeben. Das Blau ist jetzt das vom Plakat, so passen die beiden im Regal gut zusammen.\n\nKönntest du dir den Rücken ansehen, bevor ich alles an die Druckerei schicke? Der Probeabzug liegt unter https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Samstag"
+    body: "Der Zug fährt um 8:12 von Gleis 4. Ich habe beide Fahrkarten, bring einfach die Thermoskanne mit."
+  review-1:
+    subject: "Anmerkungen zur Herbstausgabe"
+    body: "Das Interview ist stark. Ich würde die zweite Seite um ein Drittel kürzen und mit dem Sturm beginnen, da wird es lebendig."
+  review-2:
+    subject: "Re: Anmerkungen zur Herbstausgabe"
+    body: "Beim Sturm bin ich dabei. Wenn wir auch den Absatz über den Hafen streichen, kann das Foto die ganze Seite haben.\n\n> Ich würde die zweite Seite um ein Drittel kürzen und mit dem Sturm beginnen"
+  review-3:
+    subject: "Re: Anmerkungen zur Herbstausgabe"
+    body: "Ja, mach das. Kannst du mir das neue Layout bis Donnerstag schicken? Am Freitag sitze ich im Flugzeug."
+  news:
+    subject: "Januar in der Bibliothek"
+    button: "Alle Veranstaltungen"
+    body: "Lange Abende sind zum Lesen da. Das haben wir für das neue Jahr geplant.\n\nDas Logbuch des Leuchtturmwärters\nTomas Lind liest aus dem Buch und beantwortet Fragen. 16. Januar, 19:00, großer Saal.\n\nKarten von Hand\nEin Workshop für alle, die sich schon einmal mit Vergnügen verlaufen haben. 21. Januar, 18:00, zweiter Stock.\n\nNacht in der Bibliothek\nDecken, Tee und Gespenstergeschichten bis zum Morgen. 30. Januar, bitte eigene Taschenlampe mitbringen."
+  library:
+    subject: "Ihr Buch liegt zur Abholung bereit"
+    body: "„Das Logbuch des Leuchtturmwärters“ liegt bis zum 14. Januar am Empfang für Sie bereit."
+  print:
+    subject: "Angebot 1187"
+    body: "Guten Tag,\n\n500 Exemplare auf ungestrichenem Papier, 120 g, kosten 1.140, Lieferung inbegriffen. Der Preis gilt zwei Wochen. Das Angebot finden Sie im Anhang.\n\nHarbour Print"
+  tent-1:
+    subject: "Zelt"
+    body: "Hast du das grüne Zelt noch? Meins hat den August nicht überlebt."
+  tent-2:
+    subject: "Re: Zelt"
+    body: "Ja, und auch alle Heringe. Ich bringe es am Samstag mit."
+  palette-1:
+    subject: "Farben für die Winterausgabe"
+    body: "Ich schwanke zwischen kühlem Blau mit einem roten Akzent und warmem Packpapier. Was fühlt sich für dich nach Winter an?"
+  palette-2:
+    subject: "Re: Farben für die Winterausgabe"
+    body: "Blau mit Rot. Das erinnert mich an Luftpostumschläge."
+  lottery:
+    subject: "Sie haben gewonnen, melden Sie sich binnen 24 Stunden"
+    body: "Herzlichen Glückwunsch! Ihre Adresse wurde ausgewählt. Senden Sie Ihre Kartendaten, um den Preis zu erhalten."
+  weekly:
+    tools:
+      subject: "Ausgabe %{number}: Werkzeug für die kleine Werkstatt"
+      body: "Drei Hobel im Vergleich, wie ein Stechbeitel ein Jahr lang scharf bleibt und eine Werkbank zum Wegklappen."
+    prints:
+      subject: "Neue Drucke dieser Woche, Nr. %{number}"
+      body: "Holzschnitte von der Küste, eine Karte alter Fähren und Rahmen, die im Frühling ausverkauft waren."
+    fonts:
+      subject: "Schriftnotizen %{number}"
+      body: "Warum Kleinbuchstaben gewachsen sind, eine freie Serifenschrift für lange Texte und fünf Schilder, fotografiert von Leserinnen und Lesern."
+    trains:
+      subject: "Wochenendpreise, Woche %{number}"
+      body: "Nachtzüge ans Meer ab 29. Die Bummelbahn am Fluss fährt sonntags wieder."
+    books:
+      subject: "Aus dem Regal, Nr. %{number}"
+      body: "Ein Roman über einen Leuchtturm, eine Geschichte des Brotes und zwei Bücher, die zu uns zurückgekommen sind."
+    talks:
+      subject: "Evening Talks im Überblick, Nr. %{number}"
+      body: "Sechs neue Aufzeichnungen: Gärten auf Dächern, Radios reparieren und die Mathematik des Strickens."

@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} Postfach"
+    other: "%{count} Postfächer"
+  some_never_checked:
+    one: "%{count} Postfach wird nicht abgerufen und wurde es noch nie."
+    other: "%{count} Postfächer werden nicht abgerufen, einige davon wurden es noch nie."
+  no_mailbox: "Noch kein Postfach"
+  no_mailbox_hint: "Letter liest Ihre Postfächer und zeigt hier, was eine Antwort oder Entscheidung braucht."
+  add_mailbox: "Postfach hinzufügen"
+  open_accounts: "Konten öffnen"
+  unexamined:
+    one: "%{count} Nachricht ist eingegangen und noch nicht geprüft."
+    other: "%{count} Nachrichten sind eingegangen und noch nicht geprüft."
+  unexamined_hint: "Letter versucht es von selbst erneut."
+  catching_up: "Letter war von %{from} bis %{to} geschlossen. %{read} von %{total} geprüft."
+  not_read:
+    one: "Nichts in %{count} Postfach."
+    other: "Nichts in %{count} Postfächern."
+  none_read: "Kein Postfach wird abgerufen."
+  never_checked: "%{account} wurde noch nie abgerufen."
+  not_found_yet: "Bisher nichts gefunden."
+  history: "%{percent} % der Nachrichten sind abgerufen."
+  history_unknown: "Einige Postfächer wurden noch nicht geprüft."
+  not_certain: "Nichts Sicheres."
+  pressing:
+    one: "Nichts Sicheres, aber %{count} dringende Nachricht ist unklar."
+    other: "Nichts Sicheres, aber %{count} dringende Nachrichten sind unklar."
+  unclear:
+    one: "%{count} unklar."
+    other: "%{count} unklar."
+  proved: "Nichts braucht eine Antwort oder Entscheidung."
+  checked:
+    one: "%{count} Postfach geprüft (%{age})."
+    other: "Alle %{count} Postfächer geprüft (%{age})."
+  next: "Als Nächstes: %{date}, %{title}."
+  unreadable: "Zurzeit ist nicht bekannt, was auf Sie wartet."
+  loading: "Was auf Sie wartet, wird geladen …"
+  all_checked_at:
+    one: "%{count} Postfach wurde zuletzt um %{time} geprüft."
+    other: "%{count} Postfächer wurden zuletzt um %{time} geprüft."
+  all_checked_on:
+    one: "%{count} Postfach wurde zuletzt am %{date} geprüft."
+    other: "%{count} Postfächer wurden zuletzt am %{date} geprüft."
+  last_checked_at: "%{account} wurde zuletzt um %{time} geprüft."
+  last_checked_on: "%{account} wurde zuletzt am %{date} geprüft."

@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Unterhaltungen erscheinen hier, sobald Ihnen jemand schreibt."
+  choose: "Wählen Sie eine Unterhaltung aus, um sie zu lesen"
+  placeholder: "Nachricht schreiben"
+  you: "Sie: %{text}"
+  leaving: "Wird gesendet"
+  not_sent: "Nicht gesendet"
+  unclear: "Der Server hat es nicht bestätigt"
+  retry: "Erneut versuchen"
+  edit: "Zurückholen"

@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Jetzt"
+  mail: "E-Mails"
+  messenger: "Messenger"
+  accounts: "Konten"
+place:
+  needs_me: "Zu erledigen"
+  needs_me_short: "Zu erledigen"
+  unclear: "Unklar"
+  later: "Später"
+  quiet: "Stumm"
+  spam: "Spam"
+thing:
+  notices: "automatische Meldungen"
+  newsletters: "Newsletter"
+act:
+  clear: "Gelesen, alles klar"
+  done: "Erledigt"
+  later: "Später"
+  needs_me: "Zu erledigen"
+  stay_visible: "Sichtbar lassen"
+  quiet: "Stummschalten"
+  spam: "Spam"
+  not_spam: "Kein Spam"
+  archive: "Archivieren"
+  delete: "Löschen"
+  why: "Warum"
+  undo: "Rückgängig"
+  open: "Öffnen"
+  sort_out: "Klären"
+now:
+  title:
+    one: "%{count} Fall wartet auf Sie"
+    other: "%{count} Fälle warten auf Sie"
+  nearest_in: "der nächste in %{time}"
+  nearest_on: "der nächste: %{time}"
+  late:
+    one: "%{count} ist überfällig"
+    other: "%{count} sind überfällig"
+  new:
+    one: "%{count} neuen anzeigen"
+    other: "%{count} neue anzeigen"
+  no_place:
+    one: "%{count} Nachricht ist keinem Bereich zugeordnet"
+    other: "%{count} Nachrichten sind keinem Bereich zugeordnet"
+  closed: "geschlossen"
+  more_unclear:
+    one: "%{count} weitere, die älteste %{time} alt"
+    other: "%{count} weitere, die älteste %{time} alt"
+  people: "Von Leuten, denen Sie geschrieben haben"
+  people_new:
+    one: "%{count} neu:"
+    other: "%{count} neu:"
+  people_left:
+    one: "%{count} gelesen, nicht beantwortet:"
+    other: "%{count} gelesen, nicht beantwortet:"
+  people_none: "nichts Neues"
+  and_more: "und %{count} weitere"
+  unreadable: "Letter konnte seine Dateien nicht lesen: Diese Seite ist möglicherweise veraltet. Letter versucht es jede Minute erneut."
+  later_none: "nichts zurückgestellt"
+  later_today:
+    one: "%{count} heute fällig:"
+    other: "%{count} heute fällig:"
+  later_next: "als Nächstes, %{date}:"
+  since: "%{count} seit gestern, %{time}"
+  need_sign_in:
+    one: "Bei %{count} Postfach ist eine Anmeldung nötig"
+    other: "Bei %{count} Postfächern ist eine Anmeldung nötig"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: %{count} weitere wie diese"
+    other: "%{who}: %{count} weitere wie diese"
+  old:
+    one: "%{count} älteren Fall ohne Neuigkeiten anzeigen"
+    other: "%{count} ältere Fälle ohne Neuigkeiten anzeigen"
+  old_open:
+    one: "%{count} älteren Fall ohne Neuigkeiten ausblenden"
+    other: "%{count} ältere Fälle ohne Neuigkeiten ausblenden"
+  more_pressing:
+    one: "%{count} nennt einen Verlust oder ein Datum"
+    other: "%{count} nennen einen Verlust oder ein Datum"
+case:
+  open_panel: "Kundenbereich öffnen"
+  reply: "Antworten"
+  answer_leaving: "Ihre Antwort wird gesendet"
+  answer_stuck: "Ihre Antwort wurde nicht gesendet"
+  answer_unclear: "Ihre Antwort ist vielleicht nicht angekommen"
+group:
+  text:
+    one: "%{count} Nachricht mit diesem Text, noch nicht entschieden"
+    other: "%{count} Nachrichten mit demselben Text, noch nicht entschieden"
+  first_seen:
+    one: "%{count} neuer Text, noch nicht entschieden"
+    other: "%{count} verschiedene Texte, noch nicht entschieden"
+  unconfirmed:
+    one: "%{count} dringende Nachricht, Absender nicht bestätigt"
+    other: "%{count} dringende Nachrichten, Absender nicht bestätigt"
+  urgent_bulk:
+    one: "%{count} Massenmail mit dringenden Worten"
+    other: "%{count} Massenmails mit dringenden Worten"
+  bulk:
+    one: "%{count} Newsletter: eine Bitte oder eine andere Sprache"
+    other: "%{count} Newsletter: Bitten oder eine andere Sprache"
+  people:
+    one: "%{count} neue Person hat geschrieben"
+    other: "%{count} neue Personen haben geschrieben"
+  services:
+    one: "%{count} neuer Dienst hat geschrieben"
+    other: "%{count} neue Dienste haben geschrieben"
+  unnoticed:
+    one: "%{count} Nachricht von einem bekannten Absender, nichts Auffälliges"
+    other: "%{count} Nachrichten von bekannten Absendern, nichts Auffälliges"
+  doubted:
+    one: "%{count} Nachricht von einem bekannten Absender, etwas darin ist vielleicht wichtig"
+    other: "%{count} Nachrichten von bekannten Absendern, etwas darin ist vielleicht wichtig"
+unclear:
+  position: "%{index} von %{total}"
+  why: "Was unklar ist"
+  to: "an %{account}"
+  next: "Danach: %{names}"
+  last: "Das ist die letzte"
+  whole: "Ganze Nachricht"
+  links: "Links führen zu %{domains}"
+  no_text: "Hier ist kein Text. Öffnen Sie die ganze Nachricht."
+  nothing: "Nichts Unklares."
+  cut: "Der ganze Text steht in der Nachricht selbst."
+  finish:
+    one: "Gelesen: %{count}"
+    other: "Gelesen: alle %{count}"
+  answer_by: "Frist laut Nachricht: %{date}"
+  was_due: "Das Datum in der Nachricht ist vorbei: %{date}"
+  loading: "Wird noch geladen: %{count}"
+  sorting: "wird noch sortiert"
+  older: "Aus der Zeit vor dem Start: %{count}, öffnen"
+waiting:
+  until_answer: "Bis zur Antwort"
+  until_date: "Bis zu einem Datum"
+  asked: "Gefragt, keine Antwort"
+  asked_note: "Ihre Fragen, die älter als 3 Arbeitstage sind"
+  since: "seit %{date}"
+  asked_on: "gefragt: %{date}"
+  today: "heute"
+  tomorrow: "morgen"
+  write: "Schreiben"
+  nothing: "Nichts ist zurückgestellt."
+  no_mail: "Noch nicht geladene Nachricht"
+later:
+  title: "Bis wann?"
+  date_title: "Welches Datum stimmt?"
+  today: "Später heute"
+  tomorrow: "Morgen"
+  monday: "Montag"
+  working_days: "In 3 Arbeitstagen"
+  before: "2 Tage vor dem Termin"
+  other: "Anderer Zeitpunkt"
+  example: "14. Feb. 9:00, Fr, 18:30"
+  answer: "oder sobald eine Antwort kommt"
+  note: "Notiz für diesen Moment"
+  put_away: "Zurückstellen"
+  set_date: "Datum festlegen"
+  past: "Dieser Zeitpunkt ist schon vorbei."
+  too_late: "Der Fall endet: %{date}. Wählen Sie einen früheren Zeitpunkt."
+  small_words: "um am"
+  not_understood: "Geben Sie einen Tag, eine Uhrzeit oder beides ein."
+  late_case: "Das Datum dieses Falls ist nah oder schon vorbei. Er sollte nicht warten."
+  stated: "In der Nachricht steht: %{date}"
+  after_date: "nach dem Datum"
+bar:
+  done_mail: "Alles klar: nur diese Nachricht"
+  done: "Erledigt"
+  back: "Zurückgestellt, wieder da: %{date}"
+  back_or_answer: "Zurückgestellt, wieder da: %{date} oder sobald eine Antwort kommt"
+  now_a_case: "Jetzt ein Fall. Solche Nachrichten immer hervorholen?"
+  always:
+    one: "Wird immer hervorgeholt: bisher %{count} wie diese"
+    other: "Werden immer hervorgeholt: bisher %{count} wie diese"
+  always_not: "Nur diese Nachricht: Sie hat keinen Text, an dem sich andere erkennen lassen"
+  no_case:
+    one: "Kein Fall: %{count} wie diese"
+    other: "Kein Fall: %{count} wie diese"
+  no_case_one: "Kein Fall: nur diese Nachricht"
+  visible:
+    one: "Bleibt sichtbar: %{count} wie diese"
+    other: "Bleibt sichtbar: %{count} wie diese"
+  visible_sender: "Bleibt sichtbar: alles von %{who}"
+  visible_one: "Bleibt sichtbar: nur diese Nachricht"
+  spam_sender: "Spam: alles von %{who}"
+  spam_domain: "Spam: alles von @%{who}"
+  spam_text: "Spam: nur dieser Text. %{who} bleibt sichtbar"
+  spam_text_only: "Spam: nur dieser Text"
+  spam_one: "Spam: nur diese Nachricht"
+  not_spam: "Kein Spam"
+  date: "Das Datum ist festgelegt: %{date}"
+  case_stays: "Der Fall bleibt offen"
+  unclear_stays: "Die Nachricht bleibt unter „Unklar“"
+  not_a_case: "Kein Fall, es gibt nichts zu schließen"
+  case_visible: "Ein offener Fall bleibt sichtbar. Nur „Erledigt“ schließt ihn"
+  is_a_case: "Das ist bereits ein Fall"
+  not_here: "Die Nachrichten dieses Falls liegen nicht auf diesem Computer"
+  no_panel: "Zu diesem Absender ist kein Kundenbereich gespeichert"
+  gone: "Die vorige Nachricht wurde anderswo erledigt"
+  typed: "Das sah nach normalem Tippen aus, nichts wurde geändert"
+  undone:
+    decision: "Die Entscheidung ist zurückgenommen"
+    mail: "Wartet wieder auf Ihren Blick"
+    case: "Wieder zu erledigen"
+    later: "Nicht mehr zurückgestellt"
+    needs_me: "Doch kein Fall"
+    visible: "Nicht mehr immer sichtbar"
+    spam: "Kein Spam mehr"
+    not_spam: "Wieder Spam"
+    date: "Das vorherige Datum gilt wieder"
+  done_group:
+    one: "Gelesen: %{count} Nachricht"
+    other: "Gelesen: %{count} Nachrichten"
+offer:
+  remind: "Erinnern, wenn keine Bestätigung kommt"
+  always: "Ja"
+  close: "Auch erledigt"
+  search: "Nach „%{text}“ suchen"
+  save: "Speichern"
+keys:
+  then: "dann"
+  drafts: "Entwürfe"
+  top: "Zum Anfang der Liste"
+shelf:
+  total:
+    one: "Nachricht seit gestern, %{time}"
+    other: "Nachrichten seit gestern, %{time}"
+  none: "Seit gestern, %{time}, ist nichts angekommen"
+  now: "jetzt"
+  needs_me:
+    one: "zu erledigen"
+    other: "zu erledigen"
+  unclear:
+    one: "unklar"
+    other: "unklar"
+  later:
+    one: "später"
+    other: "später"
+  ordinary:
+    one: "übrige"
+    other: "übrige"
+  quiet:
+    one: "stumm"
+    other: "stumm"
+  spam:
+    one: "Spam"
+    other: "Spam"
+  mails:
+    one: "%{count} Nachricht"
+    other: "%{count} Nachrichten"
+  shared:
+    one: "1 Balken ist %{count} Nachricht"
+    other: "1 Balken steht für bis zu %{count} Nachrichten"
+  show: "Regal anzeigen"
+  fold: "Regal einklappen"

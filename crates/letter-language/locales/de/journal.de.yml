@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Verlauf"
+  terms: "journal protokoll log rückgängig was passiert"
+  hint: "Was getan wurde, von wem und warum. 30 Tage lang lässt sich alles rückgängig machen, ein Jahr lang nachlesen."
+  open: "Verlauf öffnen"
+  reading: "Der Verlauf wird gelesen …"
+  failed: "Der Verlauf konnte nicht gelesen werden"
+  again: "Erneut lesen"
+  empty: "In dieser Zeit ist nichts geschehen"
+  cut: "Ältere Aktionen aus dieser Zeit werden nicht angezeigt. Wählen Sie einen kürzeren Zeitraum."
+  period:
+    today: "Heute"
+    week: "7 Tage"
+    month: "30 Tage"
+    year: "Jahr"
+  by:
+    all: "Alle"
+    you: "Sie"
+    letter: "Letter"
+    programs: "Programme"
+  received:
+    one: "%{count} empfangen"
+    other: "%{count} empfangen"
+  place:
+    needs_me:
+      one: "%{count} zu erledigen"
+      other: "%{count} zu erledigen"
+    unclear:
+      one: "%{count} unklar"
+      other: "%{count} unklar"
+    later:
+      one: "%{count} später"
+      other: "%{count} später"
+    quiet:
+      one: "%{count} stumm"
+      other: "%{count} stumm"
+    spam:
+      one: "%{count} im Spam"
+      other: "%{count} im Spam"
+    ordinary:
+      one: "%{count} übrige"
+      other: "%{count} übrige"
+  adds_up: "Die Rechnung geht auf, keine Nachricht fehlt"
+  missing:
+    one: "%{count} Nachricht ist nicht dort, wo sie hingehört"
+    other: "%{count} Nachrichten sind nicht dort, wo sie hingehören"
+  made_quiet: "Stumm"
+  bulk: "Newsletter und Angebote"
+  no_reason: "ohne Grund"
+  new_senders: "Neue Newsletter"
+  senders:
+    one: "%{count} Absender"
+    other: "%{count} Absender"
+  spam: "Als Spam eingestuft"
+  found_in_spam: "Im Spam-Ordner gefunden"
+  read: "Von einem Programm gelesen"
+  keys_locked: "der Schlüsselbund dieses Computers war gesperrt"
+  not_sent: "Nicht gesendet"
+  sent_unclear: "Gesendet, nicht bestätigt"
+  sent_again: "Nach einem neuen Versuch gesendet"
+  acts:
+    one: "%{count} Aktion"
+    other: "%{count} Aktionen"
+  decisions:
+    one: "%{count} Entscheidung"
+    other: "%{count} Entscheidungen"
+  every_newsletter: "alle Newsletter"
+  gone: "Diese Nachricht ist nicht mehr hier"
+  act:
+    done: "Erledigt"
+    later: "Zurückgestellt"
+    needs_me: "Zu erledigen"
+    forward: "Immer hervorgeholt"
+    visible: "Sichtbar gelassen"
+    quiet: "Stummgeschaltet"
+    spam: "Als Spam markiert"
+    not_spam: "Kein Spam"
+    no_case: "Kein Fall"
+    date: "Datum bestätigt"
+    pin: "Als wichtig markiert"
+  reach:
+    text: "gilt für alle Nachrichten mit diesem Text"
+    sender: "gilt für den Absender"
+    organisation: "gilt für die Organisation"
+    newsletter: "gilt für den Newsletter"
+  outcome:
+    refused: "der Server hat abgelehnt"
+    refused_because: "der Server hat abgelehnt: %{reason}"
+    elsewhere: "inzwischen anderswo geändert, die neuere Änderung bleibt"
+    gone: "nicht mehr auf dem Server"
+    ambiguous: "von einer anderen Nachricht nicht zu unterscheiden, daher unverändert gelassen"
+  until: "Lässt sich bis %{date} rückgängig machen"
+  taken_back: "rückgängig gemacht"
+  final: "lässt sich nicht rückgängig machen"
+  expired: "älter als 30 Tage"
+  sent: "Gesendet"
