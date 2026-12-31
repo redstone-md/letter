@@ -22,10 +22,14 @@ pub(crate) enum List {
     Your,
     Is,
     Other,
-    /// A locker or a till.
+    /// A locker, a till or a discount.
     Place,
     /// A locker alone.
     Pickup,
+    /// A till alone.
+    Till,
+    Discount,
+    Redeem,
     Access,
     /// Also the events.
     Lasting,
@@ -58,7 +62,7 @@ const FIRST: u32 = 0xE000;
 pub(super) const END: char = '\u{F8FF}';
 
 impl List {
-    pub const ALL: [Self; 31] = [
+    pub const ALL: [Self; 34] = [
         Self::Code,
         Self::SignIn,
         Self::Whole,
@@ -70,6 +74,9 @@ impl List {
         Self::Other,
         Self::Place,
         Self::Pickup,
+        Self::Till,
+        Self::Discount,
+        Self::Redeem,
         Self::Access,
         Self::Lasting,
         Self::Event,
@@ -92,7 +99,7 @@ impl List {
         Self::Purchase,
     ];
 
-    fn of(self, head: &Head) -> [&[String]; 2] {
+    fn of(self, head: &Head) -> [&[String]; 3] {
         let words = &head.code;
         let one = match self {
             Self::Code => &words.code,
@@ -104,10 +111,13 @@ impl List {
             Self::Your => &words.your,
             Self::Is => &words.is,
             Self::Other => &words.other,
-            Self::Place => return [&words.pickup, &words.till],
+            Self::Place => return [&words.pickup, &words.till, &words.discount],
             Self::Pickup => &words.pickup,
+            Self::Till => &words.till,
+            Self::Discount => &words.discount,
+            Self::Redeem => &words.redeem,
             Self::Access => &words.access,
-            Self::Lasting => return [&words.lasting, &words.event],
+            Self::Lasting => return [&words.lasting, &words.event, &[]],
             Self::Event => &words.event,
             Self::Told => &words.told,
             Self::Typing => &words.typing,
@@ -127,7 +137,7 @@ impl List {
             Self::Weekday => &head.weekdays,
             Self::Purchase => &words.purchase,
         };
-        [one, &[]]
+        [one, &[], &[]]
     }
 
     pub(super) fn from_sign(sign: char) -> Option<Self> {

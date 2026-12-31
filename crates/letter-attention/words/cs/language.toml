@@ -98,7 +98,9 @@ other = [
   "bankovní", "apartmá", "apartmánu",
 ]
 pickup = ["výdejn*", "vyzvednut*", "vyzvednout", "balík*", "balíč*", "zásilk*"]
-till = ["pokladn*", "slev*", "poukaz*", "dárkov*", "recepc*", "kupón*", "kupon*", "voucher*"]
+till = ["pokladn*", "recepc*"]
+discount = ["slev*", "poukaz*", "dárkov*", "kupón*", "kupon*", "voucher*"]
+redeem = ["(ukažte|ukaž|použijte|použij|uplatněte|uplatni|zadejte|zadej) (ho|jej)", "s ním"]
 sent = ["odesl*", "zasl*", "zasíl*", "poslal*", "poslán*", "poslat", "pošlem*", "posílám*"]
 valid = [
   "platn*", "vyprší", "vypršel*", "vypršet", "platí*", "konč*", "přestane fungovat",
@@ -159,6 +161,7 @@ account = [
   "účet", "účtu", "účtem", "účty", "e-mail", "e-mailu", "e-mailem", "email", "mail", "mailu",
   "adresa", "adresu", "schránk*", "profil", "profilu", "heslo", "hesla", "přihlášení",
   "přihlašovací*", "registrac*",
+  "(požadavek|požadavku|žádost|žádosti) (o|na) (přihlášení|obnovení)",
 ]
 figure = [
   "částk*", "sum*", "elektroměr*", "plynoměr*", "vodoměr*", "odečet*", "odečt*", "vyhledáv*",
@@ -167,8 +170,8 @@ figure = [
   "slosován*", "soutěž*", "hádank*", "kvíz*", "dar", "daru", "příspěv*",
 ]
 event = [
-  "pobyt*", "schůzk*", "porad*", "webinář*", "konferenc*", "seminář*", "zkoušk*", "zkoušce",
-  "do třídy", "třídy", "kurz", "kurzu", "lekc*", "přednášk*", "videokonferenc*",
+  "pobyt*", "schůzk*", "webinář*", "konferenc*", "seminář*", "zkoušk*", "zkoušce", "do třídy",
+  "třídy", "kurz", "kurzu", "lekc*", "přednášk*", "videokonferenc*", "porada", "porady", "poradu",
 ]
 record = [
   "požadavek", "požadavku", "případ", "případu", "dotaz", "dotazu", "hlášení", "tiket*", "žádost",

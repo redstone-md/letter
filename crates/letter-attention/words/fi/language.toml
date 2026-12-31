@@ -121,7 +121,9 @@ pickup = [
   "pakettiautomaat*", "nouto*", "noudet*", "noutaa", "automaatista", "lokero*", "paketti",
   "paketin", "pakettisi", "pakettia",
 ]
-till = ["kassalla", "kassalle", "alennu*", "lahjakort*", "vastaanotossa"]
+till = ["kassalla", "kassalle", "vastaanotossa"]
+discount = ["alennu*", "lahjakort*"]
+redeem = ["(näytä|näyttäkää|käytä|käyttäkää|syötä) se", "sillä saat", "sen avulla"]
 sent = ["lähetetty", "lähetettiin", "lähetimme", "lähetämme"]
 valid = [
   "voimassa", "vanhenee", "vanhentu*", "umpeutu*", "kelpaa", "erääntyy", "lakkaa toimimasta",

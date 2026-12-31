@@ -108,7 +108,9 @@ pickup = [
   "pakkeboks*", "hentested*", "utleverings*", "pakkeautomat*", "postkontor*", "hentes",
   "post i butikk", "hentekode*", "pakke", "pakken", "pakker",
 ]
-till = ["kasse*", "rabatt*", "gavekort*", "tilgodelapp*", "resepsjon*"]
+till = ["kasse*", "resepsjon*"]
+discount = ["rabatt*", "gavekort*", "tilgodelapp*"]
+redeem = ["(vis|bruk|tast inn|løs inn) den", "med den"]
 sent = ["sendt", "sendte", "sender"]
 valid = [
   "gyldig*", "gjelder", "utløp*", "varer i", "slutter å virke", "virker ikke lenger",
@@ -166,6 +168,7 @@ account = [
   "konto", "kontoen", "kontoar", "e-post", "e-postadresse", "e-postadressen", "e-postadressa",
   "mail", "mailadresse", "profil", "profilen", "passord", "passordet", "innlogging", "innloggingen",
   "innlogginga", "pålogging", "registreringen", "registreringa", "brukerkonto", "brukarkonto",
+  "(forespørsel|forespørselen) om (å logge inn|innlogging|pålogging|tilbakestilling)",
 ]
 figure = [
   "beløp*", "sum", "måler*", "måleravlesning*", "målar*", "avlesning*", "avlesing*", "søkefelt*",

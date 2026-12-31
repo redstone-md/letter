@@ -105,9 +105,13 @@ pickup = [
   "ponto de recolha", "recolha", "cacifo*", "levantar a encomenda", "retirar o pedido", "retirada",
   "estação de correios", "encomenda*", "volume",
 ]
-till = [
-  "na caixa", "no caixa", "desconto*", "cupão", "cupom", "cupões", "cartão-presente",
-  "cartão presente", "vale-presente", "receção", "recepção",
+till = ["na caixa", "no caixa", "receção", "recepção"]
+discount = [
+  "desconto*", "cupão", "cupom", "cupões", "cartão-presente", "cartão presente", "vale-presente",
+]
+redeem = [
+  "mostre-o", "mostra-o", "use-o", "usa-o", "utilize-o", "utiliza-o", "apresente-o", "apresenta-o",
+  "introduza-o", "insira-o", "com ele",
 ]
 sent = ["enviado", "enviada", "enviámos", "enviamos"]
 valid = [
@@ -176,6 +180,8 @@ filler = ["aqui", "agora", "simplesmente", "o", "os", "só", "por favor", "entã
 account = [
   "conta", "contas", "e-mail", "email", "correio eletrónico", "perfil", "senha", "palavra-passe",
   "registo", "registro", "cadastro", "sessão", "caixa de entrada",
+  "pedido (de|para) (início de sessão|iniciar sessão|login|entrar)",
+  "solicitação (de|para) (login|entrar)",
 ]
 figure = [
   "valor", "quantia", "montante", "contador", "leitura", "pesquisa", "busca", "por telefone",
@@ -191,8 +197,8 @@ event = [
 ]
 record = [
   "pedido", "solicitação", "o caso", "seu caso", "processo", "chamado", "ticket",
-  "nome de utilizador", "nome de usuário", "utilizador", "usuário", "número de cliente",
-  "número de utilizador", "número de sócio", "número do cartão", "referência",
+  "nome de utilizador", "nome de usuário", "(seu|teu|o|de) utilizador", "(seu|teu|o|de) usuário",
+  "número de cliente", "número de utilizador", "número de sócio", "número do cartão", "referência",
 ]
 renew = [
   "nova", "novo", "redefin*", "repor", "alter*", "mudar", "trocar", "escolher", "escolha",

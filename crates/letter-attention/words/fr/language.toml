@@ -94,9 +94,14 @@ pickup = [
   "point relais", "relais colis", "consigne automatique", "relais", "retirer votre colis",
   "retrait", "casier*", "bureau de poste", "colis",
 ]
-till = [
-  "en caisse", "réduction*", "remise*", "bon d'achat", "carte cadeau", "caisse*",
-  "bon de réduction", "code promo", "chèque cadeau", "à l'accueil", "réception",
+till = ["en caisse", "caisse*", "à l'accueil", "réception"]
+discount = [
+  "réduction*", "remise*", "bon d'achat", "carte cadeau", "bon de réduction", "code promo",
+  "chèque cadeau",
+]
+redeem = [
+  "(présentez|montrez|utilisez|saisissez|présente|montre|utilise|saisis)-le", "grâce à lui",
+  "avec lui", "il vous donne",
 ]
 sent = ["envoyé", "envoyée", "envoyés", "envoyées", "envoyons", "transmis", "adressé"]
 valid = [
@@ -164,7 +169,8 @@ filler = ["simplement", "ici", "maintenant", "juste", "le", "les", "alors"]
 account = [
   "compte", "comptes", "e-mail", "mail", "email", "adresse mail", "adresse e-mail",
   "adresse électronique", "courriel", "messagerie", "boîte mail", "profil", "mot de passe",
-  "connexion", "inscription", "identifiant",
+  "connexion", "inscription", "identifiant", "demande de (connexion|réinitialisation)",
+  "demande d'authentification",
 ]
 figure = [
   "montant", "somme", "compteur", "relevé", "recherche", "par téléphone", "poste", "appelez",
@@ -173,7 +179,8 @@ figure = [
   "quiz", "concours", "don", "dons", "votre geste", "votre enchère",
 ]
 event = [
-  "séjour", "réunion*", "webinaire*", "conférence*", "séminaire*", "atelier", "ateliers", "examen",
+  "séjour", "réunion*", "webinaire*", "conférence*", "séminaire*", "(votre|cet|un|en) atelier", "ateliers en ligne", "code de l'atelier",
+  "atelier en ligne", "examen",
   "examens", "la classe", "votre classe", "le cours", "votre cours", "ce cours",
   "au cours en ligne", "visioconférence*",
 ]

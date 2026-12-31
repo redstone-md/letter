@@ -115,7 +115,12 @@ pickup = [
   "teslim noktası*", "teslim alma*", "dolab*", "teslim alabil*", "teslimat noktası*", "kargo*",
   "paket*",
 ]
-till = ["kasada", "indirim*", "kupon*", "hediye kart*", "hediye çek*", "resepsiyon*", "İndirim*"]
+till = ["kasada", "resepsiyon*"]
+discount = ["indirim*", "kupon*", "hediye kart*", "hediye çek*", "İndirim*"]
+redeem = [
+  "bunu (gösterin|göster|kullanın|kullan|girin|gir)",
+  "(kasada|sepette) (gösterin|kullanın|girin|gir|kullan|göster)", "bununla", "onunla",
+]
 sent = ["gönderildi", "gönderdik", "gönderilen", "gönderilmiştir", "iletildi"]
 valid = [
   "geçerli*", "süresi dolar", "süresi", "dolacak*", "sona erer", "geçersiz*", "geçerliliğini",
@@ -173,6 +178,7 @@ filler = [
 account = [
   "hesap", "hesabı*", "hesabınız*", "hesabın*", "hesaba", "hesabına", "e-posta*", "eposta*",
   "e-mail*", "profil*", "şifre*", "parola*", "giriş*", "kayıt", "kaydı*", "üyelik*", "posta kutu*",
+  "(giriş|oturum açma) (talep|talebi)",
 ]
 figure = [
   "tutar*", "miktar*", "sayaç*", "sayac*", "endeks*", "arama kutu*", "telefonla", "arayın",

@@ -106,7 +106,9 @@ other = [
   "bilieto numer*", "atsiėmim*", "liukso numer*",
 ]
 pickup = ["paštomat*", "atsiėmimo viet*", "atsiimti", "atsiimk*", "spintel*", "siunt*"]
-till = ["kasoje", "nuolaid*", "dovanų kuponas", "dovanų čekis", "registratūr*"]
+till = ["kasoje", "registratūr*"]
+discount = ["nuolaid*", "dovanų kuponas", "dovanų čekis"]
+redeem = ["(parodykite|parodyk|panaudokite|panaudok|naudokite|įveskite|įvesk) jį", "su juo"]
 sent = ["išsiųst*", "išsiuntėme", "nusiųst*", "siunčiam*"]
 valid = [
   "galioja", "galios", "galiojim*", "baigsis", "baigiasi", "nebeveiks", "nustos veikti",
@@ -161,7 +163,7 @@ filler = ["prašome", "dabar", "čia", "tiesiog", "tada", "tik"]
 account = [
   "paskyra", "paskyrą", "paskyros", "paskyroje", "paskyrai", "el. paštas", "el. paštą", "el. pašto",
   "pašto adresą", "profilis", "profilį", "profilio", "slaptažod*", "registracij*", "prisijungim*",
-  "prisijungti", "pašto dėžut*",
+  "prisijungti", "pašto dėžut*", "prisijungimo (užklausa|užklausą|prašymas|prašymą)",
 ]
 figure = [
   "suma", "sumą", "sumos", "skaitikl*", "rodmen*", "paieška", "paieškos", "telefonu", "skambinkite",
@@ -170,8 +172,9 @@ figure = [
   "auk*",
 ]
 event = [
-  "viešnag*", "susitikim*", "posėd*", "vebinar*", "konferencij*", "seminar*", "egzamin*", "klasę",
-  "klasės", "kursą", "kurso", "kursas", "paskait*", "pamok*", "vaizdo konferencij*",
+  "viešnag*", "susitikimas", "susitikimą", "susitikimui", "susitikimų",
+  "susitikimo (kodas|kodą|id)", "posėd*", "vebinar*", "konferencij*", "seminar*", "egzamin*",
+  "klasę", "klasės", "kursą", "kurso", "kursas", "paskait*", "pamok*", "vaizdo konferencij*",
 ]
 record = [
   "užklaus*", "prašym*", "byla", "bylos", "bylą", "kreipim*", "naudotojo vard*", "vartotojo vard*",

@@ -64,8 +64,12 @@ pub struct CodeWords {
     /// Where a parcel waits to be collected, and collecting it: "locker",
     /// "pick-up". Its code is good for days.
     pub pickup: Vec<String>,
-    /// Where a voucher is shown, and what it brings: "checkout", "discount".
+    /// Where a voucher is shown: "checkout".
     pub till: Vec<String>,
+    /// What it brings: "discount".
+    pub discount: Vec<String>,
+    /// What is done with it, in a sentence of its own: "show it", "with it".
+    pub redeem: Vec<String>,
     /// "Access": a door has such a code as well as an account.
     pub access: Vec<String>,
     /// What has codes that are good for days: a hotel, a licence, a document, a

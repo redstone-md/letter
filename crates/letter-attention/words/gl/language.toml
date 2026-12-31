@@ -97,8 +97,11 @@ pickup = [
   "punto de recollida", "recollida", "recoller", "recollelo", "recollela", "consigna", "taquilla",
   "paquete*",
 ]
-till = [
-  "na caixa", "desconto*", "cupón", "cupóns", "tarxeta agasallo", "tarxeta regalo", "recepción",
+till = ["na caixa", "recepción"]
+discount = ["desconto*", "cupón", "cupóns", "tarxeta agasallo", "tarxeta regalo"]
+redeem = [
+  "amósao", "amóseo", "ensínao", "úsao", "úseo", "utilízao", "utilíceo", "preséntao", "introdúceo",
+  "con el",
 ]
 sent = ["enviado", "enviada", "enviamos"]
 valid = [
@@ -163,6 +166,7 @@ filler = ["aquí", "agora", "simplemente", "só", "o", "os", "por favor", "entó
 account = [
   "conta", "contas", "correo", "correo electrónico", "enderezo electrónico", "email", "e-mail",
   "perfil", "contrasinal", "rexistro", "sesión", "caixa de correo",
+  "solicitude (de|para) (inicio de sesión|iniciar sesión)",
 ]
 figure = [
   "importe", "cantidade", "contador", "lectura", "busca", "buscador", "por teléfono", "extensión",
@@ -176,7 +180,8 @@ event = [
 ]
 record = [
   "solicitude", "o caso", "o teu caso", "incidencia", "expediente", "nome de usuario",
-  "número de usuario", "usuario", "número de cliente", "número de socio", "referencia",
+  "número de usuario", "(teu|seu|o|de) usuario", "número de cliente", "número de socio",
+  "referencia",
 ]
 renew = [
   "novo", "nova", "restablec*", "cambi*", "elixir", "elixa", "elixe", "crear", "crea", "esquec*",

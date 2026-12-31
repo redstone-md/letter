@@ -93,9 +93,11 @@ pickup = [
   "easybox*", "punct de ridicare", "locker*", "ridica coletul", "ridicare", "oficiul poștal",
   "colet*",
 ]
-till = [
-  "la casă", "casa de marcat", "reducere*", "reduceri", "voucher*", "cupon*", "card cadou",
-  "recepți*",
+till = ["la casă", "casa de marcat", "recepți*"]
+discount = ["reducere*", "reduceri", "voucher*", "cupon*", "card cadou"]
+redeem = [
+  "arată-l", "arătați-l", "prezentați-l", "prezintă-l", "folosește-l", "folosiți-l", "utilizați-l",
+  "introduceți-l", "introdu-l", "cu el",
 ]
 sent = ["trimis", "trimisă", "trimitem", "expediat"]
 valid = [
@@ -158,6 +160,7 @@ account = [
   "cont", "contul", "contului", "conturi", "e-mail", "email", "adresa de e-mail",
   "poșta electronică", "profil", "profilul", "parola", "parolă", "parolei", "înregistrare",
   "înregistrarea", "autentificare",
+  "(cerere|cererea|solicitare|solicitarea) de (conectare|autentificare|resetare)",
 ]
 figure = [
   "suma", "sumă", "sumei", "contor*", "căutare", "telefonic", "interior", "sunați", "sună",
@@ -172,8 +175,8 @@ event = [
 ]
 record = [
   "solicitare", "solicitarea", "cererea", "cerere", "cazul", "dosar", "dosarul", "tichet",
-  "tichetul", "nume de utilizator", "numele de utilizator", "utilizator", "număr de client",
-  "numărul de client", "referință", "sesizare", "sesizarea",
+  "tichetul", "nume de utilizator", "numele de utilizator", "utilizatorul", "de utilizator",
+  "număr de client", "numărul de client", "referință", "sesizare", "sesizarea",
 ]
 renew = [
   "nou", "nouă", "reset*", "schimb*", "aleg*", "crea", "creați", "crearea", "uitat*", "recuper*",

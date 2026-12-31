@@ -97,7 +97,12 @@ other = [
   "bank", "lakosztály*",
 ]
 pickup = ["átvétel*", "átvehet*", "átvevő*", "átvenni", "postán", "csomag*", "küldemény*"]
-till = ["pénztár*", "kedvezmény*", "kupon*", "utalvány*", "ajándékkártya*", "recepció*"]
+till = ["pénztár*", "recepció*"]
+discount = ["kedvezmény*", "kupon*", "utalvány*", "ajándékkártya*"]
+redeem = [
+  "mutassa fel", "mutasd fel", "mutasd meg", "mutassa meg", "használja fel", "használd fel",
+  "váltsa be", "váltsd be", "ezzel",
+]
 sent = ["elküldt*", "küldt*", "kiküld*"]
 valid = [
   "érvényes*", "lejár*", "hatályos", "nem működik többé", "megszűnik", "nem lesz érvényes",
@@ -155,7 +160,7 @@ filler = ["a", "az", "kérjük", "most", "ide", "itt", "csak", "egyszerűen", "e
 account = [
   "fiók", "fiókot", "fiókja", "fiókját", "fiókjába", "fiókodba", "fiókod", "fiókodat", "fiókjához",
   "fiókodhoz", "e-mail", "e-mail-cím*", "email", "email-cím*", "postafiók*", "profil*", "jelsz*",
-  "bejelentkez*", "belép*", "regisztráci*",
+  "bejelentkez*", "belép*", "regisztráci*", "(bejelentkezési|belépési) (kérés|kérése|kérelem)",
 ]
 figure = [
   "összeg*", "mérőállás*", "mérőór*", "óraállás*", "kereső*", "mellék", "hívja", "gyári szám*",

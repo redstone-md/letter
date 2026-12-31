@@ -96,7 +96,7 @@ type Hits = [Vec<Hit>; List::ALL.len()];
 
 fn hits(text: &str) -> Hits {
     let folded = Folded::new(text);
-    let mut hits = Hits::default();
+    let mut hits: Hits = std::array::from_fn(|_| Vec::new());
     for found in FINDER.automaton.find_overlapping_iter(&folded.text) {
         let (start, end) = (folded.place(found.start()), folded.place(found.end()));
         for entry in &FINDER.entries[found.pattern()] {

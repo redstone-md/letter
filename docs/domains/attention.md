@@ -236,13 +236,17 @@ of the opened mail, on C, and as "Copy the last code" (Shift+C, or in the comman
   ("The code for card 4829 was sent") is no code either: when other words stand between, it needs
   an "is", a colon or a line of its own.
 - **What is doubted.** Codes that are good for days are no codes to sign in with: those of a stay, a
-  meeting, a licence, a document, a survey, a locker or a gift card, unless the mail says that the code
-  ends within the hour. The code of a stay, a meeting, an exam or a class stays doubted even then. Neither is a code that the mail only tells about: somebody used it, it
-  has expired, it stands in a quotation, or you are asked to call and name it. An "access code" needs
-  another word about signing in, because doors have one as well.
-- **What is copied.** Digits alone, without spaces, hyphens and a single letter in front, because
-  fields often take only so many signs. Codes with letters are copied as they are written, `KX-90417`
-  included.
+  meeting, a licence, a document, a survey, a locker or a gift card, unless the mail says that the
+  code ends within the hour. The code of a stay, a meeting, an exam or a class stays doubted even
+  then, but not that of an account whose sender is only called so ("sign in to Webex Meetings"). A
+  paragraph below the code of an account that speaks of a discount is an advertisement, unless it
+  names a till or says that the code brings the discount ("Show it and save"). Neither is a code
+  that the mail only tells about: somebody used it, it has expired, it stands in a quotation, or you
+  are asked to call and name it. An "access code" needs another word about signing in, because doors
+  have one as well.
+- **What is copied.** Digits alone, without spaces, hyphens and a single letter or a label (`FB`,
+  `PIN`, `TAN`, `OTP`, `ID`, `No`, `Code`) in front, because fields often take only so many signs.
+  Codes with letters are copied as they are written, `KX-90417` included.
 - **How long.** Until the time that the mail names as the end of the code ("valid for", "expires
   in"), the shortest one if there are several, else for 15 minutes; never more than a day. After that there is no button, and the alert goes. C still copies the code of the mail
   you look at, and says that its time may be over.

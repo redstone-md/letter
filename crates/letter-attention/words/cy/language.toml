@@ -89,7 +89,9 @@ other = [
   "eitem", "casglu", "gasglu", "swît", "ystafell westy",
 ]
 pickup = ["man casglu", "casglu", "locer", "gasglu", "casglwch", "man gollwng", "parsel*"]
-till = ["wrth y til", "disgownt", "gostyngiad", "taleb", "derbynfa"]
+till = ["wrth y til", "derbynfa"]
+discount = ["disgownt", "gostyngiad", "taleb"]
+redeem = ["dangoswch ef", "dangoswch hwn", "defnyddiwch ef", "defnyddiwch hwn", "gydag ef"]
 sent = ["anfon", "hanfon", "anfonwyd", "anfonom", "hanfonwyd", "rhif"]
 valid = [
   "dilys", "ddilys", "dod i ben", "ddod i ben", "yn para", "ni fydd yn gweithio",

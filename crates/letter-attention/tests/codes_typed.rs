@@ -68,8 +68,28 @@ fn a_code_with_letters_needs_no_more_than_one_of_digits() {
 
 #[test]
 fn the_name_of_a_sender_hides_no_code() {
-    let text = "Reset your password\nTo choose a new password for your Hotel Birch account, enter the code 593817.";
-    assert_eq!(copied(text).as_deref(), Some("593817"));
+    for text in [
+        "Reset your password\nTo choose a new password for your Hotel Birch account, enter the code 593817.",
+        "Sign in\nYour code to sign in to Webex Meetings is 593817. It expires in 10 minutes.",
+        "Sign in\nUse 593817 to sign in to Harbour Meeting Rooms. The code expires in 10 minutes.",
+        "Код\nКод для входа в сервис «Урок онлайн»: 593817. Код действует 10 минут.",
+        // A greeting names no meeting.
+        "Код\nВаш код подтверждения:\n\n593817\n\nОн действует 10 минут. До встречи!",
+    ] {
+        assert_eq!(copied(text).as_deref(), Some("593817"), "{text}");
+    }
+}
+
+#[test]
+fn a_request_to_sign_in_is_no_record_of_a_number() {
+    let asked = "Your account\nType 482913 to confirm your request to sign in.";
+    let croatian = "Prijava\nZa dovršetak prijave upišite 482913. Kod vrijedi 10 minuta.";
+    let polite = "Inicio de sesión en tu cuenta\nEstimado usuario: escriba 482913 en la página para iniciar sesión.";
+    for text in [asked, croatian, polite] {
+        assert_eq!(copied(text).as_deref(), Some("482913"), "{text}");
+    }
+    let numbered = "Your account\nYour request to sign in 482913 is open. Sign in to your account and type 482913 on the page.";
+    assert_eq!(copied(numbered), None);
 }
 
 #[test]
@@ -77,6 +97,9 @@ fn an_event_keeps_its_code_even_for_minutes() {
     for text in [
         "Your webinar starts tomorrow\nYour webinar code is 593817. Please sign in within 10 minutes of the start.",
         "Zkouška\nKód ke zkoušce je 593817. Platí 45 minut.",
+        "Maths\nYour sign-in code for the Maths Exam is 593817. It expires in 10 minutes.",
+        // Every German noun has a capital.
+        "Webinar\nIhr Bestätigungscode für das Webinar Steuern lautet 593817. Er ist 30 Minuten gültig.",
         // English names the code, Italian the meeting.
         "Riunione di mercoledì\nPasscode riunione: 9352",
     ] {
@@ -88,9 +111,14 @@ fn an_event_keeps_its_code_even_for_minutes() {
 fn an_advertisement_below_hides_no_code_of_an_account() {
     let advertised =
         "Confirm your e-mail\nYour code: 640218\n\nA discount and free delivery await you.";
-    let shown = "Your visit\nYour confirmation code: 640218\n\nShow it at the checkout.";
     assert_eq!(copied(advertised).as_deref(), Some("640218"));
-    assert_eq!(copied(shown), None);
+    for voucher in [
+        "Your visit\nYour confirmation code: 640218\n\nShow it at the checkout.",
+        "Your account is ready\nYour code: 640218\n\nUse it at checkout for free delivery.",
+        "Your account is ready\nYour code: 640218\n\nEnter it in the basket and get a discount.",
+    ] {
+        assert_eq!(copied(voucher), None, "{voucher}");
+    }
 }
 
 #[test]

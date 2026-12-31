@@ -5,7 +5,7 @@
 use std::{ops::Range, sync::LazyLock};
 
 use super::whole_words;
-use crate::domain::wording::{EVERY_LANGUAGE, Languages, List, Part, Phrase, Text};
+use crate::domain::wording::{EVERY_LANGUAGE, Languages, List, Part, Phrase};
 
 /// "Order code", "Zugangscode", "code of the building".
 fn tied_to_name(word: List) -> Phrase {
@@ -22,30 +22,6 @@ static OF_ANOTHER_KIND: LazyLock<Phrase> = LazyLock::new(|| tied_to_name(List::O
 static PLACE: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Place));
 static ACCESS: LazyLock<Phrase> = LazyLock::new(|| tied_to_name(List::Access));
 static TOLD: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Told));
-static PASSWORD: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Password));
-/// "Your Hotel Birch account".
-static ACCOUNT_OF: LazyLock<Phrase> = LazyLock::new(|| {
-    let (account, lasting) = (List::Account, List::Lasting);
-    let capital = r"(?-i:\p{Lu})\w*";
-    Phrase::new(&format!(
-        r"\b(?:{account}\s+(?:{capital}\s+)?(?P<behind>{lasting})|(?P<before>{lasting})(?:\s+{capital}){{0,2}}\s+{account})\b"
-    ))
-});
-
-/// The words for something lasting that are part of a name in this mail: people
-/// sign in to "your Hotel Birch account" with a password.
-pub(super) fn names_of_accounts<'t>(text: &'t Text<'_>) -> Vec<&'t str> {
-    if !PASSWORD.is_match(text.all()) {
-        return Vec::new();
-    }
-    let names = ACCOUNT_OF
-        .find_iter(text.all())
-        .filter_map(|found| found.name("behind").or(found.name("before")))
-        .map(|name| text.part(name).as_str())
-        .filter(|name| name.starts_with(char::is_uppercase));
-    names.collect()
-}
-
 /// The languages that name a code in a text. "Code" is one in five of them.
 #[derive(Clone, Copy)]
 pub(super) struct Speakers(Languages);
@@ -132,9 +108,9 @@ impl Speakers {
 
     /// "The passcode of your meeting". The code may be named in another language
     /// than the event: "Passcode riunione".
-    pub fn name_an_event(part: Part<'_>, names: &[&str]) -> bool {
-        let mut words = part.words_of(List::Event, EVERY_LANGUAGE);
-        words.any(|word| !is_app(part, word.end) && !names.contains(&part.part(word).as_str()))
+    pub fn events(part: Part<'_>) -> impl Iterator<Item = Range<usize>> {
+        let words = part.words_of(List::Event, EVERY_LANGUAGE);
+        words.filter(move |word| !is_app(part, word.end))
     }
 
     /// "Somebody signed in with the code", "the code has expired".
@@ -159,16 +135,7 @@ fn each(languages: Languages) -> impl Iterator<Item = Languages> {
 }
 
 pub(super) fn prepare() {
-    for phrase in [
-        &PIN,
-        &OTHER,
-        &OF_ANOTHER_KIND,
-        &PLACE,
-        &ACCESS,
-        &ACCOUNT_OF,
-        &PASSWORD,
-        &TOLD,
-    ] {
+    for phrase in [&PIN, &OTHER, &OF_ANOTHER_KIND, &PLACE, &ACCESS, &TOLD] {
         LazyLock::force(phrase);
     }
 }

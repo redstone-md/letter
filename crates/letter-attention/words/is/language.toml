@@ -112,7 +112,9 @@ pickup = [
   "póstbox*", "afhendingarsta*", "pósthús*", "sækja pakka*", "pakki", "pakkinn", "pakka", "pakkann",
   "sending", "sendingin",
 ]
-till = ["afsláttar*", "afsláttur*", "gjafabréf*", "á kassa", "við kassa", "móttöku"]
+till = ["á kassa", "við kassa", "móttöku"]
+discount = ["afsláttar*", "afsláttur*", "gjafabréf*"]
+redeem = ["(sýndu|sýnið|notaðu|notið) hann", "með honum"]
 sent = ["sendur", "sendum", "sent"]
 valid = [
   "gildir", "gilda", "gildur", "rennur út", "gildistím*", "hættir að virka", "virkar ekki lengur",
@@ -168,6 +170,7 @@ account = [
   "reikning", "reikninginn", "reikningurinn", "reikningi", "reikningnum", "aðgang", "aðganginn",
   "aðgangurinn", "aðgangi", "netfang", "netfangið", "netfanginu", "netfangi", "tölvupóst*",
   "prófíl*", "lykilorð*", "innskráning*", "nýskráning*", "skráningu", "skráninguna",
+  "(beiðni|beiðnin) um innskráningu",
 ]
 figure = [
   "upphæð*", "fjárhæð*", "mæli*", "álestur*", "leit*", "símleiðis", "hringdu", "öryggiskerfi*",

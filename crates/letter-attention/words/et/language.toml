@@ -118,7 +118,9 @@ pickup = [
   "pakiautomaa*", "väljastuspunkt*", "postkontor*", "kapi number", "pakk", "paki", "pakki",
   "saadetis*",
 ]
-till = ["kassas", "kassasse", "soodustus*", "allahindlus*", "kinkekaar*", "vautšer*", "vastuvõtus"]
+till = ["kassas", "kassasse", "vastuvõtus"]
+discount = ["soodustus*", "allahindlus*", "kinkekaar*", "vautšer*"]
+redeem = ["(näita|näidake|kasuta|kasutage|sisesta|sisestage) seda", "sellega"]
 sent = ["saadetud", "saadeti", "saatsime"]
 valid = [
   "kehtib", "kehtiv*", "aegub", "aegumi*", "lakkab töötamast", "ei tööta enam", "kaotab kehtivuse",
@@ -169,7 +171,7 @@ filler = ["palun", "nüüd", "siia", "lihtsalt", "siis"]
 account = [
   "konto", "kontot", "kontole", "kontoga", "kasutajakonto*", "e-post", "e-posti", "e-posti aadress",
   "e-posti aadressi", "meiliaadress*", "postkast*", "parool*", "salasõna*", "registreerimi*",
-  "sisselogimi*", "profiil*", "sisse logida",
+  "sisselogimi*", "profiil*", "sisse logida", "sisselogimise (taotlus|taotluse|päring|päringu)",
 ]
 figure = [
   "summa*", "näit*", "arvest*", "mõõtja*", "otsing*", "telefoni teel", "helista*",

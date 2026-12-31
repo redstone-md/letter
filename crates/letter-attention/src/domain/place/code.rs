@@ -8,6 +8,7 @@ mod exact;
 mod life;
 mod loose;
 mod named;
+mod names;
 mod sentences;
 mod speakers;
 mod tidy;
@@ -143,6 +144,7 @@ pub(crate) fn prepare() {
     }
     beside::prepare();
     named::prepare();
+    names::prepare();
     speakers::prepare();
     life::prepare();
     doubt::prepare();

@@ -109,7 +109,9 @@ pickup = [
   "pakomāt*", "saņemšanas viet*", "izņemt sūtījum*", "saņemt paku", "skapīt*", "sūtījum*", "paka",
   "pakas", "paku",
 ]
-till = ["kasē", "atlaid*", "dāvanu kart*", "kupon*", "reģistratūr*"]
+till = ["kasē", "reģistratūr*"]
+discount = ["atlaid*", "dāvanu kart*", "kupon*"]
+redeem = ["(parādiet|parādi|izmantojiet|izmanto|ievadiet|ievadi) to", "ar to"]
 sent = ["nosūtīt*", "nosūtījām", "izsūtīt*"]
 valid = [
   "derīgs", "derīga", "derīgum*", "spēkā", "beidzas", "beigsies", "pārstās darboties",
@@ -159,6 +161,7 @@ account = [
   "konts", "kontu", "konta", "kontā", "kontam", "lietotāja kontu", "e-pasts", "e-pastu", "e-pasta",
   "e-pasta adresi", "e-pasta adrese", "profils", "profilu", "profilā", "parole", "paroli",
   "paroles", "reģistrācij*", "pieteikšan*", "pierakstīšan*",
+  "(pieteikšanās|pieslēgšanās) (pieprasījums|pieprasījumu)",
 ]
 figure = [
   "summa", "summu", "summas", "skaitītāj*", "rādījum*", "meklēšan*", "pa tālruni", "zvaniet",

@@ -98,9 +98,11 @@ pickup = [
   "punto di ritiro", "ritiro", "ritirare", "ritirat*", "armadiett*", "locker*", "ritirarlo",
   "ritirarla", "ufficio postale", "pacco", "pacchi",
 ]
-till = [
-  "alla cassa", "sconto", "sconti", "buono", "carta regalo", "in cassa", "cassa", "coupon*",
-  "buoni", "reception",
+till = ["alla cassa", "in cassa", "cassa", "reception"]
+discount = ["sconto", "sconti", "buono", "carta regalo", "coupon*", "buoni"]
+redeem = [
+  "mostralo", "mostratelo", "lo mostri", "usalo", "lo usi", "utilizzalo", "lo utilizzi",
+  "presentalo", "lo presenti", "inseriscilo", "lo inserisca", "con esso",
 ]
 sent = ["inviato", "inviata", "spedito", "inviati", "inviate", "spedita", "mandato"]
 valid = [
@@ -170,6 +172,7 @@ filler = ["qui", "ora", "semplicemente", "il", "le", "per favore", "poi"]
 account = [
   "account", "profilo", "e-mail", "email", "posta elettronica", "indirizzo", "casella di posta",
   "password", "registrazione", "accesso", "conto online",
+  "richiesta di (accesso|login|reimpostazione)",
 ]
 figure = [
   "importo", "somma", "contatore", "lettura", "ricerca", "per telefono", "interno", "chiama",

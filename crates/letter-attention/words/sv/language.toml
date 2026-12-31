@@ -103,7 +103,9 @@ pickup = [
   "paketbox*", "ombud*", "utlämning*", "paketskåp*", "uthämtning*", "hämta paket*", "postombud*",
   "hämtas", "paket", "paketet", "paketen",
 ]
-till = ["kassa*", "rabatt*", "presentkort*", "tillgodokvitto*", "receptionen"]
+till = ["kassa*", "receptionen"]
+discount = ["rabatt*", "presentkort*", "tillgodokvitto*"]
+redeem = ["(visa|använd|ange|lös in|skriv) den", "med den"]
 sent = ["skickad", "skickats", "skickades", "skickat", "skickade"]
 valid = [
   "giltig*", "gäller", "förfall*", "går ut", "upphör*", "slutar fungera", "fungerar inte längre",
@@ -158,6 +160,7 @@ account = [
   "konto", "kontot", "konton", "kontots", "e-post", "e-postadress", "e-postadressen", "mejl",
   "mejladress", "mejladressen", "mejlen", "profil", "profilen", "lösenord", "lösenordet",
   "inloggning", "inloggningen", "registreringen", "registrering",
+  "(begäran|förfrågan) om (inloggning|att logga in|återställning)",
 ]
 figure = [
   "belopp*", "summa*", "mätare*", "mätarställning*", "sökfält*", "sökruta*", "per telefon",

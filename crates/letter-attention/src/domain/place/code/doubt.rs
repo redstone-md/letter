@@ -4,16 +4,18 @@
 use std::{cell::LazyCell, ops::Range, sync::LazyLock};
 
 use super::{
-    around,
+    AUTHORISES, around,
     beside::ENTER,
-    life, sentences,
-    speakers::{Speakers, names_of_accounts},
+    life,
+    names::{is_of_a_sender, names_of_accounts},
+    sentences,
+    speakers::Speakers,
     typed::ACCOUNT,
 };
 use crate::domain::{
     expression::Expression,
     mask::within,
-    wording::{EVERY_LANGUAGE, List, Text},
+    wording::{EVERY_LANGUAGE, List, Part, Text},
 };
 
 /// So far before a code the thing may be named that it belongs to: "It waits in
@@ -24,7 +26,8 @@ const BEHIND: usize = 160;
 
 /// So far behind a code it may be told what the code belongs to. In a mail about an
 /// account a paragraph of its own is a greeting or an advertisement, "Free delivery
-/// this week", unless it speaks of codes, an event or a locker.
+/// this week", unless it speaks of codes, an event, a locker or a till, or of a
+/// discount to be had with the code: "Show it and save ten euros".
 pub(super) fn end_of_doubt(text: &Text<'_>, at: &Range<usize>) -> usize {
     let whole = text.as_str();
     let until = at.end + within(&whole[at.end..], BEHIND).len();
@@ -38,10 +41,12 @@ pub(super) fn end_of_doubt(text: &Text<'_>, at: &Range<usize>) -> usize {
         let mut parts = neighbours.iter().chain([&subject, &line]);
         parts.any(|it| ACCOUNT.is_match(*it))
     };
+    let names = |list| next.words_of(list, EVERY_LANGUAGE).next().is_some();
     let is_telling = !Speakers::of(next).are_silent()
-        || [List::Event, List::Pickup]
+        || [List::Event, List::Pickup, List::Till]
             .into_iter()
-            .any(|list| next.words_of(list, EVERY_LANGUAGE).next().is_some());
+            .any(names)
+        || (names(List::Discount) && names(List::Redeem));
     if is_telling || !is_for_an_account() {
         until
     } else {
@@ -72,11 +77,18 @@ pub(super) fn speaks_against(text: &Text<'_>, at: &Range<usize>) -> bool {
     let is_brief = LazyCell::new(|| life::ends_within_the_hour(text, at.clone()));
     let names = LazyCell::new(|| names_of_accounts(text));
     let lasts = |part| speakers.name_something_lasting(part, &names) || speakers.name_a_place(part);
+    let near = || neighbours.iter().chain([&sentence]);
+    let is_to_sign_in = LazyCell::new(|| {
+        *is_brief && near().any(|it| AUTHORISES.is_match(*it) || ENTER.is_match(*it))
+    });
+    let is_event = |part: &Part<'_>| {
+        Speakers::events(*part).any(|word| {
+            !names.contains(&part.part(word.clone()).as_str())
+                && !(*is_to_sign_in && is_of_a_sender(*part, &word))
+        })
+    };
     speakers.only_tell(sentence)
-        || neighbours
-            .iter()
-            .chain([&sentence])
-            .any(|it| Speakers::name_an_event(*it, &names))
+        || near().any(is_event)
         || speakers.name_another_kind(line)
         || neighbours
             .into_iter()

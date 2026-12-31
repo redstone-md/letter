@@ -107,9 +107,11 @@ other = [
   "qr-code*", "abhol*", "bankleitzahl*", "bankcode*", "suite",
 ]
 pickup = ["packstation*", "abhol*", "paket*", "päckchen", "sendung*"]
-till = [
-  "kasse*", "rabatt*", "gutschein*", "geschenk*", "rezeption", "coupon*", "kupon*",
-  "empfang vorzeigen",
+till = ["kasse*", "rezeption", "empfang vorzeigen"]
+discount = ["rabatt*", "gutschein*", "geschenk*", "coupon*", "kupon*"]
+redeem = [
+  "(zeigen|nutzen|verwenden|lösen) sie ihn", "(zeig|zeige|nutze|nutz|verwende|löse) ihn",
+  "geben sie ihn", "gib ihn", "mit ihm", "damit sparen", "damit erhalten",
 ]
 sent = [
   "gesendet", "gesandt", "geschickt", "versendet", "verschickt", "übermittelt", "zugesandt",
@@ -181,6 +183,8 @@ account = [
   "konto", "kundenkonto*", "benutzerkonto*", "nutzerkonto*", "kontos", "profil", "e-mail",
   "e-mails", "e-mail-adresse", "mailadresse", "postfach", "passwort", "kennwort", "anmeldung",
   "login", "registrierung", "anmelden", "einloggen", "registrieren",
+  "anfrage zur (anmeldung|registrierung|zurücksetzung)",
+  "anfrage zum (login|einloggen|zurücksetzen)",
 ]
 figure = [
   "betrag*", "summe", "zählerstand*", "zähler", "suchfeld", "telefonisch", "hotline", "durchwahl",
@@ -190,15 +194,16 @@ figure = [
   "spenden", "ihr gebot",
 ]
 event = [
-  "aufenthalt*", "meeting*", "besprechung*", "webinar*", "konferenz*", "seminar*", "workshop*",
+  "aufenthalt*", "meeting", "meetingraum*", "meetingcode*", "besprechung*", "webinar*", "konferenz",
+  "konferenzen", "konferenzraum*", "konferenzcode*", "konferenz-id", "seminar*", "workshop*",
   "vorlesung*", "prüfung", "prüfungen", "klausur*", "der kurs", "dem kurs", "den kurs", "kursraum",
   "ihr kurs", "unterricht*", "online-kurs*", "zum kurs",
 ]
 record = [
-  "anfrage", "anfragenummer", "vorgang", "vorgangsnummer", "ticket", "ticketnummer", "fall",
-  "fallnummer", "anliegen", "benutzername*", "benutzerkennung*", "nutzername*", "nutzerkennung*",
-  "anmeldename*", "kundennummer*", "matrikelnummer*", "mitgliedsnummer*", "aktenzeichen",
-  "störung*",
+  "anfrage", "anfragenummer", "vorgang", "vorgangsnummer", "ticket", "ticketnummer",
+  "(ihr|ihrem|ihren|dein|deinem|deinen) fall", "zum fall", "fallnummer", "anliegen",
+  "benutzername*", "benutzerkennung*", "nutzername*", "nutzerkennung*", "anmeldename*",
+  "kundennummer*", "matrikelnummer*", "mitgliedsnummer*", "aktenzeichen", "störung*",
 ]
 renew = [
   "neu", "neue", "neues", "neuen", "zurücksetz*", "zurückzusetz*", "ändern", "geändert",

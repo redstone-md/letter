@@ -94,9 +94,11 @@ pickup = [
   "automacie", "automatu", "odbioru", "odebrania", "skrytk*", "odebrać", "odbierz*", "punkcie",
   "punktu odbioru", "paczk*", "przesyłk*",
 ]
-till = [
-  "kasie", "kasy", "rabat*", "zniżk*", "prezentow*", "kupon*", "bonu", "voucher*", "podarunkow*",
-  "recepcj*",
+till = ["kasie", "kasy", "recepcj*"]
+discount = ["rabat*", "zniżk*", "prezentow*", "kupon*", "bonu", "voucher*", "podarunkow*"]
+redeem = [
+  "(pokaż|użyj|wpisz|okaż|wykorzystaj|zrealizuj) (go|ten)", "(proszę|prosimy) (go|ten) okazać",
+  "dzięki niemu", "z nim",
 ]
 sent = ["wysła*", "wysyła*"]
 valid = [

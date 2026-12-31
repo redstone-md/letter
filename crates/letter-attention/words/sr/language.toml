@@ -140,9 +140,11 @@ other = [
   "апартмана",
 ]
 pickup = ["preuzimanj*", "преузимањ*", "pošiljk*", "paket*", "пошиљк*", "пакет*"]
-till = [
-  "blagajn*", "popust*", "vaučer*", "poklon*", "recepcij*", "na kasi", "благајн*", "попуст*",
-  "ваучер*", "поклон*", "рецепциј*", "на каси",
+till = ["blagajn*", "recepcij*", "na kasi", "благајн*", "рецепциј*", "на каси"]
+discount = ["popust*", "vaučer*", "poklon*", "попуст*", "ваучер*", "поклон*"]
+redeem = [
+  "(pokažite|pokaži|iskoristite|iskoristi|unesite|unesi|upotrebite) ga", "s njim", "uz njega",
+  "(покажите|покажи|искористите|искористи|унесите|унеси|употребите) га", "с њим", "уз њега",
 ]
 sent = ["poslat*", "poslal*", "šaljemo", "послат*", "послал*", "шаљемо"]
 valid = [
@@ -230,6 +232,7 @@ account = [
   "e-mail", "email", "mejl", "imejl*", "profil", "profila", "lozink*", "šifr*", "prijav*",
   "registracij*", "налог", "налога", "налогу", "налогом", "рачун", "рачуна", "е-пошта", "е-пошту",
   "е-поште", "мејл", "имејл*", "профил", "профила", "лозинк*", "шифр*", "пријав*", "регистрациј*",
+  "(zahtev|zahteva) za (prijavu|resetovanje)", "(захтев|захтева) за (пријаву|ресетовање)",
 ]
 figure = [
   "iznos*", "brojil*", "očitavanj*", "pretrag*", "telefonom", "pozovite", "износ*", "бројил*",
@@ -245,10 +248,9 @@ event = [
   "конференциј*", "семинар*", "испит*", "учиониц*", "курса", "курс", "лекциј*", "предавањ*",
 ]
 record = [
-  "zahtev", "zahteva", "slučaj", "slučaja", "prijava", "prijave", "upit", "upita", "tiket*",
-  "korisničko ime", "korisnički broj", "broj kupca", "predmet", "predmeta", "захтев", "захтева",
-  "случај", "случаја", "пријава", "пријаве", "упит", "упита", "тикет*", "корисничко име",
-  "кориснички број", "предмет", "предмета",
+  "zahtev", "zahteva", "slučaj", "slučaja", "upit", "upita", "tiket*", "korisničko ime",
+  "korisnički broj", "broj kupca", "predmet", "predmeta", "захтев", "захтева", "случај", "случаја",
+  "упит", "упита", "тикет*", "корисничко име", "кориснички број", "предмет", "предмета",
 ]
 renew = [
   "nova", "novu", "nove", "reset*", "resetuj*", "promen*", "menja*", "izaber*", "izabrati",

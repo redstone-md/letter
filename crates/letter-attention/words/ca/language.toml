@@ -85,9 +85,11 @@ other = [
 pickup = [
   "punt de recollida", "recollida", "recollir", "recollir-lo", "taquilla", "consigna", "paquet*",
 ]
-till = [
-  "caixa registradora", "a caixa", "descompte*", "cupó", "cupons", "val regal", "targeta regal",
-  "recepció",
+till = ["caixa registradora", "a caixa", "recepció"]
+discount = ["descompte*", "cupó", "cupons", "val regal", "targeta regal"]
+redeem = [
+  "ensenya'l", "ensenyeu-lo", "mostra'l", "mostreu-lo", "fes-lo servir", "utilitza'l",
+  "utilitzeu-lo", "introdueix-lo", "amb ell",
 ]
 sent = ["enviat", "enviada", "enviem", "hem enviat"]
 valid = [
@@ -150,7 +152,8 @@ number = ["el número", "número", "aquest número", "el nombre"]
 filler = ["aquí", "ara", "simplement", "només", "el", "els", "si us plau", "llavors"]
 account = [
   "compte", "comptes", "correu", "correu electrònic", "adreça electrònica", "email", "e-mail",
-  "perfil", "contrasenya", "registre", "sessió", "bústia",
+  "perfil", "contrasenya", "registre", "sessió", "bústia", "sol·licitud d'inici de sessió",
+  "sol·licitud per iniciar sessió",
 ]
 figure = [
   "import", "quantitat", "comptador", "lectura", "cerca", "cercador", "per telèfon", "extensió",
@@ -165,7 +168,8 @@ event = [
 ]
 record = [
   "sol·licitud", "el cas", "teu cas", "vostre cas", "incidència", "expedient", "nom d'usuari",
-  "número d'usuari", "usuari", "número de client", "número de soci", "referència",
+  "número d'usuari", "(teu|seu|el) usuari", "d'usuari", "número de client", "número de soci",
+  "referència",
 ]
 renew = [
   "nou", "nova", "restabl*", "canvi*", "triar", "tria", "trieu", "escollir", "crear", "crea",

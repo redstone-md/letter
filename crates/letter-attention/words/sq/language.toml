@@ -100,7 +100,9 @@ pickup = [
   "pikë tërheqje*", "pikën e tërheqjes", "merrni pakon", "pako", "pakoja", "pakon", "dërgesa",
   "dërgesën", "dërgesë",
 ]
-till = ["në arkë", "arkë", "zbritje*", "kupon*", "kartë dhuratë", "recepsion*"]
+till = ["në arkë", "arkë", "recepsion*"]
+discount = ["zbritje*", "kupon*", "kartë dhuratë"]
+redeem = ["(tregojeni|tregoje|përdoreni|përdore|paraqiteni|futeni)", "me të"]
 sent = ["dërgua", "dërguar", "dërguam"]
 valid = [
   "vlen", "vlefshëm", "vlefshme", "skadon", "skadojë", "vlefshmëri*", "nuk do të funksionojë",
@@ -165,6 +167,7 @@ account = [
   "llogari", "llogaria", "llogarinë", "llogarisë", "email", "email-in", "emailin", "e-mail",
   "posta elektronike", "postës elektronike", "adresën e email-it", "profil", "profili", "profilin",
   "fjalëkalim*", "regjistrim*", "hyrje*", "kyçje*",
+  "(kërkesa|kërkesë|kërkesën) për (hyrje|identifikim)",
 ]
 figure = [
   "shum*", "matës*", "lexim*", "kërkim*", "me telefon", "telefononi", "alarm*", "tastier*",

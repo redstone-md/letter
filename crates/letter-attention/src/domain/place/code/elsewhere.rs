@@ -136,7 +136,27 @@ fn is_numbered(text: &Text<'_>, at: &Range<usize>, speakers: Speakers) -> bool {
                     .into_iter()
                     .any(|list| speakers.name_beside_accounts(list, beside))
         };
-        speakers.name(List::Record, beside) || (place != *at && is_named_there())
+        has_record(speakers, beside, place.start) || (place != *at && is_named_there())
+    })
+}
+
+/// Whether a request, a case or a user stands beside a number. "Type 482913 to
+/// confirm your request to sign in" asks for a code, while "request to sign in
+/// 58123904" gives the number of one.
+fn has_record(speakers: Speakers, beside: Part<'_>, number: usize) -> bool {
+    let entering: Vec<_> = beside.words_of(List::Account, EVERY_LANGUAGE).collect();
+    let mut records = speakers.words_of(List::Record, beside);
+    records.any(|record| {
+        !entering.iter().any(|it| {
+            it.start <= record.start
+                && record.end <= it.end
+                && it.len() > record.len()
+                && (it.end > number
+                    || beside
+                        .part(it.end..number)
+                        .as_str()
+                        .contains(char::is_alphabetic))
+        })
     })
 }
 

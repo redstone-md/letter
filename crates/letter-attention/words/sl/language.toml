@@ -89,7 +89,11 @@ other = [
   "članske številke", "članstv*", "prevzem*", "apartmaja",
 ]
 pickup = ["prevzem*", "prevzet*", "paket*", "pošiljk*"]
-till = ["blagajn*", "popust*", "kupon*", "darilni bon", "darilno kartic*", "recepcij*"]
+till = ["blagajn*", "recepcij*"]
+discount = ["popust*", "kupon*", "darilni bon", "darilno kartic*"]
+redeem = [
+  "(pokažite|pokaži|uporabite|uporabi|unovčite|unovči|vnesite|vnesi) (jo|ga)", "z njo", "z njim",
+]
 sent = ["poslan*", "poslal*", "pošiljam*"]
 valid = [
   "velja", "veljavn*", "veljala", "poteč*", "potek*", "preneha", "neha delovati", "ne bo več",
@@ -143,7 +147,7 @@ filler = ["prosimo", "prosim", "samo", "preprosto", "zdaj", "tukaj", "sem", "te"
 account = [
   "račun", "računa", "računu", "računom", "e-pošta", "e-pošto", "e-pošte", "e-naslov", "e-naslova",
   "e-poštni naslov", "elektronski naslov", "profil", "profila", "geslo", "gesla", "prijav*",
-  "registracij*", "nabiralnik*",
+  "registracij*", "nabiralnik*", "(zahtevek|zahtevka|zahteva|zahteve) za (prijavo|ponastavitev)",
 ]
 figure = [
   "znesek", "zneska", "znesku", "števec", "števca", "števcu", "odčit*", "stanje števca", "iskan*",
@@ -156,8 +160,8 @@ event = [
   "učilnic*", "tečaj*", "predavanj*", "videokonferenc*",
 ]
 record = [
-  "zahtevek", "zahtevka", "zahteva", "zahteve", "primer", "primera", "prijava", "vloga", "vloge",
-  "zadeva", "zadeve", "uporabniško ime", "številka stranke", "uporabniška številka",
+  "zahtevek", "zahtevka", "zahteva", "zahteve", "primer", "primera", "vloga", "vloge", "zadeva",
+  "zadeve", "uporabniško ime", "številka stranke", "uporabniška številka",
 ]
 renew = [
   "novo", "novega", "ponastavi", "nastaviti", "nastavite", "nastavitev", "sprem*", "menja*",

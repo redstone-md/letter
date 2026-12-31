@@ -102,9 +102,11 @@ pickup = [
   "punto de recogida", "recogida", "recoger", "taquilla*", "consigna", "recogerlo", "recógelo",
   "recójalo", "oficina de correos", "paquete*",
 ]
-till = [
-  "descuento*", "cupón", "tarjeta regalo", "en caja", "la caja", "cupones", "tarjeta de regalo",
-  "recepción",
+till = ["en caja", "la caja", "recepción"]
+discount = ["descuento*", "cupón", "tarjeta regalo", "cupones", "tarjeta de regalo"]
+redeem = [
+  "enséñalo", "enséñelo", "muéstralo", "muéstrelo", "úsalo", "úselo", "utilízalo", "utilícelo",
+  "preséntalo", "preséntelo", "introdúcelo", "introdúzcalo", "canjéalo", "canjéelo", "con él",
 ]
 sent = ["enviado", "enviada", "enviamos", "hemos enviado", "mandado", "mandamos"]
 valid = [
@@ -179,6 +181,7 @@ filler = ["aquí", "ahora", "simplemente", "solo", "el", "los", "entonces", "por
 account = [
   "cuenta", "cuentas", "correo", "email", "e-mail", "correo electrónico", "perfil", "contraseña",
   "inicio de sesión", "iniciar sesión", "registro", "registrarte", "registrarse", "buzón",
+  "solicitud (de|para) (inicio de sesión|iniciar sesión)",
 ]
 figure = [
   "importe", "cantidad", "contador", "lectura", "búsqueda", "buscador", "por teléfono", "extensión",
@@ -194,8 +197,8 @@ event = [
 ]
 record = [
   "solicitud", "su caso", "tu caso", "el caso", "incidencia", "expediente", "nombre de usuario",
-  "número de usuario", "usuario", "número de cliente", "número de socio", "número de tarjeta",
-  "referencia", "tique",
+  "número de usuario", "(su|tu|el|de) usuario", "número de cliente", "número de socio",
+  "número de tarjeta", "referencia", "tique",
 ]
 renew = [
   "nuevo", "nueva", "restablec*", "cambi*", "elegir", "elige", "elija", "crear", "crea", "cree",

@@ -89,10 +89,9 @@ other = [
   "ordnijiet", "l-ordni", "tal-ordni", "l-iskont", "prodotti", "ġbir", "suite", "is-suite",
 ]
 pickup = ["post tal-ġbir", "ġbir", "tiġbor", "locker*", "jinġabar", "uffiċċju postali", "pakkett*"]
-till = [
-  "skont", "l-iskont", "vawċer", "kupun", "kard tar-rigal", "riċeviment", "iskont",
-  "fil-kaxxa",
-]
+till = ["riċeviment", "fil-kaxxa"]
+discount = ["skont", "l-iskont", "vawċer", "kupun", "kard tar-rigal", "iskont"]
+redeem = ["urih", "użah", "uri dan", "uża dan", "bih"]
 sent = ["intbagħat", "bgħatna", "mibgħut", "ntbagħat", "ntbagħtet"]
 valid = ["validu", "valida", "jiskadi", "tiskadi", "skadenza", "ma jibqax jaħdem", "jieqaf jaħdem"]
 confirm_address = [

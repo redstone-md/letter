@@ -102,7 +102,9 @@ other = [
 pickup = [
   "afhaal*", "afhalen", "ophaalpunt*", "ophalen", "op te halen", "postkantoor", "pakket*", "pakje",
 ]
-till = ["kassa*", "korting*", "cadeaubon*", "cadeaukaart*", "tegoedbon*", "waardebon*", "receptie"]
+till = ["kassa*", "receptie"]
+discount = ["korting*", "cadeaubon*", "cadeaukaart*", "tegoedbon*", "waardebon*"]
+redeem = ["(toon|gebruik|laat|vul|voer|verzilver) hem", "hiermee", "daarmee krijg"]
 sent = ["gestuurd", "verstuurd", "verzonden", "gezonden"]
 valid = [
   "geldig*", "verloopt", "verlopen", "vervalt", "loopt over", "loopt af", "werkt niet meer",
@@ -161,6 +163,7 @@ filler = ["in", "u", "dan", "hier", "nu", "gewoon", "alstublieft", "even", "de",
 account = [
   "account", "accounts", "e-mail", "email", "e-mailadres", "mailadres", "mailbox", "profiel",
   "wachtwoord", "inloggen", "inlog", "registratie", "aanmelding", "aanmelden",
+  "(verzoek|aanvraag) om in te loggen", "verzoek tot inloggen",
 ]
 figure = [
   "bedrag*", "meterstand*", "meter", "zoekveld", "telefonisch", "toestelnummer", "bel", "alarm",

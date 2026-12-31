@@ -107,7 +107,9 @@ pickup = [
   "packstatioun*", "ofhuel*", "ofhol*", "postbüro*", "packup*", "pickup*", "fir ofzehuelen",
   "päckchen", "pakeet", "de pak", "äre pak", "ären pak",
 ]
-till = ["keess*", "rabatt*", "gutschäi*", "bong*", "cadeauskaart*", "receptioun*"]
+till = ["keess*", "receptioun*"]
+discount = ["rabatt*", "gutschäi*", "bong*", "cadeauskaart*"]
+redeem = ["(weist|weis|benotzt|benotz) en", "weist e", "domat"]
 sent = ["geschéckt", "verschéckt", "gesent"]
 valid = [
   "gülteg*", "gëllt", "gëlteg*", "leeft of", "oflaf*", "leeft an", "funktionéiert net méi",
@@ -165,8 +167,9 @@ figure = [
   "fuerplang", "parking", "parken", "verlousung*", "rätsel*", "quiz", "don", "donen", "spend*",
 ]
 event = [
-  "openthalt*", "reunioun*", "wochereunioun*", "meeting*", "webinar*", "konferenz*", "seminar*",
-  "examen", "examens", "d'klass", "der klass", "de cours", "dem cours", "cours", "workshop*",
+  "openthalt*", "reunioun*", "wochereunioun*", "meeting", "meetingraum*", "meetingcode*",
+  "webinar*", "konferenz", "konferenzen", "konferenzcode*", "seminar*", "examen", "examens",
+  "d'klass", "der klass", "de cours", "dem cours", "cours", "workshop*",
 ]
 record = [
   "ufro", "demande", "dossier", "ticket", "benotzernumm*", "clientsnummer*", "membersnummer*",

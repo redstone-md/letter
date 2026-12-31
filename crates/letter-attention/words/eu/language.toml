@@ -90,7 +90,9 @@ other = [
 pickup = [
   "biltzeko puntu*", "kutxatil*", "jasotzeko puntu*", "jasotzeko", "bulegoan jaso*", "pakete*",
 ]
-till = ["kutxan", "deskontu*", "kupoi*", "opari-txartel*", "harreran", "bale"]
+till = ["kutxan", "harreran"]
+discount = ["deskontu*", "kupoi*", "opari-txartel*", "bale"]
+redeem = ["erakutsi ezazu", "erabil ezazu", "horrekin", "harekin"]
 sent = ["bidali", "bidalia", "bidalitako"]
 valid = [
   "balio", "baliozko*", "iraungi*", "indarrean", "baliagarri*", "ez du balioko",

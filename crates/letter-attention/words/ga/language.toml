@@ -97,7 +97,9 @@ other = [
 pickup = [
   "pointe bailiúcháin", "bailiúchá*", "a bhailiú", "taisceadán", "beartán", "beartáin", "pacáiste",
 ]
-till = ["ag an scipéad", "scipéad", "lascaine", "dearbhán", "cárta bronntanais", "fáiltiú"]
+till = ["ag an scipéad", "scipéad", "fáiltiú"]
+discount = ["lascaine", "dearbhán", "cárta bronntanais"]
+redeem = ["taispeáin é", "úsáid é", "leis an gcód"]
 sent = ["seoladh chuig", "sheolamar", "curtha", "chuig", "chuig an uimhir"]
 valid = ["bailí", "bhailí", "éag", "rachaidh as feidhm", "as feidhm", "ní oibreoidh", "stopfaidh"]
 confirm_address = [
