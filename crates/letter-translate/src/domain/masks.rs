@@ -5,6 +5,8 @@ use std::{ops::Range, sync::LazyLock};
 
 use regex::Regex;
 
+use super::figures::are_same;
+
 /// Links, addresses, accounts, telephone numbers, codes and order numbers.
 /// Dates, times and sums go to the engine, which writes them in the way of the
 /// other language. Words that mix alphabets or hide signs are kept as well: a
@@ -142,7 +144,7 @@ impl<'a> Masked<'a> {
         }
         text.push_str(&translated[done..]);
         let original = &self.original[self.behind(sentence.clone())];
-        if figures(&text) != figures(original) {
+        if !are_same(original, &text) {
             return None;
         }
         for range in ranges.iter_mut().flatten() {
@@ -190,12 +192,4 @@ fn free_number(text: &str) -> usize {
         .captures_iter(text)
         .filter_map(|own| own[1].parse().ok());
     numbers.max().map_or(1, |most: usize| most + 1)
-}
-
-/// In any order, because "15. 1." may become "1/15", and without separators,
-/// because "1.249,50" may become "1249.50".
-fn figures(text: &str) -> Vec<u32> {
-    let mut digits: Vec<u32> = text.chars().filter_map(|sign| sign.to_digit(10)).collect();
-    digits.sort_unstable();
-    digits
 }

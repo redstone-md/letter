@@ -202,15 +202,12 @@ impl PageDocument {
     /// The visible text in the words of the sender.
     pub fn passages(&mut self) -> Vec<Passage> {
         self.read_passages();
-        let passages = self.passages.as_ref();
-        passages.map_or_else(Vec::new, Passages::list)
+        self.passages.iter().flat_map(Passages::list).collect()
     }
 
     fn read_passages(&mut self) {
         if self.passages.is_none() {
-            let pieces = self.shown().pieces.iter();
-            let written = pieces.filter(|piece| piece.line.is_some());
-            let elements = written.map(|piece| piece.node).collect();
+            let elements = Passages::written(self.shown());
             self.passages = Some(Passages::read(&self.document, &elements));
         }
     }
