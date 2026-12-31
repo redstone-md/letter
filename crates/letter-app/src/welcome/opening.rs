@@ -192,7 +192,6 @@ impl Welcome {
             .top(dp(measures.height * 0.36))
             .size(px(10.))
             .rounded_full()
-            .bg(palette.compose)
             .opacity(0.2)
             .shadow(vec![shadow(palette.compose, 0., 220., 230.)]);
         div()
