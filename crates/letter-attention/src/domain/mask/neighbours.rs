@@ -2,16 +2,17 @@
 
 use std::sync::LazyLock;
 
-use regex::{Captures, Regex};
+use regex::Captures;
 
 use super::{
     CHANGING,
     figures::{TELLING, ZERO},
 };
+use crate::domain::expression::Expression;
 
 /// Numbers side by side, and "1 hour 5 min", which is a longer "55 min".
-pub(super) static NEIGHBOURS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+pub(super) static NEIGHBOURS: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(
         r"(?x)
         [\#\x{e000}]
         (?:\x20(?:day|hour|min),?(?:\x20(?:and|a|и|і|та))?\x20[\#\x{e000}])+\x20(hour|min|sec)\b

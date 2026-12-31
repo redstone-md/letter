@@ -2,17 +2,16 @@
 
 use std::sync::LazyLock;
 
-use regex::Regex;
-
 use super::within;
+use crate::domain::expression::Expression;
 
 const MAX_WORD: usize = 1_000;
 
 /// Divides a text into links, addresses, hosts, words with numbers and other
 /// words. The first branch that fits wins. It has neither groups nor word
 /// boundaries: both would cost ten times the time on Cyrillic text.
-pub(super) static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+pub(super) static TOKEN: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(
         r#"(?x)
         (?i:https?://|www\.)[^\s<>"]*[^\s<>".,;:!?)\]']
         |[\w.+%-]+@[\w-]+(?:\.[\w-]+)+

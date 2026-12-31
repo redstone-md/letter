@@ -6,12 +6,12 @@
 use std::sync::LazyLock;
 
 use letter_core::MessageContent;
-use regex::Regex;
 
 use super::{sentence::Said, words::StateWords};
 use crate::{
     domain::{
         demand::{Span, Text, Zone},
+        expression::Expression,
         pairs::is_in_subject,
     },
     model::{
@@ -28,8 +28,8 @@ use names::Names;
 /// A name longer than this is a sentence.
 const LONGEST: usize = 120;
 /// "Service: HTTP", one line of a report.
-static LABEL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?im)^\s*(?:service|check|component|сервис|служба|сервіс|служба|služba)\s*:[ \t]*(\S[^\n\r]{0,60})$")
+static LABEL: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(r"(?im)^\s*(?:service|check|component|сервис|служба|сервіс|служба|služba)\s*:[ \t]*(\S[^\n\r]{0,60})$")
         .expect("constant pattern")
 });
 

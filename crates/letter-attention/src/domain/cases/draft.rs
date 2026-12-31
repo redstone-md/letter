@@ -3,11 +3,11 @@ use std::sync::LazyLock;
 use letter_core::{
     CalendarMethod, CalendarPart, MessageContent, SectionKind, SourceRange, TextPart,
 };
-use regex::Regex;
 
 use crate::{
     domain::{
         demand::Packs,
+        expression::Expression,
         mask::{one_line, within},
         place::context::Context,
         rules::Hits,
@@ -28,12 +28,12 @@ const MAX_OBJECTS: usize = 20;
 /// "Re:", "AW:", "Отв:", "[EXTERNAL]" and the like, any number of them.
 /// The words come from the packs; every language is known, because the mail
 /// program of the other side speaks its own.
-static PREFIXES: LazyLock<Regex> = LazyLock::new(|| {
+static PREFIXES: LazyLock<Expression> = LazyLock::new(|| {
     let packs = Packs::shared();
     let known = packs.heads().flat_map(|(_, head)| &head.prefixes);
     let known: Vec<String> = known.map(|word| regex::escape(word)).collect();
     let known = known.join("|");
-    Regex::new(&format!(
+    Expression::new(&format!(
         r"(?i)^\s*(?:(?:{known})\s*(?:\[\d+\])?\s*:|\[(?:external|extern|ext)\])\s*"
     ))
     .expect("the words are escaped")
