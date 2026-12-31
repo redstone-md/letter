@@ -27,22 +27,28 @@ impl MailStore {
         Ok(kept.flatten())
     }
 
-    /// Keeps the results with the message, until another reading of it from
-    /// the server replaces its content.
+    /// Keeps the results with the messages, until another reading of one from
+    /// the server replaces its content. One that is gone is left out.
     pub fn save_signatures(
         &self,
-        id: MessageId,
-        checks: &[SignatureCheck],
+        found: &[(MessageId, &[SignatureCheck])],
     ) -> Result<(), MailError> {
-        let json = serde_json::to_string(checks)
-            .map_err(|error| rusqlite::Error::ToSqlConversionFailure(error.into()))?;
-        let changed = self
-            .writer()
-            .prepare_cached("UPDATE contents SET signatures = ?2 WHERE message = ?1")?
-            .execute(params![id.0, json])?;
-        if changed == 0 {
-            return Err(MailError::MessageNotFound(id.0));
+        if found.is_empty() {
+            return Ok(());
         }
+        let mut connection = self.writer();
+        let transaction = connection.transaction()?;
+        for (id, checks) in found {
+            let json = serde_json::to_string(checks)
+                .map_err(|error| rusqlite::Error::ToSqlConversionFailure(error.into()))?;
+            transaction
+                .prepare_cached(
+                    "UPDATE contents SET signatures = ?2
+                     WHERE message = ?1 AND signatures IS NOT ?2",
+                )?
+                .execute(params![id.0, json])?;
+        }
+        transaction.commit()?;
         Ok(())
     }
 }

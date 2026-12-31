@@ -65,3 +65,28 @@ pub(super) struct Analysed {
     pub record: AnalysisRecord,
     pub origin: Origin,
 }
+
+/// Where messages stand now.
+#[derive(Default)]
+pub(super) struct Placed {
+    places: Vec<(MessageId, Place)>,
+    trouble: Option<MailError>,
+}
+
+impl Placed {
+    pub fn add(&mut self, some: Vec<(MessageId, Result<Place, MailError>)>) {
+        for (id, placed) in some {
+            match placed {
+                Ok(place) => self.places.push((id, place)),
+                Err(MailError::MessageNotFound(_)) => {}
+                // The rest is tried all the same: each of them that fails
+                // is noted, and none may be forgotten because of another.
+                Err(error) => self.trouble = self.trouble.take().or(Some(error)),
+            }
+        }
+    }
+
+    pub fn end(self) -> Result<Vec<(MessageId, Place)>, MailError> {
+        self.trouble.map_or(Ok(self.places), Err)
+    }
+}

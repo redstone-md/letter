@@ -1,13 +1,18 @@
 //! Turns a stored message into evidence for the rules.
 
-use std::sync::{Arc, PoisonError, RwLock};
+use std::{
+    collections::HashMap,
+    sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock},
+};
 
 use chrono::NaiveTime;
 use chrono_tz::Tz;
 use letter_accounts::{Account, AccountId};
 use letter_attention::{Evidence, FoundIn, MessageKey, PortError, Receiver, SentMail, Thread};
 use letter_core::SignatureCheck;
-use letter_mail::{FolderRole, LocalSignatureCheck, MailStore, PendingMessage, ThreadMember};
+use letter_mail::{
+    FolderRole, LocalSignatureCheck, MailStore, MessageId, PendingMessage, ThreadMember,
+};
 
 use crate::{app::spam_filter::SpamFilter, shared::zone::local_zone};
 
@@ -19,6 +24,8 @@ pub struct EvidenceMaker {
     store: Arc<MailStore>,
     spam: Arc<SpamFilter>,
     signatures: LocalSignatureCheck,
+    /// What `look_up` found, until the message is judged.
+    looked_up: Mutex<HashMap<MessageId, Option<Vec<SignatureCheck>>>>,
     owner: RwLock<Owner>,
 }
 
@@ -37,6 +44,7 @@ impl EvidenceMaker {
             store,
             spam,
             signatures,
+            looked_up: Mutex::default(),
             owner: RwLock::new(Owner {
                 accounts: Vec::new(),
                 time_zone: local_zone(),
@@ -68,8 +76,34 @@ impl EvidenceMaker {
 
     /// Asks the DNS about the sender, but only for a mailbox whose owner agreed.
     fn signatures(&self, message: &PendingMessage) -> Option<Vec<SignatureCheck>> {
-        let is_wanted = self.is_wanted(message);
-        is_wanted.then(|| self.signatures.of(message)).flatten()
+        if !self.is_wanted(message) {
+            return None;
+        }
+        let known = self.looked_up().remove(&message.id);
+        known.unwrap_or_else(|| self.signatures.of(message))
+    }
+
+    /// Asks the DNS now, so that the next `of` for this message need not.
+    pub fn look_up(&self, message: &PendingMessage) {
+        let found = self.signatures.ask(message);
+        self.looked_up().insert(message.id, found);
+    }
+
+    /// Keeps what `look_up` found, for a time when nobody has the answers any
+    /// more.
+    pub fn keep_looked_up(&self) {
+        let looked_up = self.looked_up();
+        let found = looked_up.iter();
+        let found: Vec<_> = found
+            .filter_map(|(id, checks)| Some((*id, checks.as_deref()?)))
+            .collect();
+        self.signatures.keep(&found);
+    }
+
+    fn looked_up(&self) -> MutexGuard<'_, HashMap<MessageId, Option<Vec<SignatureCheck>>>> {
+        self.looked_up
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     fn is_wanted(&self, message: &PendingMessage) -> bool {

@@ -141,8 +141,9 @@ impl Repair {
             return Ok(false);
         }
         handled.extend(fresh.iter().copied());
+        let store = self.store.clone();
         self.placer
-            .place_many(fresh, |id| self.store.origin_of(id))?;
+            .place_many(fresh, move |id| store.origin_of(id))?;
         Ok(true)
     }
 }

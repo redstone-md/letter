@@ -5,7 +5,7 @@ use letter_core::{SignatureCheck, SignatureVerdict};
 use tokio::runtime::Handle;
 
 use crate::{
-    domain::message::PendingMessage,
+    domain::message::{MessageId, PendingMessage},
     infrastructure::{signatures::SignatureVerifier, storage::MailStore},
 };
 
@@ -55,6 +55,16 @@ impl LocalSignatureCheck {
     /// Blocks for up to a few seconds, so it belongs on a blocking worker,
     /// where `Intake` runs. A thread that drives the runtime panics.
     pub fn of(&self, message: &PendingMessage) -> Option<Vec<SignatureCheck>> {
+        let checks = self.ask(message)?;
+        if message.signatures.as_ref() != Some(&checks) {
+            self.keep(&[(message.id, checks.as_slice())]);
+        }
+        Some(checks)
+    }
+
+    /// `of` for one of many messages. The caller hands all answers to `keep`,
+    /// which writes far less than one after another.
+    pub fn ask(&self, message: &PendingMessage) -> Option<Vec<SignatureCheck>> {
         let known = message.signatures.as_deref();
         let raw = match &message.raw {
             Some(raw) if Self::asks(message) => raw,
@@ -65,13 +75,15 @@ impl LocalSignatureCheck {
             accuse_nobody(&mut checks);
         }
         keep_known(&mut checks, known.unwrap_or_default());
-        if known != Some(checks.as_slice())
-            && let Err(error) = self.store.save_signatures(message.id, &checks)
-        {
-            tracing::warn!(%error, id = message.id.0, "a signature check was not kept");
+        Some(checks)
+    }
+
+    /// Keeps answers with their messages. What cannot be kept is asked again.
+    pub fn keep(&self, answers: &[(MessageId, &[SignatureCheck])]) {
+        if let Err(error) = self.store.save_signatures(answers) {
+            tracing::warn!(%error, "signature checks were not kept");
             self.store.heed(&error);
         }
-        Some(checks)
     }
 }
 

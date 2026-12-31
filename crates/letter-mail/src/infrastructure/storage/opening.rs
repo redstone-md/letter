@@ -1,16 +1,16 @@
 use std::{fs, path::Path, sync::Mutex};
 
 use rusqlite::{Connection, TransactionBehavior};
-use tokio::sync::Notify;
+use tokio::sync::{Notify, Semaphore};
 
 use super::{
-    MailStore,
+    HISTORY_TURNS, MailStore,
     data_file::{DataFile, is_damage},
     log::{keep_a_log, remember_statements},
     pending::Pending,
     put_back::COMPLETE,
 };
-use crate::domain::error::MailError;
+use crate::{domain::error::MailError, infrastructure::one_thread::OneThread};
 
 const SCHEMA: &str = include_str!("schema.sql");
 const TRIGGERS: &str = include_str!("triggers.sql");
@@ -19,8 +19,9 @@ const LATER_PARTS: &str = include_str!("later_parts.sql");
 const SCHEMA_VERSION: i64 = 13;
 /// This layout only lacks `LATER_PARTS`, so its mail can stay.
 const WITHOUT_LATER_PARTS: i64 = 12;
-/// The cache is the largest part of the memory that a store holds. The log grows
-/// to 32 MB before it is written into the file, so that a page which changes
+/// The cache is for the connection that writes: a transaction that does not fit is
+/// written twice. The log grows
+/// to 64 MB before it is written into the file, so that a page which changes
 /// again and again is written there once.
 const SETTINGS: &str = "
     PRAGMA synchronous = NORMAL;
@@ -28,8 +29,12 @@ const SETTINGS: &str = "
     PRAGMA busy_timeout = 5000;
     PRAGMA cache_size = -16000;
     PRAGMA temp_store = MEMORY;
-    PRAGMA wal_autocheckpoint = 4000;
+    PRAGMA wal_autocheckpoint = 8000;
     PRAGMA journal_size_limit = 67108864;";
+
+/// In KiB, as a negative number. The system caches the file as well, and gives
+/// that memory away when somebody needs it.
+const READER_CACHE: i64 = -4000;
 
 /// A damaged file is kept under this ending, the last one only.
 pub(super) const DAMAGED: &str = ".damaged";
@@ -72,6 +77,8 @@ impl MailStore {
             was_rebuilt,
             damage: Notify::new(),
             analysis: Mutex::default(),
+            judging: OneThread::default(),
+            history: Semaphore::new(HISTORY_TURNS),
             pending: Pending::default(),
         })
     }
@@ -86,6 +93,8 @@ impl MailStore {
             was_rebuilt: false,
             damage: Notify::new(),
             analysis: Mutex::default(),
+            judging: OneThread::default(),
+            history: Semaphore::new(HISTORY_TURNS),
             pending: Pending::default(),
         })
     }
@@ -106,6 +115,7 @@ pub(super) fn connect(path: &Path) -> rusqlite::Result<[Connection; 4]> {
 fn read_only(path: &Path) -> rusqlite::Result<Connection> {
     let connection = Connection::open(path)?;
     connection.execute_batch(SETTINGS)?;
+    connection.pragma_update(None, "cache_size", READER_CACHE)?;
     remember_statements(&connection);
     connection.pragma_update(None, "query_only", true)?;
     Ok(connection)
