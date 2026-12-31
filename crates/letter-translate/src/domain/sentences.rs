@@ -4,6 +4,8 @@ use std::ops::Range;
 
 use icu_segmenter::{SentenceSegmenter, options::SentenceBreakInvariantOptions};
 
+use super::masks::is_mark;
+
 /// Letters of the longest short form before a dot, as in "Mrs. Schneider".
 const SHORT_FORM: usize = 3;
 
@@ -33,6 +35,9 @@ fn belong_together(before: &str, after: &str) -> bool {
     let Some(stem) = words.next().and_then(|word| word.strip_suffix('.')) else {
         return false;
     };
+    if is_mark(stem) {
+        return false;
+    }
     let length = stem.chars().count();
     if stem.chars().all(|sign| sign.is_ascii_digit()) {
         // A day of a month, not a year.

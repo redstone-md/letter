@@ -2,7 +2,7 @@ use std::ops::Range;
 
 use async_trait::async_trait;
 use letter_translate::{
-    Engine, Paragraph, Sentence, Translated, TranslationError, translate_paragraph,
+    Engine, LanguagePair, Paragraph, Sentence, Translated, TranslationError, translate_paragraph,
 };
 
 /// Answers with what a function makes of the sentence, and says that each
@@ -31,15 +31,24 @@ async fn translate(
     paragraph: Paragraph,
     answer: impl Fn(&str) -> String + Send,
 ) -> (Translated, Vec<String>) {
+    translate_from("cs", paragraph, answer).await
+}
+
+pub async fn translate_from(
+    language: &str,
+    paragraph: Paragraph,
+    answer: impl Fn(&str) -> String + Send,
+) -> (Translated, Vec<String>) {
     let mut engine = Fake {
         answer,
         heard: Vec::new(),
     };
-    let translated = translate_paragraph(&mut engine, 0, &paragraph).await;
+    let pair = LanguagePair::new(language, "ru");
+    let translated = translate_paragraph(&mut engine, &pair, 0, &paragraph).await;
     (translated.expect("a translation"), engine.heard)
 }
 
-fn words(text: &str) -> Paragraph {
+pub fn words(text: &str) -> Paragraph {
     Paragraph {
         text: text.to_owned(),
         links: Vec::new(),
@@ -79,7 +88,7 @@ async fn a_sentence_that_lost_a_mark_or_a_figure_stays_as_it_was() {
     let text = "Číslo účtu je 19-2000145399/0800. Zaplaťte 1 249,50 Kč. Děkujeme.";
     let (translated, _) = translate(words(text), |text| match text {
         "Číslo účtu je X1." => "Номер счёта.".to_owned(),
-        "Zaplaťte 1 249,50 Kč." => "Заплатите 1 249,05 0 крон.".to_owned(),
+        "Zaplaťte X2." => "Заплатите X2 X2.".to_owned(),
         _ => "Спасибо.".to_owned(),
     })
     .await;

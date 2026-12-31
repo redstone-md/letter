@@ -23,10 +23,11 @@ fn translator(catalogue: &Arc<Catalogue>, folder: PathBuf) -> (LocalTranslator, 
 
 async fn translate(
     translator: &LocalTranslator,
+    from: &str,
     paragraphs: Vec<Paragraph>,
 ) -> Result<Vec<Translated>, TranslationError> {
     let (sink, mut answers) = mpsc::unbounded_channel();
-    let pair = LanguagePair::new("cs", "ru");
+    let pair = LanguagePair::new(from, "ru");
     translator
         .translate(Order { pair, paragraphs }, sink)
         .await?;
@@ -50,7 +51,7 @@ async fn a_helper_that_breaks_is_an_error_and_not_a_text() {
         text: "Dobrý den.".to_owned(),
         links: Vec::new(),
     };
-    let missing = translate(&translator, vec![paragraph()]).await;
+    let missing = translate(&translator, "cs", vec![paragraph()]).await;
     assert!(matches!(missing, Err(TranslationError::Missing)));
 
     let pair = LanguagePair::new("cs", "ru");
@@ -61,13 +62,13 @@ async fn a_helper_that_breaks_is_an_error_and_not_a_text() {
         fs::write(path.join("vocab"), "junk").expect("a broken list");
         assert!(models.has(model));
     }
-    let broken = translate(&translator, vec![paragraph()]).await;
+    let broken = translate(&translator, "cs", vec![paragraph()]).await;
     assert!(matches!(broken, Err(TranslationError::Ended)), "{broken:?}");
 }
 
-/// It needs 53 MB of models, so it does nothing without them.
+/// It needs 83 MB of models, so it does nothing without them.
 #[tokio::test]
-async fn a_czech_mail_becomes_russian() {
+async fn czech_and_german_mail_becomes_russian() {
     let Some(folder) = std::env::var_os(MODELS) else {
         eprintln!("not tried: {MODELS} names no folder");
         return;
@@ -81,7 +82,7 @@ async fn a_czech_mail_becomes_russian() {
         text: text.to_owned(),
         links: vec![link],
     };
-    let answers = translate(&translator, vec![paragraph])
+    let answers = translate(&translator, "cs", vec![paragraph])
         .await
         .expect("a translation");
     let [answer] = answers.as_slice() else {
@@ -98,4 +99,32 @@ async fn a_czech_mail_becomes_russian() {
         "{}",
         &answer.text[link]
     );
+
+    // Sentences of invoices and parcels, none of which may stay behind.
+    for (from, text, figures) in [
+        ("de", "Die Kaution beträgt 1.700 €.", "1\u{a0}700 €"),
+        ("de", "Bitte zahlen Sie 5,00 € in bar.", "5,00 €"),
+        ("de", "Sie haben 2 Tage Zeit, um zu antworten.", "2 дня"),
+        ("de", "Um 19 Uhr beginnt das Treffen.", "19:00"),
+        ("cs", "Máte 3 dny na vyzvednutí balíku.", "3 дня"),
+        (
+            "cs",
+            "Zaplaťte prosím 12.450,50 Kč do 15. 1. 2027.",
+            "12\u{a0}450,50 Kč",
+        ),
+        (
+            "cs",
+            "Sleva 20 % platí do 31. 12. 2026 23:59.",
+            "31. 12. 2026 23:59",
+        ),
+    ] {
+        let paragraph = Paragraph {
+            text: text.to_owned(),
+            links: Vec::new(),
+        };
+        let answers = translate(&translator, from, vec![paragraph]).await;
+        let answer = &answers.expect("a translation")[0];
+        assert_eq!(answer.kept, 0, "{text}");
+        assert!(answer.text.contains(figures), "{}", answer.text);
+    }
 }

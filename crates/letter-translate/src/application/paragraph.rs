@@ -2,21 +2,27 @@ use std::ops::Range;
 
 use super::ports::Engine;
 use crate::domain::{
+    catalogue::LanguagePair,
     error::TranslationError,
-    masks::{Masked, is_mark, places_of},
+    masks::{Masked, is_mark, places_of_marks},
     order::{Paragraph, Translated},
     sentences::sentences,
 };
+
+/// Sentences between two chances to stop. Most wait for the engine anyway, but
+/// one without words does not.
+const AT_ONCE: usize = 16;
 
 /// Translates a paragraph sentence by sentence. A sentence whose translation
 /// lost or changed something stays as it was written.
 pub async fn translate_paragraph(
     engine: &mut dyn Engine,
+    pair: &LanguagePair,
     index: usize,
     paragraph: &Paragraph,
 ) -> Result<Translated, TranslationError> {
     let source = paragraph.text.as_str();
-    let masked = Masked::new(source);
+    let masked = Masked::new(source, pair);
     let links: Vec<_> = paragraph
         .links
         .iter()
@@ -29,7 +35,10 @@ pub async fn translate_paragraph(
         kept: 0,
     };
     let mut done = 0;
-    for sentence in sentences(masked.text()) {
+    for (count, sentence) in sentences(masked.text()).into_iter().enumerate() {
+        if count % AT_ONCE == AT_ONCE - 1 {
+            tokio::task::yield_now().await;
+        }
         let original = masked.behind(sentence.clone());
         result.text.push_str(&source[done..original.start]);
         done = original.end;
@@ -41,13 +50,13 @@ pub async fn translate_paragraph(
         let translated = if has_words(text) {
             let mut answer = engine.sentence(text, &ranges).await?;
             answer.ranges.resize(ranges.len(), None);
+            let mut marks = places_of_marks(&answer.text);
             for (range, place) in ranges.iter().zip(&mut answer.ranges) {
                 // The words of a link are often its address, and a mark needs
                 // no guess.
                 let name = &text[range.clone()];
                 if is_mark(name) {
-                    let mut found = places_of(&answer.text, name);
-                    *place = found.next().map(|at| at..at + name.len());
+                    *place = marks.remove(name);
                 }
             }
             masked
@@ -81,12 +90,16 @@ pub async fn translate_paragraph(
     Ok(result)
 }
 
-/// The links that touch a sentence, with their places in it.
+/// The links that touch a sentence, with their places in it. They are in order
+/// and apart from each other.
 fn within<'a>(
     links: &'a [Range<usize>],
     sentence: &'a Range<usize>,
 ) -> impl Iterator<Item = (usize, Range<usize>)> + 'a {
-    links.iter().enumerate().filter_map(|(index, link)| {
+    let first = links.partition_point(|link| link.end <= sentence.start);
+    let touched = links.iter().enumerate().skip(first);
+    let touched = touched.take_while(|(_, link)| link.start < sentence.end);
+    touched.filter_map(|(index, link)| {
         let start = link.start.max(sentence.start);
         let end = link.end.min(sentence.end);
         (start < end).then(|| (index, start - sentence.start..end - sentence.start))

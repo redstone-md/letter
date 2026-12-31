@@ -73,7 +73,8 @@ impl Translator for LocalTranslator {
         // It is dropped, and with it the process, when this stops half way.
         let mut helper = self.helper(&order.pair).await?;
         for (index, paragraph) in order.paragraphs.iter().enumerate() {
-            let translated = translate_paragraph(&mut helper, index, paragraph).await?;
+            let translated =
+                translate_paragraph(&mut helper, &order.pair, index, paragraph).await?;
             if sink.send(translated).is_err() {
                 return Ok(());
             }
