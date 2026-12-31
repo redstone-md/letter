@@ -5,6 +5,7 @@ use letter_core::{Place, PortError};
 
 mod alert;
 pub(crate) mod code;
+pub(crate) mod confirming;
 pub(crate) mod context;
 pub(crate) mod decisions;
 mod grouping;

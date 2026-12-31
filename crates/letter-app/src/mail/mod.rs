@@ -35,6 +35,7 @@ mod writing;
 pub use answer::{Answer, Place};
 pub use attachments::{AttachmentTray, accept_files, attach_button, received_files};
 pub use composer::Composer;
+pub use link_card::domain_label;
 pub use list::{ListPane, ListState};
 pub use module_panel::{module_actions, module_panel};
 pub use newsletter::wishes_line;

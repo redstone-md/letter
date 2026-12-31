@@ -75,7 +75,10 @@ impl Look {
         let is_code = alert.request.cause == AlertCause::Code;
         Signal {
             said: if is_code {
-                Said::Code { who: line.who }
+                Said::Code {
+                    who: line.who,
+                    until: self.code_until(alert),
+                }
             } else {
                 Said::Mail {
                     line,

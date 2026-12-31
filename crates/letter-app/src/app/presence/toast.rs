@@ -2,6 +2,7 @@
 
 use std::time::Duration;
 
+use chrono::{DateTime, Utc};
 use futures::future::{Either, select};
 use gpui::AsyncApp;
 use thiserror::Error;
@@ -12,6 +13,7 @@ const PATIENCE: Duration = Duration::from_secs(10);
 /// The buttons of a card. A click on the card itself has no name.
 pub(super) const LATER: &str = "later";
 pub(super) const COPY: &str = "copy";
+pub(super) const DONE: &str = "done";
 
 /// A notification with its words.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -22,6 +24,10 @@ pub(super) struct Card {
     /// Name and label of the buttons beside "Open".
     pub buttons: Vec<(&'static str, String)>,
     pub is_silent: bool,
+    /// It speaks of something that is worth nothing after this moment, such as
+    /// a code. The user waits for it, so it does not have to stay until
+    /// somebody closes it.
+    pub until: Option<DateTime<Utc>>,
 }
 
 /// How a notification was shown.

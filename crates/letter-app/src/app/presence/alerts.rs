@@ -31,6 +31,12 @@ impl Look {
         let due = self.settle(&self.due, Ending::Dropped, plan);
         let shown = self.settle(&self.unanswered, Ending::Opened, plan);
         plan.standing.alerts = shown.iter().map(|alert| alert.id).collect();
+        plan.read = [&due, &shown]
+            .into_iter()
+            .flatten()
+            .filter(|alert| self.is_read(alert))
+            .map(|alert| alert.id)
+            .collect();
         plan.unanswered = shown
             .iter()
             .filter(|alert| {
@@ -66,6 +72,11 @@ impl Look {
             }
         }
         open
+    }
+
+    fn is_read(&self, alert: &Alert) -> bool {
+        let letter = self.letters.get(&alert.request.message);
+        letter.is_some_and(|letter| letter.is_read)
     }
 
     fn is_urgent(&self, alert: &Alert) -> bool {

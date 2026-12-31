@@ -124,7 +124,7 @@ impl Computer {
         self.request_for(AlertCause::Guess, number, now, AlertSort::Collected, None);
     }
 
-    fn request_for(
+    pub fn request_for(
         &self,
         cause: AlertCause,
         number: u32,
@@ -172,6 +172,7 @@ impl Computer {
             code: None,
             sentence: None,
             arrived_at: Some(at),
+            is_read: false,
         };
         self.letters.insert(key(number), letter);
     }

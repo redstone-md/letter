@@ -11,9 +11,12 @@ use super::{
     dossier::{Letter, Trust},
     link_card::trust_words,
 };
-use crate::shared::{
-    palette::Palette,
-    ui::{Button, FaultLine, IconName, TypeScale, dp, icon},
+use crate::{
+    at_hand::at_hand_line,
+    shared::{
+        palette::Palette,
+        ui::{Button, FaultLine, IconName, TypeScale, dp, icon},
+    },
 };
 
 impl Reader {
@@ -38,7 +41,9 @@ impl Reader {
             .has_gap(&Gap::BrokenCalendar)
             .then(|| note(IconName::Calendar, t!("meeting.broken").into_owned(), cx));
         let newsletter = self.newsletter_note(message, cx);
-        [doubt, lost, elsewhere, undrawn, broken, newsletter]
+        let at_hand = letter.at_hand.as_ref();
+        let at_hand = at_hand.and_then(|offer| at_hand_line(message.id, offer, &self.session));
+        [doubt, at_hand, lost, elsewhere, undrawn, broken, newsletter]
             .into_iter()
             .flatten()
             .collect()

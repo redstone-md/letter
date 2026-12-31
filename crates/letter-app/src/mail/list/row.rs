@@ -8,6 +8,7 @@ use super::{
     slots::Fact,
 };
 use crate::{
+    at_hand::{AtHand, AtHandButton},
     session::{RowFacts, Session},
     shared::{
         palette::Palette,
@@ -75,6 +76,7 @@ impl MessageRow {
                     .child(parts.subject.flex_none().max_w_full())
                     .when(!self.style.is_cramped, |this| this.child(parts.preview)),
             )
+            .children(parts.at_hand)
             .child(ends)
     }
 
@@ -106,6 +108,7 @@ impl MessageRow {
                 line()
                     .h(dp(22.))
                     .child(parts.subject.flex_1().min_w_0())
+                    .children(parts.at_hand.and_then(AtHandButton::short))
                     .child(end),
             )
             .when(!self.style.is_compact, |this| {
@@ -122,6 +125,7 @@ impl MessageRow {
             Some(self.name()),
             Some(self.subject().to_string()),
             Some(self.style.time(self.message.id)),
+            self.facts.at_hand.as_ref().map(AtHand::words),
         ]
         .into_iter()
         .flatten()

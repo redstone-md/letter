@@ -13,7 +13,7 @@ pub use state::AreaStates;
 pub use view::{AreaView, Scrolled};
 
 use crate::{
-    attention, bulk,
+    at_hand, attention, bulk,
     command::{self, Command},
     journal, mail,
     session::{Page, Session},
@@ -99,7 +99,8 @@ pub trait Area: Sync {
 }
 
 /// Later ones float above earlier ones.
-pub const ALL: [&dyn Area; 12] = [
+pub const ALL: [&dyn Area; 13] = [
+    &at_hand::AtHandArea,
     &mail::list::ListArea,
     &mail::ReaderArea,
     &mail::composer::WritingArea,

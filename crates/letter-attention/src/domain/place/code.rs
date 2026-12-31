@@ -2,10 +2,16 @@
 
 use std::{collections::BTreeSet, sync::LazyLock};
 
+mod beside;
+mod life;
+mod written;
+
 use crate::domain::{
     demand::{CodeWords, Packs},
     expression::Expression,
 };
+
+pub use self::written::OneTimeCode;
 
 /// "Your sign-in code is 482913", "Код подтверждения: 4829": the number stands
 /// directly behind the words that name it.
@@ -27,7 +33,9 @@ static LEADING: LazyLock<Expression> = LazyLock::new(|| {
     ))
 });
 
-const NUMBER: &str = r"\b(?P<number>\d{4,8}|\d{3}[ -]\d{3})\b";
+/// "482913", "482 913", "4829-1345", "48 29 13", "G-482913". The letters before
+/// a hyphen are capitals even where nothing else depends on them.
+const NUMBER: &str = r"\b(?P<number>(?-i:[A-Z]{1,3})-\d{4,8}|\d{4}[ -]\d{4}|\d{3}[ -]\d{3}|\d{2} \d{2} \d{2}|\d{4,8})\b";
 
 static ANY_NUMBER: LazyLock<Expression> = LazyLock::new(|| compile(NUMBER));
 
@@ -97,33 +105,69 @@ pub(super) fn compile(pattern: &str) -> Expression {
 fn has_number(text: &str) -> bool {
     let mut digits = 0;
     text.chars().any(|letter| {
-        digits = if letter.is_numeric() { digits + 1 } else { 0 };
+        digits = match letter {
+            _ if letter.is_numeric() => digits + 1,
+            // "48 29 13"
+            ' ' if digits == 2 => digits,
+            _ => 0,
+        };
         digits == 3
     })
 }
 
 /// Whether the text brings a code to sign in or confirm with.
 pub(super) fn stands_in(text: &str) -> bool {
-    one_time_code(text).is_some()
+    !found_in(text).is_empty()
 }
 
-/// The code to sign in or confirm with that a text brings, as it is written
-/// there.
-pub fn one_time_code(text: &str) -> Option<&str> {
-    if !has_number(text) || !ANY_NUMBER.is_match(text) || !ANY_NAME.is_match(text) {
-        return None;
+/// The code to sign in or confirm with that a text brings. A text with two
+/// different ones brings none, because the wrong one is worse.
+pub fn one_time_code(text: &str) -> Option<OneTimeCode> {
+    let found = found_in(text);
+    let mut codes = found.iter().map(|(at, code)| OneTimeCode {
+        written: (*code).to_owned(),
+        life: life::stated(text, *at..at + code.len()),
+    });
+    let first = codes.next()?;
+    let copied = first.copied();
+    codes.all(|other| other.copied() == copied).then_some(first)
+}
+
+/// Every code with its place in the text.
+fn found_in(text: &str) -> Vec<(usize, &str)> {
+    let has_number = has_number(text) && ANY_NUMBER.is_match(text);
+    if !(has_number || beside::has_letters(text)) || !ANY_NAME.is_match(text) {
+        return Vec::new();
     }
-    [&*NAMED, &*LEADING].into_iter().find_map(|pattern| {
-        pattern.captures_iter(text).find_map(|found| {
-            let (whole, number) = (found.get(0)?, found.name("number")?);
+    let named = if has_number { named(text) } else { Vec::new() };
+    if named.is_empty() {
+        beside::found_in(text)
+    } else {
+        named
+    }
+}
+
+/// Those that a phrase of the language names.
+fn named(text: &str) -> Vec<(usize, &str)> {
+    let mut codes = Vec::new();
+    for pattern in [&*NAMED, &*LEADING] {
+        for found in pattern.captures_iter(text) {
+            let (Some(whole), Some(number)) = (found.get(0), found.name("number")) else {
+                continue;
+            };
             let is_authorised = AUTHORISES.is_match(whole.as_str());
             let is_code = !OTHER_CODE.is_match(whole.as_str())
+                && written::stands_alone(text, &number.range())
+                && !beside::is_span_of_years(number.as_str())
                 && !COUNTED.is_match(&text[number.end()..])
                 && (is_authorised
                     || !(is_year(number.as_str()) || waits_at_a_place(text, number.start())));
-            is_code.then_some(number.as_str())
-        })
-    })
+            if is_code {
+                codes.push((number.start(), number.as_str()));
+            }
+        }
+    }
+    codes
 }
 
 fn waits_at_a_place(text: &str, code: usize) -> bool {
@@ -151,4 +195,6 @@ pub(crate) fn prepare() {
     ] {
         LazyLock::force(pattern);
     }
+    beside::prepare();
+    life::prepare();
 }

@@ -1,17 +1,11 @@
 //! Notifications through GPUI: on macOS, and on Windows where nothing better
-//! works. They have no sound on Windows.
+//! works. They have no sound.
 
 use gpui::{App, AsyncApp, SystemNotification, SystemNotificationAction};
 
 use super::{
     herald::{Errand, Errands},
     toast::{Card, ToastFault, Way},
-};
-
-const WAY: Way = if cfg!(target_os = "macos") {
-    Way::Usual
-} else {
-    Way::WithoutSound
 };
 
 pub(super) struct Toasts {}
@@ -43,7 +37,7 @@ impl Toasts {
             actions: actions.collect(),
         };
         cx.update(|cx| cx.show_system_notification(notification));
-        Ok(WAY)
+        Ok(Way::WithoutSound)
     }
 
     pub fn withdraw(&mut self, tag: &str, cx: &AsyncApp) {

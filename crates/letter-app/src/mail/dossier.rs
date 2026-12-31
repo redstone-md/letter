@@ -11,6 +11,8 @@ use letter_attention::{
 use letter_core::{CalendarPart, Gap, MessageContent, Protection, SourceRange};
 use letter_mail::{Message, MessageId};
 
+use crate::at_hand::AtHand;
+
 mod meetings;
 mod reader;
 mod seen;
@@ -37,6 +39,8 @@ pub struct Letter {
     pub is_outgoing: bool,
     /// The server does not have it any more.
     pub is_lost: bool,
+    /// A code or a link that is good at the moment of reading.
+    pub at_hand: Option<AtHand>,
 }
 
 /// How far the visible sender may be believed.

@@ -32,6 +32,7 @@ blitz-html = "=0.3.0-beta.8"
 blitz-paint = { version = "=0.3.0-beta.8", default-features = false }
 blitz-traits = "=0.3.0-beta.8"
 async-imap = { version = "0.12", default-features = false, features = ["runtime-tokio"] }
+arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
 async-trait = "0.1"
 auto-launch = "0.6"
 base64 = "0.23"
@@ -108,7 +109,6 @@ strsim = "0.11.1"
 stylo = "0.26"
 sys-locale = "0.3"
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
-tauri-winrt-notification = "0.8"
 tempfile = "3.27"
 thiserror = "2.0"
 tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
@@ -124,7 +124,7 @@ unicode-segmentation = "1.14"
 utf7-imap = "0.3"
 webpki-roots = "1.0"
 whatlang = "0.18"
-windows = { version = "0.62", features = ["UI_Notifications"] }
+windows = { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "UI_Notifications"] }
 windows-registry = "0.6"
 winresource = { version = "0.1", default-features = false }
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }

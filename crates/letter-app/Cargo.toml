@@ -21,6 +21,7 @@ workspace = true
 
 [dependencies]
 anyhow.workspace = true
+arboard.workspace = true
 async-trait.workspace = true
 auto-launch.workspace = true
 chrono-tz.workspace = true
@@ -64,7 +65,6 @@ mimalloc.workspace = true
 notify-rust.workspace = true
 
 [target.'cfg(windows)'.dependencies]
-tauri-winrt-notification.workspace = true
 windows-registry.workspace = true
 windows.workspace = true
 

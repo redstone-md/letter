@@ -4,6 +4,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- One-time codes lie ready as a button in the list and in the opened mail, and Shift+C or "Copy
+  the last code" in the command field copies the newest one from anywhere. More forms of codes
+  are recognised: `G-482913`, `123-456`, `ABCD-EFGH`, and a code on a line of its own.
+- "Confirm address" for a mail that asks for it, with the domain it opens, only when the sender
+  is proven and the link leads to the sender's own domain.
+- An alert about a case has the button "Done".
+
+### Changed
+
+- A copied code stays out of the clipboard history and the cloud of Windows and leaves the
+  clipboard after three minutes. Codes offer no button once their time is over.
+- Alerts show the code and "Copy 482 913" when content is not hidden; with hidden content the
+  button says "Copy code".
+- Alerts go from the screen when the mail was read elsewhere. On Windows they are really
+  withdrawn, show the picture of Letter, and a code obeys the focus mode.
+
 ## [0.0.1] - 2026-12-30
 
 The first release: an early version for people who want to try Letter. The programs have no

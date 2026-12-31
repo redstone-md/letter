@@ -67,6 +67,17 @@ day = ["tag", "tage", "tagen"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+enter = [
+  "anmelden", "anzumelden", "einloggen", "einzuloggen", "bestätigen", "verifizieren",
+]
+confirm_address = [
+  "e-mail bestätigen", "e-mail-adresse bestätigen", "e-mail adresse bestätigen",
+  "adresse bestätigen", "bestätigen sie ihre e-mail-adresse", "bestätige deine e-mail-adresse",
+  "e-mail verifizieren", "e-mail-adresse verifizieren",
+]
+confirm = [
+  "bestätigen", "verifizieren",
+]
 pickup = ["packstation*", "paketshop*", "abhol*", "paketbox*"]
 code = ["code", "codes", "kode"]
 sign_in = [
@@ -83,4 +94,5 @@ is = ["ist", "lautet"]
 other = [
   "gutschein*", "rabatt*", "aktion*", "artikel*", "bestell*", "postleitzahl", "plz", "fehler*",
   "länder*", "bank*", "steuer*", "produkt*", "schlüssel*", "tür*", "wlan-*",
+  "buchung*", "reservierung*", "kunden*", "geschenk*", "sendung*",
 ]

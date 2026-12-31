@@ -25,6 +25,7 @@ tracing.workspace = true
 unicode-normalization.workspace = true
 unicode-segmentation.workspace = true
 whatlang.workspace = true
+url.workspace = true
 
 [dev-dependencies]
 # The measured mails go through the real reading of MIME and HTML.

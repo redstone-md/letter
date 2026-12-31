@@ -58,6 +58,13 @@ pub struct CodeWords {
     /// Where a parcel waits to be collected, and collecting it: "locker",
     /// "pick-up". Its code is good for days.
     pub pickup: Vec<String>,
+    /// What is done with a code: "sign in", "verify". Only believed right
+    /// beside something that looks like a code.
+    pub enter: Vec<String>,
+    /// The whole words of a button that confirms an address: "verify email".
+    pub confirm_address: Vec<String>,
+    /// The same without the address, which the subject then has to name.
+    pub confirm: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]

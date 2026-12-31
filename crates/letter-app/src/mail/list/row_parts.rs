@@ -11,6 +11,7 @@ use super::{
 };
 use crate::{
     accounts::account_stamp,
+    at_hand::AtHandButton,
     shared::{
         dates::DateLabel,
         palette::Palette,
@@ -68,6 +69,8 @@ pub(super) struct Parts {
     /// The fact is the time that is left, which stays in sight under the
     /// pointer.
     pub is_waiting: bool,
+    /// The code or the link of the mail, which can be taken from here.
+    pub at_hand: Option<AtHandButton>,
     /// Paperclip, star and stamp.
     pub marks: Div,
     pub time: Div,
@@ -133,6 +136,10 @@ impl MessageRow {
                 .child(message.preview.clone()),
             fact: fact.map(|fact| fact.show(cx)),
             is_waiting,
+            at_hand: self.facts.at_hand.as_ref().and_then(|offer| {
+                let id = ("at-hand", message.id.0 as u64);
+                AtHandButton::new(id, offer, &self.session)
+            }),
             marks: div()
                 .flex()
                 .flex_none()

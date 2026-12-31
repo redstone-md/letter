@@ -9,6 +9,7 @@
 
 mod alerts;
 pub mod autostart;
+mod buttons;
 mod clicks;
 mod clock;
 mod digest;
@@ -32,11 +33,15 @@ mod telling;
 #[cfg(test)]
 mod tests;
 mod toast;
+#[cfg(any(windows, test))]
+mod toast_xml;
 mod tray;
 mod trouble;
 mod unheard;
 mod vanishing;
 mod watch;
+#[cfg(windows)]
+mod windows_identity;
 #[cfg(windows)]
 mod windows_toast;
 mod words;

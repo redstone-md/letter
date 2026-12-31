@@ -167,6 +167,7 @@ Use Cmd instead of Ctrl on macOS.
 | Home, End | First and last mail of the list |
 | Page Up, Page Down | Go through the list, a page or a chat |
 | C | Copy the code, amount or case number of a mail |
+| Shift+C | Copy the code that came last, wherever you are |
 | G, then N M P | Now, mail, messenger |
 | G, then U L D A J | Unclear, later, drafts, accounts, journal |
 | G, then T | Top of the list |
