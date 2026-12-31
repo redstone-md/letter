@@ -3,7 +3,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use futures::future::Shared;
+use futures::{channel::oneshot, future::Shared};
 use gpui::Task;
 use letter_mail::MessageId;
 use letter_translate::{LanguagePair, ModelError, Paragraph, Translated};
@@ -22,7 +22,7 @@ pub struct Translations {
     /// The language of mail that was looked at; `None` when nobody can tell.
     pub languages: HashMap<MessageId, Option<String>>,
     /// While the languages of mail that was opened are looked for.
-    pub hearing: Option<Shared<Task<()>>>,
+    pub hearing: Option<Shared<oneshot::Receiver<()>>>,
     pub download: Option<Download>,
     words: HashMap<LanguagePair, HashMap<Paragraph, Translated>>,
     /// Grows whenever a view may have to show something else.

@@ -1,7 +1,8 @@
 //! Keeps the dossier of the open thread up to date.
 
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 
+use futures::future::select;
 use gpui::{App, AppContext, Context};
 use letter_mail::MessageId;
 
@@ -13,6 +14,9 @@ use crate::{
     session::{Session, attention_state::Board},
     translation::Translations,
 };
+
+/// The text of a mail never waits longer for the name of its language.
+const PATIENCE: Duration = Duration::from_millis(300);
 
 /// What a dossier was read from. Another one is read when it changes.
 #[derive(Clone)]
@@ -89,7 +93,8 @@ impl Reader {
             // An offer to translate stands above the text, which must not move
             // once it is there.
             if let Some(hearing) = hearing {
-                hearing.await;
+                let patience = cx.background_executor().timer(PATIENCE);
+                select(hearing, patience).await;
             }
             this.update(cx, |this, cx| {
                 match result {
