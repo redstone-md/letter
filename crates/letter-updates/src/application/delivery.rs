@@ -5,6 +5,7 @@ use std::{
 };
 
 use futures::StreamExt;
+use letter_core::past_readers;
 
 use super::ports::{Body, ReleaseSource, SourceError};
 use crate::domain::{
@@ -31,7 +32,7 @@ impl Delivery {
     /// The open file keeps others from changing it, where the system can do that.
     pub fn open(&self, wanted: &ReleaseFile) -> Result<Option<(PathBuf, File)>, UpdateError> {
         let path = self.folder.join(&wanted.name);
-        let file = match open_alone(&path) {
+        let file = match past_readers(|| open_alone(&path)) {
             Ok(file) => file,
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
             Err(error) => return Err(UpdateError::disk(path)(error)),
@@ -50,7 +51,7 @@ impl Delivery {
     }
 
     pub fn clear(&self) -> Result<(), UpdateError> {
-        match fs::remove_dir_all(&self.folder) {
+        match past_readers(|| fs::remove_dir_all(&self.folder)) {
             Err(error) if error.kind() != io::ErrorKind::NotFound => {
                 Err(UpdateError::disk(&self.folder)(error))
             }
@@ -68,7 +69,7 @@ impl Delivery {
     ) -> Result<PathBuf, UpdateError> {
         let wanted = offer.file();
         let failed = || UpdateError::disk(&self.folder);
-        fs::create_dir_all(&self.folder).map_err(failed())?;
+        past_readers(|| fs::create_dir_all(&self.folder)).map_err(failed())?;
         let mut partial = tempfile::Builder::new()
             .prefix("partial-")
             .tempfile_in(&self.folder)
@@ -101,9 +102,15 @@ impl Delivery {
         }
         partial.as_file().sync_all().map_err(failed())?;
         let path = self.folder.join(&wanted.name);
-        partial
-            .persist(&path)
-            .map_err(|error| UpdateError::disk(&path)(error.error))?;
+        let mut complete = Some(partial.into_temp_path());
+        let naming = past_readers(|| match complete.take() {
+            Some(file) => file.persist(&path).map_err(|refused| {
+                complete = Some(refused.path);
+                refused.error
+            }),
+            None => Ok(()),
+        });
+        naming.map_err(UpdateError::disk(&path))?;
         Ok(path)
     }
 }

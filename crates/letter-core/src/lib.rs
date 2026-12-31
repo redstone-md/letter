@@ -5,6 +5,7 @@
 //! the same message without knowing each other. Only plain values belong there.
 
 mod access;
+mod busy_file;
 mod folding;
 mod mail;
 mod network;
@@ -13,6 +14,7 @@ mod port_error;
 mod toml_file;
 
 pub use access::{AccessDay, AccessLog, AccessUse};
+pub use busy_file::past_readers;
 pub use folding::fold;
 pub use mail::{
     account_id::AccountId,
