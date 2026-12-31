@@ -113,6 +113,7 @@ other = [
   "kinke*", "kupongi*", "vautšer*", "liikme*", "kindlustus*", "sertifikaadi*", "jälgimis*", "arve*",
   "viite*", "veakood*", "maakood*", "tellimiskood*", "hoone*", "filiaali*", "riigikood*", "kauba*",
   "pileti*", "väljastus*", "kättesaami*", "sviit*",
+  "tsooni",
 ]
 pickup = [
   "pakiautomaa*", "väljastuspunkt*", "postkontor*", "kapi number", "pakk", "paki", "pakki",

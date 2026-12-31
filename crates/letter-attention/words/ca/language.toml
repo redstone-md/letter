@@ -81,6 +81,7 @@ other = [
   "seguiment", "porta", "edifici", "soci", "sòcia", "assegurança", "certificat", "factura",
   "abonat", "comandes", "descomptes", "fiscal", "sucursal", "oferta", "targeta regal", "wifi",
   "recollida", "suite",
+  "curs",
 ]
 pickup = [
   "punt de recollida", "recollida", "recollir", "recollir-lo", "taquilla", "consigna", "paquet*",

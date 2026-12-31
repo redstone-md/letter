@@ -96,6 +96,7 @@ other = [
   "faktur*", "země", "zemí", "měn*", "wifi", "wi-fi", "vstupenk*", "voucher*", "kupón*", "kupon*",
   "kampan*", "akční*", "vchod*", "klíč*", "výdejn*", "vyzvednut*", "balík*", "balíč*", "banky",
   "bankovní", "apartmá", "apartmánu",
+  "služby",
 ]
 pickup = ["výdejn*", "vyzvednut*", "vyzvednout", "balík*", "balíč*", "zásilk*"]
 till = ["pokladn*", "recepc*"]

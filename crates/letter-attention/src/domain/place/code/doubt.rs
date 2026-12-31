@@ -26,8 +26,9 @@ const BEHIND: usize = 160;
 
 /// So far behind a code it may be told what the code belongs to. In a mail about an
 /// account a paragraph of its own is a greeting or an advertisement, "Free delivery
-/// this week", unless it speaks of codes, an event, a locker or a till, or of a
-/// discount to be had with the code: "Show it and save ten euros".
+/// this week", unless it speaks of codes, an event, a locker or a till, of a
+/// discount to be had with the code, "Show it and save ten euros", or of a stay
+/// below a code that has a name: "We look forward to welcoming you to our hotel".
 pub(super) fn end_of_doubt(text: &Text<'_>, at: &Range<usize>) -> usize {
     let whole = text.as_str();
     let until = at.end + within(&whole[at.end..], BEHIND).len();
@@ -41,12 +42,17 @@ pub(super) fn end_of_doubt(text: &Text<'_>, at: &Range<usize>) -> usize {
         let mut parts = neighbours.iter().chain([&subject, &line]);
         parts.any(|it| ACCOUNT.is_match(*it))
     };
+    let is_named = || {
+        let mut parts = neighbours.iter().chain([&line]);
+        parts.any(|it| !Speakers::of(*it).are_silent())
+    };
     let names = |list| next.words_of(list, EVERY_LANGUAGE).next().is_some();
     let is_telling = !Speakers::of(next).are_silent()
         || [List::Event, List::Pickup, List::Till]
             .into_iter()
             .any(names)
-        || (names(List::Discount) && names(List::Redeem));
+        || (names(List::Discount) && names(List::Redeem))
+        || (names(List::Lasting) && is_named());
     if is_telling || !is_for_an_account() {
         until
     } else {
@@ -78,6 +84,11 @@ pub(super) fn speaks_against(text: &Text<'_>, at: &Range<usize>) -> bool {
     let names = LazyCell::new(|| names_of_accounts(text));
     let lasts = |part| speakers.name_something_lasting(part, &names) || speakers.name_a_place(part);
     let near = || neighbours.iter().chain([&sentence]);
+    // "Your verification code is 482913. Enter it to sign in to your class."
+    let is_only_a_class = || {
+        let mut named = neighbours.iter().chain([&line]);
+        named.any(|it| AUTHORISES.is_match(*it)) && speakers.name_only_events(behind)
+    };
     let is_to_sign_in = LazyCell::new(|| {
         *is_brief && near().any(|it| AUTHORISES.is_match(*it) || ENTER.is_match(*it))
     });
@@ -90,11 +101,10 @@ pub(super) fn speaks_against(text: &Text<'_>, at: &Range<usize>) -> bool {
     speakers.only_tell(sentence)
         || near().any(is_event)
         || speakers.name_another_kind(line)
-        || neighbours
-            .into_iter()
-            .any(|it| speakers.name_another_kind(it))
+        || neighbours.iter().any(|it| speakers.name_another_kind(*it))
         || (speakers.name_access(line) && !(*is_brief || ENTER.is_match(text.all())))
-        || ([subject, before, behind].into_iter().any(lasts) && !*is_brief)
+        || (([subject, before].into_iter().any(lasts) || (lasts(behind) && !is_only_a_class()))
+            && !*is_brief)
 }
 
 pub(super) fn end_of_subject(text: &str) -> usize {

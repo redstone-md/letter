@@ -89,6 +89,7 @@ other = [
   "adhérent", "assuré", "postaux", "réductions", "parrainage", "coupon", "livraison", "retrait",
   "relais", "facture", "référence", "barres", "étage", "clé", "clef", "assurance", "contrat",
   "billet", "chambre", "wifi", "offre", "remise", "commandes", "dossier", "votre suite", "la suite",
+  "service", "zone",
 ]
 pickup = [
   "point relais", "relais colis", "consigne automatique", "relais", "retirer votre colis",

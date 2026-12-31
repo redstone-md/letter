@@ -92,6 +92,7 @@ other = [
   "source", "dialling", "dialing", "licence plate", "postage", "flight", "hotel", "refund",
   "the door", "your door", "front door", "door code*", "door access", "pick-up", "pickup",
   "collection", "package", "suite",
+  "zone", "service", "tariff",
 ]
 pickup = [
   "pick-up", "pickup", "pick up", "locker*", "collection point", "to collect", "parcel*",

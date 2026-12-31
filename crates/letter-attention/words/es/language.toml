@@ -97,6 +97,7 @@ other = [
   "factura", "póliza", "matrícula", "wifi", "localizador", "impuesto", "oferta", "entrada",
   "billete", "habitación", "(de|del|su|tu|este|código|número de|n.º de) (pedido|pedidos)",
   "recogida", "suite",
+  "curso", "servicio", "zona",
 ]
 pickup = [
   "punto de recogida", "recogida", "recoger", "taquilla*", "consigna", "recogerlo", "recógelo",

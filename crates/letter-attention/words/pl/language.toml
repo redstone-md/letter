@@ -89,6 +89,7 @@ other = [
   "podarunk*", "furtk*", "bram*", "klatk*", "rejestracyjn*", "lojalnościow*", "referencyjn*",
   "wifi", "bilet*", "kraj*", "kierunkow*", "listu przewozowego", "kod kraju", "bonu", "odbioru",
   "banku", "bankowy", "bankowego", "apartament", "apartamentu",
+  "usługi",
 ]
 pickup = [
   "automacie", "automatu", "odbioru", "odebrania", "skrytk*", "odebrać", "odbierz*", "punkcie",

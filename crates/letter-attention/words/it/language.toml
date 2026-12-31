@@ -93,6 +93,7 @@ other = [
   "buono", "buoni", "voucher", "ordini", "prodotti", "articoli", "postali", "riferimento",
   "matricola", "polizza", "tracking", "camera", "biglietto", "volo", "wifi", "offerta", "tributo",
   "consegna", "assicurazione", "ritiro", "volantino", "univoco", "meccanografico", "suite",
+  "corso", "servizio",
 ]
 pickup = [
   "punto di ritiro", "ritiro", "ritirare", "ritirat*", "armadiett*", "locker*", "ritirarlo",
