@@ -15,6 +15,7 @@ use crate::{
     engine::PageEngine,
     look::Look,
     outline::Outline,
+    passages::{NewWords, Passage},
     phrase::Phrase,
     quotes::has_quotes,
     resources::PictureLoader,
@@ -193,6 +194,23 @@ impl Page {
     /// which they stand in the outline.
     pub fn focus_link(&self, index: Option<usize>) {
         self.send(Command::Focus(index));
+    }
+
+    /// The visible text in the words of the sender, piece by piece and in
+    /// reading order. Cancelled when the page cannot be shown.
+    pub fn passages(&self) -> oneshot::Receiver<Vec<Passage>> {
+        self.ask(Question::Passages)
+    }
+
+    /// Shows other words in the place of some passages, now and in each new
+    /// layout. Links lead where they led before.
+    pub fn put(&self, words: Vec<NewWords>) {
+        self.send(Command::Put(words));
+    }
+
+    /// Shows the words of the sender again.
+    pub fn restore(&self) {
+        self.send(Command::Restore);
     }
 
     fn ask<T>(

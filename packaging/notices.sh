@@ -11,4 +11,5 @@ cp "$root/LICENSE" "$1/letter.txt"
 cp "$root/crates/letter-attention/tools/second_opinion/LICENSES.md" "$1/small-reader.txt"
 cp "$app/fonts/OFL.txt" "$1/onest-font.txt"
 cp "$app/icons/LICENSE" "$1/lucide-icons.txt"
-cp "$app/licences/libraries.txt" "$app/licences/compilers.txt" "$1"
+cp "$app/licences/libraries.txt" "$app/licences/compilers.txt" \
+    "$app/licences/translation-models.txt" "$1"

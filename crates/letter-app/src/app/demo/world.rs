@@ -1,5 +1,5 @@
 //! Who writes to the owner of the demo, and when. The mail lies beside this
-//! file in four languages. Everything in it is invented.
+//! file in five languages. Everything in it is invented.
 
 use std::borrow::Cow;
 
@@ -51,6 +51,8 @@ const OLENA: Person = ("Олена Бондар", "olena@hotel-lyman.example");
 const PAVEL: Person = ("Павел Громов", "pavel@sailing-school.example");
 const FORGER: Person = ("PayService", "service@pay-service-help.example");
 const PAYMENTS: Person = ("Harbour Pay", "news@harbour-pay.example");
+const WORKSHOP: Person = ("Jonas Wieland", "wieland@werkstatt-hafen.example");
+const GALLERY: Person = ("Galerie am Kanal", "post@galerie-kanal.example");
 const STRANGER: Person = ("Kateřina Součková", "katerina@souckova.example");
 
 pub(super) const HOUR: i64 = 60;
@@ -70,6 +72,8 @@ pub(super) struct Letter {
     pub is_proven: bool,
     pub answers: Option<&'static str>,
     pub is_newsletter: bool,
+    /// The words on the button of a designed mail, and the site it leads to.
+    pub button: Option<(&'static str, &'static str)>,
 }
 
 macro_rules! letter {
@@ -85,6 +89,7 @@ macro_rules! letter {
             is_proven: true,
             answers: None,
             is_newsletter: false,
+            button: None,
         }
     };
 }
@@ -115,6 +120,12 @@ pub(super) fn letters() -> Vec<Letter> {
         },
         letter!("terms", STUDIO, PAYMENTS, 14 * HOUR),
         letter!("brno", STUDIO, STRANGER, 16 * HOUR),
+        read(letter!("kiln", STUDIO, WORKSHOP, 28 * HOUR)),
+        Letter {
+            is_newsletter: true,
+            button: Some(("Zum Programm", "https://galerie-kanal.example")),
+            ..read(letter!("spring", STUDIO, GALLERY, 31 * HOUR))
+        },
     ]
 }
 

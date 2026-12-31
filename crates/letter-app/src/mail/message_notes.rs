@@ -17,6 +17,7 @@ use crate::{
         palette::Palette,
         ui::{Button, FaultLine, IconName, TypeScale, dp, icon},
     },
+    translation::translation_line,
 };
 
 impl Reader {
@@ -45,10 +46,22 @@ impl Reader {
             let from = sender_domain(&message.from.email);
             at_hand_line(message.id, offer, from, &self.session)
         });
-        [doubt, at_hand, lost, elsewhere, undrawn, broken, newsletter]
-            .into_iter()
-            .flatten()
-            .collect()
+        // Below every doubt: a translation must not cover one.
+        let translation = translation_line(message, &self.session, cx);
+        let translation = translation.map(IntoElement::into_any_element);
+        [
+            doubt,
+            at_hand,
+            lost,
+            elsewhere,
+            undrawn,
+            broken,
+            newsletter,
+            translation,
+        ]
+        .into_iter()
+        .flatten()
+        .collect()
     }
 
     fn lost(&self, message: &Message, cx: &Context<Self>) -> AnyElement {

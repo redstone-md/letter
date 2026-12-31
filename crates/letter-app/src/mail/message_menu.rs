@@ -129,9 +129,19 @@ impl Reader {
         });
         let pass_on = forward(IconName::Forward, "letter.forward", ForwardAs::Text);
         let as_file = forward(IconName::Paperclip, "letter.forward_file", ForwardAs::File);
+        let translate = |session: &mut Session, message: &Message, cx: &mut Context<Session>| {
+            session.toggle_translation(message.id, cx);
+        };
+        let label = if self.is_translated(message.id, cx) {
+            "translation.show_original"
+        } else {
+            "translation.button"
+        };
+        let translate = entry(IconName::Languages, label, translate);
         let entries = [
             Some(with_key(pass_on, "F")),
             Some(as_file),
+            Some(with_key(translate, "T")),
             Some(seen),
             Some(place),
             Some(save),

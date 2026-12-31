@@ -30,6 +30,8 @@ flowchart TD
     settings --> core
     release[letter-release<br>signs releases, in packaging] --> updates[letter-updates]
     updates --> core
+    app --> translate[letter-translate]
+    app --> translator[letter-translator<br>helper process]
 ```
 
 | Crate | Responsibility | Guide |
@@ -46,6 +48,8 @@ flowchart TD
 | `letter-import` | Accounts from Thunderbird and Mailspring | [accounts](domains/accounts.md) |
 | `letter-modules` | Modules, AI assistant, MCP client and server | [modules](domains/modules.md) |
 | `letter-updates` | Newer versions of Letter: the daily question, the download, the installation | [updates](domains/updates.md) |
+| `letter-translate` | Mail in another language: the list of models, the download, what must not change, the port `Translator` | [translation](domains/translation.md) |
+| `letter-translator` | The helper process with the engine | [translation](domains/translation.md#the-helper-process) |
 | `letter-app` | Windows, views, own components, dependency wiring | below |
 
 ## Layers

@@ -144,8 +144,10 @@ impl Reader {
             return Some(div().pt(dp(12.)).child(letter));
         }
         let text = div().pt(dp(16.)).max_w(dp(TEXT));
-        if let Some(shown) = self.letter_of(message.id).and_then(shown_text).cloned() {
-            let marks = self.marks_in(Some(message.id), TextPart::from(shown.kind), &shown.text);
+        let original = self.letter_of(message.id).and_then(shown_text);
+        if let Some(shown) = self.translated_text(message.id).or(original).cloned() {
+            let part = TextPart::from(shown.kind);
+            let marks = self.marks_unless_translated(message.id, part, &shown.text, cx);
             let signs = self.signs_of(message.id, &shown, cx);
             let missing = signs.missing(&t!("letter.links_of_design"));
             let missing = missing.map(|(words, signs)| {
@@ -267,7 +269,7 @@ impl Reader {
 }
 
 /// The text version, or what a reader of the design would see.
-fn shown_text(letter: &Letter) -> Option<&Alternative> {
+pub(super) fn shown_text(letter: &Letter) -> Option<&Alternative> {
     let kinds = [AlternativeKind::Plain, AlternativeKind::Html];
     kinds
         .iter()

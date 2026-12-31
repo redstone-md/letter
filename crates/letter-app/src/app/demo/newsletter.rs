@@ -3,14 +3,14 @@ use std::io::Cursor;
 use image::{ImageFormat, Rgb, RgbImage};
 use letter_html::PictureLoader;
 use letter_mail::HtmlBody;
-use rust_i18n::t;
 use url::Url;
 
 const TEMPLATE: &str = include_str!("newsletter.html");
 
 /// Designs a text: its first paragraph introduces, each further one is an
-/// event with its name on the first line.
-pub fn design(subject: &str, body: &str) -> HtmlBody {
+/// event with its name on the first line. The button closes it
+/// and leads to the site.
+pub fn design(subject: &str, body: &str, (button, site): (&str, &str)) -> HtmlBody {
     let mut paragraphs = body.split("\n\n");
     let intro = paragraphs.next().unwrap_or_default();
     let events: String = paragraphs
@@ -26,7 +26,8 @@ pub fn design(subject: &str, body: &str) -> HtmlBody {
         .replace("{title}", subject)
         .replace("{intro}", intro)
         .replace("{events}", &events)
-        .replace("{button}", &t!("demo.news.button"));
+        .replace("{button}", button)
+        .replace("{site}", site);
     HtmlBody {
         markup,
         images: Vec::new(),

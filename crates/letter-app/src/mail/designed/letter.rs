@@ -9,7 +9,7 @@ use image::{Frame, RgbaImage};
 use letter_html::{Look, Page, PageEngine, PageEvent, PageSource, PictureLoader, Pointer, Tile};
 use letter_mail::{MailStore, MessageId};
 
-use super::{CopySelection, marks::Marks, reading::Reading};
+use super::{CopySelection, marks::Marks, reading::Reading, words::PageWords};
 
 /// Space kept for a page until its height is known.
 const EXPECTED_HEIGHT: f32 = 160.;
@@ -29,6 +29,10 @@ pub enum LetterEvent {
     ShowPictures,
     TrustSender,
     ShowQuotes,
+    /// A page was opened, with the words of the sender.
+    Opened,
+    /// The passages that somebody asked for are here.
+    Passages,
     /// A click on a link.
     Follow(String),
 }
@@ -46,6 +50,7 @@ pub struct DesignedLetter {
     pub(super) page: Option<Page>,
     pub(super) marks: Marks,
     pub(super) reading: Reading,
+    pub(super) words: PageWords,
     pub(super) height: f32,
     pub(super) is_designed: bool,
     pub(super) blocked: usize,
@@ -83,6 +88,7 @@ impl DesignedLetter {
             page: None,
             marks: Marks::default(),
             reading: Reading::default(),
+            words: PageWords::default(),
             height: EXPECTED_HEIGHT,
             is_designed: false,
             blocked: 0,
@@ -122,6 +128,8 @@ impl DesignedLetter {
                 }
                 this.marks.send(&page);
                 this.page = Some(page);
+                this.words = PageWords::default();
+                cx.emit(LetterEvent::Opened);
                 cx.notify();
             });
             if kept.is_err() {

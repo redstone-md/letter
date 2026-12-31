@@ -140,6 +140,7 @@ impl Reader {
                 if !this.unfolded_passages.remove(&key) {
                     this.unfolded_passages.insert(key);
                 }
+                this.translate_open(cx);
                 cx.notify();
             }))
             .child(icon(arrow, dp(16.), palette.muted))

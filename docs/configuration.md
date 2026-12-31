@@ -26,6 +26,7 @@ hand while Letter is closed.
 | data: `dry-run` | Mail of a [dry run](getting-started.md#dry-run), only while it lasts |
 | data: `letter.lock` | Held by the running Letter, so that each data folder has only one |
 | data: `updates` | When Letter looked for a new version last, what it found, and the file of it. May be deleted while Letter is closed |
+| data: `translation` | Languages that [translate mail](domains/translation.md). They can be removed in the settings and downloaded again |
 | data: `spam.toml` | What the spam filter has learned |
 
 Passwords, sign-in tokens and API keys are kept in the system keychain only.
@@ -49,6 +50,9 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `appearance.language` | the system's | Tag of a [language](interface-languages.md), such as `"en"` or `"ru"` |
 | `spam.threshold` | `0.95` | Score from 0 to 1 that counts as spam. Such mail stands under Spam in Letter; nothing moves on the server |
 | `reading.always-text` | `false` | Opens HTML messages as text |
+| `reading.translate-to` | the interface's | Code of the language that mail is [translated](domains/translation.md) into, such as `"en"` |
+| `reading.reads` | `[]` | Codes of the languages you read, for which no translation is offered; empty means those of the interface and the system |
+| `reading.never-offer` | `[]` | Codes of more languages without an offer |
 | `pictures.show-always` | `false` | Loads pictures from the internet without asking, except in spam |
 | `pictures.trusted-senders` | `[]` | Addresses whose pictures are always loaded, except in spam |
 | `notifications.digest-times` | `["08:30", "13:00", "17:00"]` | When what did not ring is told together; empty for never |

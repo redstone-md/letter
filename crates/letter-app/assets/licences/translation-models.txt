@@ -1,0 +1,13 @@
+The languages for the translation of mail are not part of this copy of Letter. It
+downloads them when you ask for one, and uses them without a change.
+
+They are the models of Firefox Translations, made by Mozilla and its
+contributors. Their source, and how they were trained, is at
+https://github.com/mozilla/translations
+https://github.com/mozilla/firefox-translations-models
+
+The models are subject to the terms of the Mozilla Public License, version 2.0.
+You can obtain a copy of it at https://mozilla.org/MPL/2.0/
+
+The version and the address of each file are listed in the source of Letter, in
+crates/letter-translate/data/models.toml.

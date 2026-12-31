@@ -87,6 +87,9 @@ impl ChatView {
         let chat = self.shown.as_ref().filter(|_| is_here);
         let chat = chat.map(|(key, _)| key.clone());
         self.answer.update(cx, |answer, cx| answer.follow(chat, cx));
+        if is_here {
+            session.update(cx, Session::translate_chat);
+        }
         cx.notify();
     }
 

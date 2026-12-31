@@ -29,6 +29,7 @@ mod signs;
 mod sources;
 mod text_links;
 mod toolbar;
+mod translated;
 mod wire;
 mod writing;
 

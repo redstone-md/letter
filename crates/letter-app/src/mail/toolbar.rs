@@ -168,6 +168,14 @@ impl Reader {
         tools.push(tool(IconName::Info, "act.why", "W", |this, _, cx| {
             this.session.update(cx, Session::explain_current);
         }));
+        let translate = if self.is_translated(message.id, cx) {
+            "translation.show_original"
+        } else {
+            "translation.button"
+        };
+        tools.push(tool(IconName::Languages, translate, "T", |this, _, cx| {
+            this.session.update(cx, Session::translate_current);
+        }));
         tools
     }
 

@@ -20,6 +20,8 @@ letter-spam = { path = "crates/letter-spam" }
 letter-import = { path = "crates/letter-import" }
 letter-modules = { path = "crates/letter-modules" }
 letter-settings = { path = "crates/letter-settings" }
+letter-translate = { path = "crates/letter-translate" }
+letter-translator = { path = "crates/letter-translator" }
 letter-updates = { path = "crates/letter-updates" }
 letter-work = { path = "crates/letter-work" }
 
@@ -57,6 +59,9 @@ directories = "6.0"
 encoding_rs = "0.8"
 flate2 = "1.1"
 futures = "0.3"
+# The engine of translations. Only without its default features: they ask for
+# processors that not everybody has, and are slow on Windows.
+fxtranslate = { version = "=0.5.1", default-features = false, features = ["lean-embed"] }
 gpui = "0.3"
 gpui_platform = { version = "0.3", features = ["font-kit", "wayland", "x11"] }
 hickory-resolver = "0.26"
@@ -74,6 +79,7 @@ icu_locale_core = { version = "2.4", default-features = false, features = ["allo
 icu_plurals = { version = "2.4", default-features = false, features = ["serde"] }
 icu_provider = { version = "2.4", default-features = false, features = ["sync"] }
 icu_provider_blob = { version = "2.4", default-features = false, features = ["alloc"] }
+icu_segmenter = "2.4"
 image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
 interprocess = { version = "2.4", features = ["tokio"] }
 keyring = "4.2"
@@ -108,6 +114,8 @@ rust-embed = { version = "8", features = ["include-exclude"] }
 rust-i18n = "4.2"
 rustls-native-certs = "0.8"
 rust-i18n-support = { version = "4.2", features = ["codegen"] }
+# Unpacks the languages of translations.
+ruzstd = "0.9"
 sanitize-filename = "0.6"
 schemars = "1.2"
 secrecy = "0.10"

@@ -12,6 +12,7 @@ use crate::{
         palette::Palette,
         ui::{Pennant, TypeScale, dp, linked_text},
     },
+    translation::{Translations, text_in, translation_line},
 };
 
 /// The open case that the message belongs to, with the time that is left.
@@ -35,6 +36,10 @@ fn bearer(messages: &[Message], case: &[MessageKey]) -> Option<MessageId> {
     messages.iter().rfind(of_case).map(|it| it.id)
 }
 
+fn last_of_others(messages: &[Message]) -> Option<MessageId> {
+    messages.iter().rfind(|it| !it.outgoing).map(|it| it.id)
+}
+
 /// One message of a chat.
 pub(super) fn bubble(
     index: usize,
@@ -55,6 +60,17 @@ pub(super) fn bubble(
             session.open_attachment(&source, index, cx)
         });
     };
+    let state = session.read(cx);
+    let translations = state.area::<Translations>();
+    let in_place = |text: String| match translations {
+        Some(all) if all.shown(message.id).is_some() => text_in(all, message.id, &text),
+        _ => text,
+    };
+    // An offer below each bubble would be a wall of them.
+    let is_begun = translations.is_some_and(|all| all.mails.contains_key(&message.id));
+    let is_last = !message.outgoing && last_of_others(state.open_messages()) == Some(message.id);
+    let translation = (is_begun || is_last).then(|| translation_line(message, session, cx));
+    let translation = translation.flatten();
     div()
         .max_w(gpui::relative(0.76))
         .px(dp(12.))
@@ -78,14 +94,15 @@ pub(super) fn bubble(
                 div()
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(palette.ink)
-                    .child(message.subject.clone()),
+                    .child(in_place(message.subject.clone())),
             )
         })
         .when(!message.body.trim().is_empty(), |this| {
             let text = ReplyText::split(&message.body).fresh;
-            this.child(linked_text(("bubble", index), text, cx))
+            this.child(linked_text(("bubble", index), in_place(text), cx))
         })
         .children(received_files(message, session, open, cx))
+        .children(translation)
         .children(case_line(message, session, cx))
         .child(
             div()

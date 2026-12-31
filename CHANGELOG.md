@@ -13,6 +13,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   opens, only when the sender is proven and the link leads to the sender's own domain. For a sender
   who writes for the first time the button stands only in the opened mail.
 - An alert about a case has the button "Done".
+- Translation of mail on your computer, with T, from the menu or with Ctrl+K, in the reader and in
+  the messenger. A mail in a language that you do not read offers it in one line. 34 European
+  languages; each is downloaded once, after a yes. Links, numbers and account numbers stay what
+  they are, sums are written as you are used to ("12.500 €" becomes "12 500 €"), HTML mail keeps
+  its design, and the original is one key away. A language that was guessed wrong can be put right.
+  The settings hold the languages you read and the downloaded ones.
 
 ### Changed
 

@@ -24,7 +24,7 @@ use super::{
     triage::Desk,
     updates::Updater,
 };
-use crate::shared::assets::Assets;
+use crate::{shared::assets::Assets, translation::Translation};
 
 /// Id of the built-in AI module in the settings.
 pub const AI_MODULE: &str = "ai";
@@ -64,6 +64,8 @@ pub struct Services {
     pub pages: Arc<PageEngine>,
     /// Fetches the pictures of messages the user trusts.
     pub pictures: Arc<dyn PictureLoader>,
+    /// Shows mail in another language. `None` when its languages have no place.
+    pub translation: Option<Arc<Translation>>,
     /// Whether accounts synchronise with their servers.
     pub is_online: bool,
 }
@@ -217,7 +219,15 @@ impl Services {
         // Tests ask nobody.
         let has_updates = is_online && !cfg!(test);
         let updates = has_updates.then(|| Updater::new(&paths)).flatten();
+        let translation = if is_online {
+            let here = Translation::on_this_computer(&paths);
+            here.inspect_err(|error| tracing::error!(%error, "mail cannot be translated"))
+                .ok()
+        } else {
+            Some(demo::translation())
+        };
         Ok(Self {
+            translation: translation.map(Arc::new),
             runtime,
             settings_file: TomlFile::new(paths.settings_file()),
             accounts,

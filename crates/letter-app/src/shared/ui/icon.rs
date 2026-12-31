@@ -53,6 +53,7 @@ icons! {
     Import => "import",
     Inbox => "inbox",
     Key => "key",
+    Languages => "languages",
     Layers => "layers",
     Link => "link",
     List => "list",

@@ -17,7 +17,7 @@ use crate::{
     command::{self, Command},
     journal, mail,
     session::{Page, Session},
-    settings, updates, welcome,
+    settings, translation, updates, welcome,
     workspace::Workspace,
 };
 
@@ -99,7 +99,7 @@ pub trait Area: Sync {
 }
 
 /// Later ones float above earlier ones.
-pub const ALL: [&dyn Area; 14] = [
+pub const ALL: [&dyn Area; 15] = [
     &at_hand::AtHandArea,
     &mail::list::ListArea,
     &mail::ReaderArea,
@@ -108,6 +108,7 @@ pub const ALL: [&dyn Area; 14] = [
     &attention::quiet_preview::QuietArea,
     &bulk::BulkArea,
     &journal::JournalArea,
+    &translation::TranslationArea,
     &settings::sending::SendingArea,
     &settings::programs::ProgramsArea,
     &settings::data::DataArea,

@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use gpui::{App, Context, Entity, Window, div, prelude::*, px};
+use letter_core::Alternative;
 use letter_mail::{FolderRole, Message, MessageId};
 use rust_i18n::t;
 use url::Url;
@@ -30,6 +31,10 @@ pub struct Letters {
     with_pictures: HashSet<MessageId>,
     with_quotes: HashSet<MessageId>,
     pub(super) signs: HashMap<MessageId, KnownSigns>,
+    /// Texts in another language, as far as they are here.
+    pub(super) translated: HashMap<MessageId, Alternative>,
+    /// The state of the translations that the views were brought to.
+    pub(super) translated_at: Option<u64>,
     /// The address of a link in a text, under the pointer or the keyboard.
     pub(super) pointed: Option<String>,
 }
@@ -106,7 +111,11 @@ impl Reader {
             letter.update(cx, |letter, cx| letter.read_only(window, cx));
             return None;
         }
-        let marks = self.page_marks(message.id);
+        let marks = if self.is_translated(message.id, cx) {
+            Vec::new()
+        } else {
+            self.page_marks(message.id)
+        };
         let (active, wire) = (self.card.active(), self.wire.clone());
         letter.update(cx, |letter, cx| letter.mark(marks, active, &wire, cx));
         (!letter.read(cx).has_failed()).then_some(letter)
@@ -132,6 +141,7 @@ impl Reader {
         cx.subscribe(&letter, move |this, letter, event, cx| {
             match event {
                 LetterEvent::Follow(link) => return this.follow_page_link(message.id, link, cx),
+                LetterEvent::Opened | LetterEvent::Passages => return this.translate_open(cx),
                 LetterEvent::ShowPictures => {
                     this.letters.with_pictures.insert(message.id);
                 }
@@ -228,6 +238,7 @@ impl Reader {
             self.letters.switched.insert(id);
         }
         self.letters.pointed = None;
+        self.translate_open(cx);
         cx.notify();
     }
 

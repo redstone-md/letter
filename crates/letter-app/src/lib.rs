@@ -16,6 +16,7 @@ mod messenger;
 mod session;
 mod settings;
 mod shared;
+mod translation;
 mod updates;
 mod welcome;
 mod workspace;

@@ -13,7 +13,7 @@ use letter_language::Language;
 use letter_mail::Draft;
 use rust_i18n::t;
 
-use crate::{app, logging};
+use crate::{app, logging, translation};
 
 /// Set for a console that opened only for this command and closes with it.
 const OWN_CONSOLE: &str = "LETTER_OWN_CONSOLE";
@@ -86,6 +86,10 @@ impl Command {
 
 /// The program `letter`.
 pub fn window() -> ExitCode {
+    // Before anything else: this may be the helper that translates.
+    if translation::is_helper() {
+        return letter_translator::translate_lines();
+    }
     app::memory::prepare();
     logging::start(if IS_MUTE { logging::file() } else { None });
     let arguments = Arguments::try_parse();

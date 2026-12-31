@@ -5,11 +5,15 @@
 use letter_attention::SmallReader;
 
 /// Name and notice of each work: Letter itself, then the short ones first.
-const WORKS: [(&str, &str); 6] = [
+const WORKS: [(&str, &str); 7] = [
     ("Letter", include_str!("../../../../LICENSE")),
     ("Onest", include_str!("../../assets/fonts/OFL.txt")),
     ("Lucide", include_str!("../../assets/icons/LICENSE")),
     ("Small reader", SmallReader::LICENCES),
+    (
+        "Languages for translation",
+        include_str!("../../assets/licences/translation-models.txt"),
+    ),
     (
         "Compilers",
         include_str!("../../assets/licences/compilers.txt"),
@@ -87,7 +91,7 @@ mod tests {
     /// After a change of `Cargo.lock`: `packaging/licences/build.sh`.
     #[test]
     fn every_library_of_the_program_has_its_notice() {
-        let (_, notices) = WORKS[5];
+        let (_, notices) = WORKS[WORKS.len() - 1];
         let known: HashSet<_> = notices.lines().collect();
         for target in [
             "aarch64-apple-darwin",
@@ -113,6 +117,7 @@ mod tests {
             "GNU GENERAL PUBLIC LICENSE",
             "Onest Project",
             "Lucide",
+            "Firefox Translations",
             "Thomas van Dongen",
             "staoxiao",
             "gpui",
