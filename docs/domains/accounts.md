@@ -137,7 +137,7 @@ variables**, **Actions**: the variable `LETTER_GOOGLE_CLIENT_ID` and the secret
 
 | Client | Read from | Imported | Passwords |
 |---|---|---|---|
-| Thunderbird | `prefs.js` of the profile in use | Name, address, IMAP and SMTP servers | not yet |
+| Thunderbird | `prefs.js` of the profile in use | Name, address, IMAP and SMTP servers | yes |
 | Mailspring | `config.json` | Name, address, IMAP and SMTP servers | yes |
 
 An empty Letter looks for them by itself during its [setup](welcome.md#the-setup), where a
@@ -146,7 +146,9 @@ whose sign-in fails does not keep the others, and one without a sign-in comes al
 shown as not read. The first look follows, see `start` in
 [configuration](../configuration.md).
 
-Accounts of other kinds, such as POP3, are listed as skipped.
+Mailboxes that Letter cannot take, such as POP3 or a server without encryption, stand below the
+list with the reason. Where both programs know a mailbox, Letter takes it from the one that also
+gives its password.
 
 ## Importing passwords
 
@@ -165,13 +167,18 @@ which Letter reads like this:
   "Mailspring Safe Storage"; the keyset is AES-128-CBC.
 - **Linux:** the real key lives in the desktop keyring under attributes Letter cannot match,
   so only passwords written with Chromium's fallback key (`v10`, "peanuts") can be read.
-- Mailspring 1.11 and earlier used keytar; Letter also reads that keychain entry.
+- Mailspring 1.11 and earlier used keytar; Letter reads that entry on macOS only. Elsewhere such
+  a password has to be typed.
 
 Mailspring's OAuth refresh tokens belong to Mailspring's own client registration and are
 never taken: such an account needs its own sign-in in Letter.
 
-Thunderbird keeps its passwords in `logins.json` with the key in `key4.db` (NSS). Reading
-those is not implemented yet, so Thunderbird mailboxes are imported without passwords.
+Thunderbird keeps its passwords in `logins.json` with the key in `key4.db` (NSS), on every
+system alike. Letter opens both files read only. A profile with a primary password shows one
+field for it; it is used once and not kept.
+
+Both programs may hold another password for sending. Letter then stores two, and each server
+only ever gets its own. A password that a server refused is not sent again until it is changed.
 
 The mailboxes stand in the order of the other program, whichever server answers first.
 Accounts can be moved up and down on their page.

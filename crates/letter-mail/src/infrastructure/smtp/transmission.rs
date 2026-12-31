@@ -125,7 +125,7 @@ impl SmtpSender {
         within(self.patience.command, line.auth(&mechanisms, &credentials))
             .await
             .map(drop)
-            .map_err(Fault::at_login)
+            .map_err(|fault| fault.without(credential).at_login())
     }
 
     async fn address(

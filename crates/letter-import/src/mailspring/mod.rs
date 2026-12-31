@@ -4,13 +4,14 @@ use std::{fs, io, path::PathBuf};
 
 use directories::BaseDirs;
 use letter_accounts::{Account, AccountError, Endpoint, Security};
-use secrecy::ExposeSecret;
+use secrecy::{ExposeSecret, SecretString};
 use serde::Deserialize;
+use serde_json::Value;
 
-use self::secret::secrets_from_keyset;
+use self::secret::{blob_bytes, secrets_from_keyset};
 use crate::{
-    importer::{ImportError, ImportedAccounts, MailClientImporter},
-    secret::{FoundSecrets, SecretReadError},
+    importer::{ImportError, ImportedAccounts, MailClientImporter, SkipReason, SkippedAccount},
+    secret::{FoundSecrets, SecretReadError, can_open},
 };
 
 /// The keychain service and account Mailspring 1.11 and earlier used.
@@ -28,12 +29,24 @@ struct ConfigDocument {
 
 #[derive(Deserialize)]
 struct GlobalConfig {
+    /// Each is read by itself, so that a damaged one keeps only itself back.
     #[serde(default)]
-    accounts: Vec<MailspringAccount>,
+    accounts: Vec<Value>,
     /// The encrypted keyset, since Mailspring 1.12. A JSON-serialised Node
     /// buffer, or a string. Absent in older versions, which used keytar.
     #[serde(default)]
-    credentials: Option<serde_json::Value>,
+    credentials: Option<Value>,
+}
+
+impl GlobalConfig {
+    /// Whether a keyset lies where Letter can open it. The older entry of
+    /// macOS can only be looked for by asking for it.
+    fn has_open_keyset(&self) -> bool {
+        match self.credentials.as_ref().and_then(blob_bytes) {
+            Some(blob) if !blob.is_empty() => can_open(&blob),
+            _ => cfg!(target_os = "macos"),
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -42,7 +55,17 @@ struct MailspringAccount {
     name: String,
     #[serde(rename = "emailAddress")]
     address: String,
+    /// `gmail` and `office365` signed in on the page of their service, so
+    /// there is no password.
+    #[serde(default)]
+    provider: String,
     settings: ServerSettings,
+}
+
+impl MailspringAccount {
+    fn has_password(&self) -> bool {
+        !matches!(self.provider.as_str(), "gmail" | "office365" | "outlook")
+    }
 }
 
 #[derive(Deserialize)]
@@ -136,22 +159,32 @@ impl MailClientImporter for MailspringImporter {
             source: NAME,
             ..ImportedAccounts::default()
         };
-        for account in &document.global.accounts {
-            match Self::convert(account) {
-                Ok(account) => imported.accounts.push(account),
-                Err(error) => imported
-                    .skipped
-                    .push(format!("{}: {error}", account.address)),
+        let has_keyset = document.global.has_open_keyset();
+        for entry in document.global.accounts {
+            let name = ["emailAddress", "name", "id"]
+                .into_iter()
+                .find_map(|key| entry.get(key)?.as_str())
+                .unwrap_or(NAME)
+                .to_owned();
+            let Ok(source) = serde_json::from_value::<MailspringAccount>(entry) else {
+                let skipped = SkippedAccount::new(&name, SkipReason::Unusable);
+                imported.skipped.push(skipped);
+                continue;
+            };
+            match Self::convert(&source) {
+                Ok(account) => {
+                    if has_keyset && source.has_password() {
+                        imported.with_password.insert(account.id.clone());
+                    }
+                    imported.accounts.push(account);
+                }
+                Err(error) => imported.skipped.push(SkippedAccount::of(&name, &error)),
             }
         }
         Ok(Some(imported))
     }
 
-    fn gives_passwords(&self) -> bool {
-        true
-    }
-
-    fn read_secrets(&self) -> Result<FoundSecrets, SecretReadError> {
+    fn read_secrets(&self, _primary: &SecretString) -> Result<FoundSecrets, SecretReadError> {
         let Some(path) = &self.config else {
             return Ok(FoundSecrets::default());
         };
@@ -173,7 +206,7 @@ impl MailClientImporter for MailspringImporter {
             source: NAME,
             ..FoundSecrets::default()
         };
-        if let Some(keyset) = self.keyset(&document, path)? {
+        if let Some(keyset) = self.keyset(document.global.credentials.as_ref(), path)? {
             found.secrets = secrets_from_keyset(keyset.expose_secret());
         }
         Ok(found)

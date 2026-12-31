@@ -20,7 +20,7 @@ use crate::{
     shared::{
         palette::Palette,
         plural::{grouped, plural},
-        ui::{TypeScale, dp},
+        ui::{Button, TypeScale, dp},
     },
 };
 
@@ -45,6 +45,22 @@ impl FirstLookPage {
                 .text_color(muted)
                 .child(div().truncate().child(text.clone()))
                 .into_any_element(),
+            Line::SignIn(count) => {
+                let go = Button::new("sign-in-waiting", t!("first_look.sign_in"))
+                    .small()
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.session.update(cx, Session::sign_in_waiting);
+                    }));
+                plain()
+                    .gap(dp(12.))
+                    .child(
+                        div()
+                            .truncate()
+                            .child(plural("first_look.need_sign_in", *count)),
+                    )
+                    .child(go)
+                    .into_any_element()
+            }
             Line::Found(FoundLine::Case(id)) => {
                 let case = board.needs_me.iter().find(|case| case.id == *id).cloned();
                 let row = case.map(|case| CaseLine {

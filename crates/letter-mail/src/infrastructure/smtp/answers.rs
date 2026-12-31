@@ -2,8 +2,10 @@
 
 use std::error::Error as _;
 
+use letter_accounts::Credential;
 use lettre::transport::smtp::Error;
 
+use super::super::discretion::without_secret;
 use crate::domain::outgoing::{Refused, SendResult};
 
 /// Words with which servers refuse the address in From, whenever they do so.
@@ -46,6 +48,14 @@ impl Fault {
     /// Whether the server gave a number, so that it knows what it does.
     pub fn is_answer(&self) -> bool {
         self.code.is_some()
+    }
+
+    /// The words without the secret that was sent.
+    pub fn without(self, credential: &Credential) -> Self {
+        Self {
+            words: without_secret(&self.words, credential),
+            ..self
+        }
     }
 
     /// Before the login: whatever happened, it may be different later.

@@ -1,6 +1,7 @@
 //! Everything else that is unread, and what the user decides about it.
 
 use gpui::{AnyElement, App, Context, Div, Entity, StyleRefinement, Window, div, prelude::*};
+use letter_settings::SetupStep;
 use rust_i18n::t;
 
 use super::{super::links::TextLink, FirstLookPage};
@@ -112,7 +113,12 @@ impl FirstLookPage {
             .items_center()
             .gap(dp(16.))
             .text_color(Palette::of(cx).desk_text);
-        let stage = self.session.read(cx).first_look();
+        let session = self.session.read(cx);
+        let stage = session.first_look();
+        // The setting up asks the same, and the line about it stands below.
+        if session.unfinished_step() == Some(SetupStep::Start) {
+            return div();
+        }
         if stage != Some(FirstLook::Undecided) {
             // Everything counts already where it was kept.
             return bar

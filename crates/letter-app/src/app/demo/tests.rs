@@ -26,10 +26,10 @@ fn what_runs_out_first_stands_first_and_the_notices_nowhere() {
     let board = board(&services);
 
     assert_eq!(board.needs_me[0].title, "Sign the consent for the trip");
-    // On a Thursday the mail that asks for something "by Thursday" runs out before it.
-    let is_ticket = |row: &&CaseRow| row.title == "Copyright complaint, web-1 [Ticket#40217]";
-    let ticket = board.needs_me.iter().take(3).find(is_ticket);
-    let ticket = ticket.expect("the ticket near the top");
+    // Second, but for Thursdays: one mail asks for something by Thursday.
+    let mut first = board.needs_me[1..=2].iter();
+    let ticket = first.find(|it| it.title == "Copyright complaint, web-1 [Ticket#40217]");
+    let ticket = ticket.expect("the ticket among the first");
     assert!(matches!(ticket.due, DueTime::At { .. }) && ticket.has_countdown);
     let quote = ticket.consequence.as_ref().expect("a consequence");
     let content = services.store.content(ticket.messages[0]);

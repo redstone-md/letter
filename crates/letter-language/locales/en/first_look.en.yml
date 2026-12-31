@@ -13,6 +13,10 @@ first_look:
   looking: "Looking through your mail…"
   nothing_yet: "Nothing open found in %{read} of %{total} unread. Still reading."
   nothing_read: "Nothing was checked yet."
+  need_sign_in:
+    one: "One mailbox needs its sign-in."
+    other: "%{count} mailboxes need their sign-in."
+  sign_in: "Sign in"
   nothing:
     one: "Nothing open found in %{count} unread message."
     other: "Nothing open found in %{count} unread messages."

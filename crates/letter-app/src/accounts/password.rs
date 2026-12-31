@@ -37,7 +37,7 @@ impl AccountForm {
             .when_some(provider, |this, provider| {
                 this.children(Self::app_password(provider.app_password, cx))
             })
-            .when(self.shows_servers, |this| this.child(self.servers.part(cx)))
+            .when(self.shows_servers, |this| this.child(self.servers_part(cx)))
             .child(
                 div()
                     .flex()

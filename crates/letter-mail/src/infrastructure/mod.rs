@@ -1,4 +1,5 @@
 pub mod composing;
+mod discretion;
 pub mod documents;
 pub mod imap;
 pub mod one_click;

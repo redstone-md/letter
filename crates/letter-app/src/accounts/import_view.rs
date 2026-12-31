@@ -70,10 +70,10 @@ impl ImportList {
         let fault = is_open.then(|| self.fault(index, known, cx)).flatten();
         let id = &known.account.id;
         let cannot_send = self.session.read(cx).cannot_send.get(id);
-        let cannot_send = cannot_send.filter(|_| is_connected).map(|words| {
+        let cannot_send = cannot_send.filter(|_| is_connected).map(|fault| {
             note(cx)
                 .text_color(palette.signal)
-                .child(div().min_w_0().child(words.clone()))
+                .child(div().min_w_0().child(fault.short.clone()))
         });
         let help = is_open
             .then(|| self.app_password(index, known, cx))
@@ -123,7 +123,7 @@ impl ImportList {
         } else {
             // The form below explains the registration.
             Button::new(("set-up", service as usize), t!("import.set_up"))
-                .on_click(cx.listener(move |_, _, _, cx| cx.emit(EditByHand(first.clone()))))
+                .on_click(cx.listener(move |_, _, _, cx| cx.emit(EditByHand(first.clone(), None))))
         };
         let count = rows.len();
         let head = div()
@@ -166,7 +166,8 @@ impl ImportList {
         let left = self.not_signed_in(cx);
         let is_all_here = self.is_all_connected(cx);
         let reading = self.secrets == Secrets::Reading;
-        let first_try = self.secrets == Secrets::NotTried;
+        let first_try = self.secrets == Secrets::NotTried && !self.password_sources(cx).is_empty();
+        let primary = self.asks_primary(cx).then(|| self.primary_part(cx));
         let bar = div()
             .pt(dp(8.))
             .flex()
@@ -179,7 +180,7 @@ impl ImportList {
                     Button::new("import-passwords", t!("import.with_passwords"))
                         .primary()
                         .disabled(reading || !self.session.read(cx).services.is_online)
-                        .on_click(cx.listener(|this, _, _, cx| this.import_with_passwords(cx))),
+                        .on_click(cx.listener(|this, _, _, cx| this.bring_over(cx))),
                 )
             })
             .when(takes_passwords && !is_all_here && !first_try, |bar| {
@@ -223,6 +224,7 @@ impl ImportList {
             })
             .child(div().children(passwords).children(browser))
             .children(unreadable)
+            .children(primary)
             .child(bar)
     }
 }
@@ -249,14 +251,15 @@ impl Render for ImportList {
             }
             Search::Done => self.found_section(section, cx),
         };
-        let unusable = self.unusable.iter();
+        let skipped = self.not_taken().into_iter().map(|it| it.sentence());
+        let unusable: Vec<_> = self.unusable.iter().cloned().chain(skipped).collect();
         // Whoever begins on a new computer brings the file of the old one.
         let has_data = self.session.read(cx).has_own_data();
         let letter = Button::new("import-letter", t!("data.from_letter")).on_click(
             cx.listener(|this, _, _, cx| this.session.update(cx, Session::choose_import)),
         );
         section
-            .children(unusable.map(|words| plain(words.clone(), cx)))
+            .children(unusable.into_iter().map(|words| plain(words, cx)))
             .when(has_data, |this| this.child(div().flex().child(letter)))
     }
 }

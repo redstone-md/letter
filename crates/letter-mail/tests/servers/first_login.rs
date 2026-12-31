@@ -148,3 +148,22 @@ async fn a_mailbox_that_cannot_send_is_read_all_the_same() {
         })
     ));
 }
+
+#[tokio::test]
+async fn each_server_gets_only_its_own_password() {
+    let smtp = SmtpSink::start().await;
+    // Both names with the password for receiving.
+    for login in [
+        "AUTH PLAIN AG1pcmFAaWNsb3VkLmNvbQBhYmNkLWVmZ2gtaWprbC1tbm9w",
+        "AUTH PLAIN AG1pcmEAYWJjZC1lZmdoLWlqa2wtbW5vcA==",
+    ] {
+        smtp.answer(login, "535 5.7.8 authentication failed");
+    }
+    let imap = Doorkeeper::start("mira", false).await;
+    let (receiving, sending) = (password(SECRET), password("another-word"));
+    let login = FirstLogin::default().run_with(mira(&imap, &smtp), &receiving, Some(&sending));
+    assert_eq!(login.await.expect("a mailbox").sending, Ok(()));
+
+    let login = FirstLogin::default().run(mira(&imap, &smtp), &receiving);
+    assert!(login.await.expect("a mailbox").sending.is_err());
+}

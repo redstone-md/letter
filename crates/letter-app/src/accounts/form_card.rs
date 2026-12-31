@@ -1,7 +1,9 @@
 //! The same form as a card beside the steps of a service, for the setting up.
 
-use gpui::{App, AppContext as _, Context, Entity, EventEmitter, Focusable, Window};
-use letter_accounts::{Account, AccountId, MailProvider, SignIn};
+use gpui::{
+    App, AppContext as _, Bounds, Context, Entity, EventEmitter, Focusable, Pixels, Window,
+};
+use letter_accounts::{Account, AccountId, MailProvider, Passwords, SignIn};
 
 use super::{AccountForm, provider_choice::ProviderChoice};
 use crate::{
@@ -66,10 +68,17 @@ impl AccountForm {
     }
 
     /// A mailbox of another program, for which only the password is missing.
-    pub fn begin_with(&mut self, account: &Account, cx: &mut Context<Self>) {
+    pub fn begin_with(
+        &mut self,
+        account: &Account,
+        brought: Option<&Passwords>,
+        cx: &mut Context<Self>,
+    ) {
         self.start_anew(ProviderChoice::of_address(&account.address), cx);
         self.fill(account, cx);
-        self.shows_servers = false;
+        self.bring(brought, cx);
+        // The servers matter only when they are the fault.
+        self.shows_servers = self.session.read(cx).cannot_send.contains_key(&account.id);
         self.choice = Some(SignIn::Password);
     }
 
@@ -155,6 +164,20 @@ impl AccountForm {
             self.password
                 .update(cx, |field, cx| field.select_everything(window, cx));
         }
+    }
+
+    /// Where the field stands that has the keyboard.
+    pub fn focused_field(&self, window: &Window, cx: &App) -> Option<Bounds<Pixels>> {
+        let own = [
+            &self.address,
+            &self.password,
+            &self.login,
+            &self.name,
+            &self.sending,
+        ];
+        let mut fields = own.into_iter().chain(self.servers.fields());
+        let field = fields.find(|it| it.focus_handle(cx).is_focused(window))?;
+        field.read(cx).place()
     }
 
     /// Whether Google lets this Letter ask for a sign-in on its own page.

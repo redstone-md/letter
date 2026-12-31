@@ -4,7 +4,7 @@
 use gpui::{Context, Div, SharedString, div, prelude::*};
 use rust_i18n::t;
 
-use super::import_list::{Candidate, ImportList};
+use super::{import_candidate::Candidate, import_list::ImportList};
 use crate::shared::{
     palette::Palette,
     ui::{TypeScale, dp},
@@ -34,7 +34,7 @@ pub(super) fn state_words(known: &Candidate, is_connected: bool) -> Option<Share
         known if known.is_checking && known.password.is_none() => "sign_in.waiting",
         known if known.is_checking => "account.checking",
         // A password was brought over and has not been refused yet.
-        known if known.has_password && known.fault.is_none() => "import.ready",
+        known if known.brought.is_some() && known.fault.is_none() => "import.ready",
         _ => return None,
     };
     Some(t!(key).into_owned().into())

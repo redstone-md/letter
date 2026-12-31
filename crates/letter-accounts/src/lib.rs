@@ -10,6 +10,7 @@ pub use domain::{
     credential::{Credential, CredentialError, SignIn},
     endpoint::{Endpoint, Security},
     identity::{Identity, IdentityError, OwnAddress},
+    passwords::{Passwords, SendingPassword},
     proposals::{AddressProposal, AddressProposals},
     provider::{AppPassword, GuideStep, MailProvider, SignInGuide},
     result_servers::{LearntResults, ResultServerSurvey},

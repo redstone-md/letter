@@ -7,6 +7,12 @@ const
 var
   DeletesData: Boolean;
 
+// The folder of LETTER_HOME belongs to its user and may hold other things.
+function IsDataElsewhere: Boolean;
+begin
+  Result := GetEnv('LETTER_HOME') <> '';
+end;
+
 // Mail and decisions stay, unless the box is ticked.
 function AskAboutData: Boolean;
 var
@@ -31,6 +37,7 @@ begin
     // A list, because a plain box cannot break a long line.
     Box := TNewCheckListBox.Create(Form);
     Box.Parent := Form;
+    Box.Visible := not IsDataElsewhere;
     Box.SetBounds(ScaleX(20), ScaleY(110), Width, ScaleY(44));
     Box.BorderStyle := bsNone;
     Box.Color := Form.Color;
@@ -96,12 +103,15 @@ begin
         DeletesData := ExpandConstant('{param:DELETEDATA|0}') = '1';
         if not UninstallSilent and not AskAboutData then
           Abort;
-        if not HasLetterEnded(ExpandConstant('{app}\letter-cli.exe')) then
+        // A missing or damaged tool must not keep Letter on the computer.
+        if WhyNotEnded(ExpandConstant('{app}\letter-cli.exe'), True) <> '' then
           Abort;
       end;
     usUninstall:
       begin
-        if DeletesData then
+        if DeletesData and IsDataElsewhere then
+          Log('LETTER_HOME names another folder, so the data stays')
+        else if DeletesData then
           DeleteData;
         ForgetInRegistry;
         OfferInTerminals(False);

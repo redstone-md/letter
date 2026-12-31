@@ -5,7 +5,9 @@ mod mailspring;
 mod secret;
 mod thunderbird;
 
-pub use importer::{ImportError, ImportService, ImportedAccounts, MailClientImporter};
+pub use importer::{
+    ImportError, ImportService, ImportedAccounts, MailClientImporter, SkipReason, SkippedAccount,
+};
 pub use mailspring::MailspringImporter;
 pub use secret::{FoundSecrets, ImportedSecret, SecretReadError};
 pub use thunderbird::ThunderbirdImporter;

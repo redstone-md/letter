@@ -74,15 +74,21 @@ impl Clerk {
                 reason: format!("the account {} was removed", mail.content.account),
             };
         };
-        let credential = match self.credentials.of(account).await {
+        let letter = &mail.content.mail;
+        // An earlier attempt may have got through after all.
+        if mail.attempts > 1 {
+            match self.credentials.of(account).await {
+                Ok(credential) if self.is_in_sent(account, &credential, letter).await => {
+                    return SendResult::Accepted;
+                }
+                Ok(_) => {}
+                Err(error) => return without_credential(&error),
+            }
+        }
+        let credential = match self.credentials.for_sending(account).await {
             Ok(credential) => credential,
             Err(error) => return without_credential(&error),
         };
-        let letter = &mail.content.mail;
-        // An earlier attempt may have got through after all.
-        if mail.attempts > 1 && self.is_in_sent(account, &credential, letter).await {
-            return SendResult::Accepted;
-        }
         // From here on the end of the program leaves a doubt.
         let id = mail.id;
         if let Err(error) = with_log(&self.log, move |log| log.depart(id)).await {
@@ -103,7 +109,7 @@ impl Clerk {
         }
         // It may have ended early. Nothing went out, so one more try is safe.
         self.credentials.forget_token(&account.id);
-        match self.credentials.of(account).await {
+        match self.credentials.for_sending(account).await {
             Ok(credential) => self.sender.transmit(account, &credential, letter).await,
             Err(error) => without_credential(&error),
         }

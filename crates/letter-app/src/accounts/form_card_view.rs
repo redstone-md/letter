@@ -76,7 +76,7 @@ impl AccountForm {
                 if service.is_password() {
                     self.card_password(this, window, cx)
                 } else {
-                    this.child(self.browser_part(service, cx))
+                    this.child(self.card_browser(service, cx))
                 }
             });
         div()
@@ -136,7 +136,7 @@ impl AccountForm {
                 window,
                 cx,
             ))
-            .when(self.shows_servers, |this| this.child(self.servers.part(cx)))
+            .when(self.shows_servers, |this| this.child(self.servers_part(cx)))
             .children(own)
             .child(self.card_buttons(cx))
             .child(Self::label(self.card_note(cx), cx))

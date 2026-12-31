@@ -122,6 +122,21 @@ impl Session {
         }
     }
 
+    /// Whether the thing of the stop is on another page. In a narrow window it
+    /// may be out of sight and yet here.
+    pub fn is_off_tour(&self) -> bool {
+        let is_reading = self.mail.is_reading;
+        match self.tour.stop {
+            Some(TourStop::Row) => self.page != Page::Now || is_reading,
+            Some(TourStop::Done) => {
+                let case = self.tour.case.map(ReturnItem::Case);
+                !is_reading || self.current_item() != case
+            }
+            Some(TourStop::Unclear) => self.ground != Page::Unclear,
+            _ => false,
+        }
+    }
+
     /// Goes on when the thing of this stop has happened.
     pub fn follow_tour(&mut self, cx: &mut Context<Self>) {
         let attention = &self.attention;

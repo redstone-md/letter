@@ -4,7 +4,6 @@
 use std::time::Duration;
 
 use letter_accounts::{Account, Credential};
-use secrecy::ExposeSecret;
 
 use crate::{
     domain::{
@@ -60,8 +59,22 @@ impl FirstLogin {
         account: Account,
         credential: &Credential,
     ) -> Result<Admitted, MailError> {
+        self.run_with(account, credential, Some(credential)).await
+    }
+
+    /// The same when the server for sending has a password of its own. It is
+    /// not asked when nobody knows that one.
+    pub async fn run_with(
+        self,
+        account: Account,
+        credential: &Credential,
+        for_sending: Option<&Credential>,
+    ) -> Result<Admitted, MailError> {
         let mut account = self.receiving(account, credential).await?;
-        let sending = self.sending(&mut account, credential).await;
+        let sending = match for_sending {
+            Some(credential) => self.sending(&mut account, credential).await,
+            None => Ok(()),
+        };
         Ok(Admitted { account, sending })
     }
 
@@ -88,7 +101,7 @@ impl FirstLogin {
                     tracing::debug!("the server refused the first user name");
                 }
                 Err(MailError::Authentication(words)) => {
-                    return Err(MailError::Authentication(presentable(&words, credential)));
+                    return Err(MailError::Authentication(presentable(&words)));
                 }
                 Err(error) => return Err(error),
             }
@@ -108,12 +121,15 @@ impl FirstLogin {
         for name in account.smtp_names() {
             account.smtp.username = name;
             outcome = sender.check(account, credential).await;
-            match &mut outcome {
+            let is_refused = matches!(
+                outcome,
                 Err(SendResult::Refused {
                     what: Refused::Password,
-                    reason,
-                }) => *reason = presentable(reason, credential),
-                _ => break,
+                    ..
+                })
+            );
+            if !is_refused {
+                break;
             }
         }
         if outcome.is_err() {
@@ -130,15 +146,8 @@ fn may_be_the_name(error: &MailError) -> bool {
         && FailureKind::of(error) != FailureKind::AppPasswordNeeded
 }
 
-/// The words of a server without the secret, should it repeat it.
-fn presentable(words: &str, credential: &Credential) -> String {
-    let (Credential::Password(secret) | Credential::AccessToken(secret)) = credential;
-    let secret = secret.expose_secret();
-    let words = if secret.is_empty() {
-        words.to_owned()
-    } else {
-        words.replace(secret, "…")
-    };
+/// The words of a server as people can read them.
+fn presentable(words: &str) -> String {
     let printable = words.chars().filter(|it| !it.is_control());
     printable.take(LONGEST_ANSWER).collect()
 }

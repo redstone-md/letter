@@ -29,10 +29,13 @@ The first minutes are easier: a setup program, a welcome, and guides for signing
   iCloud lets in.
 - Connecting a mailbox also tries the server for sending, and says so when mail can be read but
   not sent.
-- Accounts from Mailspring can come over with their passwords: press "Import with passwords".
+- Accounts from Mailspring and Thunderbird can come over with their passwords: press "Import with passwords".
   Letter reads them only after that press and puts them into the keychain of the system. Where a
-  password cannot be read, its field stays open to type. Accounts from Thunderbird still come
-  without passwords.
+  password cannot be read, its field stays open to type. A primary password of Thunderbird is
+  asked for once. Mailboxes that Letter cannot take are named with the reason.
+- A password of its own for the outgoing server, by hand or from the other program. Each server
+  gets only its own.
+- `letter quit` and the setup also end the `letter mcp` that AI programs started.
 - A setup program for Windows, in 23 languages and without an administrator. It asks a running
   Letter to close once its letters are out, updates an older version and keeps mail and settings.
   Uninstalling asks whether local mail, settings and passwords go as well. The zip stays as the
@@ -59,6 +62,7 @@ The first minutes are easier: a setup program, a welcome, and guides for signing
 
 ### Fixed
 
+- A password that a server refused is not sent again until it is changed.
 - iCloud accepted no app password, because Letter always gave the whole address as the user name.
   Now it gives the part before the @ first, as Apple asks, and the address when that is refused.
 - Spaces, line ends and invisible characters copied along with a password no longer spoil it.

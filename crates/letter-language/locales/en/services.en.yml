@@ -45,8 +45,8 @@ service:
       plan: "For some mailboxes Mail.ru allows other programs only with a paid plan. It says so when you create the password."
   seznam:
     step:
-      need: "You need this only with two-factor authentication on. Without it, use your usual password."
-      open: "Sign in to your Seznam account and open the account security section."
+      need: "If two-factor authentication is off, type your usual password and skip the other steps."
+      open: "If it is on, sign in to your Seznam account and open the account security section."
       set: "At two-factor authentication (“Dvoufázové ověření”), find “Heslo pro aplikace” and set one. It must differ from your usual password."
       paste: "Enter the same password here."
     check:

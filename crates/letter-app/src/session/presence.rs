@@ -44,7 +44,7 @@ pub enum PresenceLine {
     WasItHeard,
     /// "Keep watching for mail?", for those who never close the window.
     KeepWatching,
-    /// For those who used Letter before it had a tour.
+    /// For everybody who has not taken the tour yet.
     TakeTour,
 }
 

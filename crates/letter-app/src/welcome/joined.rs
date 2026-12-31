@@ -44,7 +44,7 @@ impl Welcome {
         let session = self.session.read(cx);
         let id = self.joined.as_ref();
         let account = id.and_then(|id| session.account(id));
-        let cannot_send = id.and_then(|id| session.cannot_send.get(id).cloned());
+        let cannot_send = id.and_then(|id| session.cannot_send.get(id).map(|it| it.short.clone()));
         let stamp = account.map(|account| {
             let letters = account_stamp(session, &account.id, 88.).map(|it| it.letters());
             TallStamp::new(

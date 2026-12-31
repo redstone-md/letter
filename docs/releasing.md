@@ -17,6 +17,9 @@
 5. When the release is published and its files can be downloaded, change `VERSION` in
    `site/features/release/release.ts` in a commit of its own on `main`. That publishes the
    [website](../site/README.md#publishing) at once, so before the release its buttons would lead nowhere.
+   Once, for 0.0.2, the same commit also gives Windows its setup: `FILES.windows` ends in
+   `windows-x64-setup.exe`, the zip becomes a second file, and the steps and drawings for Windows
+   (`download.json` in each language, `dialogs.tsx`) tell of the setup in place of **Extract All**.
 
 What is published is a prerelease on GitHub with the section of the changelog and `SHA256SUMS`. The
 workflow stops when the tag and `Cargo.toml` disagree, when a program lacks a part, or when the demo

@@ -161,19 +161,42 @@ impl Session {
     /// Kept from another program, but nobody has given its password yet.
     pub fn lacks_sign_in(&self, id: &AccountId) -> bool {
         let mailbox = self.health.mailbox(id);
-        mailbox.is_some_and(|it| {
-            let why = match &it.state {
-                AccountState::NotRead { reason, .. } => Some(reason),
-                _ => None,
-            };
-            why == Some(&FailureKind::NotSignedIn)
-        })
+        self.unsigned.contains(id)
+            || mailbox.is_some_and(|it| {
+                let why = match &it.state {
+                    AccountState::NotRead { reason, .. } => Some(reason),
+                    _ => None,
+                };
+                why == Some(&FailureKind::NotSignedIn)
+            })
     }
 
-    /// Whether to offer the tour to somebody who used Letter before it had one.
+    /// Whether some mailbox is read, or is about to be.
+    pub fn has_connected(&self) -> bool {
+        self.accounts.iter().any(|it| !self.lacks_sign_in(&it.id))
+    }
+
+    /// Mailboxes that stand in the list and were never signed in to.
+    pub fn awaiting_sign_in(&self) -> impl Iterator<Item = &letter_accounts::Account> {
+        self.accounts.iter().filter(|it| self.lacks_sign_in(&it.id))
+    }
+
+    /// Opens the one mailbox that waits for its sign-in, or the list of them.
+    pub fn sign_in_waiting(&mut self, cx: &mut Context<Self>) {
+        let mut waiting = self.awaiting_sign_in().cloned();
+        let (first, second) = (waiting.next(), waiting.next());
+        drop(waiting);
+        match (first, second) {
+            (Some(only), None) => self.repair_account(&only, cx),
+            _ => self.show(Page::Accounts, cx),
+        }
+    }
+
+    /// Whether to offer the tour, once the setting up and the first look are
+    /// over.
     pub(super) fn wants_word_on_tour(&self) -> bool {
         let known = &self.settings.welcome;
-        !known.intro && !known.tour && known.step.is_none() && self.first_look().is_none()
+        !known.tour && known.step.is_none() && self.first_look().is_none()
     }
 
     /// The tour was taken or is not wanted.

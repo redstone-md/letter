@@ -16,6 +16,8 @@ use crate::{
 pub enum Line {
     /// Something about the reading that a stamp has no room for.
     Note(String),
+    /// So many mailboxes wait for their sign-in.
+    SignIn(u64),
     Found(FoundLine),
     UnclearHead,
     Unclear(MessageKey),
@@ -42,7 +44,7 @@ pub fn height(line: &Line) -> f32 {
     match line {
         Line::Found(FoundLine::Case(_)) => 30.,
         Line::Unclear(_) => 36.,
-        Line::UnclearHead => 40.,
+        Line::UnclearHead | Line::SignIn(_) => 40.,
         Line::Later => 52.,
         Line::Reading(reading) => reading.height(),
         Line::Note(_) | Line::Found(_) | Line::Hints => 32.,
@@ -51,12 +53,15 @@ pub fn height(line: &Line) -> f32 {
 
 pub fn lines(session: &Session, is_wide: bool) -> Vec<Line> {
     let unclear = &session.attention.board.unclear;
-    let mut lines: Vec<_> = pauses(session).map(Line::Note).collect();
+    let waiting = session.awaiting_sign_in().count() as u64;
+    let sign_in = (waiting > 0).then_some(Line::SignIn(waiting));
+    let mut lines: Vec<_> = sign_in.into_iter().collect();
+    lines.extend(pauses(session).map(Line::Note));
     let found = session.found_lines();
     let has_finds = !found.is_empty() || unclear.pressing() > 0;
     let reading = Reading::of(session, is_wide, has_finds);
     if found.is_empty() && (has_finds || reading.is_none()) {
-        lines.push(Line::Note(nothing(session)));
+        lines.extend(nothing(session, waiting > 0).map(Line::Note));
     }
     lines.extend(found.into_iter().map(Line::Found));
     if unclear.total > 0 {
@@ -84,17 +89,18 @@ fn pauses(session: &Session) -> impl Iterator<Item = String> {
     })
 }
 
-/// It never says that all is done, only what was looked at.
-fn nothing(session: &Session) -> String {
+/// It never says that all is done, only what was looked at. Nothing where the
+/// line about the sign-in says why there is no mail.
+fn nothing(session: &Session, is_explained: bool) -> Option<String> {
     let is_reading = session.is_reading_old_mail();
     if !session.attention.is_read || is_reading && session.unread_mail() == 0 {
-        return t!("first_look.looking").into_owned();
+        return Some(t!("first_look.looking").into_owned());
     }
     let here: u64 = session.attention.board.unread.total.values().sum();
     let total = session.unread_mail();
     let board = &session.attention.board;
     let doubtful = board.unclear.pressing();
-    if doubtful > 0 {
+    let words = if doubtful > 0 {
         // They stand right below: "nothing found" would be wrong.
         match board.unclear.unconfirmed() {
             0 => plural("first_look.urgent", doubtful),
@@ -112,11 +118,15 @@ fn nothing(session: &Session) -> String {
         )
         .into_owned()
     } else if here == 0 && !session.health.is_everything_read() {
+        if is_explained {
+            return None;
+        }
         t!("first_look.nothing_read").into_owned()
     } else if is_reading || here < total {
         let (read, total) = (grouped(here), grouped(total));
         t!("first_look.nothing_yet", read = read, total = total).into_owned()
     } else {
         plural("first_look.nothing", total)
-    }
+    };
+    Some(words)
 }

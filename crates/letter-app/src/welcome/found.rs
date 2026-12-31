@@ -101,6 +101,10 @@ impl Welcome {
                         .child(t!("welcome.found.keychain").into_owned()),
                 )
         });
+        let primary = import.asks_primary(cx).then(|| {
+            let part = import.primary_part(cx);
+            part.mt(dp(20.))
+        });
         let ticked = self.ticked(cx);
         let content = div()
             .child(heading(title, Some(hint.into_owned()), cx))
@@ -111,7 +115,9 @@ impl Welcome {
                     .border_color(palette.border)
                     .children(rows),
             )
-            .children(keychain);
+            .children(primary)
+            .children(keychain)
+            .children(self.left_behind(cx));
         let is_online = self.session.read(cx).services.is_online;
         Page::new(content)
             .out(other, |this, _, cx| this.show_page(MailPage::Where, cx))

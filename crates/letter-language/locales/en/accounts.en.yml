@@ -18,6 +18,8 @@ account:
   app_password_open: "Create an app password"
   imap_name: "User name (IMAP)"
   smtp_name: "User name (SMTP)"
+  sending_password: "Password for the outgoing server"
+  sending_password_hint: "Only if it is another one. Otherwise leave it empty."
   login: "Your iCloud Mail address (@icloud.com)"
   login_hint: "iCloud keeps the mail of this domain and lets you in only with your @icloud.com address. It is on iPhone under Settings, your name, iCloud, iCloud Mail."
   login_missing: "Enter your address at @icloud.com: iCloud does not accept an address of your own domain as the user name."
@@ -31,6 +33,8 @@ sending_check:
   no_answer: "%{account}: mail is read, but the server for sending, %{host}, did not answer. Letter tries again when you send."
   refused_short: "cannot send: %{host} refused the sign-in"
   no_answer_short: "sending not confirmed: %{host} did not answer"
+  unknown: "%{account}: mail is read, but the server for sending, %{host}, wants a password of its own. Enter it with “Sign in again” on the Accounts page, under “Servers”."
+  unknown_short: "cannot send: %{host} wants a password of its own"
 import:
   hint: "Letter takes addresses and servers. Signatures cannot be taken over: those programs keep them for themselves."
   passwords_hint: "Letter can bring over the passwords the other program saved and put them only into this computer's keychain. Whatever it cannot read, you type here."
@@ -52,7 +56,14 @@ import:
     one: "%{count} mailbox comes along without a sign-in and is not read"
     other: "%{count} mailboxes come along without a sign-in and are not read"
   scan: "Look for accounts"
-  skipped: "%{account}: this kind of account is not supported"
+  primary: "Primary password"
+  primary_label: "Primary password of %{source}"
+  primary_hint: "It opens the passwords saved there and is not kept. Leave it empty to type the mailbox passwords yourself."
+  primary_wrong: "%{source} does not open with this password. Type another one, or leave it empty."
+  skip:
+    unencrypted: "its server has no encryption, connect it by hand"
+    pop3: "it uses POP3, and Letter needs IMAP"
+    unusable: "Letter cannot read this entry, connect it by hand"
   title: "Import from another client"
 sign_in:
   accepted: "Letter has the answer. Close this page and return to Letter."

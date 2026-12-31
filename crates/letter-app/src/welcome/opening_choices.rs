@@ -1,7 +1,7 @@
 //! Language and look, chosen before anything else because everything else is
 //! read in them.
 
-use gpui::{Context, Div, FontWeight, SharedString, Stateful, div, prelude::*, px};
+use gpui::{Context, Div, FontWeight, SharedString, Stateful, Window, div, prelude::*, px};
 use letter_language::Language;
 use rust_i18n::t;
 
@@ -20,6 +20,9 @@ const LOOKS: [(&str, &str); 2] = [
     (DARK, "welcome.opening.dark"),
 ];
 
+/// So many languages fit into one column.
+const COLUMN: usize = 8;
+
 impl Welcome {
     pub(super) fn opening_choices(&self, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
@@ -31,8 +34,11 @@ impl Welcome {
             .aria_expanded(self.lists_languages)
             .gap(dp(6.))
             .child(icon(IconName::ChevronDown, dp(12.), palette.desk_muted))
-            .on_click(cx.listener(|this, _, _, cx| {
+            .on_click(cx.listener(|this, _, window, cx| {
                 this.lists_languages = !this.lists_languages;
+                if this.lists_languages {
+                    this.focus_language(window, cx);
+                }
                 cx.notify();
             }));
         let looks = LOOKS.map(|(id, label)| {
@@ -64,23 +70,42 @@ impl Welcome {
             .children(self.lists_languages.then(|| self.languages(spoken, cx)))
     }
 
+    /// The arrows begin at the language that is spoken now.
+    fn focus_language(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let offered = Language::offered();
+        let spoken = Language::from_tag(&rust_i18n::locale());
+        let here = offered.iter().position(|it| Some(*it) == spoken);
+        self.language_stops = offered
+            .iter()
+            .map(|_| cx.focus_handle().tab_stop(true))
+            .collect();
+        if let Some(stop) = self.language_stops.get(here.unwrap_or_default()) {
+            window.focus(stop, cx);
+        }
+    }
+
     /// Every language under the name that its speakers give it.
     fn languages(&self, spoken: Option<Language>, cx: &Context<Self>) -> Stateful<Div> {
         let palette = Palette::of(cx);
-        let offered = Language::offered().into_iter().map(|language| {
+        let offered = Language::offered();
+        // A few stand below each other, many side by side.
+        let columns = if offered.len() > COLUMN { 4 } else { 1 };
+        let offered = offered.into_iter().enumerate().map(|(index, language)| {
             let is_chosen = spoken == Some(language);
             div()
                 .id(language.tag())
                 .role(gpui::Role::RadioButton)
                 .aria_label(language.name())
                 .aria_selected(is_chosen)
-                .w(gpui::relative(0.25))
+                .when_some(self.language_stops.get(index), |it, stop| {
+                    it.track_focus(stop)
+                })
+                .w(gpui::relative(1. / columns as f32))
                 .h(dp(30.))
                 .px(dp(10.))
                 .flex()
                 .items_center()
                 .rounded(px(6.))
-                .tab_index(0)
                 .when(is_chosen, |it| {
                     it.bg(palette.selected).font_weight(FontWeight::MEDIUM)
                 })
@@ -100,7 +125,7 @@ impl Welcome {
             .absolute()
             .left_0()
             .bottom(dp(44.))
-            .w(dp(520.))
+            .w(dp(if columns == 1 { 180. } else { 520. }))
             .max_h(dp(330.))
             .overflow_y_scroll()
             .occlude()

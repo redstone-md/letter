@@ -1,4 +1,8 @@
-use std::{collections::HashMap, future::Future, sync::Arc};
+use std::{
+    collections::{HashMap, HashSet},
+    future::Future,
+    sync::Arc,
+};
 
 use gpui::{Context, FocusHandle, Task};
 use letter_accounts::{Account, AccountId, complete_stamps};
@@ -16,6 +20,7 @@ use super::{
     mail_state::MailState,
     notices::{Actions, Notice},
     presence::PresenceState,
+    refusal::SendingFault,
     sync::SyncTasks,
     tour::TourState,
     updates::UpdateState,
@@ -89,7 +94,9 @@ pub struct Session {
     pub(super) actions: Actions,
     /// Mailboxes that are read but could not send when they were connected,
     /// with the reason in words.
-    pub cannot_send: HashMap<AccountId, String>,
+    pub cannot_send: HashMap<AccountId, SendingFault>,
+    /// Kept in this run without a password.
+    pub(super) unsigned: HashSet<AccountId>,
     /// The account whose password the form shall ask for again.
     pub repairing: Option<Account>,
     /// The window is too narrow for a full sidebar and for a mail beside its
@@ -138,6 +145,7 @@ impl Session {
             notice: None,
             actions: Actions::default(),
             cannot_send: HashMap::new(),
+            unsigned: HashSet::new(),
             repairing: None,
             is_cramped: false,
             writing: WritingState::default(),

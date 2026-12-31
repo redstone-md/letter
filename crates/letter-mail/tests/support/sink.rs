@@ -53,7 +53,7 @@ impl SmtpSink {
         Self { port, state }
     }
 
-    /// From now on, a command (or `TEXT` or `END`) gets this answer.
+    /// From now on, a command, alone or as the whole line (or `TEXT` or `END`) gets this answer.
     pub fn answer(&self, step: &'static str, answer: &'static str) {
         let mut answers = self.state.answers.lock().expect("the answers");
         answers.insert(step, answer);
@@ -82,6 +82,10 @@ async fn converse(stream: TcpStream, state: Arc<State>) -> std::io::Result<()> {
             "AUTH" => "235 ok",
             "DATA" => "354 go",
             _ => "250 ok",
+        };
+        let usual = {
+            let answers = state.answers.lock().expect("the answers");
+            answers.get(line.trim()).copied().unwrap_or(usual)
         };
         if !reply(&mut writer, &state, &word, usual).await? {
             return Ok(());
