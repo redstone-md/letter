@@ -18,7 +18,7 @@ fn notice(name: &str, reason: &str, text: &str) -> Letter {
     letter.content.from[0].name = name.into();
     letter.content.cc = vec![Address::new(
         reason,
-        &format!("{reason}@noreply.forge.example"),
+        format!("{reason}@noreply.forge.example"),
     )];
     letter
 }
@@ -72,7 +72,7 @@ fn code_in_the_talk_of_people_has_no_date_in_either_text() {
     );
     letter.content.alternatives.push(Alternative::whole(
         AlternativeKind::Html,
-        &format!("Look at this:\n{code}"),
+        format!("Look at this:\n{code}"),
     ));
     assert_ne!(deliver(&letter).place, Place::NeedsMe);
 }
