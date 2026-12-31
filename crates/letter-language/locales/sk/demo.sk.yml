@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Sadzba jesenného čísla"
+    fair: "Večer na veľtrhu grafiky"
+    place: "Ateliér, prvé poschodie"
+    invitation: "Pozvánka: %{title}"
+    called_off: "Zrušené: %{title}"
+  cover:
+    subject: "Obálka, tretia verzia"
+    body: "Ahoj Mira,\n\nposunula som názov vyššie a dala majáku viac priestoru. Modrá je teraz tá z plagátu, takže budú na polici k sebe ladiť.\n\nPozrieš sa na chrbát, kým to pošlem do tlačiarne? Nátlačok je tu: https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Sobota"
+    body: "Vlak ide o 8:12 zo 4. nástupišťa. Oba lístky mám, vezmi len termosku."
+  review-1:
+    subject: "Poznámky k jesennému číslu"
+    body: "Ten rozhovor je silný. Druhú stranu treba skrátiť o tretinu a začať búrkou, tam text naozaj ožíva."
+  review-2:
+    subject: "Re: Poznámky k jesennému číslu"
+    body: "S tou búrkou súhlasím. Ak vyškrtneme aj odsek o prístave, môže mať fotka celú stranu.\n\n> Druhú stranu treba skrátiť o tretinu a začať búrkou"
+  review-3:
+    subject: "Re: Poznámky k jesennému číslu"
+    body: "Áno, urobme to tak. Môžeš mi poslať novú sadzbu do štvrtka? V piatok budem v lietadle."
+  news:
+    subject: "Január v knižnici"
+    button: "Všetky podujatia"
+    body: "Dlhé večery sú na čítanie ako stvorené. Toto sme pre vás pripravili na nový rok.\n\nDenník strážcu majáka\nTomas Lind číta zo svojej knihy a odpovedá na otázky. 16. januára, 19:00, hlavná sála.\n\nMapy kreslené rukou\nDielňa pre každého, kto niekedy s radosťou zablúdil. 21. januára, 18:00, druhé poschodie.\n\nNoc v knižnici\nDeky, čaj a strašidelné príbehy až do rána. 30. januára, baterku si vezmite so sebou."
+  library:
+    subject: "Vaša kniha je pripravená na vyzdvihnutie"
+    body: "„Denník strážcu majáka“ na vás čaká pri pulte do 14. januára."
+  print:
+    subject: "Ponuka 1187"
+    body: "Dobrý deň,\n\n500 výtlačkov na nenatieranom papieri 120 g vyjde na 1 140 vrátane dopravy. Cena platí dva týždne. Ponuku posielame v prílohe.\n\nHarbour Print"
+  tent-1:
+    subject: "Stan"
+    body: "Máš ešte ten zelený stan? Môj august neprežil."
+  tent-2:
+    subject: "Re: Stan"
+    body: "Mám, aj so všetkými kolíkmi. V sobotu ho prinesiem."
+  palette-1:
+    subject: "Farby zimného čísla"
+    body: "Váham medzi studenou modrou s červeným akcentom a teplým baliacim papierom. Čo ti viac pripomína zimu?"
+  palette-2:
+    subject: "Re: Farby zimného čísla"
+    body: "Modrá s červenou. Pripomína mi letecké obálky."
+  lottery:
+    subject: "Máte výhru, vyzdvihnite si ju do 24 hodín"
+    body: "Gratulujeme! Vaša adresa bola vyžrebovaná. Pošlite údaje o karte a výhra je vaša."
+  weekly:
+    tools:
+      subject: "Číslo %{number}: náradie do malej dielne"
+      body: "Porovnanie troch hoblíkov, ako udržať dláto rok ostré a pracovný stôl, ktorý sa dá zložiť."
+    prints:
+      subject: "Nové grafiky tohto týždňa, č. %{number}"
+      body: "Drevorezy od mora, mapa starých prievozov a rámy, ktoré boli na jar vypredané."
+    fonts:
+      subject: "Poznámky o písme %{number}"
+      body: "Prečo malé písmená podrástli, bezplatné pätkové písmo pre dlhé texty a päť vývesných štítov, ktoré odfotili čitatelia."
+    trains:
+      subject: "Víkendové lístky, týždeň %{number}"
+      body: "Nočné vlaky k moru od 29. Pomalá trať popri rieke je opäť v prevádzke každú nedeľu."
+    books:
+      subject: "Rovno z police, č. %{number}"
+      body: "Román o majáku, dejiny chleba a dve knihy, ktoré nám čitatelia poslali späť."
+    talks:
+      subject: "Večerné rozhovory, prehľad %{number}"
+      body: "Šesť nových nahrávok: záhrady na strechách, opravy rádií a matematika pletenia."

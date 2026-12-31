@@ -1,0 +1,82 @@
+_version: 1
+rail:
+  add: "Pridať schránku"
+  settings: "Nastavenia"
+  sync: "Skontrolovať poštu"
+sidebar:
+  fold: "Zbaliť bočný panel"
+  syncing:
+    one: "Kontroluje sa %{count} schránka"
+    few: "Kontrolujú sa %{count} schránky"
+    other: "Kontroluje sa %{count} schránok"
+window:
+  minimize: "Minimalizovať"
+  maximize: "Maximalizovať"
+  close: "Zavrieť"
+tree:
+  all: "Všetky schránky"
+  no_sign_in: "neprihlásené"
+  not_read: "nenačítava sa"
+safety:
+  more_cases:
+    one: "a ešte %{count} úloha"
+    few: "a ešte %{count} úlohy"
+    other: "a ešte %{count} úloh"
+  not_read_since: "Schránka %{account} sa nenačítava od %{since}"
+  never_read: "Schránka %{account} sa ešte nenačítala"
+  never_read_because: "Schránka %{account} sa nenačítava: %{reason}"
+  none_read: "Nenačítava sa žiadna schránka: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} schránka sa nenačítava"
+    few: "%{count} schránky sa nenačítavajú"
+    other: "%{count} schránok sa nenačítava"
+status:
+  no_accounts: "Zatiaľ žiadne schránky"
+  all_read:
+    one: "Načítaná %{count} schránka"
+    few: "Načítané %{count} schránky"
+    other: "Načítaných %{count} schránok"
+  some_read: "Načítané %{read} z %{total}"
+  few_read: "Načítané %{read} z %{total}"
+  of_mailboxes:
+    one: "%{count} schránky"
+    few: "%{count} schránok"
+    other: "%{count} schránok"
+  ago: "pred %{time}"
+  just_now: "práve teraz"
+  oldest: "najstaršia kontrola: pred %{time}"
+  reading_old: "Načítava sa staršia pošta"
+  judging: "Aktualizuje sa zaradenie"
+  oldest_short: "kontrola pred %{time}"
+  missing:
+    one: "zostáva %{count} správa"
+    few: "zostávajú %{count} správy"
+    other: "zostáva %{count} správ"
+due:
+  none: "bez termínu"
+  unsure: "termín neistý"
+  this_day: "dnes"
+  passed: "%{time} po termíne"
+  minutes:
+    one: "%{count} min"
+    few: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} h"
+    few: "%{count} h"
+    other: "%{count} h"
+  days:
+    one: "%{count} d"
+    few: "%{count} d"
+    other: "%{count} d"
+  today: "Dnes, %{date}"
+  yesterday: "Včera, %{date}"
+  at_today: "o %{time}"
+  at_tomorrow: "zajtra, %{time}"
+  said: "pred %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Presunuté do doručenej pošty"
+  archive: "Archivované"
+  spam: "Presunuté do spamu"
+  trash: "Presunuté do koša"

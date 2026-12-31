@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Adresa rozhrania API kompatibilného s OpenAI"
+  description: "Zhrnutia a návrhy odpovedí. Používa miestny server Ollama, ak nenastavíte iný."
+  key: "Kľúč API, ak ho server vyžaduje"
+  model: "Jazykový model"
+  name: "Asistent AI"
+  reply: "Navrhnúť odpoveď"
+  save: "Uložiť"
+  saved: "Nastavenia AI sú uložené"
+  summarize: "Zhrnúť"
+modules:
+  access: "Prístup: %{list}"
+  hint: "Skopírujte priečinok modulu do priečinka modulov a hneď sa tu objaví. Modul je program, ktorý beží s vašimi používateľskými právami, preto zapínajte len tie, ktorým dôverujete."
+  open_folder: "Otvoriť priečinok modulov"
+  running: "Pracuje sa…"
+  title: "Moduly"
+permission:
+  network: "sieť"
+  read_body: "text otvorenej správy"
+  read_headers: "odosielateľ, predmet a dátum"
