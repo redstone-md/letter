@@ -12,6 +12,7 @@ use super::{
     endings::ending,
     findings::{Found, answers_in_quote, limit, short_note},
     hits::Hits,
+    imprint::without_imprint,
     lexicon::Lexicon,
     objects::ObjectIndex,
     packs::Packs,
@@ -110,6 +111,7 @@ impl LanguageRules for WordRules {
         let mut findings: Vec<Finding> = zones.iter().flat_map(|zone| reading.zone(zone)).collect();
         ordered(lexicon, &zones, &mut findings);
         tidied(lexicon, &zones, &mut findings);
+        without_imprint(content, &mut findings);
         findings.extend(reports::faults(lexicon, &zones, reading.is_over));
         findings.extend(short_note(content, &findings));
         findings.extend(answers_in_quote(content));

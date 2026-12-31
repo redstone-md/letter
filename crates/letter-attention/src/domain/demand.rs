@@ -8,6 +8,7 @@ mod findings;
 mod fold;
 mod head;
 mod hits;
+mod imprint;
 mod index;
 mod lexicon;
 mod matcher;

@@ -76,6 +76,19 @@ fn small_print_for_somebody_else_asks_nothing_of_the_reader() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// "Copyright © 2026 Host Nord. All rights reserved."
+#[test]
+fn the_foot_that_names_the_owner_of_the_text_is_no_complaint() {
+    let mut wrong = Vec::new();
+    for (language, foot) in sentences(include_str!("corpus/imprint.tsv")) {
+        let found = labels(&read(plain("Info", foot)));
+        if found.contains("abuse") || found.contains("legal") {
+            wrong.push((language, foot, found));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Where "9." is "the ninth", "from 7 to 9." is no day of the month.
 #[test]
 fn opening_hours_at_the_end_of_a_sentence_are_no_deadline() {

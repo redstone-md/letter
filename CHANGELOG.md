@@ -10,6 +10,9 @@ Fewer false cases, and no important mail less.
 
 - "Failed in 3 minutes" says how long the work took and is no deadline. Such builds stood on Now as
   overdue.
+- The line at the foot of a mail that names the owner of its text ("Copyright © 2026 ...") is no
+  complaint about rights, in all 39 languages. A real complaint, a lock and a date still count, also
+  right beside it.
 
 ## [0.0.4] - 2026-12-31
 

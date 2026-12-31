@@ -86,7 +86,8 @@ update, 90 days back.
 - A provider that keeps an account of yours is heard also when it writes to all: a deadline or a
   legal claim about your own domain, address or customer number opens a case.
 - The imprint at the foot of a mail gives no reason, and neither does a subject that its
-  sender repeats.
+  sender repeats. After "©" and a year only words about rights and courts are left out there: a
+  lock, a debt or a date counts wherever it stands.
 - Nor does it start a trouble whose end Letter waits for, unless it names something of yours or
   its sender reports ends of such troubles, as a monitor does.
 - "today" stands only where a mail of today speaks of a loss. The case of a trouble that did
