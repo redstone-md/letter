@@ -16,8 +16,12 @@ const SCHEMA: &str = include_str!("schema.sql");
 const TRIGGERS: &str = include_str!("triggers.sql");
 /// Tables that came with version 13.
 const LATER_PARTS: &str = include_str!("later_parts.sql");
-const SCHEMA_VERSION: i64 = 13;
-/// This layout only lacks `LATER_PARTS`, so its mail can stay.
+/// The mail whose letters version 14 looks at again.
+const LETTERS: &str = include_str!("letters.sql");
+const SCHEMA_VERSION: i64 = 14;
+/// These layouts only lack `LETTERS`, or `LATER_PARTS` too, so their mail can
+/// stay.
+const WITHOUT_LETTERS: i64 = 13;
 const WITHOUT_LATER_PARTS: i64 = 12;
 /// The cache is the largest part of the memory that a store holds. The log grows
 /// to 32 MB before it is written into the file, so that a page which changes
@@ -123,7 +127,7 @@ fn prepare(mut connection: Connection) -> rusqlite::Result<Connection> {
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let version: i64 = transaction.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     if version != SCHEMA_VERSION {
-        if version != WITHOUT_LATER_PARTS {
+        if ![WITHOUT_LATER_PARTS, WITHOUT_LETTERS].contains(&version) {
             // The store is a copy of the server, so any other layout, older or
             // newer, is downloaded again.
             drop_everything(&transaction)?;
@@ -131,7 +135,10 @@ fn prepare(mut connection: Connection) -> rusqlite::Result<Connection> {
             transaction.execute_batch(SCHEMA)?;
             transaction.execute_batch(TRIGGERS)?;
         }
-        transaction.execute_batch(LATER_PARTS)?;
+        if version != WITHOUT_LETTERS {
+            transaction.execute_batch(LATER_PARTS)?;
+        }
+        transaction.execute_batch(LETTERS)?;
         if version == WITHOUT_LATER_PARTS {
             // Its mail stays, so it lacks nothing that is kept elsewhere.
             transaction.pragma_update(None, "application_id", COMPLETE)?;

@@ -118,6 +118,18 @@ pub(super) fn insert_content(
     Ok(())
 }
 
+/// Keeps the headers of a message that has no text here yet.
+pub(super) fn save_envelope(
+    connection: &Connection,
+    message: i64,
+    content: &MessageContent,
+) -> rusqlite::Result<()> {
+    connection
+        .prepare_cached("UPDATE contents SET envelope = ?2 WHERE message = ?1")?
+        .execute(params![message, pack_json(&Sparse(content))?])?;
+    Ok(())
+}
+
 /// The reader's text, from a row with every column of `contents`.
 pub(super) fn body_from(row: &Row<'_>) -> rusqlite::Result<String> {
     let number: i64 = row.get("body_in")?;

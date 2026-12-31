@@ -17,6 +17,7 @@ mod folders;
 mod html;
 mod ids;
 mod later_parts;
+mod letters;
 mod listing;
 mod log;
 mod meetings;

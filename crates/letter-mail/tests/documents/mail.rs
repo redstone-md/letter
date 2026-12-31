@@ -194,6 +194,7 @@ async fn a_store_of_the_version_before_keeps_its_mail_and_gets_the_texts() {
         .and_then(|file| {
             file.execute_batch(
                 "DROP TABLE documents; DROP TABLE meetings; DROP TABLE unlisted;
+                 DROP TABLE unproven_letters;
                  PRAGMA user_version = 12;",
             )
         })

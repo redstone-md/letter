@@ -11,6 +11,7 @@ pub(crate) mod html;
 mod latin;
 mod links;
 mod meeting_notes;
+pub(crate) mod misread;
 mod names;
 mod protected;
 mod reading;

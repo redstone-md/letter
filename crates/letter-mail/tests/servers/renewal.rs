@@ -1,14 +1,14 @@
 //! Mail whose numbers changed, and mail that is in several folders.
 
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{collections::HashMap, path::Path, sync::Arc, time::Duration};
 
 use chrono::{TimeDelta, Utc};
 use letter_mail::{
-    AnalysisRecord, Downloads, FolderId, FolderRole, Intake, MailError, Origin, Outbox,
-    PendingMessage, ReadStage,
+    AnalysisRecord, Downloads, FolderId, FolderRole, IncomingMessage, Intake, MailError, MailStore,
+    MessageId, MessageState, Origin, Outbox, PendingMessage, ReadStage,
 };
 
-use letter_core::{Place, PortError};
+use letter_core::{Arrival, Place, PortError};
 
 use crate::support::{Dovecot, Mailbox, PASSWORD, letter, quick, soon};
 
@@ -22,9 +22,12 @@ fn inbox(mailbox: &Mailbox) -> FolderId {
 
 /// A mailbox whose only message was read whole and compared.
 async fn settled(server: &Dovecot) -> Mailbox {
-    let mailbox = Mailbox::new(server.port, 1);
+    settle(server, Mailbox::new(server.port, 1), "Known").await
+}
+
+async fn settle(server: &Dovecot, mailbox: Mailbox, subject: &str) -> Mailbox {
     mailbox.synchronize().await;
-    server.deliver("1.a.test", &letter("a", "Known"));
+    server.deliver("1.a.test", &letter("a", subject));
     let running = mailbox.start(PASSWORD, quick());
     let is_compared = || {
         let covered = mailbox
@@ -200,4 +203,66 @@ async fn a_copy_known_by_its_headers_does_not_undo_what_the_text_said() {
     let trash = mailbox.list(FolderRole::Trash).remove(0);
     assert_eq!(trash.state.stage, ReadStage::Headers);
     assert_eq!((inbox.place, trash.place), (Place::NeedsMe, Place::NeedsMe));
+}
+
+/// Gives a mail the letters that version 13 made of it, and its layout.
+fn garble(path: &Path, mailbox: Mailbox, id: MessageId) {
+    let store = &mailbox.store;
+    let mut content = store.content(id).expect("a content");
+    for part in &mut content.alternatives {
+        part.text = part.text.replace("Známý", "Zn\u{fffd}m\u{fffd}");
+    }
+    let garbled = IncomingMessage {
+        rfc_id: "garbled@letter.test".into(),
+        sent_at: Utc::now(),
+        arrival: Arrival::default(),
+        body: content.alternatives[0].text.clone(),
+        html: None,
+        content,
+    };
+    let (account, folder) = (&mailbox.account.id, inbox(&mailbox));
+    let copy = store
+        .insert_message(account, folder, &garbled, MessageState::default())
+        .expect("a stored message")
+        .expect("another message");
+    drop(mailbox);
+    let columns = "(envelope, plain, body_in, body)";
+    let file = rusqlite::Connection::open(path).expect("the file");
+    file.execute_batch(&format!(
+        "UPDATE contents SET {columns} = (
+             SELECT envelope, plain, body_in, body FROM contents WHERE message = {copy})
+         WHERE message = {id};
+         DELETE FROM messages WHERE id = {copy};
+         DELETE FROM sources;
+         DROP TABLE unproven_letters;
+         PRAGMA user_version = 13;",
+        copy = copy.0,
+        id = id.0
+    ))
+    .expect("a file of version 13");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
+async fn a_text_with_wrong_letters_is_read_from_the_server_again() {
+    let server = Dovecot::start();
+    let directory = tempfile::tempdir().expect("a directory");
+    let path = directory.path().join("mail.sqlite3");
+    let open = || Mailbox {
+        store: Arc::new(MailStore::open(&path).expect("a store")),
+        ..Mailbox::new(server.port, 1)
+    };
+    let mailbox = settle(&server, open(), "Známý účet").await;
+    let id = mailbox.list(FolderRole::Inbox).remove(0).id;
+    garble(&path, mailbox, id);
+
+    let mailbox = open();
+    let body = || mailbox.store.message(id).expect("a message").body;
+    let _running = mailbox.start(PASSWORD, quick());
+    assert!(body().contains('\u{fffd}'));
+    while mailbox.store.check_letters().expect("a store") {}
+    soon("the text has its letters", LIMIT, || {
+        body() == "Body of Známý účet"
+    })
+    .await;
 }

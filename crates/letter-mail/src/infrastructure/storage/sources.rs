@@ -6,6 +6,7 @@ use super::{
     derived::{now, preview},
     html::insert_html,
     later_parts::note_parts,
+    letters::renew_headers,
     search::{Indexed, index_message},
 };
 use crate::domain::{
@@ -132,7 +133,7 @@ pub(crate) struct Whole<'a> {
     pub raw: &'a [u8],
 }
 
-fn fill(
+pub(super) fn fill(
     connection: &Connection,
     id: MessageId,
     message: &IncomingMessage,
@@ -154,6 +155,7 @@ fn fill(
     let Some((account, subject)) = filled else {
         return Ok(());
     };
+    let subject = renew_headers(connection, id, subject, message)?;
     connection.execute("DELETE FROM message_html WHERE message = ?1", [id.0])?;
     connection.execute("DELETE FROM inline_images WHERE message = ?1", [id.0])?;
     if let Some(html) = &message.html {

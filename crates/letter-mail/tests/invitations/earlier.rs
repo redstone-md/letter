@@ -13,6 +13,7 @@ fn as_before(path: &std::path::Path) {
     let file = rusqlite::Connection::open(path).expect("a file");
     file.execute_batch(
         "DROP TABLE documents; DROP TABLE meetings; DROP TABLE unlisted;
+         DROP TABLE unproven_letters;
          PRAGMA user_version = 12;",
     )
     .expect("a file of version 12");
