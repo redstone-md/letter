@@ -28,6 +28,8 @@ mod people;
 mod plain_words;
 #[path = "understood/providers.rs"]
 mod providers;
+#[path = "understood/reminders.rs"]
+mod reminders;
 #[path = "understood/repeated.rs"]
 mod repeated;
 #[path = "understood/reviews.rs"]

@@ -4,13 +4,16 @@ use chrono::{DateTime, Utc};
 use letter_core::{CalendarMethod, MessageKey, PortError};
 
 mod draft;
+mod matter;
 mod outgrown;
+mod reminded;
 mod repeated;
 mod update;
 
 use draft::replied_title;
 pub(crate) use draft::{draft, repeats_title, title};
 pub(crate) use outgrown::is_outgrown;
+use reminded::reminded_of;
 use repeated::failed_again;
 pub(crate) use update::update;
 
@@ -48,6 +51,8 @@ pub(crate) enum Tie {
     Title,
     /// One more report of a program about work that failed already.
     Repeat,
+    /// The next reminder about the same domain, project or invoice.
+    Reminder,
 }
 
 pub(crate) struct Joined {
@@ -102,8 +107,11 @@ impl Joined {
                 return Ok(Some(Self::other(case, &evidence.key, Tie::Title)));
             }
         }
-        let again = failed_again(evidence, facts, &numbers, ledger)?;
-        Ok(again.map(|case| Self::other(case, &evidence.key, Tie::Repeat)))
+        if let Some(case) = failed_again(evidence, facts, &numbers, ledger)? {
+            return Ok(Some(Self::other(case, &evidence.key, Tie::Repeat)));
+        }
+        let reminded = reminded_of(evidence, facts, &numbers, ledger)?;
+        Ok(reminded.map(|case| Self::other(case, &evidence.key, Tie::Reminder)))
     }
 
     /// The same message in another account, looked for before a second case

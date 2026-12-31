@@ -136,6 +136,9 @@ impl Ledger for Book {
                         (case.state, case.closed) = (CaseState::Done, Some((at, by)));
                     }
                     case.is_said_closed |= update.is_said_closed;
+                    if let Some(title) = &update.title {
+                        case.content.title.clone_from(title);
+                    }
                     if update.due.is_some() {
                         case.content.due.clone_from(&update.due);
                     }

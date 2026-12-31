@@ -50,6 +50,7 @@ impl Bench {
             consequence: None,
             answer_way: letter_attention::AnswerWay::Unknown,
             case_number: None,
+            matter: None,
             objects: Vec::new(),
             reasons: Vec::new(),
             invitation: None,
@@ -82,6 +83,43 @@ fn twelve_old_cases_of_one_failing_work_become_one_without_a_sound() {
     assert_eq!(cases.len(), 1, "{cases:#?}");
     assert_eq!(cases[0].messages.len(), 12);
     assert!(bench.alerts() <= before + 1, "at most the case itself");
+}
+
+/// The older reminders join the newest or the oldest, whichever is read first.
+#[test]
+fn old_cases_about_one_domain_become_one_and_others_stay() {
+    for is_reversed in [false, true] {
+        let bench = Bench::new();
+        let old = |title: &str, domain: &str, days| {
+            let text = format!("{domain} expires in 30 days. Please renew it.");
+            bench.old_case(title, &text, TimeDelta::days(days)).0
+        };
+        let mut mails = vec![
+            old("Your domain expires", "birch-lane.example", 9),
+            old("Second notice", "birch-lane.example", 5),
+            old("Final notice", "birch-lane.example", 2),
+            old("Your domain", "fern-hill.example", 1),
+        ];
+        let (renamed, id) = bench.old_case(
+            "Your third domain",
+            "oak-hill.example expires in 30 days. Please renew it.",
+            TimeDelta::days(3),
+        );
+        bench.work.rename(id, "Ask Mira").expect("renamed");
+        mails.push(renamed);
+        mails.push(old("Last call", "oak-hill.example", 4));
+        if is_reversed {
+            mails.reverse();
+        }
+
+        bench.judge_again(&mails);
+        let mut cases = bench.cases(CaseState::NeedsMe);
+        cases.sort_by_key(|case| case.messages.len());
+        assert_eq!(cases.pop().expect("the domain").messages.len(), 3);
+        let titles: Vec<_> = cases.iter().map(|case| &case.content.title).collect();
+        assert!(titles.contains(&&"Ask Mira".to_owned()), "{titles:?}");
+        assert!(titles.contains(&&"Your domain".to_owned()), "{titles:?}");
+    }
 }
 
 #[test]

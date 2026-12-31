@@ -17,6 +17,10 @@ after the first start, which takes a few minutes in a large mailbox.
 - The same work that fails again joins its open case and does not ring again: twelve failed runs of
   one workflow on one branch are one case with twelve mails. A mail that says more than the failure
   (a payment, a lock, a deletion, a date) has a case of its own.
+- Later reminders about the same domains, project or invoice join the open case and still ring. The
+  newest title and text show, with the nearest date that still lay ahead. One domain more or less, another
+  project and another trouble (a certificate, a lock) have a case of their own. The three cases that
+  0.0.4 made of three warnings become one, unless you touched them.
 - New terms of a service are no case for the day they take effect. With a loss, a demand, a price or a
   date to answer by they are one, as before. The mail stands in Unclear, with its day.
 - "You have at least 30 days after this notice" counts from the mail. The day of the change itself

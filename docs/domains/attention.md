@@ -182,6 +182,15 @@ count. A failed run or deployment that it reports is a loss as ever. Notices abo
   commit in brackets at its end does not count: "Run failed: CI - main (abc1234)". The sender must be
   confirmed, and the mail may say nothing but the failure: no other loss, date, number of a case or
   thing of yours. It does not ring again; the case keeps its reminders.
+- **The next reminder** joins the open case about exactly the same things: the domains, projects and
+  invoice numbers that the newest text names, without those of the sender. One thing more or less is
+  another case, and so are another trouble (it expires, a payment, a lock with other words in its
+  title) and another product (a certificate, hosting, a mailbox, a server, a transfer). The sender must
+  be confirmed, the text read whole, and the mail may speak of no abuse, court or failure. Each reminder
+  rings. The case takes the title of the newest one, unless you named it, and the nearest date that
+  lay ahead when the newest one came, in whatever order they are read. A plain word as the name of a
+  project is only recognised in quotation marks or in "project birch is, will, has, was"; without a
+  name each reminder keeps its own case.
 - **Later** ends at its moment, or when they answer. Automatic receipts and absence notes end
   no wait.
 - The first mail of a case with a ticket number, a thread or both is joined by later ones, also

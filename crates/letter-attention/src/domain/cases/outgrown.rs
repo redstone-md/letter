@@ -2,7 +2,7 @@
 
 use letter_core::PortError;
 
-use super::{numbers, repeated::failed_again, title};
+use super::{numbers, reminded::reminded_of, repeated::failed_again, title};
 use crate::{
     model::{
         case::{Case, CaseState},
@@ -17,8 +17,8 @@ use crate::{
 };
 
 /// Whether the case of this mail would not be there today: the mail names no
-/// loss and no date any more, or reports once more what another open case
-/// stands for.
+/// loss and no date any more, or reports or reminds once more of what
+/// another open case stands for.
 ///
 /// A sender who is not known any more is no reason: the loss still stands in
 /// the mail. Text that was not read could name one too.
@@ -35,7 +35,10 @@ pub(crate) fn is_outgrown(
     }
     let mut counted = facts.text.findings.iter().filter(|found| found.counts);
     let still_warns = counted.any(|found| matches!(found.what, What::Loss(_) | What::Deadline(_)));
-    Ok(!still_warns || failed_again(evidence, facts, &numbers(facts), ledger)?.is_some())
+    let numbers = numbers(facts);
+    Ok(!still_warns
+        || failed_again(evidence, facts, &numbers, ledger)?.is_some()
+        || reminded_of(evidence, facts, &numbers, ledger)?.is_some())
 }
 
 /// Rules opened it, no other mail ever spoke in it, and the user did nothing

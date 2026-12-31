@@ -95,7 +95,7 @@ fn news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
         // case, and was never announced.
         let is_threat = is_older
             && hits.is_urgent()
-            && joined.tie != Tie::Repeat
+            && !matches!(joined.tie, Tie::Repeat | Tie::Reminder)
             && joined.case.state == CaseState::NeedsMe;
         return Decided {
             case: joined.change(update),
@@ -151,7 +151,7 @@ fn may_join(context: &Context, joined: &Joined) -> bool {
     match joined.tie {
         Tie::Member | Tie::Copy => true,
         Tie::Thread => !context.is_contradicted(),
-        Tie::Number | Tie::Person | Tie::Title | Tie::Repeat => context.is_proven(),
+        Tie::Number | Tie::Person | Tie::Title | Tie::Repeat | Tie::Reminder => context.is_proven(),
         Tie::Invitation => {
             context.is_proven() && joined.case.content.party == context.facts.sender.party
         }

@@ -6,7 +6,7 @@ use rusqlite::Connection;
 
 /// One change for each layout. The last one is the layout of today, and each new
 /// one belongs here.
-pub const LAYOUTS: [&str; 8] = [
+pub const LAYOUTS: [&str; 9] = [
     include_str!("../../migrations/001_first.sql"),
     include_str!("../../migrations/002_signals.sql"),
     include_str!("../../migrations/003_drafts.sql"),
@@ -15,6 +15,7 @@ pub const LAYOUTS: [&str; 8] = [
     include_str!("../../migrations/006_figures.sql"),
     include_str!("../../migrations/007_planned_and_unsubscribed.sql"),
     include_str!("../../migrations/008_views_and_space.sql"),
+    include_str!("../../migrations/009_matter.sql"),
 ];
 
 /// A new file with this layout, open for the rows of a test.

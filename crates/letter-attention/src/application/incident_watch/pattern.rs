@@ -63,6 +63,7 @@ impl BrokenPattern {
                 consequence: None,
                 answer_way: AnswerWay::Unknown,
                 case_number: None,
+                matter: None,
                 objects,
                 reasons: vec![reason(why, length)],
                 invitation: None,

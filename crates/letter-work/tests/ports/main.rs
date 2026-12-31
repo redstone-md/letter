@@ -14,6 +14,7 @@ mod mailbox;
 mod old_files;
 mod reach;
 mod recovery;
+mod reminders;
 mod snapshots;
 mod support;
 mod upgrades;

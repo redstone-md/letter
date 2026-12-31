@@ -20,6 +20,7 @@ mod release;
 mod second_look;
 mod unraised;
 
+pub(crate) use self::again::is_said_here;
 use self::context::{Context, fact};
 use super::{
     cases::{self, Joined},

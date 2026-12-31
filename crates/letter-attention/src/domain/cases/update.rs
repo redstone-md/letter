@@ -2,6 +2,7 @@ use super::{
     Joined,
     draft::{consequence, due, objects},
     numbers,
+    reminded::keep_nearest,
 };
 use crate::{
     domain::{place::context::Context, rules::Hits},
@@ -38,6 +39,7 @@ pub(crate) fn update(context: &Context, joined: &Joined, hits: &Hits) -> CaseUpd
     if is_newest || case.content.consequence.is_none() {
         update.consequence = consequence(context);
     }
+    keep_nearest(context, joined, &mut update);
     update
 }
 

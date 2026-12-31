@@ -57,7 +57,7 @@ fn is_misread(context: &Context, due: &Deadline) -> bool {
 }
 
 /// Whether the words stand at their place in this very mail.
-fn is_said_here(context: &Context, quote: &Quote) -> bool {
+pub(crate) fn is_said_here(context: &Context, quote: &Quote) -> bool {
     let text = context.evidence.content.text_of(quote.source.part);
     let words = text.and_then(|text| text.get(quote.source.start..quote.source.end));
     // A long quote is cut, and one of an older version is as raw as the mail.

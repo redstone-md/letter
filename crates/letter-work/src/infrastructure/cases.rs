@@ -16,7 +16,7 @@ use super::{
 use crate::{error::WorkError, store::WorkStore};
 
 const SELECT: &str = "SELECT id, party, who, title, account, due, has_countdown, consequence,
-    answer_way, case_number, invitation, reasons, state, opened_at, closed_at, closed_by,
+    answer_way, case_number, matter, invitation, reasons, state, opened_at, closed_at, closed_by,
     is_said_closed FROM cases";
 
 /// Clocks of servers differ by less.
@@ -279,6 +279,7 @@ fn read(row: &Row<'_>) -> rusqlite::Result<Case> {
                 .map(|consequence| consequence.0),
             answer_way: row.word("answer_way")?,
             case_number: row.get("case_number")?,
+            matter: row.get("matter")?,
             objects: Vec::new(),
             reasons,
             invitation: row.get("invitation")?,
