@@ -3,15 +3,13 @@
 
 use std::time::Instant;
 
-use gpui::{
-    AnyElement, BoxShadow, Context, Div, Hsla, StyleRefinement, Window, div, point, prelude::*, px,
-};
+use gpui::{AnyElement, Context, Div, StyleRefinement, Window, div, prelude::*, px};
 use rust_i18n::t;
 
 use super::{
     Welcome,
     frame::size,
-    opening_sheet::sheet,
+    opening_sheet::{shadow, sheet},
     scene::{END, Place},
 };
 use crate::{
@@ -291,15 +289,5 @@ impl Welcome {
                     .child(look),
             )
             .child(self.opening_choices(cx).mt(gap(20., 12.)))
-    }
-}
-
-pub fn shadow(color: Hsla, down: f32, blur: f32, spread: f32) -> BoxShadow {
-    BoxShadow {
-        color,
-        offset: point(px(0.), px(down)),
-        blur_radius: px(blur),
-        spread_radius: px(spread),
-        inset: false,
     }
 }

@@ -79,6 +79,7 @@ src/
 ├── mail/       # message list, reader, composer, module actions
 ├── messenger/  # chat list and chat view
 ├── accounts/   # account form and import
+├── welcome/    # intro, setup and tour, see domains/welcome.md
 ├── settings/   # settings page
 ├── command/    # command field, table of commands, help on the keys
 ├── bulk/, journal/ # areas of their own
@@ -198,6 +199,9 @@ do:
 Both are views that are drawn with `.cached(...)`: nothing else repaints when they
 move, and they do not repaint when something else does. A figure at rest asks for
 no frame.
+
+The intro is a picture of the same kind in `welcome/scene/`, see
+[welcome](domains/welcome.md#the-picture).
 
 ## Flow of a new message
 

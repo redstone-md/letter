@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A welcome for somebody new: a short intro that any key ends, with the language and the light
+  or dark look on the same page.
+- A setup in four steps with one question per page: mail, old mail, alerts and the background.
+  A closed window loses nothing but the open page.
+- A guide for connecting a mailbox: the steps at the service stand beside the form, and after a
+  refused password what to check stands in their place.
+- A tour of five stops on invented mail in a window of its own. Each stop is over when you did
+  what it shows.
+- While the first mail is read, Now says how far it is and what one could do meanwhile.
+- "Set up Letter again", the tour and the intro in Settings, and "tour" and "setup" in the
+  command field.
+- `letter --demo` takes `--tour` and `--theme`.
 - User names for the incoming and the outgoing server can be changed under "Servers".
 - A refused sign-in says next to the password what to check for this service, step by step, with
   its help page and the words of the server behind "Details".

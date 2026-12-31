@@ -63,6 +63,10 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `writing.awaits-answers` | `true` | A letter with a question comes back if nobody answers; changed for each letter above "Send" |
 | `start.date` | not set | Unread mail from before this day, such as `"2026-12-28"`, stays in Mail and Search but does not count; not set counts everything |
 | `start.first-look` | not set | The day on which the first look took the place of Now; set with the first mailbox, removed by its buttons |
+| `start.counts-all` | `false` | You chose to count all unread mail, however old |
+| `welcome.intro` | `false` | The intro was seen or skipped; it does not play by itself again |
+| `welcome.step` | not set | Where the [setup](domains/welcome.md) was interrupted: `"mail"`, `"start"`, `"alerts"` or `"watch"`. Removed at its end |
+| `welcome.tour` | `false` | The tour was taken or declined |
 | `notifications.is-checked` | `false` | You answered whether you saw and heard an alert |
 | `sending.undo-seconds` | `10` | How long a letter waits after "Send", `0` for not at all |
 | `updates.address` | not set | The `https` folder that holds the [releases](domains/updates.md). Not set: nobody is asked |
@@ -130,6 +134,8 @@ it and restart Letter. A broken theme is reported and skipped.
 | `letter` | Opens the window, or brings the one of the running Letter to the front |
 | `letter --background` | Starts without a window, with an icon beside the clock; used when Letter starts with the computer |
 | `letter --demo` | Sample mail, without alerts and without a second start |
+| `letter --demo --tour` | The same, beginning with the [tour](domains/welcome.md#the-tour) |
+| `letter --demo --theme <ID>`, `--language <TAG>` | The look and the language of the demo |
 | `letter dry-run` | Tries the rules on your real mail and writes a report, see [its options](getting-started.md#dry-run) |
 | `letter mcp` | Serves mail of the ticked accounts to a connected program, read-only, see [modules](domains/modules.md#letter-as-an-mcp-server). "Let programs read mail" (`mcp-server`) must be on |
 
@@ -137,6 +143,7 @@ it and restart Letter. A broken theme is reported and skipped.
 
 | Variable | Default | Meaning |
 |---|---|---|
+| `LETTER_FIGURES` | not set | `full` moves the intro and the figures of Now also without a graphics card |
 | `LETTER_HOME` | not set | Keeps configuration and data under this directory, for portable use. Such a Letter does not start with the computer |
 | `LETTER_LOG` | `warn` | Log filter, for example `letter_app=debug`. Logs go to stderr; `letter.exe` writes them to `letter.log` in the data folder. What is sent to servers is never logged, because passwords are in it |
 

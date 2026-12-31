@@ -136,7 +136,8 @@ LETTER_MICROSOFT_CLIENT_ID=<id> LETTER_GOOGLE_CLIENT_ID=<id> LETTER_GOOGLE_CLIEN
 | Thunderbird | `prefs.js` of the profile in use | Name, address, IMAP and SMTP servers | not yet |
 | Mailspring | `config.json` | Name, address, IMAP and SMTP servers | yes |
 
-An empty Letter looks for them by itself. Every ticked mailbox is connected at once; one
+An empty Letter looks for them by itself during its [setup](welcome.md#the-setup), where a
+password that can be read comes along at once. Every ticked mailbox is connected at once; one
 whose sign-in fails does not keep the others, and one without a sign-in comes along and is
 shown as not read. The first look follows, see `start` in
 [configuration](../configuration.md).

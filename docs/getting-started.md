@@ -23,8 +23,9 @@ or KWallet for passwords.
 cargo run -- --demo
 ```
 
-The demo shows sample mail in memory and writes no mail to disk. Without
-`--demo` Letter asks for a mailbox:
+The demo shows sample mail in memory and writes no mail to disk. `--demo --tour` begins with
+the [tour](domains/welcome.md#the-tour). Without `--demo` Letter greets you and helps to
+[set up your mail](domains/welcome.md):
 
 ```bash
 cargo run --release
@@ -32,7 +33,8 @@ cargo run --release
 
 ## Connecting a mailbox
 
-Enter the address: Letter recognises the [service](domains/accounts.md#mail-services),
+Letter first offers the mailboxes that it finds in
+[other mail programs](domains/accounts.md#import). To connect one by hand, enter the address: Letter recognises the [service](domains/accounts.md#mail-services),
 also behind a company domain, and shows how it signs in.
 
 - Gmail, iCloud, Yahoo and some others want an app password. The form opens the page

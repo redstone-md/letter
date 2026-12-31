@@ -1,10 +1,10 @@
 //! The example of the page Now beside the words of the first picture.
 
-use gpui::{Div, FontWeight, div, ease_out_quint, prelude::*, px};
+use gpui::{BoxShadow, Div, FontWeight, Hsla, div, ease_out_quint, point, prelude::*, px};
 use rust_i18n::t;
 
 use super::{
-    opening::{Measures, shadow},
+    opening::Measures,
     scene::{END, ROW, SHEET, arrival, part},
 };
 use crate::shared::{
@@ -108,4 +108,14 @@ fn sheet_row(line: usize, measures: &Measures, ms: f32, palette: &Palette) -> Di
                 .opacity(shown)
                 .child(word("what")),
         )
+}
+
+pub fn shadow(color: Hsla, down: f32, blur: f32, spread: f32) -> BoxShadow {
+    BoxShadow {
+        color,
+        offset: point(px(0.), px(down)),
+        blur_radius: px(blur),
+        spread_radius: px(spread),
+        inset: false,
+    }
 }
