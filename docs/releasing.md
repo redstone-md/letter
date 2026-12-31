@@ -78,5 +78,5 @@ build by GitHub from the sources. What only the owner can do:
 4. After the answer, create the project in SignPath, install its app for GitHub, and store the
    token as the secret `SIGNPATH_API_TOKEN`.
 5. Then the workflow changes: `letter.exe`, `letter-cli.exe` and `letter-translator.exe` are signed
-   between "Build the fast translator" and "Pack for Windows", and the setup after it. Each release waits until a person approves it in
-   SignPath.
+   between "Build the fast translator" and "Pack for Windows", and the setup after it. Each release
+   waits until a person approves it in SignPath.
