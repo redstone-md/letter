@@ -15,7 +15,7 @@ use crate::store::WorkStore;
 
 impl HealthLog for WorkStore {
     fn save(&self, health: &FolderHealth) -> Result<(), PortError> {
-        self.write(|work| {
+        self.write_in_passing(|work| {
             work.prepare_cached(
                 "INSERT INTO health(account, folder, role, last_ok, failing_since,
                      failure, failure_detail, next_try)
@@ -61,7 +61,7 @@ impl HealthLog for WorkStore {
     }
 
     fn add_traffic(&self, traffic: &DailyTraffic) -> Result<u64, PortError> {
-        self.write(|work| {
+        self.write_in_passing(|work| {
             let bytes = i64::try_from(traffic.bytes).unwrap_or(i64::MAX);
             // MIN keeps the sum inside the column; the limit is far below it.
             let total: i64 = work
@@ -93,7 +93,7 @@ impl HealthLog for WorkStore {
     }
 
     fn save_space(&self, account: &AccountId, measured: &MailboxSpace) -> Result<(), PortError> {
-        self.write(|work| space::save(work, account, measured))
+        self.write_in_passing(|work| space::save(work, account, measured))
     }
 
     fn space(&self, account: &AccountId) -> Result<Option<MailboxSpace>, PortError> {
