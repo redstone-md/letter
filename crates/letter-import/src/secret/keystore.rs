@@ -46,6 +46,13 @@ pub(crate) fn platform_key(_app: &ChromiumApp) -> Result<Key, SecretReadError> {
     Ok(Key::from_password(b"peanuts", 1))
 }
 
+/// Whether the key of a blob can be had here. The tag in front of it says so
+/// and is no secret.
+pub(crate) fn can_open(blob: &[u8]) -> bool {
+    let needs_keyring = cfg!(all(unix, not(target_os = "macos"))) && !blob.starts_with(b"v10");
+    !blob.is_empty() && !needs_keyring
+}
+
 #[cfg(windows)]
 pub(crate) fn platform_key(app: &ChromiumApp) -> Result<Key, SecretReadError> {
     use base64::{Engine, engine::general_purpose::STANDARD};
@@ -82,8 +89,9 @@ pub(crate) fn platform_key(app: &ChromiumApp) -> Result<Key, SecretReadError> {
 }
 
 /// The plaintext keyset that Mailspring 1.11 and earlier stored through keytar,
-/// if it is still there. `None` when no such entry exists. Best effort: the
-/// `keyring` crate cannot always match a keytar entry on Linux.
+/// if it is still there. Only macOS names such an entry in the way of the
+/// `keyring` crate.
+#[cfg(target_os = "macos")]
 pub(crate) fn legacy_keytar_keyset(
     service: &str,
     account: &str,
@@ -95,4 +103,12 @@ pub(crate) fn legacy_keytar_keyset(
         Err(keyring::v1::Error::NoEntry) => Ok(None),
         Err(error) => Err(SecretReadError::Unavailable(error.to_string())),
     }
+}
+
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn legacy_keytar_keyset(
+    _service: &str,
+    _account: &str,
+) -> Result<Option<String>, SecretReadError> {
+    Ok(None)
 }

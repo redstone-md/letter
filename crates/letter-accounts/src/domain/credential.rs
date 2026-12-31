@@ -51,6 +51,8 @@ pub enum CredentialError {
     NotRegistered,
     #[error("the provider asks to sign in again")]
     SignInAgain,
+    #[error("the server for sending wants a password of its own")]
+    NoSendingPassword,
     #[error("{0} signed in instead of the owner of the account")]
     OtherUser(String),
     #[error("nobody signed in within the time allowed")]

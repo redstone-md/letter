@@ -3,8 +3,8 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 use super::{
-    credential::SignIn, endpoint::Endpoint, identity::OwnAddress, provider::MailProvider,
-    stamp::Stamp,
+    credential::SignIn, endpoint::Endpoint, identity::OwnAddress, passwords::SendingPassword,
+    provider::MailProvider, stamp::Stamp,
 };
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -33,6 +33,8 @@ pub struct Account {
     pub sign_in: SignIn,
     pub imap: Endpoint,
     pub smtp: Endpoint,
+    #[serde(default, skip_serializing_if = "SendingPassword::is_same")]
+    pub sending_password: SendingPassword,
     /// Short name and colour. Blank until the account is saved.
     #[serde(default, skip_serializing_if = "Stamp::is_blank")]
     pub stamp: Stamp,
@@ -79,6 +81,7 @@ impl Account {
             sign_in: SignIn::for_server(&imap.host),
             imap,
             smtp,
+            sending_password: SendingPassword::Same,
             stamp: Stamp::default(),
             addresses: Vec::new(),
             declined_addresses: Vec::new(),

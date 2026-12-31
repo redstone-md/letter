@@ -1,6 +1,7 @@
-use std::{io, path::PathBuf};
+use std::{collections::HashSet, io, path::PathBuf};
 
-use letter_accounts::Account;
+use letter_accounts::{Account, AccountError, AccountId};
+use secrecy::SecretString;
 use thiserror::Error;
 
 use crate::{
@@ -21,27 +22,62 @@ pub enum ImportError {
 pub struct ImportedAccounts {
     pub source: &'static str,
     pub accounts: Vec<Account>,
-    /// Accounts that could not be used, with the reason.
-    pub skipped: Vec<String>,
+    /// Accounts that could not be used.
+    pub skipped: Vec<SkippedAccount>,
+    /// Those whose password this client seems to have saved where Letter can
+    /// read it.
+    pub with_password: HashSet<AccountId>,
+    /// The saved passwords open only with the primary password of this client.
+    pub asks_primary: bool,
 }
 
-/// Reads the configuration of one mail client. Passwords are never read: each
-/// client encrypts them for itself.
+/// A mailbox that stays behind.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SkippedAccount {
+    /// Its address, or what else names it best.
+    pub name: String,
+    pub reason: SkipReason,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SkipReason {
+    /// Its server would receive the password without encryption.
+    Unencrypted,
+    /// It fetches mail with POP3, which leaves nothing to work with.
+    Pop3,
+    /// Its entry is damaged, or of a kind that Letter does not know.
+    Unusable,
+}
+
+impl SkippedAccount {
+    pub(crate) fn new(name: &str, reason: SkipReason) -> Self {
+        Self {
+            name: name.to_owned(),
+            reason,
+        }
+    }
+
+    pub(crate) fn of(name: &str, error: &AccountError) -> Self {
+        let reason = match error {
+            AccountError::UnencryptedRemote(_) => SkipReason::Unencrypted,
+            _ => SkipReason::Unusable,
+        };
+        Self::new(name, reason)
+    }
+}
+
+/// Reads the configuration of one mail client.
 pub trait MailClientImporter {
     fn name(&self) -> &'static str;
 
-    /// `None` when the client is not installed.
+    /// `None` when the client is not installed. No password is read here.
     fn import(&self) -> Result<Option<ImportedAccounts>, ImportError>;
-
-    /// Whether passwords of this client can come along at all.
-    fn gives_passwords(&self) -> bool {
-        false
-    }
 
     /// Reads the saved passwords of this client. Called only after the user
     /// asks to import with passwords, never during the scan. The default is
-    /// for clients whose passwords Letter cannot read.
-    fn read_secrets(&self) -> Result<FoundSecrets, SecretReadError> {
+    /// for clients whose passwords Letter cannot read. `primary` is the
+    /// password that some clients seal the others with.
+    fn read_secrets(&self, _primary: &SecretString) -> Result<FoundSecrets, SecretReadError> {
         Ok(FoundSecrets::default())
     }
 }
@@ -55,8 +91,8 @@ impl Default for ImportService {
     fn default() -> Self {
         Self {
             importers: vec![
-                Box::new(ThunderbirdImporter::default()),
                 Box::new(MailspringImporter::default()),
+                Box::new(ThunderbirdImporter::default()),
             ],
         }
     }
@@ -71,17 +107,15 @@ impl ImportService {
             .collect()
     }
 
-    /// The same for a client named as `scan` reported it.
-    pub fn gives_passwords(&self, source: &str) -> bool {
-        let mut importers = self.importers.iter();
-        importers.any(|it| it.name() == source && it.gives_passwords())
-    }
-
     /// Reads the saved passwords of one client, named as `scan` reported it.
     /// Only after the user asks to import with passwords.
-    pub fn secrets_of(&self, source: &str) -> Result<FoundSecrets, SecretReadError> {
+    pub fn secrets_of(
+        &self,
+        source: &str,
+        primary: &SecretString,
+    ) -> Result<FoundSecrets, SecretReadError> {
         match self.importers.iter().find(|it| it.name() == source) {
-            Some(importer) => importer.read_secrets(),
+            Some(importer) => importer.read_secrets(primary),
             None => Ok(FoundSecrets::default()),
         }
     }

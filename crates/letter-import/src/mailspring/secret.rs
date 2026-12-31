@@ -7,9 +7,10 @@ use letter_accounts::AccountId;
 use secrecy::SecretString;
 use serde_json::Value;
 
-use super::{ConfigDocument, LEGACY_ACCOUNT, LEGACY_SERVICE, MailspringImporter};
+use super::{LEGACY_ACCOUNT, LEGACY_SERVICE, MailspringImporter};
 use crate::secret::{
-    ChromiumApp, ImportedSecret, SecretReadError, decrypt, legacy_keytar_keyset, platform_key,
+    ChromiumApp, ImportedSecret, SecretReadError, can_open, decrypt, legacy_keytar_keyset,
+    platform_key,
 };
 
 impl MailspringImporter {
@@ -17,7 +18,7 @@ impl MailspringImporter {
     /// current `safeStorage` blob first, then the older keytar entry.
     pub(super) fn keyset(
         &self,
-        document: &ConfigDocument,
+        credentials: Option<&Value>,
         path: &Path,
     ) -> Result<Option<SecretString>, SecretReadError> {
         let directory = path.parent().unwrap_or_else(|| Path::new("."));
@@ -26,8 +27,13 @@ impl MailspringImporter {
             keychain_account: "Mailspring",
             local_state: directory.join("Local State"),
         };
-        if let Some(credentials) = &document.global.credentials {
+        if let Some(credentials) = credentials {
             let blob = blob_bytes(credentials).ok_or(SecretReadError::Format)?;
+            if !blob.is_empty() && !can_open(&blob) {
+                return Err(SecretReadError::Unsupported(
+                    "their key lies in the keyring of the desktop".to_owned(),
+                ));
+            }
             if !blob.is_empty() {
                 let decrypted = platform_key(&app).and_then(|key| decrypt(&blob, &key));
                 return match decrypted {
@@ -78,7 +84,7 @@ pub(super) fn secrets_from_keyset(keyset: &str) -> Vec<ImportedSecret> {
 /// The raw bytes of the stored `credentials`, whichever way they were written:
 /// a JSON-serialised Node buffer (`{"type":"Buffer","data":[…]}`), a bare byte
 /// array, or a string.
-fn blob_bytes(value: &Value) -> Option<Vec<u8>> {
+pub(super) fn blob_bytes(value: &Value) -> Option<Vec<u8>> {
     match value {
         Value::String(text) => Some(text.clone().into_bytes()),
         Value::Array(items) => bytes_from(items),
@@ -129,7 +135,7 @@ mod tests {
         // The refresh token is Mailspring's own; it is never taken.
         let cora = &secrets[1];
         assert_eq!(
-            cora.best().map(ExposeSecret::expose_secret),
+            cora.imap.as_ref().map(ExposeSecret::expose_secret),
             Some("only-imap")
         );
     }
