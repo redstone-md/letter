@@ -1,0 +1,90 @@
+{
+  "title": "Privacy",
+  "metaTitle": "Privacy: Letter",
+  "description": "What Letter reads, where it keeps it, and whom it talks to. Letter has no server, no telemetry and no advertising.",
+  "date": "In force since 31 December 2026",
+  "lead": "Letter is a program on your computer. It has no server of its own, so the people who make it never receive your mail, your addresses or your passwords.",
+  "sections": [
+    {
+      "id": "kept",
+      "title": "What stays on your computer",
+      "text": [
+        "Letter keeps a copy of your mail, your settings and your decisions in your user folder. This copy is not encrypted; protect it as you protect the computer.",
+        "Passwords and sign-in tokens are kept only in the password store of the system: Credential Manager on Windows, Keychain on macOS, the Secret Service on Linux."
+      ],
+      "rows": [],
+      "link": ""
+    },
+    {
+      "id": "connections",
+      "title": "Whom Letter talks to",
+      "text": ["Only these, and always from your computer directly:"],
+      "rows": [
+        {
+          "name": "Your mail servers",
+          "text": "To read and send mail and to carry out what you do with it."
+        },
+        {
+          "name": "Google or Microsoft",
+          "text": "Only when you sign in on their page, and to renew that sign-in."
+        },
+        {
+          "name": "GitHub",
+          "text": "Once a day for a newer version, and to download it when you agree. You can switch it off in the settings. GitHub sees your internet address, as with any visit."
+        },
+        {
+          "name": "Name servers (DNS)",
+          "text": "To find the mail service of an address, and to check signatures of senders if you switch that on."
+        },
+        {
+          "name": "Servers named in a message",
+          "text": "For pictures, only after you allow them, and to unsubscribe when you press it."
+        },
+        {
+          "name": "The assistant",
+          "text": "Only if you switch it on. By default it is a model on your own computer. If you enter the address of another service, Letter sends it the text that you ask about."
+        }
+      ],
+      "link": ""
+    },
+    {
+      "id": "google",
+      "title": "Data from Google",
+      "text": [
+        "If you connect Gmail with \"Sign in with Google\", Letter asks for access to your mail, your name and your address. It needs this access to read, send, sort and delete mail as you tell it to, through IMAP and SMTP.",
+        "The mail goes from Google straight to your computer and is kept there. It is not passed to the makers of Letter, is not used for advertising, is not sold, and is not used to train models of artificial intelligence. No person except you reads it. It goes to another service only if you yourself switch on an assistant or a module that uses one.",
+        "Letter’s use and transfer of information received from Google APIs adheres to the [link], including the Limited Use requirements.",
+        "You can end the access at any time: remove the account in Letter, or withdraw it on the page of your Google account."
+      ],
+      "rows": [],
+      "link": "Google API Services User Data Policy"
+    },
+    {
+      "id": "delete",
+      "title": "How to delete everything",
+      "text": [
+        "Remove an account in Letter, and its mail and its password leave this computer. On Windows the uninstaller asks whether local mail, settings and passwords go as well. On macOS and Linux delete the folders that the documentation names. Your mail on the server stays."
+      ],
+      "rows": [],
+      "link": ""
+    },
+    {
+      "id": "site",
+      "title": "This website",
+      "text": [
+        "It sets no cookies, counts nobody and loads nothing from other servers. GitHub Pages serves it and, like every server, sees the address of the visitor."
+      ],
+      "rows": [],
+      "link": ""
+    },
+    {
+      "id": "contact",
+      "title": "Questions",
+      "text": [
+        "Letter is free software and its source code is public, so everything here can be checked. Ask on GitHub, or report a security problem there. When this page changes, the old wording stays in the history of the source code."
+      ],
+      "rows": [],
+      "link": ""
+    }
+  ]
+}

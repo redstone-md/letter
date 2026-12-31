@@ -61,16 +61,15 @@ async function checkPage(path, language) {
   return attribute;
 }
 
-for (const [path, language] of [
-  ["/", "en"],
-  ["/ru/", "ru"],
-]) {
+const PAGES = ["", "privacy/"];
+for (const [page, language] of PAGES.flatMap((page) => ["en", "ru"].map((language) => [page, language]))) {
+  const path = `/${language === "ru" ? "ru/" : ""}${page}`;
   const attribute = await checkPage(path, language);
   expect(attribute("link[rel=canonical]", "href") === `${SITE}${base}${path}`, `${path}: wrong canonical address`);
   for (const [code, target] of [
-    ["en", "/"],
-    ["ru", "/ru/"],
-    ["x-default", "/"],
+    ["en", `/${page}`],
+    ["ru", `/ru/${page}`],
+    ["x-default", `/${page}`],
   ]) {
     const href = attribute(`link[rel=alternate][hreflang=${code}]`, "href");
     expect(href === `${SITE}${base}${target}`, `${path}: hreflang ${code} is ${href}`);
@@ -80,7 +79,8 @@ await checkPage("/missing/", "en");
 
 const sitemap = await (await fetch(`${origin}${base}/sitemap.xml`)).text();
 const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, address]) => address).sort();
-expect(listed.join() === `${SITE}${base}/,${SITE}${base}/ru/`, `sitemap.xml lists ${listed}`);
+const wanted = PAGES.flatMap((page) => [`${SITE}${base}/${page}`, `${SITE}${base}/ru/${page}`]).sort();
+expect(listed.join() === wanted.join(), `sitemap.xml lists ${listed}`);
 
 server.close();
 if (problems.length) {

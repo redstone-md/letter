@@ -1,0 +1,74 @@
+.page {
+  padding: clamp(6.5rem, 14vh, 9rem) var(--side) 6rem;
+  background: linear-gradient(var(--wall-top), var(--wall) 40rem);
+}
+
+/* A letter with the airmail edge along its left side. */
+.letter {
+  max-width: 54rem;
+  margin-inline: auto;
+  padding: clamp(1.75rem, 6vw, 4.5rem);
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--airmail) border-box;
+  border-left: 0.9rem solid transparent;
+  border-radius: 0.6rem;
+  box-shadow: var(--shadow);
+}
+
+.letter h1 {
+  font-size: clamp(2.2rem, 7vw, 4.25rem);
+  overflow-wrap: anywhere;
+}
+
+.date {
+  margin-top: 0.75rem;
+  color: var(--link);
+  font-weight: 600;
+}
+
+.lead {
+  margin-top: 1.5rem;
+  color: var(--ink);
+  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+}
+
+.letter section {
+  margin-top: 3rem;
+  scroll-margin-top: 6rem;
+}
+
+.letter h2 {
+  font-size: clamp(1.4rem, 3.4vw, 1.9rem);
+}
+
+.letter section p {
+  max-width: 42rem;
+  margin-top: 0.9rem;
+}
+
+.letter dl {
+  margin: 1.25rem 0 0;
+}
+
+.letter dl div {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.letter dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.letter dd {
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .letter dl div {
+    grid-template-columns: 13rem 1fr;
+  }
+}

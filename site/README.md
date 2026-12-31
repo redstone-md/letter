@@ -1,6 +1,6 @@
 # Website of Letter
 
-The page at https://redstone-md.github.io/letter/ (English) and https://redstone-md.github.io/letter/ru/ (Russian), built with [volt.rs](https://github.com/redstone-md/volt.rs) and exported as static files. It loads nothing from other servers, sets no cookies and counts nobody.
+The page at https://redstone-md.github.io/letter/ (English) and https://redstone-md.github.io/letter/ru/ (Russian), built with [volt.rs](https://github.com/redstone-md/volt.rs) and exported as static files. It loads nothing from other servers, sets no cookies and counts nobody. `privacy/` holds the privacy policy; Google wants its address for the sign-in with Google.
 
 ```bash
 cd site

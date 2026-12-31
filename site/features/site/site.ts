@@ -15,7 +15,6 @@ export const LINKS = {
   licence: `${DOCS}/LICENSE`,
   install: `${DOCS}/docs/install.md`,
   docs: { en: `${DOCS}/docs/README.md`, ru: `${DOCS}/docs/README.ru.md` },
-  privacy: { en: `${DOCS}/README.md#privacy`, ru: `${DOCS}/README.ru.md#приватность` },
   dryRun: { en: `${DOCS}/README.md#dry-run`, ru: `${DOCS}/README.ru.md#пробный-прогон` },
 } as const;
 
@@ -24,7 +23,10 @@ export function asset(path: string): string {
   return `${BASE_PATH}/${path}`;
 }
 
-/** Address of the start page in a language. */
-export function home(locale: Locale): string {
-  return locale === "ru" ? `${BASE_PATH}/ru/` : `${BASE_PATH}/`;
+/** The pages of the site, by the end of their address. */
+export type PagePath = "" | "privacy/";
+
+/** Address of a page in a language, the start page without a name. */
+export function home(locale: Locale, page: PagePath = ""): string {
+  return `${BASE_PATH}/${locale === "ru" ? "ru/" : ""}${page}`;
 }
