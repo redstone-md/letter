@@ -50,7 +50,6 @@ status:
 due:
   none: "ei määräaikaa"
   unsure: "aika epävarma"
-  this_day: "tänään"
   passed: "myöhässä %{time}"
   minutes:
     one: "%{count} min"

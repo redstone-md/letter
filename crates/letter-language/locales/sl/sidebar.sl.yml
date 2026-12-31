@@ -62,7 +62,6 @@ status:
 due:
   none: "brez roka"
   unsure: "rok negotov"
-  this_day: "danes"
   passed: "zamuja %{time}"
   minutes:
     one: "%{count} min"

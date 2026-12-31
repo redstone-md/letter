@@ -50,7 +50,6 @@ status:
 due:
   none: "no date"
   unsure: "date unsure"
-  this_day: "today"
   passed: "passed %{time}"
   minutes:
     one: "%{count} min"

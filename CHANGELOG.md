@@ -20,6 +20,8 @@ Fewer false cases, and no important mail less.
   that you set, or that another mail of the case named, stays.
 - The note that the middle of a long mail was not read leaves its case when the mail is read whole,
   and the row does not show it beside a loss or a date.
+- A case without a date says "no date" and no longer "today". It is as urgent as before.
+- The row of a case offers Reply only where answers are read. A reminder of a program offers Open.
 
 ## [0.0.4] - 2026-12-31
 

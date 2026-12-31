@@ -68,7 +68,6 @@ status:
 due:
   none: "gan dáta"
   unsure: "dáta éiginnte"
-  this_day: "inniu"
   passed: "thart le %{time}"
   minutes:
     one: "%{count} nóim"

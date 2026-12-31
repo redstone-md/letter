@@ -90,8 +90,8 @@ update, 90 days back.
   lock, a debt or a date counts wherever it stands.
 - Nor does it start a trouble whose end Letter waits for, unless it names something of yours or
   its sender reports ends of such troubles, as a monitor does.
-- "today" stands only where a mail of today speaks of a loss. The case of a trouble that did
-  not end in time counts from the mail that reported it, not from the day it was opened.
+- A loss without a date presses like the end of this day and says "no date": "today" would be a
+  date that nobody set. The case of a trouble that did not end in time counts from the mail that reported it, not from the day it was opened.
 - Unclear lists first what a confirmed sender, or one that matters to you, writes of a date
   ahead or a loss. Then come unusual numbers and new addresses in the mail of these senders,
   and what the small reader noticed there. After them stand dates of other senders, first texts
@@ -138,7 +138,9 @@ If a server checks nobody, the route of earlier mail has to do, or
 - With two readings, such as 03/04, the earlier one counts. The sentence always stands beside
   the date, and a click on the date corrects it.
 - How long something took is no date: "failed in 3 minutes".
-- A date is never made up. A loss without one says so and stands with the cases of today.
+- A date is never made up. A loss without one says "no date" and stands with the cases of today.
+- The row of a case offers **Reply** only where the other side is known to read answers: a person, or
+  a mail or an organisation that says so. Otherwise it opens the mail, where the reply stands too.
 - When newer rules judge the mail of a case again and read no date in it any more, a date that came
   from this very mail goes. One that you set or that another mail named stays. The same holds for
   the consequence.

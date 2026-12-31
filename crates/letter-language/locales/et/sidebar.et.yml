@@ -50,7 +50,6 @@ status:
 due:
   none: "tähtajata"
   unsure: "aeg ebakindel"
-  this_day: "täna"
   passed: "möödas %{time}"
   minutes:
     one: "%{count} min"

@@ -50,7 +50,6 @@ status:
 due:
   none: "ohne Datum"
   unsure: "Datum unklar"
-  this_day: "heute"
   passed: "%{time} überfällig"
   minutes:
     one: "%{count} Min."

@@ -50,7 +50,6 @@ status:
 due:
   none: "sense data"
   unsure: "data incerta"
-  this_day: "avui"
   passed: "vençut fa %{time}"
   minutes:
     one: "%{count} min"

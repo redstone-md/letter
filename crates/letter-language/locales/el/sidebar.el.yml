@@ -50,7 +50,6 @@ status:
 due:
   none: "χωρίς ημ/νία"
   unsure: "αβέβαιη ημ/νία"
-  this_day: "σήμερα"
   passed: "έληξε πριν %{time}"
   minutes:
     one: "%{count} λ."

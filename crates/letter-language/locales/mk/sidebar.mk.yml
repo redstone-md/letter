@@ -50,7 +50,6 @@ status:
 due:
   none: "без рок"
   unsure: "нејасен рок"
-  this_day: "денес"
   passed: "доцни %{time}"
   minutes:
     one: "%{count} мин."

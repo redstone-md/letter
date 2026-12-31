@@ -50,7 +50,6 @@ status:
 due:
   none: "sin fecha"
   unsure: "fecha dudosa"
-  this_day: "hoy"
   passed: "venció hace %{time}"
   minutes:
     one: "%{count} min"

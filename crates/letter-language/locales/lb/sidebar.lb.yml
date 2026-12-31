@@ -50,7 +50,6 @@ status:
 due:
   none: "ouni Datum"
   unsure: "Datum onkloer"
-  this_day: "haut"
   passed: "%{time} ze spéit"
   minutes:
     one: "%{count} Min."

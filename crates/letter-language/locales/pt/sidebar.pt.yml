@@ -50,7 +50,6 @@ status:
 due:
   none: "sem data"
   unsure: "data incerta"
-  this_day: "hoje"
   passed: "passou há %{time}"
   minutes:
     one: "%{count} min"

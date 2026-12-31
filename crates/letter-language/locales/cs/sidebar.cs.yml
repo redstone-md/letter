@@ -56,7 +56,6 @@ status:
 due:
   none: "bez termínu"
   unsure: "termín nejistý"
-  this_day: "dnes"
   passed: "%{time} po termínu"
   minutes:
     one: "%{count} min"

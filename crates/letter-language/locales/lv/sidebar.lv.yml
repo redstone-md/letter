@@ -56,7 +56,6 @@ status:
 due:
   none: "bez datuma"
   unsure: "šaubīgs datums"
-  this_day: "šodien"
   passed: "nokavēts %{time}"
   minutes:
     zero: "%{count} min"

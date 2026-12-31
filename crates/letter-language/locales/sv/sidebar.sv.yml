@@ -50,7 +50,6 @@ status:
 due:
   none: "inget datum"
   unsure: "osäkert datum"
-  this_day: "i dag"
   passed: "%{time} försenat"
   minutes:
     one: "%{count} min"

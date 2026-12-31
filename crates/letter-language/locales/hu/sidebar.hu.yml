@@ -50,7 +50,6 @@ status:
 due:
   none: "nincs dátum"
   unsure: "bizonytalan"
-  this_day: "ma"
   passed: "lejárt: %{time}"
   minutes:
     one: "%{count} perc"

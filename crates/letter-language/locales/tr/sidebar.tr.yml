@@ -50,7 +50,6 @@ status:
 due:
   none: "tarih yok"
   unsure: "tarih belirsiz"
-  this_day: "bugün"
   passed: "%{time} geçti"
   minutes:
     one: "%{count} dk."

@@ -20,8 +20,6 @@ pub enum Urgency {
     Passed,
 }
 
-const TODAY: &str = "due.this_day";
-
 /// A date by which something is expected, seen from now.
 #[derive(Debug, Clone, Copy)]
 pub struct Due {
@@ -32,6 +30,8 @@ pub struct Due {
     /// The date is only told, because its sender is not known well enough for
     /// hours that run out.
     is_stated: bool,
+    /// Without a date, but not to be left until tomorrow.
+    is_pressing: bool,
     /// When a loss without a date was stated.
     said_at: Option<DateTime<Utc>>,
 }
@@ -43,6 +43,7 @@ impl Due {
             now,
             otherwise: "due.none",
             is_stated: false,
+            is_pressing: false,
             said_at: None,
         }
     }
@@ -72,10 +73,11 @@ impl Due {
         }
     }
 
-    /// No date is named, but a loss: it does not wait until tomorrow.
+    /// No date is named, but a loss: it does not wait until tomorrow. The words
+    /// stay "no date", since "today" would be a date that nobody set.
     pub fn today(now: DateTime<Utc>) -> Self {
         Self {
-            otherwise: TODAY,
+            is_pressing: true,
             ..Self::new(None, now)
         }
     }
@@ -88,7 +90,7 @@ impl Due {
         }
     }
 
-    /// False where only words like "today" are known.
+    /// False where only words like "no date" are known.
     pub fn has_date(self) -> bool {
         self.at.is_some()
     }
@@ -99,7 +101,7 @@ impl Due {
 
     pub fn urgency(self) -> Urgency {
         match self.left().filter(|_| !self.is_stated) {
-            None if self.otherwise == TODAY => Urgency::Day,
+            None if self.is_pressing => Urgency::Day,
             None => Urgency::Undated,
             Some(left) if left <= TimeDelta::zero() => Urgency::Passed,
             Some(left) if left <= TimeDelta::hours(4) => Urgency::Hours,
@@ -118,7 +120,7 @@ impl Due {
         }
     }
 
-    /// `21 h`, `Thu`, `15 Jan`, `passed 2 h`, `today` or `no date`.
+    /// `21 h`, `Thu`, `15 Jan`, `passed 2 h` or `no date`.
     pub fn words(self) -> String {
         if let Some(at) = self.said_at {
             return t!("due.said", time = span(self.now - at)).into_owned();
@@ -175,5 +177,13 @@ mod tests {
         assert_eq!(Due::new(None, now).urgency(), Urgency::Undated);
         let late = now - TimeDelta::hours(1);
         assert_eq!(Due::stated(late, now).urgency(), Urgency::Undated);
+    }
+
+    #[test]
+    fn a_loss_without_a_date_presses_and_names_none() {
+        let now = Utc::now();
+        let loss = Due::today(now);
+        assert_eq!(loss.urgency(), Urgency::Day);
+        assert_eq!(loss.words(), Due::new(None, now).words());
     }
 }

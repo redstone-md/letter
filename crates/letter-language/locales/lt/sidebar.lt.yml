@@ -56,7 +56,6 @@ status:
 due:
   none: "be datos"
   unsure: "data neaiški"
-  this_day: "šiandien"
   passed: "vėluoja %{time}"
   minutes:
     one: "%{count} min."

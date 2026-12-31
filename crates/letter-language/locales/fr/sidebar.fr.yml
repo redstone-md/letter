@@ -50,7 +50,6 @@ status:
 due:
   none: "sans date"
   unsure: "date douteuse"
-  this_day: "aujourd’hui"
   passed: "échu il y a %{time}"
   minutes:
     one: "%{count} min"
