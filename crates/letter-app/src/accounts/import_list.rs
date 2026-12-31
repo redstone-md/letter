@@ -1,6 +1,6 @@
 //! Mailboxes of other mail programs, brought over all at once.
 
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use gpui::{Context, Entity, EventEmitter, prelude::*};
 use letter_accounts::{Account, AccountId, MailProvider, SignIn};
@@ -25,9 +25,19 @@ pub(super) enum Search {
     Done,
 }
 
+/// How far the reading of passwords from the other programs is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Secrets {
+    NotTried,
+    Reading,
+    Done,
+}
+
 /// A mailbox of another program.
 pub(super) struct Candidate {
     pub account: Account,
+    /// The program it came from, as `scan` named it.
+    pub source: &'static str,
     pub service: SignIn,
     pub is_chosen: bool,
     pub is_checking: bool,
@@ -36,6 +46,8 @@ pub(super) struct Candidate {
     pub shows_answer: bool,
     /// Only for those that take one.
     pub password: Option<Entity<TextField>>,
+    /// A password was brought over from the other program and stands ready.
+    pub has_password: bool,
 }
 
 pub struct ImportList {
@@ -51,6 +63,10 @@ pub struct ImportList {
     pub(super) waiting: VecDeque<AccountId>,
     /// Mailboxes were just found: their passwords are the next thing to type.
     pub(super) is_news: bool,
+    /// How far reading the passwords from the other programs is.
+    pub(super) secrets: Secrets,
+    /// Programs whose passwords could not be read; the user types those.
+    pub(super) no_passwords: Vec<&'static str>,
 }
 
 impl EventEmitter<EditByHand> for ImportList {}
@@ -71,6 +87,8 @@ impl ImportList {
             unusable: Vec::new(),
             waiting: VecDeque::new(),
             is_news: false,
+            secrets: Secrets::NotTried,
+            no_passwords: Vec::new(),
         };
         if is_first_run {
             list.search(cx);
@@ -97,11 +115,15 @@ impl ImportList {
     ) {
         self.search = Search::Done;
         let mut accounts = Vec::new();
+        let mut from: HashMap<AccountId, &'static str> = HashMap::new();
         for program in found {
             match program {
                 Ok(program) => {
                     if !program.accounts.is_empty() {
                         self.sources.push(program.source);
+                    }
+                    for account in &program.accounts {
+                        from.entry(account.id.clone()).or_insert(program.source);
                     }
                     accounts.extend(program.accounts);
                     let skipped = program.skipped.iter();
@@ -112,14 +134,20 @@ impl ImportList {
             }
         }
         for account in once_each(accounts) {
-            let candidate = self.candidate(account, cx);
+            let source = from.get(&account.id).copied().unwrap_or("");
+            let candidate = self.candidate(account, source, cx);
             self.candidates.push(candidate);
         }
         self.is_news = true;
         cx.notify();
     }
 
-    fn candidate(&self, account: Account, cx: &mut Context<Self>) -> Candidate {
+    fn candidate(
+        &self,
+        account: Account,
+        source: &'static str,
+        cx: &mut Context<Self>,
+    ) -> Candidate {
         let service = usual_service(&account);
         let password = service.is_password().then(|| {
             let field = cx.new(|cx| {
@@ -141,7 +169,9 @@ impl ImportList {
             fault: None,
             shows_answer: false,
             password,
+            has_password: false,
             service,
+            source,
             account,
         }
     }

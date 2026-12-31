@@ -6,7 +6,7 @@ use rust_i18n::t;
 
 use super::{
     import_list::{Candidate, EditByHand, ImportList},
-    import_view::note,
+    import_words::note,
     refused::advice,
 };
 use crate::{

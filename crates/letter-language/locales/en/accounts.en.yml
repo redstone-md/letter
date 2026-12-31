@@ -32,7 +32,12 @@ sending_check:
   refused_short: "cannot send: %{host} refused the sign-in"
   no_answer_short: "sending not confirmed: %{host} did not answer"
 import:
-  hint: "Letter takes addresses and servers. Passwords and signatures cannot be taken over: those programs keep them for themselves."
+  hint: "Letter takes addresses and servers. Signatures cannot be taken over: those programs keep them for themselves."
+  passwords_hint: "Letter can bring over the passwords the other program saved and put them only into this computer's keychain. Whatever it cannot read, you type here."
+  with_passwords: "Import with passwords"
+  reading: "Reading the saved passwords…"
+  passwords_unreadable: "Could not read the saved passwords from %{source}. Type them here."
+  ready: "ready"
   nothing: "No mailboxes of other programs found on this computer. Add mailboxes by hand."
   searching: "Looking for mailboxes of Thunderbird and Mailspring…"
   found: "Found in %{source}: %{mailboxes}"

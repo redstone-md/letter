@@ -1,10 +1,11 @@
 //! Connecting the chosen mailboxes of other programs.
 
-use gpui::Context;
+use gpui::{AppContext, Context};
 use letter_accounts::{Account, AccountId, MailProvider, SignIn, typed_password};
-use secrecy::SecretString;
+use letter_import::{FoundSecrets, ImportService, SecretReadError};
+use secrecy::{ExposeSecret, SecretString};
 
-use super::import_list::{Candidate, ImportList, usual_service};
+use super::import_list::{Candidate, ImportList, Secrets, usual_service};
 use crate::{
     app::registrations::{is_built_in, registration},
     session::{Outcome, Session},
@@ -59,6 +60,72 @@ impl ImportList {
                 });
             });
         }
+        cx.notify();
+    }
+
+    /// Reads the saved passwords from the other programs and connects every
+    /// chosen mailbox at once. Secrets are read only here, after this click.
+    pub(super) fn import_with_passwords(&mut self, cx: &mut Context<Self>) {
+        if self.secrets == Secrets::Reading {
+            return;
+        }
+        let mut sources: Vec<&'static str> = Vec::new();
+        for candidate in self.open(cx) {
+            if candidate.password.is_some()
+                && !candidate.source.is_empty()
+                && !sources.contains(&candidate.source)
+            {
+                sources.push(candidate.source);
+            }
+        }
+        if sources.is_empty() {
+            return self.connect(cx);
+        }
+        self.secrets = Secrets::Reading;
+        self.no_passwords.clear();
+        let reading = cx.background_spawn(async move {
+            let service = ImportService::default();
+            sources
+                .into_iter()
+                .map(|source| (source, service.secrets_of(source)))
+                .collect::<Vec<_>>()
+        });
+        cx.spawn(async move |list, cx| {
+            let found = reading.await;
+            list.update(cx, |list, cx| list.take_secrets(found, cx))
+                .ok();
+        })
+        .detach();
+        cx.notify();
+    }
+
+    /// Fills every mailbox whose password was read, then connects them. A
+    /// program whose passwords could not be read is named so the user types
+    /// those by hand; it never stops the rest.
+    pub(super) fn take_secrets(
+        &mut self,
+        found: Vec<(&'static str, Result<FoundSecrets, SecretReadError>)>,
+        cx: &mut Context<Self>,
+    ) {
+        self.secrets = Secrets::Done;
+        for (source, result) in found {
+            let Ok(secrets) = result else {
+                if !self.no_passwords.contains(&source) {
+                    self.no_passwords.push(source);
+                }
+                continue;
+            };
+            for candidate in self.candidates.iter_mut().filter(|it| it.source == source) {
+                let Some(field) = candidate.password.clone() else {
+                    continue;
+                };
+                if let Some(password) = secrets.password_for(&candidate.account.id) {
+                    field.update(cx, |field, cx| field.set_text(password.expose_secret(), cx));
+                    candidate.has_password = true;
+                }
+            }
+        }
+        self.connect(cx);
         cx.notify();
     }
 
@@ -174,7 +241,7 @@ impl ImportList {
 mod tests {
     use std::{sync::Arc, time::Duration};
 
-    use gpui::{TestAppContext, prelude::*};
+    use gpui::TestAppContext;
     use letter_accounts::{Endpoint, Security};
     use letter_import::ImportedAccounts;
     use letter_settings::Settings;
