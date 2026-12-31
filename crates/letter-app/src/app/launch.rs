@@ -28,12 +28,22 @@ use crate::{
 };
 
 /// Sample mail in one window, which nothing outlives.
-pub fn run_demo(language: Option<Language>) -> anyhow::Result<()> {
-    let settings = Settings::default();
+pub fn run_demo(
+    language: Option<Language>,
+    theme: Option<String>,
+    has_tour: bool,
+) -> anyhow::Result<()> {
+    let mut settings = Settings::default();
+    if let Some(theme) = theme {
+        settings.appearance.theme = theme;
+    }
     set_language(language.map(Language::tag));
     let services = Arc::new(Services::demo(&settings)?);
     start(move |cx| {
         let session = cx.new(|cx| Session::new(services, settings, cx));
+        if has_tour {
+            session.update(cx, Session::begin_tour);
+        }
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();

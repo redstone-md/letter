@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     data::DataSettings, notifications::NotificationSettings, programs::ProgramSettings,
     reading::ReadingSettings, sending::SendingSettings, start::StartSettings,
-    updates::UpdateSettings,
+    updates::UpdateSettings, welcome::WelcomeSettings,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -175,4 +175,6 @@ pub struct Settings {
     pub sending: SendingSettings,
     pub data: DataSettings,
     pub updates: UpdateSettings,
+    #[serde(skip_serializing_if = "WelcomeSettings::is_untouched")]
+    pub welcome: WelcomeSettings,
 }

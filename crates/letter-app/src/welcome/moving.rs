@@ -1,0 +1,182 @@
+//! Mailboxes on their way from another program, and what became of them.
+
+use gpui::{App, Context, Div, Hsla, div, prelude::*, px, relative};
+use letter_settings::SetupStep;
+use rust_i18n::t;
+
+use super::{
+    MailPage, Welcome,
+    frame::{Page, heading},
+};
+use crate::{
+    accounts::{Found, ImportList, Move},
+    shared::{
+        palette::Palette,
+        plural::{plural, plural_with},
+        ui::{Button, IconName, Stamp, TypeScale, dp, icon},
+    },
+};
+
+impl Welcome {
+    /// Those that are brought over, in the order of the other program.
+    fn moved<'a>(&self, cx: &'a App) -> Vec<Found<'a>> {
+        let found = self.import.read(cx).found(cx).into_iter();
+        found
+            .filter(|it| it.is_chosen && it.state != Move::Known)
+            .collect()
+    }
+
+    pub(super) fn is_moving(&self, cx: &App) -> bool {
+        self.import.read(cx).is_reading_passwords()
+            || self.moved(cx).iter().any(|it| !it.state.is_over())
+    }
+
+    pub(super) fn moving_title(&self, cx: &App) -> String {
+        if self.is_moving(cx) {
+            return t!("welcome.moving.title").into_owned();
+        }
+        let moved = self.moved(cx);
+        let left = moved.iter().filter(|it| it.state.needs_user()).count();
+        let total = moved.len();
+        if left == 0 {
+            return plural("welcome.moved.title_all", total as u64);
+        }
+        let here = (total - left) as u64;
+        plural_with(
+            "welcome.moved.title",
+            here,
+            &[("total", total.to_string().as_str())],
+        )
+    }
+
+    pub(super) fn moving(&self, cx: &Context<Self>) -> Page {
+        let palette = Palette::of(cx);
+        let title = self.title(SetupStep::Mail, cx);
+        let is_moving = self.is_moving(cx);
+        let mut moved = self.moved(cx);
+        let without = |state: Move| matches!(state, Move::NeedsPassword | Move::Refused);
+        let lacking = moved.iter().filter(|it| without(it.state)).count() as u64;
+        let has_left = moved.iter().any(|it| it.state.needs_user());
+        let hint = if self.import.read(cx).is_reading_passwords() {
+            t!("welcome.moving.reading").into_owned()
+        } else if is_moving {
+            t!("welcome.moving.hint").into_owned()
+        } else if lacking > 0 {
+            plural("welcome.moved.hint", lacking)
+        } else if has_left {
+            t!("welcome.moved.hint_silent").into_owned()
+        } else {
+            t!("welcome.moved.hint_all").into_owned()
+        };
+        let over = moved.iter().filter(|it| it.state.is_over()).count();
+        let share = over as f32 / moved.len().max(1) as f32;
+        let bar = is_moving.then(|| progress(share, cx).mt(dp(20.)));
+        if !is_moving {
+            // What waits for the user must not stand below what is done.
+            moved.sort_by_key(|it| !it.state.needs_user());
+        }
+        let rows = moved
+            .iter()
+            .enumerate()
+            .map(|(index, mailbox)| self.moving_row(index, mailbox, cx));
+        let content = div()
+            .child(heading(title, Some(hint), cx))
+            .children(bar)
+            .child(
+                div()
+                    .mt(dp(if is_moving { 12. } else { 20. }))
+                    .border_t_1()
+                    .border_color(palette.border)
+                    .children(rows),
+            );
+        let page = Page::new(content).next(t!("welcome.setup.next").into_owned(), !is_moving);
+        if is_moving {
+            return page;
+        }
+        page.out(t!("welcome.joined.more").into_owned(), |this, _, cx| {
+            this.show_page(MailPage::Where, cx);
+        })
+    }
+
+    fn moving_row(&self, index: usize, mailbox: &Found, cx: &Context<Self>) -> Div {
+        let palette = Palette::of(cx);
+        let state = |words: String, color: Hsla| {
+            div().flex_none().type_note().text_color(color).child(words)
+        };
+        let muted = palette.muted;
+        let account = mailbox.account.clone();
+        let enter = Button::new(("enter", index), t!("welcome.moved.enter"))
+            .small()
+            .on_click(cx.listener(move |this, _, _, cx| this.enter_password(&account, cx)));
+        let is_moving = self.is_moving(cx);
+        let row = div()
+            .h(dp(40.))
+            .flex()
+            .items_center()
+            .gap(dp(12.))
+            .border_b_1()
+            .border_color(palette.border)
+            .when(mailbox.state == Move::Queued, |row| row.text_color(muted))
+            .child(Stamp::new(&mailbox.account.stamp, 22.))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .truncate()
+                    .child(mailbox.account.address.clone()),
+            );
+        match mailbox.state {
+            Move::Queued | Move::Open(_) => {
+                row.child(state(t!("welcome.moving.queued").into_owned(), muted))
+            }
+            Move::Checking => row.child(state(t!("welcome.moving.checking").into_owned(), muted)),
+            Move::Connected | Move::Known => row
+                .child(icon(IconName::Check, dp(16.), palette.accent))
+                .child(state(
+                    t!("welcome.moving.connected").into_owned(),
+                    palette.text,
+                )),
+            Move::NeedsPassword => row
+                .child(state(
+                    t!("welcome.moving.needs_password").into_owned(),
+                    muted,
+                ))
+                .when(!is_moving, |row| row.child(enter)),
+            Move::Refused => row
+                .child(state(
+                    t!("welcome.moving.refused").into_owned(),
+                    palette.signal,
+                ))
+                .when(!is_moving, |row| row.child(enter)),
+            Move::Silent => {
+                let again = Button::new(("again", index), t!("welcome.moved.retry"))
+                    .small()
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.import.update(cx, ImportList::bring_over);
+                    }));
+                row.child(state(
+                    t!("welcome.moving.silent").into_owned(),
+                    palette.signal,
+                ))
+                .when(!is_moving, |row| row.child(again))
+            }
+        }
+    }
+}
+
+/// A thin bar. It moves only when numbers arrive.
+pub fn progress(share: f32, cx: &App) -> Div {
+    let palette = Palette::of(cx);
+    div()
+        .h(dp(4.))
+        .w_full()
+        .rounded(px(2.))
+        .bg(palette.selected)
+        .child(
+            div()
+                .h_full()
+                .w(relative(share.clamp(0., 1.)))
+                .rounded(px(2.))
+                .bg(palette.accent),
+        )
+}

@@ -11,7 +11,9 @@ mod space;
 mod stack;
 mod tones;
 
+pub use faces::{Faces, face, shade};
 pub use level::Level;
 pub use parting::parting;
 pub use shelf::{Shelf, ShelfMark, ShelfMotion, ShelfPlace, shelf_drawing};
+pub use space::{Camera, Spot};
 pub use stack::{Pile, PileEvent, PileFacts, PileGroup};

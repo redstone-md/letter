@@ -2,6 +2,7 @@
 
 use gpui::{AppContext as _, Context, Window};
 use letter_attention::{Ledger as _, ReturnItem};
+use letter_settings::SetupStep;
 
 use super::{Page, Session};
 use crate::app::{
@@ -36,6 +37,8 @@ pub struct PresenceState {
 /// One line at the lower edge of Now, one at a time.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PresenceLine {
+    /// The setting up was left in the middle.
+    Unfinished(SetupStep),
     AlertsFail(ToastFault),
     /// "Did you see and hear it?"
     WasItHeard,
@@ -43,6 +46,8 @@ pub enum PresenceLine {
     KeepWatching,
     /// Once, and only when there is somebody to ask.
     AskForUpdates,
+    /// For those who used Letter before it had a tour.
+    TakeTour,
 }
 
 impl Session {
@@ -71,6 +76,9 @@ impl Session {
         if self.presence.wishes.is_none() || self.accounts.is_empty() || self.presence.is_closing {
             return None;
         }
+        if let Some(step) = self.unfinished_step() {
+            return Some(PresenceLine::Unfinished(step));
+        }
         if let Some(Err(fault)) = &self.presence.way_of_alerts {
             return Some(PresenceLine::AlertsFail(fault.clone()));
         }
@@ -82,8 +90,10 @@ impl Session {
         if is_second_start && settings.keep_watching.is_none() {
             return Some(PresenceLine::KeepWatching);
         }
-        self.wants_word_on_updates()
-            .then_some(PresenceLine::AskForUpdates)
+        if self.wants_word_on_updates() {
+            return Some(PresenceLine::AskForUpdates);
+        }
+        self.wants_word_on_tour().then_some(PresenceLine::TakeTour)
     }
 
     /// Whether the window may close now. The first time a question comes

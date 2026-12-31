@@ -7,7 +7,7 @@ use gpui::Context;
 use letter_accounts::AccountId;
 use letter_attention::ReturnItem;
 use letter_core::Place;
-use letter_mail::{MailScope, MessageSummary};
+use letter_mail::{AccountState, MailScope, MessageSummary};
 use letter_settings::{MailMode, StartSettings};
 use rust_i18n::t;
 
@@ -23,6 +23,16 @@ pub enum FirstLook {
     Undecided,
     /// Counting began; this can still be taken back on the page.
     Started,
+    /// Everything counts, as the user said during the setting up.
+    Kept,
+}
+
+/// From when unread mail counts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StartChoice {
+    Today,
+    Day(NaiveDate),
+    Everything,
 }
 
 impl Session {
@@ -30,6 +40,7 @@ impl Session {
         let start = &self.settings.start;
         let stage = match start.date {
             Some(_) => FirstLook::Started,
+            None if start.counts_all => FirstLook::Kept,
             None => FirstLook::Undecided,
         };
         start.first_look.map(|_| stage)
@@ -44,7 +55,8 @@ impl Session {
     /// the day it began: somebody who never decides loses nothing by waiting.
     pub(super) fn start(&self) -> Option<Start> {
         let start = &self.settings.start;
-        start.date.or(start.first_look).map(Start::on)
+        let undecided = start.first_look.filter(|_| !start.counts_all);
+        start.date.or(undecided).map(Start::on)
     }
 
     /// The moment from which mail counts.
@@ -64,6 +76,7 @@ impl Session {
         let today = Local::now().date_naive();
         self.change_start(cx, |start| {
             start.first_look.get_or_insert(today);
+            start.counts_all = false;
         });
         self.go_to(Page::Now, cx);
     }
@@ -71,7 +84,10 @@ impl Session {
     /// Everything before today is kept but not counted.
     pub fn start_from_today(&mut self, cx: &mut Context<Self>) {
         let today = Local::now().date_naive();
-        self.decide_start(cx, |start| start.date = Some(today));
+        self.decide_start(cx, |start| {
+            start.date = Some(today);
+            start.counts_all = false;
+        });
         self.confirm(t!("first_look.started"), cx);
     }
 
@@ -81,19 +97,42 @@ impl Session {
         self.confirm(t!("first_look.kept"), cx);
     }
 
+    /// The answer of the setting up, which has a way back of its own and needs
+    /// no notice.
+    pub fn choose_start(&mut self, choice: StartChoice, cx: &mut Context<Self>) {
+        let date = match choice {
+            StartChoice::Today => Some(Local::now().date_naive()),
+            StartChoice::Day(day) => Some(day),
+            StartChoice::Everything => None,
+        };
+        self.change_start(cx, |start| {
+            start.date = date;
+            start.counts_all = choice == StartChoice::Everything;
+        });
+    }
+
     /// Takes the start back on the page itself.
     pub fn count_everything_again(&mut self, cx: &mut Context<Self>) {
         self.dismiss_notice(cx);
-        self.change_start(cx, |start| start.date = None);
+        self.change_start(cx, |start| {
+            start.date = None;
+            start.counts_all = false;
+        });
     }
 
     pub fn leave_first_look(&mut self, cx: &mut Context<Self>) {
-        self.change_start(cx, |start| start.first_look = None);
+        self.change_start(cx, |start| {
+            start.first_look = None;
+            start.counts_all = false;
+        });
     }
 
     pub fn set_start_date(&mut self, day: Option<NaiveDate>, cx: &mut Context<Self>) {
         if self.settings.start.date != day {
-            self.decide_start(cx, |start| start.date = day);
+            self.decide_start(cx, |start| {
+                start.date = day;
+                start.counts_all = false;
+            });
         }
     }
 
@@ -161,6 +200,26 @@ impl Session {
         };
         let missing = held.remote.saturating_sub(held.local);
         older + held.unread.saturating_sub(here).min(missing)
+    }
+
+    /// Unread mail here and, while history is read, still on the servers.
+    pub fn unread_mail(&self) -> u64 {
+        let pile = &self.attention.board.unread;
+        let recent = |account| {
+            let of = |counts: &HashMap<_, u64>| counts.get(account).copied().unwrap_or_default();
+            of(&pile.total).saturating_sub(of(&pile.older))
+        };
+        let accounts = self.accounts.iter().map(|account| &account.id);
+        accounts.map(|id| self.old_mail(id) + recent(id)).sum()
+    }
+
+    /// Whether old mail is still on its way, so that no number is the last one.
+    pub fn is_reading_old_mail(&self) -> bool {
+        !self.health.syncing.is_empty()
+            || self.accounts.iter().any(|account| {
+                let mailbox = self.health.mailbox(&account.id);
+                mailbox.is_some_and(|it| matches!(it.state, AccountState::CatchingUp { .. }))
+            })
     }
 
     pub fn open_older_unread(&mut self, account: Option<AccountId>, cx: &mut Context<Self>) {

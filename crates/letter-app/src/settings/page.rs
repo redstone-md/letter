@@ -28,6 +28,7 @@ pub struct SettingsPage {
     of_areas: Vec<AnyView>,
     /// Where somebody without alerts is led to.
     help: ScrollAnchor,
+    rules: ScrollAnchor,
     scroll: ScrollHandle,
     pub smooth: SmoothScroll,
 }
@@ -42,10 +43,11 @@ impl SettingsPage {
         Self {
             smooth: SmoothScroll::new(&scroll),
             help: ScrollAnchor::for_handle(scroll.clone()),
+            rules: ScrollAnchor::for_handle(scroll.clone()),
             scroll,
             of_areas: of_areas.collect(),
             start_date: cx.new(|cx| StartDateRow::new(session.clone(), cx)),
-            about: cx.new(|_| AboutSection::new()),
+            about: cx.new(|_| AboutSection::new(session.clone())),
             notifications: cx.new(|cx| NotificationSection::new(session.clone(), cx)),
             session,
             lists_languages: false,
@@ -115,6 +117,12 @@ impl Render for SettingsPage {
             self.session
                 .update(cx, |session, _| session.presence.wants_help = false);
         }
+        if self.session.read(cx).welcome.wants_rules {
+            self.rules.scroll_to(window, cx);
+            window.on_next_frame(|window, _| window.refresh());
+            self.session
+                .update(cx, |session, _| session.welcome.wants_rules = false);
+        }
         let page = div()
             .id("settings-page")
             .track_scroll(&self.scroll)
@@ -133,7 +141,12 @@ impl Render for SettingsPage {
                     .gap(dp(32.))
                     .child(self.appearance(cx))
                     .child(self.mail(cx))
-                    .child(how_letter_decides(cx))
+                    .child(
+                        div()
+                            .id("rules")
+                            .anchor_scroll(Some(self.rules.clone()))
+                            .child(how_letter_decides(cx)),
+                    )
                     .children(self.of_areas.clone())
                     .child(
                         div()

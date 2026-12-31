@@ -24,6 +24,17 @@ impl Workspace {
         })
     }
 
+    /// Nobody shall take the invented mail for real mail.
+    fn example_words(&self, cx: &Context<Self>) -> Option<Div> {
+        self.session.read(cx).is_example().then(|| {
+            div()
+                .min_w_0()
+                .truncate()
+                .text_color(Palette::of(cx).desk_muted)
+                .child(t!("welcome.tour.sample").into_owned())
+        })
+    }
+
     /// The strip above the sheet: what must not be missed, the answer to the
     /// last action, and the window's own buttons.
     pub(super) fn title_bar(&self, window: &Window, cx: &mut Context<Self>) -> Div {
@@ -49,6 +60,7 @@ impl Workspace {
                         None => this.children(self.first_look_title(cx)),
                     }),
             )
+            .children(self.example_words(cx))
             .child(div().min_w_0().child(self.toast.clone()))
             .children(window_buttons(window, close, cx))
     }

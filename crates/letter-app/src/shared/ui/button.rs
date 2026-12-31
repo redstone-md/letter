@@ -1,6 +1,6 @@
 use gpui::{
-    App, ClickEvent, ElementId, FontWeight, IntoElement, RenderOnce, SharedString, Window, div,
-    prelude::*, px,
+    App, ClickEvent, ElementId, FocusHandle, FontWeight, IntoElement, RenderOnce, SharedString,
+    Window, div, prelude::*, px,
 };
 
 use super::{
@@ -24,6 +24,7 @@ pub struct Button {
     is_on_desk: bool,
     is_quiet: bool,
     is_disabled: bool,
+    focus: Option<FocusHandle>,
     on_click: Option<ClickHandler>,
 }
 
@@ -40,6 +41,7 @@ impl Button {
             is_on_desk: false,
             is_quiet: false,
             is_disabled: false,
+            focus: None,
             on_click: None,
         }
     }
@@ -87,6 +89,12 @@ impl Button {
     /// For a toolbar, where frames around every action would be noise.
     pub fn quiet(mut self) -> Self {
         self.is_quiet = true;
+        self
+    }
+
+    /// Lets its view put the keyboard on it.
+    pub fn focus(mut self, focus: &FocusHandle) -> Self {
+        self.focus = Some(focus.clone());
         self
     }
 
@@ -180,6 +188,7 @@ impl RenderOnce for Button {
                     .hover(|style| style.bg(over))
                     .active(|style| style.bg(pressed))
                     .focus_visible(|style| style.shadow(focus_ring(ring, ground)))
+                    .when_some(self.focus, |this, focus| this.track_focus(&focus))
                     .on_click(handler),
                 _ if self.is_on_desk => this.opacity(0.5),
                 _ => this,

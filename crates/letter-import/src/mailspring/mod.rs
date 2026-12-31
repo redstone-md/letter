@@ -147,6 +147,10 @@ impl MailClientImporter for MailspringImporter {
         Ok(Some(imported))
     }
 
+    fn gives_passwords(&self) -> bool {
+        true
+    }
+
     fn read_secrets(&self) -> Result<FoundSecrets, SecretReadError> {
         let Some(path) = &self.config else {
             return Ok(FoundSecrets::default());

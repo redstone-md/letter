@@ -22,8 +22,9 @@ use crate::{
         keys::shortcut,
         motion::quick,
         palette::Palette,
-        ui::{IconButton, IconName, Tooltip, TypeScale, dp, focus_ring, icon, inner_ring},
+        ui::{IconButton, IconName, Tooltip, TypeScale, dp, focus_ring, icon, inner_ring, logo},
     },
+    welcome::tour::{Target, marked, target},
 };
 
 const WIDTH: f32 = 240.;
@@ -71,15 +72,6 @@ impl Sidebar {
     }
 
     fn brand(is_rail: bool, cx: &Context<Self>) -> Div {
-        let palette = Palette::of(cx);
-        let logo = div().relative().w(dp(20.)).h(dp(16.)).flex_none().children(
-            [
-                (IconName::LogoPaper, white().opacity(0.96)),
-                (IconName::LogoCorner, palette.sun),
-                (IconName::LogoFlap, palette.desk),
-            ]
-            .map(|(layer, color)| icon(layer, dp(20.), color).absolute().inset_0().size_full()),
-        );
         let fold = IconButton::new("fold-sidebar", IconName::Panel, t!("sidebar.fold"))
             .key(shortcut("B"))
             .on_desk()
@@ -92,12 +84,12 @@ impl Sidebar {
         if is_rail {
             // macOS keeps its three buttons there.
             let is_free = !cfg!(target_os = "macos");
-            return row.justify_center().children(is_free.then_some(logo));
+            return row.justify_center().children(is_free.then(|| logo(cx)));
         }
         row.gap(dp(10.))
             .pl(px(LEADING_SPACE))
             .pr(dp(4.))
-            .child(logo)
+            .child(logo(cx))
             .child(
                 div()
                     .flex_1()
@@ -140,6 +132,8 @@ impl Sidebar {
                     .child(t!("command.search").into_owned()),
             )
             .child(div().flex_none().type_note().child(shortcut("K")))
+            .relative()
+            .children(target(Target::Search, cx))
     }
 
     fn compose_button(cx: &Context<Self>) -> Stateful<Div> {
@@ -252,7 +246,9 @@ impl Render for Sidebar {
                     .key(shortcut("K"))
                     .on_desk()
                     .on_click(|_, window, cx| window.dispatch_action(Box::new(OpenCommand), cx));
-                this.flex_col().items_center().child(open)
+                this.flex_col()
+                    .items_center()
+                    .child(marked(Target::Search, open, cx))
             })
             .when(!is_rail, |this| this.child(Self::search_button(cx)))
             .child(Self::compose_button(cx));

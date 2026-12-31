@@ -1,10 +1,9 @@
 //! Which lines the sheet of the first look consists of.
 
 use letter_attention::{MessageKey, ReturnItem};
-use letter_mail::AccountState;
 use rust_i18n::t;
 
-use super::rest;
+use super::reading::Reading;
 use crate::{
     session::{FoundLine, Session},
     shared::{
@@ -22,6 +21,8 @@ pub enum Line {
     Unclear(MessageKey),
     /// What the user put away already.
     Later,
+    /// What happens and what one could do while mail is read.
+    Reading(Reading),
     /// What the keys do.
     Hints,
 }
@@ -43,15 +44,18 @@ pub fn height(line: &Line) -> f32 {
         Line::Unclear(_) => 36.,
         Line::UnclearHead => 40.,
         Line::Later => 52.,
+        Line::Reading(reading) => reading.height(),
         Line::Note(_) | Line::Found(_) | Line::Hints => 32.,
     }
 }
 
-pub fn lines(session: &Session) -> Vec<Line> {
+pub fn lines(session: &Session, is_wide: bool) -> Vec<Line> {
     let unclear = &session.attention.board.unclear;
     let mut lines: Vec<_> = pauses(session).map(Line::Note).collect();
     let found = session.found_lines();
-    if found.is_empty() {
+    let has_finds = !found.is_empty() || unclear.pressing() > 0;
+    let reading = Reading::of(session, is_wide, has_finds);
+    if found.is_empty() && (has_finds || reading.is_none()) {
         lines.push(Line::Note(nothing(session)));
     }
     lines.extend(found.into_iter().map(Line::Found));
@@ -64,6 +68,7 @@ pub fn lines(session: &Session) -> Vec<Line> {
     if !session.attention.board.later.is_empty() {
         lines.push(Line::Later);
     }
+    lines.extend(reading.map(Line::Reading));
     if lines.iter().any(|line| line.item().is_some()) {
         lines.push(Line::Hints);
     }
@@ -79,23 +84,14 @@ fn pauses(session: &Session) -> impl Iterator<Item = String> {
     })
 }
 
-/// Whether old mail is still on its way, so that no number is the last one.
-pub fn is_reading(session: &Session) -> bool {
-    !session.health.syncing.is_empty()
-        || session.accounts.iter().any(|account| {
-            let mailbox = session.health.mailbox(&account.id);
-            mailbox.is_some_and(|it| matches!(it.state, AccountState::CatchingUp { .. }))
-        })
-}
-
 /// It never says that all is done, only what was looked at.
 fn nothing(session: &Session) -> String {
-    let is_reading = is_reading(session);
-    if !session.attention.is_read || is_reading && rest::unread(session) == 0 {
+    let is_reading = session.is_reading_old_mail();
+    if !session.attention.is_read || is_reading && session.unread_mail() == 0 {
         return t!("first_look.looking").into_owned();
     }
     let here: u64 = session.attention.board.unread.total.values().sum();
-    let total = rest::unread(session);
+    let total = session.unread_mail();
     let board = &session.attention.board;
     let doubtful = board.unclear.pressing();
     if doubtful > 0 {

@@ -10,6 +10,7 @@ use crate::{
     areas, attention,
     mail::designed,
     shared::{keys::main_key, ui::text_field},
+    welcome,
     workspace::{self, KEY_CONTEXT},
 };
 
@@ -98,4 +99,6 @@ pub fn bind_keys(cx: &mut App) {
         KeyBinding::new("tab", workspace::FocusNext, context),
         KeyBinding::new("shift-tab", workspace::FocusPrevious, context),
     ]);
+    // Its Escape comes before that of the window.
+    welcome::tour::bind_keys(cx);
 }

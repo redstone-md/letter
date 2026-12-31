@@ -218,6 +218,11 @@ impl CommandField {
             }
             rows
         };
+        let has_found = self.found.as_ref().is_some_and(|it| it.results.total > 0);
+        if has_found {
+            self.session
+                .update(cx, |session, cx| session.note_find(&text, cx));
+        }
         cx.notify();
     }
 

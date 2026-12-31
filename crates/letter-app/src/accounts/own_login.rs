@@ -1,7 +1,7 @@
 //! Domains that a service only hosts, and whose users sign in there with
 //! another address.
 
-use gpui::{Context, Div, prelude::*};
+use gpui::{App, Context, Div, prelude::*};
 use letter_accounts::{Account, Endpoint, MailProvider};
 use rust_i18n::t;
 
@@ -20,7 +20,7 @@ impl Hosting {
 
 impl AccountForm {
     /// Who hosts the mailbox: known from the address, or else chosen by name.
-    pub(super) fn provider(&self, cx: &Context<Self>) -> Option<&'static MailProvider> {
+    pub(super) fn provider(&self, cx: &App) -> Option<&'static MailProvider> {
         let address = self.address.read(cx).text();
         let known = self.hosting.provider(address);
         known.or_else(|| {
@@ -30,7 +30,7 @@ impl AccountForm {
     }
 
     /// The servers that follow from what was entered above them.
-    pub(super) fn endpoints(&self, cx: &Context<Self>) -> (Endpoint, Endpoint) {
+    pub(super) fn endpoints(&self, cx: &App) -> (Endpoint, Endpoint) {
         let address = self.address.read(cx).text().trim();
         let Some(provider) = self.provider(cx) else {
             return MailProvider::guess(address);

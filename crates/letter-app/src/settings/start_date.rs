@@ -101,13 +101,13 @@ impl Render for StartDateRow {
     }
 }
 
-fn words(day: Option<NaiveDate>) -> String {
+pub fn words(day: Option<NaiveDate>) -> String {
     day.map_or_else(String::new, |day| day.format("%d.%m.%Y").to_string())
 }
 
 /// The day in a field. `Some(None)` when it is empty, `None` when the text is
 /// no day that mail can count from.
-fn parse(text: &str, today: NaiveDate) -> Option<Option<NaiveDate>> {
+pub fn parse(text: &str, today: NaiveDate) -> Option<Option<NaiveDate>> {
     let text = text.trim();
     if text.is_empty() {
         return Some(None);

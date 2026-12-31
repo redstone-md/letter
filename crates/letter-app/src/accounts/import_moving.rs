@@ -1,0 +1,147 @@
+//! What the setting up shows of the mailboxes of other programs.
+
+use gpui::{App, Context};
+use letter_accounts::{Account, AccountId};
+use letter_mail::FailureKind;
+
+use super::import_list::{Candidate, ImportList, Search, Secrets};
+use crate::session::Session;
+
+/// How far one mailbox is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Move {
+    /// Nothing was tried. The flag says whether its password comes along.
+    Open(bool),
+    /// It was in Letter before.
+    Known,
+    Queued,
+    Checking,
+    Connected,
+    NeedsPassword,
+    Refused,
+    /// The server gave no answer, or not one that says anything of a password.
+    Silent,
+}
+
+impl Move {
+    pub fn is_over(self) -> bool {
+        !matches!(self, Self::Queued | Self::Checking)
+    }
+
+    pub fn needs_user(self) -> bool {
+        matches!(self, Self::NeedsPassword | Self::Refused | Self::Silent)
+    }
+}
+
+/// One mailbox of another program.
+pub struct Found<'a> {
+    pub account: &'a Account,
+    pub source: &'static str,
+    pub is_chosen: bool,
+    pub state: Move,
+}
+
+impl ImportList {
+    pub fn is_searching(&self) -> bool {
+        self.search == Search::Running
+    }
+
+    pub fn was_searched(&self) -> bool {
+        self.search != Search::NotAsked
+    }
+
+    pub fn is_reading_passwords(&self) -> bool {
+        self.secrets == Secrets::Reading
+    }
+
+    /// Programs with mailboxes, those whose passwords come along first.
+    pub fn programs(&self) -> Vec<&'static str> {
+        let mut sources = self.sources.clone();
+        sources.sort_by_key(|source| !self.open_sources.contains(source));
+        sources
+    }
+
+    pub fn brings_passwords(&self) -> bool {
+        !self.open_sources.is_empty()
+    }
+
+    pub fn found(&self, cx: &App) -> Vec<Found<'_>> {
+        let session = self.session.read(cx);
+        let each = self.candidates.iter();
+        each.map(|known| Found {
+            account: &known.account,
+            source: known.source,
+            is_chosen: known.is_chosen,
+            state: self.state_of(known, session),
+        })
+        .collect()
+    }
+
+    fn state_of(&self, known: &Candidate, session: &Session) -> Move {
+        if known.is_checking {
+            return Move::Checking;
+        }
+        if known.is_queued {
+            return Move::Queued;
+        }
+        if Self::is_signed_in(known, session) {
+            return if known.came_over {
+                Move::Connected
+            } else {
+                Move::Known
+            };
+        }
+        match &known.fault {
+            Some(fault) if fault.is_login => Move::Refused,
+            Some(fault) if fault.kind == Some(FailureKind::KeyStore) => Move::NeedsPassword,
+            Some(_) => Move::Silent,
+            None => match self.secrets {
+                Secrets::NotTried => {
+                    let takes_one = known.password.is_some();
+                    Move::Open(takes_one && self.open_sources.contains(&known.source))
+                }
+                Secrets::Reading => Move::Queued,
+                Secrets::Done => Move::NeedsPassword,
+            },
+        }
+    }
+
+    pub fn choose(&mut self, id: &AccountId, is_chosen: bool, cx: &mut Context<Self>) {
+        if let Some(known) = self.candidates.iter_mut().find(|it| it.account.id == *id) {
+            known.is_chosen = is_chosen;
+        }
+        cx.notify();
+    }
+
+    /// Reads the passwords and signs in to every chosen mailbox.
+    pub fn bring_over(&mut self, cx: &mut Context<Self>) {
+        if self.secrets == Secrets::NotTried {
+            self.import_with_passwords(cx);
+            // Without a program that has any, every password is asked for.
+            if self.secrets == Secrets::NotTried {
+                self.secrets = Secrets::Done;
+            }
+        } else {
+            self.connect(cx);
+        }
+        cx.notify();
+    }
+
+    pub fn stop_moving(&mut self, cx: &mut Context<Self>) {
+        self.stop(cx);
+    }
+
+    /// Mailboxes without a sign-in stay in the list and say what they lack.
+    pub fn keep_the_rest(&mut self, cx: &mut Context<Self>) {
+        self.keep_rest(cx);
+    }
+
+    /// A mailbox of this list was connected with a password typed elsewhere.
+    pub fn note_connected(&mut self, id: &AccountId, cx: &mut Context<Self>) {
+        if let Some(known) = self.candidates.iter_mut().find(|it| it.account.id == *id) {
+            known.came_over = true;
+            known.fault = None;
+        }
+        cx.notify();
+    }
+}

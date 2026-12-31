@@ -152,7 +152,7 @@ choice:
     other: "Its %{count} open cases stay on Now until you settle them."
 connect:
   promise: "Reads mail and keeps a copy here. Reading it in changes nothing on the server."
-  other: "Other mailbox"
+  yandex: "Yandex"
   other_hint: "Letter finds the servers by the address. You can change them."
   own_domain: "For addresses at your own domain whose mail is kept by Seznam."
   sreality: "For addresses ending in @sreality.cz. A normal Sreality login has no mailbox of its own."

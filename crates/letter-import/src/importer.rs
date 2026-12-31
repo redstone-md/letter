@@ -33,6 +33,11 @@ pub trait MailClientImporter {
     /// `None` when the client is not installed.
     fn import(&self) -> Result<Option<ImportedAccounts>, ImportError>;
 
+    /// Whether passwords of this client can come along at all.
+    fn gives_passwords(&self) -> bool {
+        false
+    }
+
     /// Reads the saved passwords of this client. Called only after the user
     /// asks to import with passwords, never during the scan. The default is
     /// for clients whose passwords Letter cannot read.
@@ -64,6 +69,12 @@ impl ImportService {
             .iter()
             .filter_map(|importer| importer.import().transpose())
             .collect()
+    }
+
+    /// The same for a client named as `scan` reported it.
+    pub fn gives_passwords(&self, source: &str) -> bool {
+        let mut importers = self.importers.iter();
+        importers.any(|it| it.name() == source && it.gives_passwords())
     }
 
     /// Reads the saved passwords of one client, named as `scan` reported it.

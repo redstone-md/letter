@@ -17,8 +17,10 @@ use super::{
     notices::{Actions, Notice},
     presence::PresenceState,
     sync::SyncTasks,
+    tour::TourState,
     updates::UpdateState,
     upkeep::UpkeepState,
+    welcome::WelcomeState,
     writing::WritingState,
 };
 use crate::app::presence::FileTrouble;
@@ -78,6 +80,8 @@ pub struct Session {
     pub attention: AttentionState,
     pub health: HealthState,
     pub presence: PresenceState,
+    pub welcome: WelcomeState,
+    pub tour: TourState,
     pub upkeep: UpkeepState,
     pub updates: UpdateState,
     pub module_output: Option<ModuleOutput>,
@@ -126,6 +130,8 @@ impl Session {
             attention: AttentionState::default(),
             health: HealthState::default(),
             presence: PresenceState::default(),
+            welcome: WelcomeState::default(),
+            tour: TourState::default(),
             upkeep: UpkeepState::default(),
             updates: UpdateState::default(),
             module_output: None,
@@ -164,9 +170,8 @@ impl Session {
         if session.services.store.was_rebuilt() {
             session.tell(t!("notice.mail_rebuilt"), cx);
         }
-        if session.accounts.is_empty() {
-            session.page = Page::AddAccount;
-        }
+        session.page = session.home();
+        session.greet();
         cx.set_reduce_motion(!session.settings.appearance.animations);
         session.apply_theme(cx);
         session.watch_modules(cx);

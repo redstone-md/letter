@@ -15,7 +15,7 @@ use crate::{
 };
 
 /// For services that Letter knows nothing more about.
-const USUAL_CHECKS: [&str; 3] = [
+pub const USUAL_CHECKS: [&str; 3] = [
     "service.other.check.password",
     "service.other.check.app_password",
     "service.other.check.name",

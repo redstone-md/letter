@@ -1,6 +1,6 @@
 //! How much a figure may do, decided anew for every picture.
 
-use std::time::Duration;
+use std::{sync::LazyLock, time::Duration};
 
 use gpui::{App, Global, PowerMode, Window};
 
@@ -41,13 +41,25 @@ impl Pace {
     }
 }
 
+/// `LETTER_FIGURES=full` moves them where the graphics card seems to be missing
+/// or slow: some remote desktops say so, and so does a computer without a
+/// screen that takes pictures of Letter.
+static IS_FORCED: LazyLock<bool> =
+    LazyLock::new(|| std::env::var_os("LETTER_FIGURES").is_some_and(|it| it == "full"));
+
 impl Level {
+    pub fn is_forced() -> bool {
+        *IS_FORCED
+    }
+
     pub fn of(window: &Window, cx: &App) -> Self {
         let is_emulated = window
             .gpu_specs()
             .is_some_and(|specs| specs.is_software_emulated);
         if cx.reduce_motion() {
             Self::None
+        } else if Self::is_forced() {
+            Self::Full
         } else if is_emulated
             || !window.is_window_active()
             || cx.power_mode() == PowerMode::LowPower

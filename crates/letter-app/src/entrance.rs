@@ -30,6 +30,12 @@ struct Arguments {
     /// The language of the demo, also one that is not finished.
     #[arg(long, requires = "demo", value_parser = app::dry_run::spoken)]
     language: Option<Language>,
+    /// Begin with the tour.
+    #[arg(long, requires = "demo")]
+    tour: bool,
+    /// The look of the demo, by its name in the settings file.
+    #[arg(long, requires = "demo")]
+    theme: Option<String>,
     /// Start without a window, beside the clock only.
     #[arg(long, conflicts_with = "demo")]
     background: bool,
@@ -77,7 +83,9 @@ pub fn window() -> ExitCode {
     let arguments = arguments.unwrap_or_else(|error| error.exit());
     let result = match arguments.command {
         Some(command) => command.run(),
-        None if arguments.demo => app::launch::run_demo(arguments.language),
+        None if arguments.demo => {
+            app::launch::run_demo(arguments.language, arguments.theme, arguments.tour)
+        }
         None => app::launch::run(arguments.background),
     };
     told(result.inspect_err(|error| {

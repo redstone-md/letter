@@ -24,6 +24,8 @@ pub struct Pennant {
     height: f32,
     is_on_desk: bool,
     longest: Option<f32>,
+    shortest: Option<f32>,
+    unrolled: f32,
 }
 
 struct Measures {
@@ -66,12 +68,26 @@ impl Pennant {
             height,
             is_on_desk: false,
             longest: None,
+            shortest: None,
+            unrolled: 1.,
         }
     }
 
     /// For the title bar.
     pub fn on_desk(mut self) -> Self {
         self.is_on_desk = true;
+        self
+    }
+
+    /// A length of its own instead of that of the urgency.
+    pub fn at_least(mut self, length: f32) -> Self {
+        self.shortest = Some(length);
+        self
+    }
+
+    /// How much of it is there already, from 0 to 1.
+    pub fn unrolled(mut self, share: f32) -> Self {
+        self.unrolled = share;
         self
     }
 
@@ -105,10 +121,17 @@ impl RenderOnce for Pennant {
             _ => measures.near_text,
         };
         let cut = dp(measures.cut);
+        let unrolled = self.unrolled;
+        let length = self.shortest.unwrap_or(length);
         let shape = canvas(
             |_, _, _| {},
             move |bounds, (), window, _| {
                 let cut = cut.to_pixels(window.rem_size());
+                let mut bounds = bounds;
+                bounds.size.width *= unrolled;
+                if bounds.size.width <= cut {
+                    return;
+                }
                 paint(bounds, cut, is_passed, !is_undated, fill, window);
             },
         );
@@ -134,7 +157,14 @@ impl RenderOnce for Pennant {
             .text_color(text)
             .child(shape.absolute().top_0().left_0().size_full())
             .when_some(self.longest, |this, longest| this.max_w(dp(longest)))
-            .child(div().relative().min_w_0().truncate().child(self.words))
+            .child(
+                div()
+                    .relative()
+                    .min_w_0()
+                    .truncate()
+                    .opacity(unrolled)
+                    .child(self.words),
+            )
     }
 }
 

@@ -11,6 +11,7 @@ use crate::{
         plural::plural,
         ui::{Button, FaultLine, IconName, TypeScale, dp, float_shadow, icon},
     },
+    welcome::{place_of, step_name},
 };
 
 impl Workspace {
@@ -20,7 +21,8 @@ impl Workspace {
         let session = self.session.read(cx);
         let line = session.presence_line()?;
         let is_fault = matches!(line, PresenceLine::AlertsFail(_));
-        let is_here = session.page == Page::Now && session.first_look().is_none()
+        let is_left = matches!(line, PresenceLine::Unfinished(_));
+        let is_here = session.page == Page::Now && (is_left || session.first_look().is_none())
             || is_fault && session.page == Page::Mail;
         if !is_here || session.mail.is_reading {
             return None;
@@ -40,6 +42,33 @@ impl Workspace {
                     ),
                 )
                 .into_any_element(),
+            PresenceLine::Unfinished(step) => {
+                let place = format!("{}: {}", place_of(session, step), step_name(step));
+                let words = format!("{}. {place}", t!("welcome.unfinished.title"));
+                question(
+                    words,
+                    [t!("welcome.unfinished.go"), t!("welcome.setup.later")],
+                    |session, goes_on, cx| {
+                        if goes_on {
+                            session.go_on_with_setup(cx);
+                        } else {
+                            session.end_setup(cx);
+                        }
+                    },
+                    cx,
+                )
+            }
+            PresenceLine::TakeTour => question(
+                t!("welcome.tour.offer").into_owned(),
+                [t!("presence.yes"), t!("presence.no")],
+                |session, is_wanted, cx| {
+                    if is_wanted {
+                        session.start_example(cx);
+                    }
+                    session.note_tour(cx);
+                },
+                cx,
+            ),
             PresenceLine::WasItHeard => question(
                 t!("presence.heard").into_owned(),
                 [t!("presence.yes"), t!("presence.no_help")],

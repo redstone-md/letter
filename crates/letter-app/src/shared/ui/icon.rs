@@ -18,6 +18,7 @@ icons! {
     Addresses => "at-sign",
     Back => "arrow-left",
     Alert => "circle-alert",
+    ArrowLeft => "arrow-left",
     Archive => "archive",
     Bell => "bell-off",
     Bold => "bold",
@@ -97,6 +98,8 @@ icons! {
     UserPlus => "user-plus",
     Users => "users",
     Warning => "triangle-alert",
+    WordmarkFace => "wordmark-face",
+    WordmarkSide => "wordmark-side",
 }
 
 pub fn icon(name: IconName, size: impl Into<Length>, color: Hsla) -> Svg {

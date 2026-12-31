@@ -4,6 +4,7 @@
 mod lines;
 mod mailboxes;
 mod pile;
+mod reading;
 mod rest;
 
 use std::collections::HashMap;
@@ -38,6 +39,10 @@ use crate::{
 };
 
 const HEAD: f32 = 52.;
+/// The bar below the head while mail is read.
+const BAR: f32 = 20.;
+/// Of a window with room for two columns.
+const WIDE: f32 = 1200.;
 
 pub struct FirstLookPage {
     session: Entity<Session>,
@@ -47,6 +52,8 @@ pub struct FirstLookPage {
     cursor: Option<ReturnItem>,
     visit: Visit,
     figure: Figure,
+    /// Room for two columns.
+    is_wide: bool,
     /// How far each mailbox was read, of a hundred.
     reached: HashMap<AccountId, u64>,
 }
@@ -62,6 +69,7 @@ impl FirstLookPage {
             list,
             cursor: None,
             visit: Visit::default(),
+            is_wide: false,
             figure: Figure::new(session.clone(), cx),
             reached: HashMap::new(),
         };
@@ -81,7 +89,7 @@ impl FirstLookPage {
                 *reached = mailboxes::reach(*reached, &mailbox.state);
             }
         }
-        let lines = lines(session);
+        let lines = lines(session, self.is_wide);
         let is_visit = self.visit.begins(session, &self.list, &self.smooth);
         renew(&self.list, &mut self.lines, lines);
         let cursor = &session.attention.cursor;
@@ -100,12 +108,22 @@ impl FirstLookPage {
         cx.notify();
     }
 
-    fn head(&self, cx: &Context<Self>) -> Div {
+    fn head(&self, progress: Option<&String>, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
         let session = self.session.read(cx);
         let found = session.found_cases().len() as u64;
         // Without a find the first line of the list says how much was read.
-        let among = (found > 0).then(|| plural("first_look.among", rest::unread(session)));
+        let among = (found > 0).then(|| match progress {
+            Some(words) => words.clone(),
+            None => plural("first_look.among", session.unread_mail()),
+        });
+        let is_reading = found == 0 && session.is_reading_old_mail();
+        let among = among.or_else(|| progress.filter(|_| is_reading).cloned());
+        let title = if is_reading {
+            t!("welcome.reading.title")
+        } else {
+            t!("first_look.found")
+        };
         let back_to = session.attention.board.read_back_to.map(|date| {
             let date = DateLabel::new(date).reach();
             t!("first_look.back_to", date = date).into_owned()
@@ -119,12 +137,7 @@ impl FirstLookPage {
             .items_baseline()
             .pt(dp(12.))
             .gap(dp(12.))
-            .child(
-                div()
-                    .flex_none()
-                    .type_title()
-                    .child(t!("first_look.found").into_owned()),
-            )
+            .child(div().flex_none().type_title().child(title.into_owned()))
             .children((found > 0).then(|| {
                 div()
                     .flex_none()
@@ -219,6 +232,7 @@ impl FirstLookPage {
                 div().children(row).into_any_element()
             }
             Line::Later => later_line(&self.session, cx).into_any_element(),
+            Line::Reading(reading) => self.reading(*reading, cx).into_any_element(),
             Line::Hints => plain()
                 .type_note()
                 .text_color(muted)
@@ -241,7 +255,9 @@ impl FirstLookPage {
     fn sheet(&self, cx: &mut Context<Self>) -> Div {
         const EDGE: f32 = 8.;
         let session = self.session.clone();
-        let full = HEAD + EDGE + self.lines.iter().map(height).sum::<f32>();
+        let progress = self.progress(cx);
+        let bar = if progress.is_some() { BAR } else { 0. };
+        let full = HEAD + bar + EDGE + self.lines.iter().map(height).sum::<f32>();
         let rows = list(
             self.list.clone(),
             cx.processor(|this, index: usize, _, cx| this.line(index, cx)),
@@ -257,7 +273,8 @@ impl FirstLookPage {
             .overflow_hidden()
             .rounded(px(10.))
             .bg(Palette::of(cx).surface)
-            .child(self.head(cx))
+            .child(self.head(progress.as_ref().map(|(words, _)| words), cx))
+            .children(progress.map(|(_, bar)| div().h(dp(BAR)).flex_none().child(bar)))
             .child(
                 div()
                     .id("first-look")
@@ -281,6 +298,11 @@ impl FirstLookPage {
 
 impl Render for FirstLookPage {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let is_wide = window.viewport_size().width >= dp(WIDE).to_pixels(window.rem_size());
+        if self.is_wide != is_wide {
+            self.is_wide = is_wide;
+            self.follow_session(self.session.clone(), cx);
+        }
         div()
             .size_full()
             .flex()

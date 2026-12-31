@@ -16,6 +16,10 @@ impl TextField {
         self.buffer.selected_text()
     }
 
+    pub fn select_everything(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.select_part(0..self.text().len(), window, cx);
+    }
+
     /// Takes the place of the selection, as if the user had pasted it, and gets
     /// the keyboard.
     pub fn insert_text(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {

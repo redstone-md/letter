@@ -149,7 +149,7 @@ impl ImportList {
         Some(div().pt(dp(8.)).child(head).children(rows))
     }
 
-    fn found(&self, section: Div, cx: &Context<Self>) -> Div {
+    fn found_section(&self, section: Div, cx: &Context<Self>) -> Div {
         let muted = Palette::of(cx).muted;
         let sources = self.sources.join(", ");
         let mailboxes = plural("status.of_mailboxes", self.candidates.len() as u64);
@@ -247,7 +247,7 @@ impl Render for ImportList {
             Search::Done if self.candidates.is_empty() => {
                 section.child(title()).child(say("import.nothing"))
             }
-            Search::Done => self.found(section, cx),
+            Search::Done => self.found_section(section, cx),
         };
         let unusable = self.unusable.iter();
         // Whoever begins on a new computer brings the file of the old one.

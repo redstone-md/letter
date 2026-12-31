@@ -6,6 +6,19 @@ use letter_accounts::Account;
 use super::{AccountForm, hosting::Hosting};
 
 impl AccountForm {
+    /// The try is over. A saved mailbox makes room for the next one.
+    pub(super) fn finish(&mut self, saved: bool, cx: &mut Context<Self>) {
+        self.is_checking = false;
+        if saved {
+            self.choice = None;
+            self.renewed = None;
+            self.hosting = Hosting::default();
+            self.password.update(cx, |field, cx| field.set_text("", cx));
+            self.clear(cx);
+        }
+        cx.notify();
+    }
+
     /// Forgets the mailbox, but not a typed password.
     pub(super) fn clear(&mut self, cx: &mut Context<Self>) {
         self.refusal = None;

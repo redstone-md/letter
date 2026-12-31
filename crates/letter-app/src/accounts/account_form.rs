@@ -1,8 +1,10 @@
 use gpui::{Context, Entity, SharedString, Window, div, prelude::*};
-use letter_accounts::{Account, SignIn, typed_password};
+use letter_accounts::{Account, AccountId, SignIn, typed_password};
+use letter_mail::FailureKind;
 use rust_i18n::t;
 
 use super::{
+    form_card::Joined,
     hosting::Hosting,
     import_list::{EditByHand, ImportList},
     provider_choice::ProviderChoice,
@@ -11,6 +13,7 @@ use super::{
 use crate::{
     session::{Outcome, Page, Refusal, Session},
     shared::{
+        errors::describe,
         palette::Palette,
         ui::{TextField, TextFieldEvent, TypeScale, dp, page_head},
     },
@@ -42,6 +45,10 @@ pub struct AccountForm {
     pub(super) refusal: Option<Refusal>,
     pub(super) shows_answer: bool,
     import: Entity<ImportList>,
+    /// Drawn as a card in the setting up instead of as a page.
+    pub(super) is_card: bool,
+    /// So many logins were refused one after another.
+    pub(super) refusals: u8,
     /// A mailbox that only needs its password again.
     pub(super) renewed: Option<Account>,
     /// The password is the next thing to type.
@@ -120,9 +127,15 @@ impl AccountForm {
             refusal: None,
             shows_answer: false,
             import,
+            is_card: false,
+            refusals: 0,
             renewed: None,
             wants_password: false,
         }
+    }
+
+    pub fn import(&self) -> &Entity<ImportList> {
+        &self.import
     }
 
     /// The account as entered. Empty server fields keep the guessed servers.
@@ -148,10 +161,8 @@ impl AccountForm {
         let account = match self.account(cx) {
             Ok(account) => account,
             Err(error) => {
-                self.session.update(cx, |session, cx| {
-                    session.report(error);
-                    cx.notify();
-                });
+                self.refusal = Some(Refusal::of_entry(describe(&error)));
+                cx.notify();
                 return;
             }
         };
@@ -165,37 +176,43 @@ impl AccountForm {
         self.refusal = None;
         self.shows_answer = false;
         let form = cx.entity();
+        let id = account.id.clone();
+        let is_page = !self.is_card;
         self.session.update(cx, |session, cx| {
             session.dismiss_notice(cx);
             session.try_password(account, password, cx, move |session, outcome, cx| {
-                if outcome == Ok(true) {
+                if outcome == Ok(true) && is_page {
                     session.show_new_mail(cx);
                 }
                 // The form reads the session, which is busy until this ends.
-                cx.defer(move |cx| form.update(cx, |form, cx| form.settle(outcome, cx)));
+                cx.defer(move |cx| form.update(cx, |form, cx| form.settle(id, outcome, cx)));
             });
         });
         cx.notify();
     }
 
-    fn settle(&mut self, outcome: Outcome, cx: &mut Context<Self>) {
+    fn settle(&mut self, id: AccountId, outcome: Outcome, cx: &mut Context<Self>) {
         let is_saved = outcome == Ok(true);
         self.refusal = outcome.err();
         // What was guessed from the address may be wrong.
-        self.shows_servers |= self.refusal.as_ref().is_some_and(|it| !it.is_login);
+        let is_wrong_server = |it: &Refusal| {
+            let is_elsewhere = matches!(
+                it.kind,
+                Some(FailureKind::Offline | FailureKind::KeyStore | FailureKind::DiskFull)
+            );
+            !it.is_login && !is_elsewhere
+        };
+        self.shows_servers |= self.refusal.as_ref().is_some_and(is_wrong_server);
+        let is_login = self.refusal.as_ref().is_some_and(|it| it.is_login);
+        self.refusals = if is_login {
+            self.refusals.saturating_add(1)
+        } else {
+            0
+        };
         self.finish(is_saved, cx);
-    }
-
-    pub(super) fn finish(&mut self, saved: bool, cx: &mut Context<Self>) {
-        self.is_checking = false;
-        if saved {
-            self.choice = None;
-            self.renewed = None;
-            self.hosting = Hosting::default();
-            self.password.update(cx, |field, cx| field.set_text("", cx));
-            self.clear(cx);
+        if is_saved {
+            cx.emit(Joined(id));
         }
-        cx.notify();
     }
 
     pub(super) fn label(text: impl Into<SharedString>, cx: &Context<Self>) -> gpui::Div {
@@ -223,6 +240,9 @@ impl Render for AccountForm {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if let Some(account) = self.renewed.clone() {
             return self.renewal_page(&account, window, cx);
+        }
+        if self.is_card {
+            return self.card(window, cx);
         }
         let session = self.session.read(cx);
         let is_online = session.services.is_online;
