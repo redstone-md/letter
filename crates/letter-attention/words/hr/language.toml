@@ -72,21 +72,42 @@ prefixes = ["odg", "proslj"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["sekunda", "sekundu", "sekunde", "sekundi"]
-minute = ["min", "minuta", "minutu", "minute", "minuti"]
+minute = ["min", "minuta", "minutu", "minute", "minuti", "minutama"]
 hour = ["h", "sat", "sata", "sati"]
 day = ["dan", "dana"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["paketomat*"]
-code = ["kod", "kôd"]
+code = ["kod", "kôd", "koda", "kodom", "kodu", "kôda", "kôdom", "kodovi"]
 sign_in = [
   "jednokratn*", "potvrd*", "sigurnosn*", "prijav*", "provjer*", "pristup*", "autorizacij*",
+  "verifikacij*", "autentifikacij*", "dvofaktorsk*", "aktivacij*", "ovjer*",
+]
+whole = ["jednokratna lozinka", "jednokratnu lozinku", "jednokratna zaporka", "jednokratnu zaporku"]
+enter = [
+  "prijavi*", "prijava", "prijave", "prijavu", "potvrdi*", "provjeri*", "aktiviraj*", "ovjeri*",
 ]
 password = ["lozink*", "zapork*"]
-your = ["vaš", "tvoj"]
+your = ["vaš", "tvoj", "vašim", "vašeg", "tvojim", "svoj"]
 is = ["je", "glasi"]
 other = [
   "poštansk*", "popust*", "proizvod*", "narudžb*", "greš*", "držav*", "promo*", "porezn*",
-  "vrat*", "sef*",
+  "pošiljk*", "paket*", "rezervacij*", "kupac*", "kupc*", "klijent*", "korisnički broj", "darovn*",
+  "kupon*", "vaučer*", "članski broj", "osiguranj*", "certifikat*", "praćenj*", "artikl*", "robe",
+  "zemlje", "ulaz*", "zgrad*", "poslovnic*", "wifi", "dostav*", "računa broj", "vrata", "vratima",
+  "sefa", "sefu", "preuzimanj*",
 ]
+pickup = ["preuzimanj*", "ormarić*", "pošiljk*", "paket*"]
+till = ["blagajn*", "popust*", "vaučer*", "poklon*", "darovn*", "recepcij*"]
+sent = ["poslan*", "poslal*", "šaljemo"]
+valid = ["vrijedi", "važi", "važeći", "istič*", "istek*"]
+confirm_address = [
+  "(potvrdi|potvrdite|potvrda|potvrditi|provjerite) (e-mail|email|e-poštu|e-pošte)",
+  "(potvrdi|potvrdite|potvrda|potvrditi|provjerite) (e-mail adresu|email adresu|e-mail adrese)",
+  "(potvrdi|potvrdite|potvrda|potvrditi|provjerite) (adresu e-pošte|adrese e-pošte)",
+  "(potvrdi|potvrdite|potvrda|potvrditi|provjerite) (svoj e-mail|svoju e-poštu)",
+  "(potvrdi|potvrdite|potvrda|potvrditi|provjerite) (svoju e-mail adresu|svoju adresu e-pošte)",
+  "(potvrdi|potvrdite|potvrda|potvrditi|provjerite) vašu e-mail adresu",
+]
+confirm = ["potvrdi", "potvrdite", "potvrditi"]
+purchase = ["dostav*", "narudžb*", "plaćanj*", "račun*", "kupnj*", "pošiljk*"]

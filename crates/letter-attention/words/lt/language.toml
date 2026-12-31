@@ -73,17 +73,45 @@ prefixes = ["ats", "pers"]
 second = ["sekundė", "sekundę", "sekundės", "sekundes", "sekundžių"]
 minute = ["min", "minutė", "minutę", "minutės", "minutes", "minučių"]
 hour = ["val", "valanda", "valandą", "valandos", "valandas", "valandų"]
-day = ["diena", "dieną", "dienos", "dienas", "dienų", "ovi*", "avain*"]
+day = ["diena", "dieną", "dienos", "dienas", "dienų"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["paštomat*", "atsiėmimo viet*"]
-code = ["kodas", "kodą"]
-sign_in = ["vienkartin*", "patvirtinimo", "saugos", "prisijungimo", "tapatybės", "prieigos"]
+code = ["kodas", "kodą", "kodu", "kodo", "kodai", "jūsų kodas"]
+sign_in = [
+  "vienkartin*", "saugos", "tapatybės", "prieigos", "patvirtinim*", "saugumo", "prisijungim*",
+  "aktyvinimo", "aktyvavimo", "tapatybės patvirtinimo", "autentifikavimo", "autentifikacijos",
+  "tikrinimo", "patikros", "patikrinimo", "dviejų veiksnių", "dviejų žingsnių", "dviejų etapų",
+  "autorizacijos", "autorizavimo",
+]
+whole = ["vienkartinis slaptažodis", "vienkartinį slaptažodį"]
+enter = [
+  "prisijungt*", "prisijunk*", "prisijungim*", "patvirtin*", "aktyvuo*", "aktyvin*", "patikrin*",
+  "autentifik*",
+]
 password = ["slaptažod*"]
-your = ["jūsu", "tavo"]
+your = ["tavo", "jūsų"]
 is = ["yra"]
 other = [
-  "pašto", "nuolaid*", "prekės", "produkto", "užsakymo", "klaidos", "šalies", "banko", "mokesčių",
-  "įmonės", "durų", "rakto",
+  "nuolaid*", "prekės", "produkto", "klaidos", "šalies", "banko", "mokesčių", "įmonės", "durų",
+  "rakto", "pašto kod*", "pašto indeks*", "pašto ženkl*", "siunt*", "rezervacij*", "kliento",
+  "klientų", "pirkėjo", "dovan*", "kupon*", "čeki*", "kvito", "vaučeri*", "akcij*", "prekių",
+  "užsakym*", "sąskaitos", "sekimo", "nario", "narystės", "draudim*", "sertifikat*", "pastato",
+  "laiptinės", "filialo", "regiono", "telefonspynės", "spynos", "raktų", "vartų", "bilieto kod*",
+  "bilieto numer*", "atsiėmim*",
+]
+pickup = ["paštomat*", "atsiėmimo viet*", "atsiimti", "atsiimk*", "spintel*", "siunt*"]
+till = ["kasoje", "nuolaid*", "dovanų kuponas", "dovanų čekis", "registratūr*"]
+sent = ["išsiųst*", "išsiuntėme", "nusiųst*", "siunčiam*"]
+valid = ["galioja", "galios", "galiojim*", "baigsis", "baigiasi"]
+confirm_address = [
+  "(patvirtinti|patvirtinkite|patvirtink|patvirtinu) (el. paštą|el. pašto adresą)",
+  "(patvirtinti|patvirtinkite|patvirtink|patvirtinu) (savo el. paštą|savo el. pašto adresą)",
+  "(patvirtinti|patvirtinkite) (elektroninį paštą|elektroninio pašto adresą)",
+  "(patvirtink|patvirtinu) (elektroninį paštą|elektroninio pašto adresą)",
+  "(patvirtinti|patvirtinkite|patvirtink|patvirtinu) savo elektroninio pašto adresą",
+]
+confirm = ["patvirtinti", "patvirtinkite", "patvirtink"]
+purchase = [
+  "pristatym*", "siunt*", "užsakym*", "mokėjim*", "apmokėjim*", "sąskait*", "pirkim*", "pirkin*",
 ]

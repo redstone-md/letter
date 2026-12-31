@@ -63,37 +63,52 @@ prefixes = ["odp", "př"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["sekunda", "sekundy", "sekund"]
-minute = ["minuta", "minutu", "minuty", "minut"]
-hour = ["h", "hodina", "hodinu", "hodiny", "hodin"]
-day = ["den", "dny", "dní", "schránk*", "dveř*", "domofon*"]
+minute = ["minuta", "minutu", "minuty", "minut", "minutách"]
+hour = ["h", "hodina", "hodinu", "hodiny", "hodin", "hodinách"]
+day = ["den", "dny", "dní"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+code = ["kód", "kod", "kódem", "kódu", "kodem", "kodu"]
+sign_in = [
+  "jednorázov*", "ověřovací*", "přihlašovací*", "potvrzovací*", "aktivační*", "ověření",
+  "přihlášení", "potvrzení", "aktivac*", "autorizační*", "autentizační*", "autentifikační*",
+  "verifikační*", "dvoufázov*", "dvoufaktorov*", "přístupov*", "zabezpečen*", "bezpečnost*",
+]
+whole = [
+  "jednorázové heslo", "jednorázové sms heslo", "jednorázový pin", "smskód*", "sms kód", "sms-kód",
+]
 enter = [
-  "přihlás*", "přihlaš*", "přihláš*", "ověřte", "ověření", "potvrď*", "potvrzen*", "aktivac*",
+  "přihlás*", "přihlaš*", "přihláš*", "potvrď*", "potvrzen*", "aktivac*", "ověř*", "aktivuj*",
+  "aktivovat", "potvrd*", "přihlas*",
 ]
-confirm_address = [
-  "potvrdit e-mail", "potvrdit email", "potvrdit e-mailovou adresu", "potvrdit emailovou adresu",
-  "potvrďte e-mail", "potvrďte svůj e-mail", "potvrďte e-mailovou adresu",
-  "potvrďte svou e-mailovou adresu", "ověřit e-mail", "ověřit email", "ověřit e-mailovou adresu",
-  "ověřte svůj e-mail", "ověřte e-mailovou adresu",
-]
-confirm = [
-  "potvrdit", "ověřit",
-]
-till = ["pokladn*", "slev*", "poukaz*", "dárkov*", "recepc*"]
-sent = ["odesl*", "posl*", "zasl*", "zasíl*"]
-valid = ["platí", "platn*", "vyprší", "vypršel*"]
-purchase = ["doruč*", "objednávk*", "platb*", "faktur*", "nákup*", "zásilk*"]
-pickup = ["výdejn*", "zásilkovn*", "vyzvednut*", "vyzvednout", "balíkomat*"]
-code = ["kód", "kod"]
-sign_in = ["jednorázov*", "ověřovací*", "přihlašovací*", "bezpečnostní*", "potvrzovací*", "aktivační*"]
 password = ["hesl*"]
-your = ["váš", "tvůj"]
-is = ["je"]
+your = ["váš", "tvůj", "vaším", "tvým", "vašeho"]
+is = ["je", "zní"]
 other = [
-  "zboží", "výrobk*", "objednávk*", "slevov*", "psč", "poštovn*", "chyb*", "schránk*", "dveř*",
-  "domofon*", "rezervac*", "zákazni*", "dárkov*", "sledován*", "zásilk*", "poukaz*", "pojišt*",
-  "variabiln*", "budov*", "poboč*", "certifikát*", "region*", "účastník*", "plátc*", "člensk*",
-  "bank*",
+  "výrobk*", "objednávk*", "slevov*", "psč", "poštovn*", "chyb*", "schránk*", "dveř*", "domofon*",
+  "rezervac*", "zákazni*", "dárkov*", "sledován*", "zásilk*", "poukaz*", "pojišt*", "variabiln*",
+  "budov*", "poboč*", "certifikát*", "region*", "účastník*", "plátc*", "člensk*", "bank*", "zbož*",
+  "faktur*", "země", "zemí", "měn*", "wifi", "wi-fi", "vstupenk*", "voucher*", "kupón*", "kupon*",
+  "kampan*", "akční*", "vchod*", "klíč*", "výdejn*", "vyzvednut*", "balík*", "balíč*",
 ]
+pickup = ["výdejn*", "vyzvednut*", "vyzvednout", "balík*", "balíč*", "zásilk*"]
+till = ["pokladn*", "slev*", "poukaz*", "dárkov*", "recepc*", "kupón*", "kupon*", "voucher*"]
+sent = ["odesl*", "posl*", "zasl*", "zasíl*"]
+valid = ["platn*", "vyprší", "vypršel*", "vypršet", "platí*", "konč*"]
+confirm_address = [
+  "potvrdit e-mail", "potvrdit email", "potvrdit e-mailovou adresu", "potvrďte e-mail",
+  "potvrďte svůj e-mail", "potvrďte e-mailovou adresu", "potvrďte svou e-mailovou adresu",
+  "ověřit e-mail", "ověřit email", "ověřit e-mailovou adresu", "ověřte svůj e-mail",
+  "ověřte e-mailovou adresu",
+  "(potvrdit|potvrďte|ověřit|ověřte|potvrzení|ověření) (emailovou adresu|svůj email)",
+  "(potvrdit|potvrďte|ověřit) (svou emailovou adresu|vaši e-mailovou adresu)",
+  "(ověřte|potvrzení|ověření) (svou emailovou adresu|vaši e-mailovou adresu)",
+  "(potvrdit|potvrďte|ověřit) (vaši emailovou adresu|váš e-mail|váš email)",
+  "(ověřte|potvrzení|ověření) (vaši emailovou adresu|váš e-mail|váš email)",
+  "(potvrdit|potvrďte|ověřit) (e-mailové adresy|emailové adresy|e-mailu)",
+  "(ověřte|potvrzení|ověření) (e-mailové adresy|emailové adresy|e-mailu)",
+  "(potvrdit|potvrďte|ověřit|ověřte|potvrzení|ověření) (emailu|můj e-mail|adresu)",
+]
+confirm = ["potvrdit", "ověřit", "potvrďte", "ověřte"]
+purchase = ["doruč*", "objednávk*", "platb*", "faktur*", "nákup*", "zásilk*", "doprav*", "dodán*"]

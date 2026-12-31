@@ -8,7 +8,7 @@ use std::{
 
 use chrono::TimeDelta;
 
-use super::{any, compile};
+use super::{any, any_name, compile};
 use crate::domain::{demand::Packs, expression::Expression, mask::within};
 
 /// For a mail that names no time. Most codes end between five and fifteen
@@ -25,6 +25,7 @@ const LIKELY: RangeInclusive<TimeDelta> = TimeDelta::minutes(5)..=TimeDelta::min
 const BEHIND: usize = 400;
 const BEFORE: usize = 200;
 
+/// "10 minutes", in Romanian "20 de minute".
 static TIME: LazyLock<Expression> = LazyLock::new(|| {
     let (mut minutes, mut hours) = (BTreeSet::new(), BTreeSet::new());
     for (_, head) in Packs::shared().heads() {
@@ -33,7 +34,7 @@ static TIME: LazyLock<Expression> = LazyLock::new(|| {
     }
     let either = |words: BTreeSet<String>| Vec::from_iter(words).join("|");
     compile(&format!(
-        r"\b(?P<number>\d{{1,3}})[\s-]{{0,2}}(?:(?P<minutes>{})|(?P<hours>{}))\b",
+        r"\b(?P<number>\d{{1,3}})[\s-]{{0,2}}(?:de\s+)?(?:(?P<minutes>{})|(?P<hours>{}))\b",
         either(minutes),
         either(hours)
     ))
@@ -43,10 +44,7 @@ static TIME: LazyLock<Expression> = LazyLock::new(|| {
 static VALID: LazyLock<Expression> =
     LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.valid))));
 
-static NAME: LazyLock<Expression> = LazyLock::new(|| {
-    let (code, whole) = (any(|words| &words.code), any(|words| &words.whole));
-    compile(&format!(r"\b(?:{code}|{whole})\b"))
-});
+static NAME: LazyLock<Expression> = LazyLock::new(|| compile(&format!(r"\b{}\b", any_name())));
 
 /// The end of a sentence or of a paragraph.
 static END: LazyLock<Expression> =

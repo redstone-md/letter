@@ -60,16 +60,45 @@ prefixes = ["atb", "yml"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["eiliad"]
-minute = ["munud"]
-hour = ["awr"]
+minute = ["munud", "funud"]
+hour = ["awr", "oriau"]
 day = ["diwrnod", "niwrnod", "ddiwrnod"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["man casglu", "casglu", "locer"]
-code = ["cod", "god"]
-sign_in = ["dilysu", "diogelwch", "mewngofnodi", "cadarnhau", "untro", "gwirio", "mynediad"]
+code = ["cod", "côd", "gôd", "chôd", "y cod", "y cod hwn", "dy god", "â chod"]
+sign_in = [
+  "dilysu", "diogelwch", "mewngofnodi", "cadarnhau", "untro", "gwirio", "mynediad", "ddilysu",
+  "cadarnhad", "gadarnhau", "dau ffactor", "actifadu", "fewngofnodi", "mynedfa", "awdurdodi",
+  "wirio", "defnydd untro", "un-tro",
+]
+pin = ["rhif pin"]
+enter = [
+  "mewngofnodi", "fewngofnodi", "cadarnhau", "gadarnhau", "cadarnhewch", "dilysu", "ddilysu",
+  "dilyswch", "gwirio", "wirio", "actifadu", "mynd i mewn",
+]
 password = ["cyfrinair", "chyfrinair"]
-your = ["eich", "dy"]
+your = ["eich", "dy", "ch"]
 is = ["yw"]
-other = ["post", "disgownt", "cynnyrch", "archeb", "gwall", "gwlad", "hyrwyddo"]
+other = [
+  "disgownt", "cynnyrch", "archeb", "gwall", "gwlad", "hyrwyddo", "cod post", "chod post",
+  "côd post", "archebu", "archebion", "harcheb", "ddisgownt", "gostyngiad", "ostyngiad", "taleb",
+  "daleb", "anrheg", "parsel", "pecyn", "olrhain", "cwsmer", "gwsmer", "aelod", "aelodaeth", "drws",
+  "ddrws", "adeilad", "yswiriant", "tystysgrif", "anfoneb", "wall", "wlad", "dreth", "treth",
+  "eitem", "casglu", "gasglu",
+]
+pickup = ["man casglu", "casglu", "locer", "gasglu", "casglwch", "man gollwng", "parsel*"]
+till = ["wrth y til", "disgownt", "gostyngiad", "taleb", "derbynfa"]
+sent = ["anfon", "hanfon", "anfonwyd", "anfonom", "hanfonwyd", "rhif"]
+valid = ["dilys", "ddilys", "dod i ben", "ddod i ben", "yn para"]
+confirm_address = [
+  "(cadarnhau|cadarnhewch|dilysu|dilyswch|gwirio) (e-bost|ebost|eich e-bost)",
+  "(cadarnhau|cadarnhewch|dilysu|dilyswch|gwirio) (eich ebost|cyfeiriad e-bost)",
+  "(cadarnhau|cadarnhewch|dilysu|dilyswch|gwirio) (eich cyfeiriad e-bost|eich cyfeiriad ebost)",
+  "(cadarnhau|cadarnhewch|dilysu|dilyswch|gwirio) (dy gyfeiriad e-bost|dy e-bost)",
+]
+confirm = ["cadarnhau", "cadarnhewch", "dilysu"]
+purchase = [
+  "dosbarthu", "ddosbarthu", "danfon", "archeb", "harcheb", "taliad", "thaliad", "anfoneb",
+  "pryniant", "parsel",
+]

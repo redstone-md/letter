@@ -52,7 +52,9 @@ with an unreadable `language.toml` no mail at all.
 `[code]` recognises "Your sign-in code is 482913", which is worth nothing in a
 digest an hour later. `code`, `your` and `is` are these words; `sign_in` makes it
 a code for signing in ("one-time", "security"); `whole` holds both in one word
-("passcode"); `password` is the word for a secret; `other` names what codes of
+("passcode"); `password` is the word for a secret; `pin` is "PIN" or "TAN", a code only where the mail
+speaks of signing in, because cards and doors have one as well. `behind` holds the forms that stand
+behind the number, as in Turkish "482913 kodunu girin". `other` names what codes of
 another kind belong to: a parcel, a prize, a door. `pickup` names the place where a parcel
 waits, "locker" or "pick-up": it may stand up to 160 letters before the number, and then only a
 word of `sign_in` beside the number makes it ring. Words for a branch or for taking a thing are
@@ -62,10 +64,18 @@ happens to a code, "sent": the number behind "sent to number:" is no code. `vali
 is the end of the code: "valid", "expires". `confirm_address` holds the whole words of a button that
 confirms an e-mail address and always names the e-mail, `confirm` the same without it, and
 `purchase` what a subject with another meaning speaks of: a delivery, an order, a payment. `*` is
-any ending.
+any ending, and `(confirm|verify) (email|e-mail)` holds a choice in each pair of brackets.
+
+- Write every form that stands in a mail: Czech "kód", "kódem", "kódu". `code` takes no `*`,
+  because "kod*" would also find "kodeks".
+- Every language needs all of these lists, `other`, `pickup` and `till` above all: a missing word
+  in `code` costs a button, a missing one there offers the number of an order as a code.
+- A Turkish word that begins with "i" is written with "İ" as well.
 
 These tables serve mail in every language, because a notice or a code may come
-in one that nobody expected. Keep words out that mean something else elsewhere.
+in one that nobody expected. Keep words out that mean something else elsewhere: "till" is
+"to" in Swedish, "door" is "by" in Dutch, "god" is "good" in Danish. Take a phrase instead, such as
+"at the till". The lists `common` of the other languages show what is frequent there.
 
 `trust = "full"` needs a phrase list for every topic except `renews_itself`,
 `called_off`, `by_after`, `missing_goods` and `exposed`. The check names what is missing.

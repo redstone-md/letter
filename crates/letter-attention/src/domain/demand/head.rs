@@ -47,6 +47,12 @@ pub struct CodeWords {
     pub sign_in: Vec<String>,
     /// Both in one word: "passcode", "Bestätigungscode".
     pub whole: Vec<String>,
+    /// "PIN", "TAN": a code only where the mail speaks of signing in, because a
+    /// card and a door have one too.
+    pub pin: Vec<String>,
+    /// How a language names a number that stands before the word: Turkish
+    /// "482913 kodunu girin".
+    pub behind: Vec<String>,
     /// "Password", "PIN".
     pub password: Vec<String>,
     /// "Your".

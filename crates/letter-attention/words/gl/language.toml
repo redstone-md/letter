@@ -69,13 +69,55 @@ day = ["día", "días"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["punto de recollida", "recollida", "recoller"]
-code = ["código", "codigo"]
-sign_in = ["verificación", "seguridade", "acceso", "confirmación", "autenticación", "un só uso"]
+code = ["código", "codigo", "o código", "clave", "contrasinal temporal"]
+sign_in = [
+  "verificación", "seguridade", "acceso", "confirmación", "autenticación", "un só uso",
+  "activación", "validación", "autorización", "identificación", "inicio de sesión", "un único uso",
+  "uso único", "dous factores", "dobre factor", "dous pasos", "unha soa vez",
+]
+whole = ["contrasinal dun só uso", "contrasinal de uso único", "contrasinal dun único uso"]
+enter = [
+  "iniciar sesión", "inicie sesión", "inicia sesión", "acceder", "acceda", "accede", "entrar",
+  "confirm*", "verific*", "activar", "activa", "active", "validar",
+]
 password = ["contrasinal", "contrasinais"]
-your = ["seu", "teu"]
+your = ["seu", "teu", "o seu", "o teu", "súa", "túa"]
 is = ["é"]
 other = [
-  "postal", "promo*", "desconto", "cupón", "artigo", "produto", "pedido", "erro", "país", "banco",
-  "barras", "penal", "civil",
+  "postal", "promo*", "desconto", "cupón", "artigo", "produto", "erro", "país", "banco", "barras",
+  "penal", "civil", "descontos", "cupóns", "encomenda", "produtos", "artigos", "envío", "paquete",
+  "reserva", "cliente", "agasallo", "regalo", "seguimento", "porta", "portal", "edificio", "socio",
+  "socia", "certificado", "factura", "abonado", "sucursal", "referencia", "oferta", "imposto",
+  "fiscal", "erros", "matrícula", "wifi", "(de|do|dos|o|seu|teu|código) (pedido|pedidos)",
+  "recollida",
 ]
+pickup = [
+  "punto de recollida", "recollida", "recoller", "recollelo", "recollela", "consigna", "taquilla",
+  "paquete*",
+]
+till = [
+  "na caixa", "desconto*", "cupón", "cupóns", "tarxeta agasallo", "tarxeta regalo", "recepción",
+]
+sent = ["enviado", "enviada", "enviamos"]
+valid = ["válido", "válida", "caduca*", "expira*", "vence", "validez", "vixencia"]
+confirm_address = [
+  "(confirmar|confirma|confirme) (correo|o correo|correo electrónico)",
+  "(verificar|verifica|verifique) (correo|o correo|correo electrónico)",
+  "(confirmar|confirma|confirme) (o seu correo electrónico|o teu correo electrónico)",
+  "(verificar|verifica|verifique) (o seu correo electrónico|o teu correo electrónico)",
+  "(confirmar|confirma|confirme|verificar|verifica|verifique) (o seu correo|o teu correo)",
+  "(confirmar|confirma|confirme) (enderezo de correo|o enderezo de correo)",
+  "(verificar|verifica|verifique) (enderezo de correo|o enderezo de correo)",
+  "(confirmar|confirma|confirme) (o seu enderezo de correo|o teu enderezo de correo)",
+  "(verificar|verifica|verifique) (o seu enderezo de correo|o teu enderezo de correo)",
+  "(confirmar|confirma|confirme|verificar|verifica|verifique) enderezo electrónico",
+  "(confirmar|confirma|confirme|verificar|verifica|verifique) o seu enderezo electrónico",
+  "(confirmar|confirma|confirme|verificar|verifica|verifique) enderezo de correo electrónico",
+  "(confirmar|confirma|confirme) o seu enderezo de correo electrónico",
+  "(verificar|verifica|verifique) o seu enderezo de correo electrónico",
+  "(confirmar|confirma|confirme) o teu enderezo de correo electrónico",
+  "(verificar|verifica|verifique) o teu enderezo de correo electrónico",
+  "(confirmar|confirma|confirme|verificar|verifica|verifique) (email|o seu email)",
+]
+confirm = ["confirmar", "confirma", "confirme", "verificar", "verifique"]
+purchase = ["entrega*", "envío*", "pedido*", "pagamento*", "factura*", "compra*"]

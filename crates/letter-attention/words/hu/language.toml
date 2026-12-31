@@ -54,22 +54,55 @@ prefixes = ["vá", "vál", "továbbítás"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["mp", "másodperc"]
-minute = ["perc"]
-hour = ["óra"]
+minute = ["perc", "percig", "percen"]
+hour = ["óra", "óráig", "órán"]
 day = ["nap"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["csomagpont*", "csomagautomat*", "átvétel*", "átvehet*", "átvevő*"]
-code = ["kód", "kódja", "kódod"]
+code = [
+  "kód", "kódja", "kódod", "kóddal", "kódot", "kódját", "kódjával", "kódodat", "a kódja", "a kódod",
+  "a kód",
+]
 sign_in = [
   "egyszer*", "megerősít*", "biztonsági", "belépési", "bejelentkezési", "hitelesít*", "ellenőrző",
-  "hozzáférési", "azonosító",
+  "hozzáférési", "azonosító", "aktiváló", "aktiválási", "aktivációs", "kétfaktoros", "kétlépcsős",
+  "kétlépéses", "igazoló", "visszaigazoló", "belépő", "bejelentkező", "jóváhagyó",
+  "bejelentkezéshez", "belépéshez", "ellenőrzési", "regisztrációt megerősítő",
 ]
-whole = ["jelszava"]
+whole = [
+  "jelszava", "egyszer használatos jelszó", "egyszeri jelszó", "egyszer használatos jelszava",
+  "sms-kód*", "smskód*",
+]
+behind = ["kód", "kódot", "kóddal", "kódja"]
+enter = [
+  "bejelentkez*", "belép*", "léphet be", "lépj be", "lépjen be", "jelentkezzen be", "jelentkezz be",
+  "megerősít*", "erősítse meg", "erősítsd meg", "hitelesít*", "aktivál*", "igazol*",
+  "visszaigazol*", "ellenőriz*",
+]
 password = ["jelszó", "jelszav*"]
-your = ["ön"]
+your = ["ön", "te"]
+is = ["az ön", "a te", "a következő"]
 other = [
-  "irányító*", "postai", "kedvezmény*", "kupon*", "termék*", "rendelés*", "hiba*", "ország*",
-  "bank*", "adó*", "vonal*", "kulcs*", "kapu*",
+  "irányító*", "postai", "kedvezmény*", "kupon*", "termék*", "rendelés*", "bank*", "adó*", "vonal*",
+  "kapu*", "utalvány*", "akciós", "promóciós", "ajándék*", "vevő*", "ügyfél*", "csomag*",
+  "küldemény*", "szállítmány*", "nyomkövet*", "foglal*", "cikk*", "áru*", "számla*", "ajtó*",
+  "épület*", "tagsági", "biztosít*", "tanúsítvány*", "körzet*", "hibakód*", "partner*", "jegy*",
+  "wifi*", "hűség*", "országkód*", "ország", "országhívó*", "hiba", "kulcs", "átvétel*",
 ]
+pickup = ["átvétel*", "átvehet*", "átvevő*", "átvenni", "postán", "csomag*", "küldemény*"]
+till = ["pénztár*", "kedvezmény*", "kupon*", "utalvány*", "ajándékkártya*", "recepció*"]
+sent = ["elküldt*", "küldt*", "kiküld*"]
+valid = ["érvényes*", "lejár*", "hatályos"]
+confirm_address = [
+  "(e-mail-cím|e-mail cím|email cím|email-cím|e-mail-címem) (megerősítése|igazolása|ellenőrzése)",
+  "(e-mail-cím|e-mail cím|email cím|email-cím|e-mail-címem) (hitelesítése|visszaigazolása)",
+  "(e-mail címem|email címem|e-mail|email|e-mail-címének) (megerősítése|igazolása|ellenőrzése)",
+  "(e-mail címem|email címem|e-mail|email|e-mail-címének) (hitelesítése|visszaigazolása)",
+  "(erősítse meg|erősítsd meg|igazolja|igazold) (e-mail-címét|e-mail címét)",
+  "(erősítse meg|erősítsd meg|igazolja|igazold) (email címét|az e-mail-címét)",
+  "(erősítse meg|erősítsd meg|igazolja|igazold) (e-mail-címed|az e-mail-címed)",
+  "(erősítse meg|erősítsd meg|igazolja|igazold) (email címed|az email címét)",
+]
+confirm = ["megerősítés", "megerősítem", "erősítse meg", "igazolás"]
+purchase = ["szállít*", "kiszállít*", "rendelés*", "fizetés*", "számla*", "vásárl*", "csomag*"]

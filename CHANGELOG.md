@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - One-time codes lie ready as a button in the list and in the opened mail, and Shift+C or "Copy
   the last code" in the command field copies the newest one from anywhere. More forms of codes
-  are recognised: `G-482913`, `123-456`, `ABCD-EFGH`, and a code on a line of its own.
+  are recognised: `G-482913`, `123-456`, `ABCD-EFGH`, `4 8 2 9 1 3`, and a code on a line of its own.
 - "Confirm email" for a mail that asks to confirm an e-mail address, with the registered domain it
   opens, only when the sender is proven and the link leads to the sender's own domain. For a sender
   who writes for the first time the button stands only in the opened mail.
@@ -34,6 +34,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   with hidden content the button says "Copy code".
 - Alerts go from the screen when the mail was read elsewhere. On Windows they are really
   withdrawn, show the picture of Letter, and a code obeys the focus mode.
+
+### Fixed
+
+- One-time codes and "Confirm email" are found in mail of all 39 languages. In Belarusian, Czech,
+  Greek, Spanish, Icelandic, Luxembourgish, Latvian, Slovak, Turkish and others many usual wordings
+  were missed, such as "Týmto kódom sa prihlásite" or "482913 kodunu girin".
+- The code of a parcel, an order, a booking, a voucher or a postal address is no longer offered as a
+  code to sign in, in the same languages.
 
 ## [0.0.2] - 2026-12-31
 

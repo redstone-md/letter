@@ -72,33 +72,67 @@ day = ["día", "días"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-enter = [
-  "iniciar sesión", "confirmar", "verificar",
-]
-confirm_address = [
-  "confirmar correo", "confirmar correo electrónico", "confirmar dirección de correo",
-  "confirmar mi correo", "confirmar email", "verificar correo", "verificar correo electrónico",
-  "verificar email",
-]
-confirm = [
-  "confirmar", "verificar",
-]
-till = ["descuento*", "cupón", "tarjeta regalo"]
-sent = ["enviado", "enviada", "enviamos"]
-valid = ["válido", "válida", "caduca*", "expira*", "vence", "vigencia"]
-purchase = ["entrega", "envío", "pedido*", "pago*", "factura*", "compra*"]
-pickup = ["punto de recogida", "recogida", "recoger"]
-code = ["código", "codigo", "clave"]
+code = ["código", "codigo", "clave", "el código"]
 sign_in = [
   "verificación", "seguridad", "acceso", "confirmación", "autenticación", "inicio de sesión",
-  "un solo uso", "único",
+  "un solo uso", "único", "activación", "validación", "autorización", "identificación",
+  "dos factores", "doble factor", "dos pasos", "un único uso", "uso único",
+]
+whole = ["contraseña de un solo uso", "clave de un solo uso", "contraseña temporal de un solo uso"]
+enter = [
+  "iniciar sesión", "inicia sesión", "inicie sesión", "iniciar la sesión", "acceder", "accede",
+  "acceda", "inicio de sesión", "entrar", "confirm*", "verific*", "activar", "activa", "active",
+  "validar", "identific*",
 ]
 password = ["contraseña", "contraseñas"]
-your = ["su", "tu"]
+your = ["su", "tu", "vuestro"]
 is = ["es"]
 other = [
-  "postal", "promo*", "descuento", "cupón", "artículo", "producto", "pedido", "error", "país",
-  "banco", "barras", "fiscal", "penal", "civil", "caja", "puerta", "portal", "reserva", "cliente",
-  "regalo", "seguimiento", "edificio", "sucursal", "abonado", "certificado", "paquete", "envío",
-  "socio",
+  "postal", "promo*", "descuento", "cupón", "artículo", "producto", "error", "país", "banco",
+  "barras", "fiscal", "penal", "civil", "caja", "puerta", "portal", "reserva", "cliente", "regalo",
+  "seguimiento", "edificio", "sucursal", "abonado", "certificado", "paquete", "envío", "socio",
+  "descuentos", "cupones", "referencia", "reservas", "artículos", "productos", "envíos", "paquetes",
+  "factura", "póliza", "matrícula", "wifi", "localizador", "impuesto", "oferta", "entrada",
+  "billete", "habitación", "(de|del|su|tu|este|código|número de|n.º de) (pedido|pedidos)",
+  "recogida",
+]
+pickup = [
+  "punto de recogida", "recogida", "recoger", "taquilla*", "consigna", "recogerlo", "recógelo",
+  "recójalo", "oficina de correos", "paquete*",
+]
+till = [
+  "descuento*", "cupón", "tarjeta regalo", "en caja", "la caja", "cupones", "tarjeta de regalo",
+  "recepción",
+]
+sent = ["enviado", "enviada", "enviamos", "hemos enviado", "mandado", "mandamos"]
+valid = [
+  "válido", "válida", "caduca*", "expira*", "vence", "vigencia", "válidos", "validez", "valido",
+  "vencer*", "vencimiento", "caducidad",
+]
+confirm_address = [
+  "confirmar mi correo",
+  "(confirmar|confirma|confirme|verificar) (correo|correo electrónico|email|e-mail|tu correo)",
+  "(verifica|verifique|validar|valida) (correo|correo electrónico|email|e-mail|tu correo)",
+  "(confirmar|confirma|confirme|verificar) (tu correo electrónico|tu email)",
+  "(confirmar|confirma|confirme|verificar) su correo electrónico",
+  "(verifica|verifique|validar|valida) (tu correo electrónico|tu email|su correo electrónico)",
+  "(confirmar|confirma|confirme|verificar) (su correo|su email)",
+  "(verifica|verifique|validar|valida) (su correo|su email)",
+  "(confirmar|confirma|confirme|verificar) (mi correo electrónico|mi email)",
+  "(confirmar|confirma|confirme|verificar) el correo electrónico",
+  "(verifica|verifique|validar|valida) (mi correo electrónico|mi email|el correo electrónico)",
+  "(confirmar|confirma|confirme|verificar) (dirección de correo|dirección de correo electrónico)",
+  "(verifica|verifique|validar|valida) (dirección de correo|dirección de correo electrónico)",
+  "(confirmar|confirma|confirme|verificar) tu dirección de correo",
+  "(confirmar|confirma|confirme|verificar) tu dirección de correo electrónico",
+  "(verifica|verifique|validar|valida) tu dirección de correo",
+  "(verifica|verifique|validar|valida) tu dirección de correo electrónico",
+  "(confirmar|confirma|confirme|verificar) su dirección de correo electrónico",
+  "(verifica|verifique|validar|valida) su dirección de correo electrónico",
+  "(confirmar|confirma|confirme|verificar) la dirección de correo electrónico",
+  "(verifica|verifique|validar|valida) la dirección de correo electrónico",
+]
+confirm = ["confirmar", "verificar", "confirma", "confirme", "verifica", "verifique"]
+purchase = [
+  "entrega", "envío", "pedido*", "pago*", "factura*", "compra*", "entregas", "envíos", "paquete*",
 ]

@@ -67,37 +67,68 @@ day = ["tag", "tage", "tagen"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-enter = [
-  "anmelden", "anzumelden", "einloggen", "einzuloggen", "bestätigen", "verifizieren",
-]
-confirm_address = [
-  "e-mail bestätigen", "e-mail-adresse bestätigen", "e-mail adresse bestätigen",
-  "bestätigen sie ihre e-mail-adresse", "bestätige deine e-mail-adresse",
-  "e-mail verifizieren", "e-mail-adresse verifizieren",
-]
-confirm = [
-  "bestätigen", "verifizieren",
-]
-till = ["kasse*", "rabatt*", "gutschein*", "geschenk*", "rezeption"]
-sent = ["gesendet", "gesandt", "geschickt", "versendet", "verschickt"]
-valid = ["gilt", "gültig*", "verfällt", "abläuft"]
-purchase = ["liefer*", "bestell*", "zahlung*", "bezahl*", "rechnung*", "versand*", "einkauf*"]
-pickup = ["packstation*", "paketshop*", "abhol*", "paketbox*"]
-code = ["code", "codes", "kode"]
+code = ["code", "codes", "kode", "kodes", "codewort", "pin-code", "sms-code"]
 sign_in = [
-  "bestätigung*", "sicherheit*", "anmeldung*", "verifizierung*", "einmalig*",
-  "authentifizierung*", "zugang*",
+  "bestätigung*", "sicherheit*", "anmeldung*", "verifizierung*", "einmalig*", "authentifizierung*",
+  "zugang*", "authentisierung*", "aktivierung*", "registrierungsbestätigung*", "zwei-faktor*",
+  "zweifaktor*", "2-faktor*", "login*", "log-in*", "freigabe*", "legitimation*", "anmelde*",
+  "autorisierung*", "validierung*", "identifizierung*",
 ]
 whole = [
   "bestätigungscode*", "sicherheitscode*", "anmeldecode*", "einmalcode*", "verifizierungscode*",
-  "zugangscode*", "prüfcode*", "tan", "einmalpasswort*",
+  "zugangscode*", "prüfcode*", "einmalpasswort*", "aktivierungscode*", "authentifizierungscode*",
+  "freigabecode*", "logincode*", "login-code*", "einmal-code*", "sicherheits-code*",
+  "bestätigungs-code*", "verifikationscode*", "verifizierungs-code*", "zwei-faktor-code*",
+  "2-faktor-code*", "einmal-passwort*", "einmal-pin", "einmalpin", "einmalkennwort*",
+  "einmal-kennwort*", "authentisierungscode*", "bestätigungs-pin", "mtan", "smstan", "sms-tan",
+  "mobile tan", "push-tan", "pushtan", "ihre tan", "deine tan", "einmaliges passwort",
+]
+pin = ["die tan", "der tan", "eine tan", "einer tan", "mit tan", "tan-nummer"]
+enter = [
+  "anmelden", "anzumelden", "einloggen", "einzuloggen", "anmeldung*", "melden sie sich an",
+  "melde dich an", "login", "bestätig*", "zu bestätigen", "verifizier*", "aktivier*", "freigeben",
+  "freizugeben", "legitimieren", "abzuschließen", "authentifizier*",
 ]
 password = ["passwort*", "kennwort*", "passwörter", "pin"]
-your = ["ihr", "dein"]
-is = ["ist", "lautet"]
+your = ["ihr", "dein", "ihren", "deinen", "ihrem", "deinem", "euer"]
+is = ["ist", "lautet", "heißt", "heisst"]
 other = [
   "gutschein*", "rabatt*", "aktion*", "artikel*", "bestell*", "postleitzahl", "plz", "fehler*",
-  "länder*", "bank*", "steuer*", "produkt*", "schlüssel*", "tür*", "wlan-*", "buchung*",
-  "reservierung*", "kunden*", "geschenk*", "sendung*", "filiale*", "gebäude*", "mitglied*",
-  "versicher*", "vertrag*", "zertifikat*", "region*", "paket*", "zähler*",
+  "länder*", "bank*", "steuer*", "produkt*", "schlüssel*", "tür*", "buchung*", "reservierung*",
+  "kunden*", "geschenk*", "sendung*", "filiale*", "gebäude*", "mitglied*", "versicher*", "vertrag*",
+  "zertifikat*", "region*", "paket*", "zähler*", "coupon*", "kupon*", "promo*", "auftrag*",
+  "rechnung*", "warencode*", "warennummer*", "lieferung*", "storn*", "tracking*", "empfehlung*",
+  "wlan*", "wifi", "ticket*", "voucher*", "vorwahl*", "eintritt*", "sitzplatz*", "haustür*",
+  "qr-code*", "abhol*",
+]
+pickup = ["packstation*", "abhol*", "paket*", "päckchen", "sendung*"]
+till = [
+  "kasse*", "rabatt*", "gutschein*", "geschenk*", "rezeption", "coupon*", "kupon*",
+  "empfang vorzeigen",
+]
+sent = [
+  "gesendet", "gesandt", "geschickt", "versendet", "verschickt", "übermittelt", "zugesandt",
+  "zugeschickt", "senden", "schicken",
+]
+valid = [
+  "gilt", "gültig*", "verfällt", "abläuft", "gelten", "läuft ab", "laufen ab", "verliert",
+  "ablauf*", "läuft in", "laufen in",
+]
+confirm_address = [
+  "e-mail bestätigen", "e-mail-adresse bestätigen", "e-mail adresse bestätigen",
+  "bestätigen sie ihre e-mail-adresse", "bestätige deine e-mail-adresse", "e-mail verifizieren",
+  "e-mail-adresse verifizieren",
+  "(bestätigen sie|bestätige|jetzt|hier) (ihre e-mail|deine e-mail|ihre email-adresse)",
+  "(bestätigen sie|bestätige|jetzt|hier) (deine email-adresse|ihre emailadresse)",
+  "(bestätigen sie|bestätige|jetzt|hier) deine emailadresse",
+  "(bestätigen sie|bestätige|jetzt|hier) (ihre e-mail adresse|deine e-mail adresse)",
+  "(bestätigen sie|bestätige|jetzt|hier) e-mail bestätigen",
+  "(bestätigen sie|bestätige|jetzt|hier) (e-mail-adresse bestätigen|email bestätigen)",
+  "(email|email-adresse|emailadresse|meine e-mail-adresse) (bestätigen|verifizieren)",
+  "(ihre e-mail-adresse|deine e-mail-adresse|mailadresse|mail-adresse) (bestätigen|verifizieren)",
+]
+confirm = ["bestätigen", "verifizieren", "bestätige", "jetzt bestätigen"]
+purchase = [
+  "liefer*", "bestell*", "zahlung*", "bezahl*", "rechnung*", "versand*", "einkauf*", "paket*",
+  "sendung*", "kauf*", "auftrag*",
 ]

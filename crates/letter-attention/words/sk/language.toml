@@ -56,35 +56,50 @@ prefixes = ["odp", "prep"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["sekunda", "sekundu", "sekundy", "sekúnd"]
-minute = ["min", "minúta", "minútu", "minúty", "minút"]
-hour = ["hod", "hodina", "hodinu", "hodiny", "hodín"]
+minute = ["min", "minúta", "minútu", "minúty", "minút", "minútach"]
+hour = ["hod", "hodina", "hodinu", "hodiny", "hodín", "hodinách"]
 day = ["deň", "dni"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+code = ["kód", "kod", "kódom", "kódu", "kóde", "kódy"]
+sign_in = [
+  "jednorazov*", "overovac*", "prihlasovac*", "potvrdzovac*", "prístupov*", "aktivačn*",
+  "aktiváci*", "overeni*", "prihláseni*", "potvrden*", "verifikačn*", "autorizačn*",
+  "autentifikačn*", "autentizačn*", "dvojfaktorov*", "dvojstupňov*", "dvojfázov*", "zabezpečen*",
+  "bezpečnost*",
+]
+whole = ["jednorazové heslo", "jednorazový pin", "sms kód", "sms-kód"]
 enter = [
-  "prihlás*", "prihláse*", "overte", "potvrď*",
+  "prihlás*", "overte", "potvrď*", "prihlas*", "potvrd*", "overiť", "overen*", "aktivujte",
+  "aktivovať", "aktivác*",
 ]
-confirm_address = [
-  "potvrdiť e-mail", "potvrdiť email", "potvrdiť e-mailovú adresu",
-  "overiť e-mail", "overiť email", "overiť e-mailovú adresu",
-]
-confirm = [
-  "potvrdiť", "overiť",
-]
-till = ["pokladn*", "zľav*", "poukaz*", "poukáž*", "darčekov*"]
-sent = ["odosl*", "posl*", "zasl*"]
-valid = ["platí", "platn*", "vyprší", "vypršal*"]
-purchase = ["doruč*", "objednávk*", "platb*", "faktúr*", "nákup*", "zásielk*"]
-pickup = ["výdajn*", "vyzdvihn*", "balíkobox*", "balíkomat*"]
-code = ["kód", "kod"]
-sign_in = ["jednorazov*", "overovac*", "prihlasovac*", "bezpečnostn*", "potvrdzovac*", "prístupov*"]
 password = ["hesl*"]
-your = ["váš", "tvoj"]
-is = ["je"]
+your = ["váš", "tvoj", "vaším", "vášho", "tvojím", "svoj"]
+is = ["je", "znie"]
 other = [
   "tovar*", "výrobk*", "objednávk*", "zľavov*", "psč", "poštov*", "chyb*", "schránk*", "dver*",
-  "domofon*", "rezerváci*", "zákazní*", "darčekov*", "sledovan*", "zásielk*", "poukaz*",
-  "poukáž*", "poisten*", "variabiln*", "budov*", "poboč*", "certifikát*", "platiteľ*", "člensk*",
-  "bank*",
+  "domofon*", "rezerváci*", "zákazní*", "darčekov*", "sledovan*", "zásielk*", "poukaz*", "poukáž*",
+  "poisten*", "variabiln*", "budov*", "poboč*", "certifikát*", "platiteľ*", "člensk*", "bank*",
+  "kupón*", "kupon*", "voucher*", "akciov*", "vchod*", "bránk*", "krajin*", "faktúr*", "daňov*",
+  "wifi", "vstupenk*", "lístk*", "kľúč*", "produkt*", "balík*", "región*", "kampaň*", "výdajn*",
+  "vyzdvihnut*", "balíč*",
 ]
+pickup = ["výdajn*", "vyzdvihn*", "balík*", "balíč*", "zásielk*"]
+till = ["pokladn*", "zľav*", "poukaz*", "poukáž*", "darčekov*", "recepci*", "kupón*", "voucher*"]
+sent = ["odosl*", "posl*", "zasl*", "posielam*"]
+valid = ["platí", "platn*", "vyprš*"]
+confirm_address = [
+  "(potvrdiť|potvrďte|potvrď|overiť) (e-mail|email|svoj e-mail|svoj email)",
+  "(overte|potvrdenie|overenie) (e-mail|email|svoj e-mail|svoj email)",
+  "(potvrdiť|potvrďte|potvrď|overiť) (váš e-mail|môj e-mail|e-mailovú adresu|emailovú adresu)",
+  "(overte|potvrdenie|overenie) (váš e-mail|môj e-mail|e-mailovú adresu|emailovú adresu)",
+  "(potvrdiť|potvrďte|potvrď|overiť) (svoju e-mailovú adresu|svoju emailovú adresu)",
+  "(overte|potvrdenie|overenie) (svoju e-mailovú adresu|svoju emailovú adresu)",
+  "(potvrdiť|potvrďte|potvrď|overiť) (vašu e-mailovú adresu|e-mailovej adresy)",
+  "(overte|potvrdenie|overenie) (vašu e-mailovú adresu|e-mailovej adresy)",
+  "(potvrdiť|potvrďte|potvrď|overiť) (emailovej adresy|e-mailu|adresu e-mailu)",
+  "(overte|potvrdenie|overenie) (emailovej adresy|e-mailu|adresu e-mailu)",
+]
+confirm = ["potvrdiť", "overiť", "potvrďte", "overte"]
+purchase = ["doruč*", "objednávk*", "platb*", "faktúr*", "nákup*", "zásielk*", "doprav*", "balík*"]

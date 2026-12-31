@@ -60,13 +60,49 @@ day = ["dia", "dies", "caja", "puerta", "portal"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["punt de recollida", "recollida", "recollir"]
-code = ["codi"]
-sign_in = ["verificació", "seguretat", "accés", "confirmació", "autenticació", "un sol ús"]
+code = ["codi", "el codi", "clau"]
+sign_in = [
+  "verificació", "seguretat", "accés", "confirmació", "autenticació", "un sol ús", "activació",
+  "validació", "autorització", "identificació", "inici de sessió", "doble factor", "dos factors",
+  "dos passos",
+]
+enter = [
+  "accedir", "iniciar sessió", "inicia sessió", "inicieu sessió", "iniciar la sessió", "entrar",
+  "confirm*", "verific*", "activar", "activa", "activeu", "activi", "validar", "valideu",
+]
 password = ["contrasenya", "contrasenyes"]
-your = ["seu", "teu", "vostre"]
+your = ["seu", "teu", "vostre", "el teu", "el seu", "el vostre"]
 is = ["és"]
 other = [
   "postal", "promo*", "descompte", "cupó", "article", "producte", "comanda", "error", "país",
-  "banc", "barres", "penal", "civil",
+  "banc", "barres", "penal", "civil", "enviament", "paquet", "reserva", "client", "regal",
+  "seguiment", "porta", "edifici", "soci", "sòcia", "assegurança", "certificat", "factura",
+  "abonat", "comandes", "descomptes", "fiscal", "sucursal", "oferta", "targeta regal", "wifi",
+  "recollida",
 ]
+pickup = [
+  "punt de recollida", "recollida", "recollir", "recollir-lo", "taquilla", "consigna", "paquet*",
+]
+till = [
+  "caixa registradora", "a caixa", "descompte*", "cupó", "cupons", "val regal", "targeta regal",
+  "recepció",
+]
+sent = ["enviat", "enviada", "enviem", "hem enviat"]
+valid = ["vàlid", "vàlida", "validesa", "caduca*", "expira*", "venç", "vigència"]
+confirm_address = [
+  "(confirma|confirmar|confirmeu|confirmi) (correu|el correu)",
+  "(confirma|confirmar|confirmeu|confirmi) (correu electrònic|el correu electrònic)",
+  "(verifica|verificar|verifiqueu) (correu|el correu|correu electrònic|el correu electrònic)",
+  "(confirma|confirmar|confirmeu|confirmi) (el teu correu|el teu correu electrònic)",
+  "(verifica|verificar|verifiqueu) (el teu correu|el teu correu electrònic)",
+  "(confirma|confirmar|confirmeu|confirmi) (la teva adreça de correu|la teva adreça electrònica)",
+  "(verifica|verificar|verifiqueu) (la teva adreça de correu|la teva adreça electrònica)",
+  "(confirma|confirmar|confirmeu|confirmi) (l'adreça de correu|l'adreça electrònica)",
+  "(verifica|verificar|verifiqueu) (l'adreça de correu|l'adreça electrònica)",
+  "(confirma|confirmar|confirmeu|confirmi) (adreça de correu|la vostra adreça de correu)",
+  "(verifica|verificar|verifiqueu) (adreça de correu|la vostra adreça de correu)",
+  "(confirma|confirmar|confirmeu|confirmi) (la seva adreça de correu|email|el teu email)",
+  "(verifica|verificar|verifiqueu) (la seva adreça de correu|email|el teu email)",
+]
+confirm = ["confirma", "confirmar", "verifica", "verificar"]
+purchase = ["lliurament*", "enviament*", "comand*", "pagament*", "factur*", "compr*"]

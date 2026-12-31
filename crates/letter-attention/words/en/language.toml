@@ -59,43 +59,58 @@ day = ["day", "days"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-enter = [
-  "sign in", "log in", "signing in", "logging in", "verify*", "confirm*", "activat*",
-]
-confirm_address = [
-  "confirm email", "confirm e-mail", "confirm your email", "confirm your e-mail",
-  "confirm my email", "confirm email address", "confirm your email address",
-  "confirm my email address", "verify email",
-  "verify e-mail", "verify your email", "verify my email", "verify email address",
-  "verify your email address", "verify my email address", "validate email", "activate email",
-]
-confirm = [
-  "confirm", "verify",
-]
-till = [
-  "checkout", "till", "cashier", "cash desk", "discount*", "voucher*", "coupon*", "gift card*",
-  "in store", "check-in desk", "reception",
-]
-sent = ["sent"]
-valid = ["valid", "expire*", "expiry", "expiration"]
-purchase = [
-  "delivery", "shipping", "shipment", "order", "orders", "payment", "payments", "invoice",
-  "purchase",
-]
-pickup = ["pick-up", "pickup", "pick up", "locker*", "parcel shop", "collection point", "to collect"]
 code = ["code"]
 sign_in = [
-  "one-time", "verification", "security", "login", "log-in", "sign-in", "signin",
-  "authentication", "confirmation", "access", "activation",
+  "one-time", "verification", "security", "login", "log-in", "sign-in", "signin", "authentication",
+  "confirmation", "access", "activation", "two-factor", "two factor", "2fa", "two-step", "2-step",
+  "multi-factor", "mfa", "authorisation", "authorization", "validation", "one time", "single-use",
+  "single use", "sign-on",
 ]
-whole = ["otp", "passcode", "one-time password"]
+whole = [
+  "otp", "passcode", "one-time password", "sign in code", "log in code", "one time password",
+  "one-time passcode", "one-time pin", "one time pin", "one time passcode", "one-time passwords",
+  "temporary passcode", "2fa code", "login pin", "sign-in pin", "verification pin", "security pin",
+]
+pin = ["pin", "pincode"]
+enter = [
+  "sign in", "log in", "signing in", "logging in", "verify*", "confirm*", "activat*", "signin",
+  "sign-in", "sign on", "authenticat*", "validat*", "authoris*", "authoriz*", "two-factor",
+  "finish signing up", "complete your registration", "complete your sign-up",
+]
 password = ["password", "passwords", "passcodes", "passphrase", "pin"]
 your = ["your"]
 is = ["is"]
 other = [
-  "postal", "post", "zip", "order", "product", "item", "article", "promo*", "discount", "voucher",
-  "coupon", "area", "country", "error", "bank", "sort", "vat", "tax", "booking", "reservation",
-  "customer", "client", "tracking", "gift", "referral", "swift", "door", "doors", "gate",
-  "building", "conduct", "member", "membership", "club", "insurance", "payer", "subscriber",
-  "parcel", "shipment", "region", "certificate", "branch", "network", "wifi", "wi-fi",
+  "postal", "zip", "order", "product", "item", "article", "promo*", "discount", "voucher", "coupon",
+  "area", "country", "error", "bank", "sort", "vat", "tax", "booking", "reservation", "customer",
+  "client", "tracking", "gift", "referral", "swift", "doors", "gate", "building", "conduct",
+  "member", "membership", "club", "insurance", "payer", "subscriber", "parcel", "shipment",
+  "region", "certificate", "branch", "network", "wifi", "wi-fi", "postcode*", "post code*",
+  "coupons", "invoice", "delivery", "sku", "barcode", "ticket", "reference", "house", "room",
+  "seat", "dress", "source", "dialling", "dialing", "licence plate", "postage", "flight", "hotel",
+  "refund", "the door", "your door", "front door", "door code*", "door access", "pick-up", "pickup",
+  "collection", "package",
+]
+pickup = [
+  "pick-up", "pickup", "pick up", "locker*", "collection point", "to collect", "parcel*",
+  "your package",
+]
+till = [
+  "checkout", "cashier", "cash desk", "discount*", "voucher*", "coupon*", "gift card*", "in store",
+  "check-in desk", "reception", "the till", "front desk", "at the counter", "promo*",
+]
+sent = ["sent", "texted", "sending", "delivered"]
+valid = ["valid", "expir*", "good for", "active for", "invalid after"]
+confirm_address = [
+  "confirm email", "confirm your email address", "confirm my email address", "verify email",
+  "verify your email address", "verify my email address", "validate email", "activate email",
+  "(confirm|verify|validate|activate) (my email|my e-mail|your email)",
+  "(confirm|verify|validate|activate) (your e-mail|your e-mail address|my e-mail address)",
+  "(confirm|verify|validate|activate) (e-mail address|this email|this email address)",
+  "(confirm|verify|validate|activate) (email address|email now|e-mail)",
+]
+confirm = ["confirm", "verify", "confirm now", "verify now"]
+purchase = [
+  "delivery", "shipping", "shipment", "order", "orders", "payment", "payments", "invoice",
+  "purchase", "parcel", "parcels", "booking", "checkout", "refund",
 ]

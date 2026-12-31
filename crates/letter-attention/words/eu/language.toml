@@ -54,16 +54,48 @@ prefixes = ["er", "bi"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["segundo", "segundu"]
-minute = ["min", "minutu"]
-hour = ["h", "ordu"]
-day = ["egun", "kulcs*", "kapu*"]
+minute = ["min", "minutu", "minututan", "minutuz", "minutuan"]
+hour = ["h", "ordu", "ordutan", "orduz", "ordubete"]
+day = ["egun"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["biltzeko puntu*", "kutxatil*"]
-code = ["kodea", "kodeak"]
-sign_in = ["egiaztapen*", "segurtasun*", "sarbide*", "berresp*", "saioa", "erabilera bakarreko"]
+code = ["kodea", "kodeak", "kode", "kodeaz", "kodearekin", "kodeari", "zure kodea"]
+sign_in = [
+  "segurtasun*", "sarbide*", "berresp*", "saioa", "egiaztatze*", "egiaztap*", "aktibazio*",
+  "aktibatze*", "autentifikazio*", "autentikazio*", "bi faktore*", "bi urrats*", "saio-hasier*",
+  "saio hasier*", "baieztap*", "erabilera bakarre*", "behin-behineko sarrera*", "sartzeko",
+  "saioa hasteko", "identifikazio*",
+]
+behind = ["kodea", "kode", "kodearekin", "kodeaz", "zure kodea"]
+enter = [
+  "saioa hasteko", "saioa hasi", "hasi saioa", "hasteko saioa", "sartzeko", "sartu", "egiazta*",
+  "berrest*", "berret*", "baiezta*", "aktiba*",
+]
 password = ["pasahitz*"]
-your = ["zure"]
+your = ["zure", "zuen"]
 is = ["da"]
-other = ["posta*", "deskontu*", "produktu*", "eskaera*", "errore*", "herrialde*"]
+other = [
+  "deskontu*", "produktu*", "errore*", "herrialde*", "posta-kode*", "posta kode*", "postakode*",
+  "eskaer*", "erreserba*", "bezero*", "opari*", "kupoi*", "bidalketa*", "pakete*", "jarraipen*",
+  "faktura*", "bazkide*", "aseguru*", "ziurtagiri*", "atearen", "ateko", "eraikin*", "artikulu*",
+  "promozio*", "eskaintza*", "sukurtsal*", "zenbaki honetara", "telefono honetara", "zergaren",
+  "zergen", "zerga-kode*", "jasotze*",
+]
+pickup = [
+  "biltzeko puntu*", "kutxatil*", "jasotzeko puntu*", "jasotzeko", "bulegoan jaso*", "pakete*",
+]
+till = ["kutxan", "deskontu*", "kupoi*", "opari-txartel*", "harreran", "bale"]
+sent = ["bidali", "bidalia", "bidalitako"]
+valid = ["balio", "baliozko*", "iraungi*", "indarrean", "baliagarri*"]
+confirm_address = [
+  "(berretsi|egiaztatu|baieztatu) (helbide elektronikoa|zure helbide elektronikoa)",
+  "(berretsi|egiaztatu|baieztatu) posta elektronikoa",
+  "(berretsi|egiaztatu|baieztatu) (zure posta elektronikoa|emaila)",
+  "(berretsi|egiaztatu|baieztatu) (zure emaila|posta helbidea|e-posta)",
+  "(berretsi|egiaztatu|baieztatu) (zure e-posta|e-posta helbidea)",
+]
+confirm = ["berretsi", "egiaztatu", "baieztatu"]
+purchase = [
+  "bidalket*", "entrega*", "eskaer*", "eskari*", "ordainket*", "faktur*", "erosket*", "pakete*",
+]

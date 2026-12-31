@@ -59,16 +59,54 @@ day = ["zi", "zile"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["easybox*", "punct de ridicare", "locker*"]
-code = ["codul", "cod"]
+code = ["codul", "cod", "codului", "coduri", "codul tău", "codul dvs"]
 sign_in = [
   "verificare", "securitate", "acces", "confirmare", "autentificare", "unic", "conectare",
-  "validare",
+  "validare", "verificării", "activare", "activării", "autorizare", "autentificării",
+  "identificare", "confirmării", "doi factori", "doi pași", "unică folosință", "de unică folosință",
+  "logare", "login", "siguranță", "intrare în cont", "conectării",
+]
+whole = ["parolă de unică folosință", "parola de unică folosință", "parolă unică", "parola unică"]
+enter = [
+  "conecta*", "conectez*", "autentific*", "logh*", "loga", "confirm*", "verific*", "validez*",
+  "validați", "intra în cont", "intri în cont", "intrați în cont", "accesa", "accesezi", "activa*",
+  "activez*",
 ]
 password = ["parola", "parolă", "parole"]
-your = ["dumneavoastră", "tău"]
+your = ["dumneavoastră", "tău", "dvs"]
 is = ["este", "e"]
 other = [
   "poștal", "promo*", "reducere", "cupon", "articol", "produs*", "comandă", "eroare", "țară",
-  "bancă", "bare", "fiscal", "penal", "civil", "interfon", "poartă", "cutie",
+  "bancă", "fiscal", "penal", "civil", "interfon", "poartă", "cutie", "poștale", "reduceri",
+  "voucher*", "cupoane", "cuponul*", "cadou*", "articolului", "articole", "comenzii", "comenzi",
+  "coletului", "colet", "colete", "livrare", "livrării", "expediere", "awb", "urmărire",
+  "rezervare", "rezervării", "client", "clientului", "ușă", "ușii", "scării", "clădirii", "membru",
+  "asigurare", "poliță", "poliței", "certificatului", "factură", "facturii", "agenției",
+  "sucursal*", "țării", "eroarea", "erorii", "fidelitate", "bilet*", "wifi", "iban", "ofertă",
+  "referință", "depozit", "de bare", "ridicare", "ridicării",
 ]
+pickup = [
+  "easybox*", "punct de ridicare", "locker*", "ridica coletul", "ridicare", "oficiul poștal",
+  "colet*",
+]
+till = [
+  "la casă", "casa de marcat", "reducere*", "reduceri", "voucher*", "cupon*", "card cadou",
+  "recepți*",
+]
+sent = ["trimis", "trimisă", "trimitem", "expediat"]
+valid = ["valabil*", "valid", "expiră", "expira*"]
+confirm_address = [
+  "(confirmă|confirmați|confirmare|confirm) (e-mail|email|e-mailul|emailul)",
+  "(verifică|verificați|validează) (e-mail|email|e-mailul|emailul)",
+  "(confirmă|confirmați|confirmare|confirm) (adresa de e-mail|adresa de email|adresă de e-mail)",
+  "(verifică|verificați|validează) (adresa de e-mail|adresa de email|adresă de e-mail)",
+  "(confirmă|confirmați|confirmare|confirm) (adresă de email|adresa ta de e-mail)",
+  "(verifică|verificați|validează) (adresă de email|adresa ta de e-mail)",
+  "(confirmă|confirmați|confirmare|confirm) (adresa ta de email|adresa dvs. de e-mail)",
+  "(verifică|verificați|validează) (adresa ta de email|adresa dvs. de e-mail)",
+  "(confirmă|confirmați|confirmare|confirm) (adresa dumneavoastră de e-mail|adresa e-mail)",
+  "(verifică|verificați|validează) (adresa dumneavoastră de e-mail|adresa e-mail)",
+  "(confirmă|confirmați|confirmare|confirm|verifică|verificați|validează) adresa mea de e-mail",
+]
+confirm = ["confirmă", "confirmați", "verifică"]
+purchase = ["livr*", "comand*", "comenz*", "plat*", "plăț*", "factur*", "cumpăr*", "colet*"]

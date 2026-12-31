@@ -66,17 +66,57 @@ prefixes = ["ynt", "i̇lt", "ilt"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["saniye", "sn"]
-minute = ["dk", "dakika"]
-hour = ["saat"]
+minute = ["dk", "dakika", "dakikalık", "dakikadır"]
+hour = ["saat", "saatlik"]
 day = ["gün"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["teslim noktası*", "kargomat*", "teslim alma*", "dolab*"]
-code = ["kodu", "kodunuz", "kod", "kodun", "şifresi", "şifreniz"]
-sign_in = ["doğrulama", "güvenlik", "giriş", "onay", "tek kullanımlık", "erişim"]
-password = ["şifre*", "parola*"]
-other = [
-  "posta", "indirim*", "kampanya", "ürün*", "sipariş*", "hata", "ülke", "banka", "vergi", "kupon",
-  "kapı*", "kasa*",
+code = [
+  "kodu", "kodunuz", "kod", "kodun", "şifresi", "şifreniz", "kodunuzu", "kodunu", "kodla",
+  "kodumuz", "koduyla", "kodunuzla", "kodunuzdur", "kodudur",
 ]
+sign_in = [
+  "doğrulama", "güvenlik", "giriş", "onay", "tek kullanımlık", "erişim", "doğrulaması",
+  "oturum açma", "oturum", "girişi", "onaylama", "aktivasyon", "etkinleştirme", "iki faktörlü",
+  "iki adımlı", "iki aşamalı", "kimlik doğrulama", "tek seferlik", "geçici giriş", "yetkilendirme",
+  "teyit", "üyelik onay", "İki faktörlü", "İki adımlı", "İki aşamalı",
+]
+whole = [
+  "tek kullanımlık şifre", "tek kullanımlık şifreniz", "tek kullanımlık parola",
+  "tek kullanımlık parolanız", "tek seferlik şifre", "tek seferlik şifreniz", "sms kodu",
+  "sms şifresi",
+]
+pin = ["pin kodu"]
+behind = [
+  "kodu", "kodunu", "kodunuz", "koduyla", "kodunuzu", "şifresi", "şifresini", "kodunuzdur",
+  "kodudur",
+]
+enter = ["giriş", "oturum aç*", "doğrula*", "onayla*", "etkinleştir*", "aktive*", "teyit*"]
+password = ["şifre*", "parola*"]
+is = ["şudur", "şu"]
+other = [
+  "indirim*", "ürün*", "sipariş*", "banka", "kapı*", "kasa*", "posta kod*", "promosyon*", "kupon*",
+  "hediye*", "kargo*", "takip*", "gönderi*", "paket*", "rezervasyon*", "müşteri*", "fatura*",
+  "sigorta*", "poliçe*", "sertifika*", "bina*", "şube*", "ülke*", "alan kodu", "bölge*", "vergi*",
+  "hata*", "barkod*", "referans*", "bilet*", "stok*", "davet*", "apartman*", "kampanya*",
+  "İndirim*", "teslim*", "belge*",
+]
+pickup = [
+  "teslim noktası*", "teslim alma*", "dolab*", "teslim alabil*", "teslimat noktası*", "kargo*",
+  "paket*",
+]
+till = ["kasada", "indirim*", "kupon*", "hediye kart*", "hediye çek*", "resepsiyon*", "İndirim*"]
+sent = ["gönderildi", "gönderdik", "gönderilen", "gönderilmiştir", "iletildi"]
+valid = ["geçerli*", "süresi dolar", "süresi", "dolacak*", "sona erer"]
+confirm_address = [
+  "(e-posta|e-postayı|e-postanı) (onayla|onaylayın|doğrula|doğrulayın|onaylama)",
+  "(e-postanızı|e-posta adresini) (onayla|onaylayın|doğrula|doğrulayın|onaylama)",
+  "e-posta adresinizi (onayla|onaylayın|doğrula|doğrulayın|onaylama)",
+  "(e-posta adresimi|eposta adresinizi) (onayla|onaylayın|doğrula|doğrulayın|onaylama)",
+  "e-posta adresi (onayla|onaylayın|doğrula|doğrulayın|onaylama)",
+  "(email adresinizi|e-mail adresinizi) (onayla|onaylayın|doğrula|doğrulayın|onaylama)",
+  "e-mail adresini (onayla|onaylayın|doğrula|doğrulayın|onaylama)",
+]
+confirm = ["onayla", "onaylayın", "doğrula", "doğrulayın"]
+purchase = ["teslim*", "kargo*", "sipariş*", "ödeme*", "fatura*", "satın al*", "alışveriş*"]

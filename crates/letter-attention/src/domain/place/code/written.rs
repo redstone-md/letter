@@ -62,13 +62,15 @@ pub(super) fn stands_alone(text: &str, at: &Range<usize>) -> bool {
     let mut before = text[..at.start].chars().rev();
     let is_continued = match before.next() {
         // "+420 482 913"; "10 482 913" as well.
-        Some(' ') => before.next().is_some_and(|sign| sign.is_ascii_digit()),
+        Some(' ' | '\u{a0}' | '\u{202f}') => {
+            before.next().is_some_and(|sign| sign.is_ascii_digit())
+        }
         Some(sign) => is_part(sign) || (".,".contains(sign)),
         None => false,
     };
     let mut after = text[at.end..].chars();
     let goes_on = match after.next() {
-        Some(' ') => after.next().is_some_and(|sign| sign.is_ascii_digit()),
+        Some(' ' | '\u{a0}' | '\u{202f}') => after.next().is_some_and(|sign| sign.is_ascii_digit()),
         Some('-' | '.' | ':') => after.next().is_some_and(char::is_alphanumeric),
         Some(sign) => "/_=&@%".contains(sign),
         None => false,

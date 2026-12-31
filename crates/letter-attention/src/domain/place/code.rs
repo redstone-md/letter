@@ -15,18 +15,28 @@ use crate::domain::{
 
 pub use self::written::OneTimeCode;
 
-/// "482913", "482 913", "4829-1345", "48 29 13", "G-482913". The letters before
-/// a hyphen are capitals even where nothing else depends on them.
-const NUMBER: &str = r"\b(?P<number>(?-i:[A-Z]{1,3})-\d{4,8}|\d{4}[ -]\d{4}|\d{3}[ -]\d{3}|\d{2} \d{2} \d{2}|\d{4,8})\b";
+/// "482913", "482 913", "4829-1345", "48 29 13", "4 8 2 9 1 3", "G-482913",
+/// also with spaces that break no line. The letters before a hyphen are capitals
+/// even where nothing else depends on them.
+const NUMBER: &str = r"\b(?P<number>(?-i:[A-Z]{1,3})-\d{4,8}|\d{4}[ \x{A0}\x{202F}-]\d{4}|\d{3}[ \x{A0}\x{202F}-]\d{3}|\d{2}(?:[ \x{A0}\x{202F}]\d{2}){2}|\d(?:[ \x{A0}\x{202F}]\d){3,7}|\d{4,8})\b";
+
+/// What stands between two words, "code d'accès" included.
+const GAP: &str = r"[\s'’-]+";
+
+/// Quotation marks and stars around a code.
+const QUOTES: &str = r#"[*"„“”«»]*"#;
 
 static ANY_NUMBER: LazyLock<Expression> = LazyLock::new(|| compile(NUMBER));
 
 /// Every code is named by one of these words. The long patterns are slow with
 /// the words of all languages, so they read only a text that has one.
-static ANY_NAME: LazyLock<Expression> = LazyLock::new(|| {
+static ANY_NAME: LazyLock<Expression> = LazyLock::new(|| compile(&any_name()));
+
+/// A code by its name. A "PIN" counts only beside words about signing in.
+fn any_name() -> String {
     let (code, whole) = (any(|words| &words.code), any(|words| &words.whole));
-    compile(&format!("{code}|{whole}"))
-});
+    format!("(?:{code}|{whole}|{})", any(|words| &words.pin))
+}
 
 /// The number is a price, an amount or something else that is counted.
 pub(super) static COUNTED: LazyLock<Expression> = LazyLock::new(|| {
@@ -46,6 +56,9 @@ static PICKUP: LazyLock<Expression> =
 static TILL: LazyLock<Expression> =
     LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.till))));
 
+/// Candidates of one text, so that a hostile one costs no time.
+const MOST: usize = 200;
+
 /// So far before a code the place may be named: "It waits in locker 12 until
 /// Friday. Code: 482913".
 const BEFORE: usize = 160;
@@ -57,7 +70,8 @@ fn sign_in() -> String {
     format!(r"\b{}", any(|words| &words.sign_in))
 }
 
-/// A pattern for the words that all languages have in one of their lists.
+/// A pattern for the words that all languages have in one of their lists. A word
+/// may hold a choice: "(confirm|verify) email".
 pub(super) fn any(of: fn(&CodeWords) -> &Vec<String>) -> String {
     let packs = Packs::shared();
     let known: BTreeSet<&str> = packs
@@ -70,13 +84,19 @@ pub(super) fn any(of: fn(&CodeWords) -> &Vec<String>) -> String {
     let (beginnings, whole): (Vec<&str>, Vec<&str>) = known.into_iter().partition(begins);
     let written = |words: Vec<&str>| {
         let words = words.iter().map(|word| word.trim_end_matches('*'));
-        words.map(regex::escape).collect::<Vec<_>>().join("|")
+        words.map(pattern_of).collect::<Vec<_>>().join("|")
     };
     // An empty list must match nothing instead of everything.
     if beginnings.is_empty() {
         return format!("(?:{})", written(whole));
     }
     format!(r"(?:(?:{})\w*|{})", written(beginnings), written(whole))
+}
+
+fn pattern_of(word: &str) -> String {
+    let word = regex::escape(word);
+    let word = word.replace(r"\(", "(?:").replace(r"\)", ")");
+    word.replace(r"\|", "|")
 }
 
 /// Every thread that judges mail keeps the states of each pattern, and these
@@ -94,8 +114,8 @@ fn has_number(text: &str) -> bool {
     text.chars().any(|letter| {
         digits = match letter {
             _ if letter.is_numeric() => digits + 1,
-            // "48 29 13"
-            ' ' if digits == 2 => digits,
+            // "48 29 13", "4 8 2 9"
+            ' ' | '\u{a0}' | '\u{202f}' => digits,
             _ => 0,
         };
         digits == 3

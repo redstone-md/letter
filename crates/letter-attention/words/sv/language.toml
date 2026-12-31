@@ -63,22 +63,51 @@ prefixes = ["sv", "vb"]
 [units]
 second = ["sekund", "sekunder"]
 minute = ["min", "minut", "minuter"]
-hour = ["tim", "timme", "timmar"]
+hour = ["tim", "timme", "timmar", "h"]
 day = ["dag", "dagar", "dygn"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["paketbox*", "ombud*", "utlämning*", "paketskåp*"]
-code = ["kod", "koden"]
-sign_in = ["engångs*", "verifiering*", "säkerhet*", "inloggning*", "bekräftelse*", "åtkomst*"]
+code = ["kod", "koden", "koder", "kodens"]
+sign_in = [
+  "engångs*", "verifiering*", "säkerhet*", "inloggning*", "bekräftelse*", "åtkomst*", "aktivering*",
+  "tvåfaktor*", "två-faktor*", "tvåsteg*", "autentisering*", "auktorisering*", "godkännande*",
+  "identifiering*", "logga in", "behörighet*",
+]
 whole = [
   "engångskod*", "verifieringskod*", "säkerhetskod*", "inloggningskod*", "bekräftelsekod*",
-  "pinkod*",
+  "aktiveringskod*", "autentiseringskod*", "tvåfaktorskod*", "tvåstegskod*", "godkännandekod*",
+  "åtkomstkod*", "sms-kod*", "engångslösenord*", "identifieringskod*", "kontrollkod*",
+  "inloggnings-kod*", "logga in-kod*",
 ]
+pin = ["pinkod*", "pin-kod*"]
+enter = ["logga in", "loggar in", "inlogg*", "bekräft*", "verifier*", "aktiver*", "godkänn*"]
 password = ["lösenord*"]
-your = ["din", "er"]
-is = ["är"]
+your = ["din", "er", "ditt"]
+is = ["är", "lyder"]
 other = [
-  "post*", "rabatt*", "kampanj*", "artikel*", "produkt*", "order*", "beställning*", "fel*",
-  "lands*", "port*", "nyckel*", "dörr*",
+  "rabatt*", "kampanj*", "artikel*", "produkt*", "order*", "beställning*", "nyckel*", "dörr*",
+  "postnummer*", "postkod*", "present*", "kupong*", "värdekod*", "erbjudande*", "bokning*",
+  "reservation*", "paket*", "försändelse*", "spårning*", "kolli*", "faktura*", "medlem*",
+  "försäkring*", "certifikat*", "byggnad*", "avdelning*", "felkod*", "felmeddelande*", "landskod*",
+  "landsnummer*", "portkod*", "porten", "skatt*", "referens*", "wifi*", "biljett*", "streckkod*",
+  "kundkod*", "kundnumm*", "kundens", "kundklubb*", "varukod*", "varunumm*", "uthämtning*",
+  "utlämning*",
+]
+pickup = [
+  "paketbox*", "ombud*", "utlämning*", "paketskåp*", "uthämtning*", "hämta paket*", "postombud*",
+  "hämtas", "paket", "paketet", "paketen",
+]
+till = ["kassa*", "rabatt*", "presentkort*", "tillgodokvitto*", "receptionen"]
+sent = ["skickad", "skickats", "skickades", "skickat", "skickade"]
+valid = ["giltig*", "gäller", "förfall*", "går ut", "upphör*"]
+confirm_address = [
+  "(bekräfta|verifiera|godkänn) (e-post|e-posten|epost|din e-post)",
+  "(bekräfta|verifiera|godkänn) (din epost|mejladress|din mejladress|din mejl)",
+  "(bekräfta|verifiera|godkänn) (e-postadress|e-postadressen|epostadress|din e-postadress)",
+  "(bekräfta|verifiera|godkänn) (din epostadress|min e-postadress|din mailadress|din mail)",
+]
+confirm = ["bekräfta", "verifiera"]
+purchase = [
+  "leverans*", "beställning*", "order*", "betalning*", "faktura*", "köp*", "försändelse*", "paket*",
 ]

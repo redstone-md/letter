@@ -79,22 +79,53 @@ prefixes = ["vs", "vl"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["sekunti", "sekuntia", "sekunnin"]
-minute = ["min", "minuutti", "minuuttia"]
-hour = ["h", "tunti", "tuntia"]
+minute = ["min", "minuutti", "minuuttia", "minuutissa", "minuutin", "minuutiksi"]
+hour = ["h", "tunti", "tuntia", "tunnissa", "tunnin"]
 day = ["pv", "päivä", "päivää"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["noutopist*", "pakettiautomaat*", "nouto*", "noudet*", "noutaa"]
-code = ["koodi", "koodisi"]
-sign_in = ["kertakäyttö*", "vahvistus*", "turva*", "kirjautumis*", "tunnistus*"]
+code = ["koodi", "koodisi", "koodilla", "koodin", "koodia", "koodinne", "koodillasi"]
+sign_in = [
+  "kertakäyttö*", "vahvistus*", "turva*", "kirjautumis*", "tunnistus*", "kaksivaihei*",
+  "aktivointi*", "todennus*", "varmennus*", "varmistus*", "valtuutus*", "sisäänkirjautumis*",
+  "tunnistautumis*", "kertakirjautumis*",
+]
 whole = [
-  "vahvistuskoodi*", "turvakoodi*", "kertakäyttökoodi*", "kirjautumiskoodi*", "tunnuslu*",
-  "pin-koodi*",
+  "vahvistuskoodi*", "turvakoodi*", "kirjautumiskoodi*", "tunnuslu*", "aktivointikoodi*",
+  "todennuskoodi*", "varmennuskoodi*", "varmistuskoodi*", "tunnistuskoodi*", "kertakoodi*",
+  "kertasalasana*", "kertatunnus*", "kertakäyttösalasana*", "kertakäyttöinen salasana",
+  "kertakäyttöisen salasanan", "sisäänkirjautumiskoodi*", "tekstiviestikoodi*",
+  "tunnistautumiskoodi*", "kertakäyttöko*", "käyttöoikeuskoodi*", "pääsykoodi*",
+]
+pin = ["pin-koodi*", "pinkoodi*"]
+behind = ["koodi", "koodia", "koodilla"]
+enter = [
+  "kirjaudu*", "kirjautu*", "sisäänkirjautu*", "vahvista*", "aktivoi*", "todenna*", "varmenna*",
+  "varmista*", "tunnistaudu*",
 ]
 password = ["salasana*"]
+your = ["sinun", "teidän"]
 is = ["on"]
 other = [
-  "posti*", "alennus*", "tuote*", "tilaus*", "virhe*", "maa*", "kampanja*", "viite*", "ovi*",
-  "avain*",
+  "alennus*", "tuote*", "tilaus*", "virhe*", "kampanja*", "viite*", "avain*", "postinumero*",
+  "postikoodi*", "maakoodi*", "maatunnus*", "asiakas*", "varaus*", "lahja*", "kuponki*", "kupongi*",
+  "lähetys*", "lähetyks*", "paket*", "seuranta*", "lasku*", "jäsen*", "vakuutus*", "sertifikaat*",
+  "rakennu*", "oviko*", "tarjous*", "wifi*", "sivukonttor*", "verokoodi*", "lipun", "tilaukse*",
+  "varaukse*", "asiakkaa*", "tuottee*", "alennukse*", "nouto*",
 ]
+pickup = [
+  "pakettiautomaat*", "nouto*", "noudet*", "noutaa", "automaatista", "lokero*", "paketti",
+  "paketin", "pakettisi", "pakettia",
+]
+till = ["kassalla", "kassalle", "alennu*", "lahjakort*", "vastaanotossa"]
+sent = ["lähetetty", "lähetettiin", "lähetimme", "lähetämme"]
+valid = ["voimassa", "vanhenee", "vanhentu*", "umpeutu*", "kelpaa", "erääntyy"]
+confirm_address = [
+  "(vahvista|varmista|vahvistakaa|vahvista nyt) (sähköposti|sähköpostisi)",
+  "(vahvista|varmista|vahvistakaa|vahvista nyt) (sähköpostiosoite|sähköpostiosoitteesi)",
+  "(vahvista|varmista|vahvistakaa|vahvista nyt) (sähköpostiosoitteenne|sähköpostini)",
+  "(vahvista|varmista|vahvistakaa|vahvista nyt) sähköpostiosoitteeni",
+]
+confirm = ["vahvista", "varmista"]
+purchase = ["toimitu*", "toimitta*", "tilau*", "maksu*", "lasku*", "osto*", "lähety*", "pakett*"]

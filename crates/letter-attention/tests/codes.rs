@@ -183,7 +183,7 @@ fn a_number_beside_a_code_is_not_the_code() {
 
 #[test]
 fn a_hostile_text_is_read_in_time() {
-    let lines = "code 482913\n\nAB12C\n".repeat(20_000);
+    let lines = "code: 482913\n\nAB12C\n".repeat(20_000);
     let started = std::time::Instant::now();
     assert!(copied(&lines).is_some());
     assert!(started.elapsed().as_secs() < 20);

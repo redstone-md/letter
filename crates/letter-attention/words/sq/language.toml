@@ -62,16 +62,58 @@ prefixes = ["përgj"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["sekondë", "sekonda"]
-minute = ["min", "minutë", "minuta"]
-hour = ["orë"]
+minute = ["min", "minutë", "minuta", "minutash", "minutave"]
+hour = ["orë", "orësh", "orëve"]
 day = ["ditë"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["pikë tërheqje*", "pikën e tërheqjes"]
-code = ["kodi", "kod"]
-sign_in = ["verifikim*", "siguri*", "hyrje*", "konfirmim*", "njëpërdorim*", "aksesi*", "vërtetim*"]
+code = ["kodi", "kod", "kodin", "kodi juaj", "kodi yt", "kodit", "këtë kod"]
+sign_in = [
+  "verifikim*", "siguri*", "hyrje*", "konfirmim*", "njëpërdorim*", "aksesi*", "vërtetim*",
+  "verifikues*", "konfirmues*", "identifikim*", "autentifikim*", "autentikim*", "vërtetues*",
+  "aktivizim*", "autorizim*", "dyfaktorësh", "dy faktorë*", "dy hapa", "dy-faktor*", "qasje*",
+  "kyçje*",
+]
+whole = ["fjalëkalim njëpërdorimsh", "fjalëkalimi njëpërdorimsh"]
+enter = [
+  "hyrë", "hyni", "hyrje*", "hyr", "kyçur", "kyçuni", "kyçje*", "identifik*", "konfirm*",
+  "verifik*", "vërtet*", "aktiviz*", "autentifik*", "loguar", "logohu*", "qasur",
+]
 password = ["fjalëkalim*"]
-your = ["juaj", "yt"]
+your = ["juaj", "yt", "tuaj", "tënd"]
 is = ["është"]
-other = ["postar*", "zbritj*", "promo*", "produkt*", "porosi*", "gabim*", "bankar*", "tatimor*"]
+other = [
+  "postar*", "zbritj*", "promo*", "produkt*", "porosi*", "gabim*", "bankar*", "tatimor*",
+  "kodi postar", "ulje*", "oferte*", "kupon*", "dhurat*", "dërges*", "pako*", "paket*", "rezervim*",
+  "klient*", "artikull*", "mall*", "faturë*", "derës", "derë", "dera", "ndërtes*", "anëtar*",
+  "sigurimit shëndetësor", "policë*", "certifikat*", "gjurmim*", "shtetit", "vendit", "degës",
+  "llogarisë bankare", "biletë*", "wifi", "tërheqj*",
+]
+pickup = [
+  "pikë tërheqje*", "pikën e tërheqjes", "merrni pakon", "pako", "pakoja", "pakon", "dërgesa",
+  "dërgesën", "dërgesë",
+]
+till = ["në arkë", "arkë", "zbritje*", "kupon*", "kartë dhuratë", "recepsion*"]
+sent = ["dërgua", "dërguar", "dërguam"]
+valid = ["vlen", "vlefshëm", "vlefshme", "skadon", "skadojë", "vlefshmëri*"]
+confirm_address = [
+  "(konfirmo|konfirmoni|konfirmimi i|verifiko) (email|email-in|emailin|email-in tuaj)",
+  "(verifikoni|vërtetoni|vërteto) (email|email-in|emailin|email-in tuaj)",
+  "(konfirmo|konfirmoni|konfirmimi i|verifiko) (emailin tuaj|emailin tënd)",
+  "(konfirmo|konfirmoni|konfirmimi i|verifiko) (adresën e emailit|adresën tuaj email)",
+  "(verifikoni|vërtetoni|vërteto) (emailin tuaj|emailin tënd)",
+  "(verifikoni|vërtetoni|vërteto) (adresën e emailit|adresën tuaj email)",
+  "(konfirmo|konfirmoni|konfirmimi i|verifiko) adresën tuaj të emailit",
+  "(konfirmo|konfirmoni|konfirmimi i|verifiko) adresën tënde të emailit",
+  "(verifikoni|vërtetoni|vërteto) (adresën tuaj të emailit|adresën tënde të emailit)",
+  "(konfirmo|konfirmoni|konfirmimi i|verifiko) (adresën e email-it|adresën tuaj të email-it)",
+  "(verifikoni|vërtetoni|vërteto) (adresën e email-it|adresën tuaj të email-it)",
+  "(konfirmo|konfirmoni|konfirmimi i|verifiko) adresën e postës elektronike",
+  "(konfirmo|konfirmoni|konfirmimi i|verifiko) adresën tuaj të postës elektronike",
+  "(verifikoni|vërtetoni|vërteto) adresën e postës elektronike",
+  "(verifikoni|vërtetoni|vërteto) adresën tuaj të postës elektronike",
+  "(konfirmo|konfirmoni|konfirmimi i|verifiko|verifikoni|vërtetoni|vërteto) adresën email",
+]
+confirm = ["konfirmo", "konfirmoni", "verifiko", "verifikoni"]
+purchase = ["dorëzim*", "dërges*", "porosi*", "pages*", "fatur*", "blerj*", "pako*"]

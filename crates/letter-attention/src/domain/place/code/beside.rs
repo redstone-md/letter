@@ -5,15 +5,15 @@
 use std::{ops::Range, sync::LazyLock};
 
 use super::{
-    ANY_NUMBER, AUTHORISES, COUNTED, OTHER_CODE, any, belongs_elsewhere, compile, is_year,
+    ANY_NUMBER, AUTHORISES, COUNTED, MOST, OTHER_CODE, QUOTES, any, any_name, belongs_elsewhere,
+    compile, is_year,
+    named::{SENT, is_of_same_language},
     written::stands_alone,
 };
 use crate::domain::expression::Expression;
 
 /// So many bytes of a line are looked at on each side of a candidate.
 const LINE: usize = 160;
-/// Candidates of one text, so that a hostile one costs no time.
-const MOST: usize = 200;
 
 /// "5F3KP", "ABCD-EFGH", "XKQPLM", always in capitals.
 static LETTERS: LazyLock<Expression> = LazyLock::new(|| {
@@ -22,17 +22,29 @@ static LETTERS: LazyLock<Expression> = LazyLock::new(|| {
 });
 
 /// A code by its name, as a word of its own.
-static NAME: LazyLock<Expression> = LazyLock::new(|| {
-    let (code, whole) = (any(|words| &words.code), any(|words| &words.whole));
-    compile(&format!(r"\b(?:{code}|{whole})\b"))
-});
+static NAME: LazyLock<Expression> = LazyLock::new(|| compile(&format!(r"\b{}\b", any_name())));
 
 /// The name directly before a candidate: "code 482913", "code is: 482913".
 static NAME_BEFORE: LazyLock<Expression> = LazyLock::new(|| {
-    let (code, whole) = (any(|words| &words.code), any(|words| &words.whole));
-    let is = any(|words| &words.is);
+    let (name, is) = (any_name(), any(|words| &words.is));
+    compile(&format!(r"\b{name}\s*(?:\b{is})?\s*[:—–-]?\s*{QUOTES}$"))
+});
+
+/// "Use this code to sign in: 482913", "The code to confirm your address is
+/// 482913": more words between, and at the end a colon or an "is".
+static ANNOUNCED: LazyLock<Expression> = LazyLock::new(|| {
+    let (name, is) = (any_name(), any(|words| &words.is));
     compile(&format!(
-        r"\b(?:{code}|{whole})\s*(?:{is})?\s*[:—–-]?\s*[*]*$"
+        r"\b{name}(?P<between>(?:,?\s+[^\s.,;:!?]+){{1,8}}?)(?:\s*:|\s+(?P<is>{is})\b\s*:?)\s*{QUOTES}$"
+    ))
+});
+
+/// "482913 kodunu girin": the name behind it, as Turkish, Hungarian, Basque,
+/// Finnish, Estonian and Irish put it.
+static NAME_BEHIND: LazyLock<Expression> = LazyLock::new(|| {
+    let behind = any(|words| &words.behind);
+    compile(&format!(
+        r"^{QUOTES}(?:[^\S\n]+[\w-]+)?(?:[^\S\n]+|-){behind}\b"
     ))
 });
 
@@ -85,7 +97,10 @@ impl<'t> Around<'t> {
     }
 
     fn is_alone(&self) -> bool {
-        let is_empty = |text: &str| text.chars().all(|it| it.is_whitespace() || it == '*');
+        let is_empty = |text: &str| {
+            text.chars()
+                .all(|it| it.is_whitespace() || "*\"„“”«».".contains(it))
+        };
         is_empty(self.before) && is_empty(self.behind)
     }
 
@@ -116,6 +131,8 @@ fn is_code(text: &str, at: &Range<usize>, has_letters: bool) -> bool {
         NAME.is_match(around.above) || NAME.is_match(around.below)
     } else {
         NAME_BEFORE.is_match(around.before)
+            || is_announced(around.before)
+            || NAME_BEHIND.is_match(around.behind)
     };
     let is_other = if is_alone {
         around.says(&OTHER_CODE)
@@ -126,13 +143,43 @@ fn is_code(text: &str, at: &Range<usize>, has_letters: bool) -> bool {
     // Bookings and vouchers look like codes with letters, so within a sentence
     // those need their full name.
     let is_authorised = if has_letters && !is_alone {
-        said[..2].iter().any(|it| it.is_match(around.before))
+        said[..2].iter().any(|it| it.is_match(around.before)) || is_announced(around.before)
     } else {
         said.iter().any(|it| around.says(it))
             || (is_alone && !has_letters && (said[0].is_match(text) || said[2].is_match(text)))
     };
     let is_offer = has_letters && text.contains('%');
     is_named && !is_other && is_authorised && !is_offer
+}
+
+/// "The code was sent to this number: 48291" announces something else, and so
+/// does "To get a code, sign in with your number: 48291". Behind a comma only
+/// the signing in itself may stand: "Użyj tego kodu, aby się zalogować: 482913".
+fn is_announced(before: &str) -> bool {
+    let Some(found) = ANNOUNCED.captures_iter(before).next() else {
+        return false;
+    };
+    let words = &found["between"];
+    let is_said = found.name("is").map(|is| is.as_str());
+    if is_said.is_some_and(|is| !is_of_same_language(is, &found[0])) {
+        return false;
+    }
+    if SENT.is_match(words) || !ENTER.is_match(before) {
+        return false;
+    }
+    let Some((_, purpose)) = words.rsplit_once(',') else {
+        return true;
+    };
+    let mut entering = ENTER.find_iter(purpose);
+    entering.any(|it| it.end() == purpose.len())
+}
+
+/// "Your order", and on the next line "Code: 482913".
+pub(super) fn is_of_another_kind(text: &str, at: &Range<usize>) -> bool {
+    let around = Around::of(text, at);
+    [around.before, around.behind, around.above]
+        .into_iter()
+        .any(|line| OTHER_CODE.is_match(line))
 }
 
 /// Letters and digits together. "ABCD-EFGH" has its hyphen instead.
@@ -167,7 +214,15 @@ fn start_of(line: &str) -> &str {
 }
 
 pub(super) fn prepare() {
-    for pattern in [&LETTERS, &NAME, &NAME_BEFORE, &ENTER, &WHOLE] {
+    for pattern in [
+        &LETTERS,
+        &NAME,
+        &NAME_BEFORE,
+        &ANNOUNCED,
+        &NAME_BEHIND,
+        &ENTER,
+        &WHOLE,
+    ] {
         LazyLock::force(pattern);
     }
 }

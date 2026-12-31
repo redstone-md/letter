@@ -74,17 +74,51 @@ prefixes = ["sv", "fs"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["sekúnda", "sekúndur", "sekúndum"]
-minute = ["mín", "mínúta", "mínútu", "mínútur", "mínútum"]
-hour = ["klst", "klukkustund", "klukkustundir", "klukkustundum"]
-day = ["dagur", "dag", "dagar", "daga", "dögum", "nyckel*", "dörr*"]
+minute = ["mín", "mínúta", "mínútu", "mínútur", "mínútum", "mínútna"]
+hour = ["klst", "klukkustund", "klukkustundir", "klukkustundum", "klukkustunda", "tíma", "tímum"]
+day = ["dagur", "dag", "dagar", "daga", "dögum"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["póstbox*", "afhendingarsta*"]
-code = ["kóði", "kóðinn", "kóðann"]
-sign_in = ["einnota", "staðfesting*", "öryggis*", "innskráning*", "aðgang*"]
-whole = ["staðfestingarkóði*", "öryggiskóði*", "innskráningarkóði*"]
+code = ["kóði", "kóðinn", "kóðann", "kóða", "kóðanum", "kóðans", "kóðinn þinn", "kóðann þinn"]
+sign_in = [
+  "einnota", "staðfesting*", "öryggis*", "innskráning*", "aðgang*", "tveggja þátta", "tvíþætt*",
+  "auðkenning*", "virkjunar*", "einskiptis*", "eins skiptis",
+]
+whole = [
+  "staðfestingarkóð*", "öryggiskóð*", "innskráningarkóð*", "auðkenniskóð*", "auðkenningarkóð*",
+  "aðgangskóð*", "virkjunarkóð*", "einskiptiskóð*", "einnota lykilorð*", "einskiptislykilorð*",
+  "tveggja þátta kóð*",
+]
+pin = ["pin-númer", "pinnúmer"]
+enter = [
+  "skrá þig inn", "skráðu þig inn", "skrá mig inn", "innskráning*", "staðfest*", "virkja*",
+  "auðkenn*", "skrá inn",
+]
 password = ["lykilorð*"]
-your = ["þinn"]
+your = ["þinn", "þín", "þitt"]
 is = ["er"]
-other = ["póst*", "afslátt*", "vöru*", "pöntun*", "villu*", "lands*", "lykla*", "hurð*"]
+other = [
+  "afslátt*", "vöru*", "pöntun*", "villu*", "lykla*", "hurð*", "póstnúmer*", "póstfang*", "gjafa*",
+  "inneignar*", "sendingar*", "sending", "pakka*", "bókun*", "viðskiptavin*", "reiknings*",
+  "félags*", "félaga*", "trygginga*", "skírteinis*", "landskóð*", "landsnúmer*", "dyra*",
+  "byggingar*", "skatt*", "tilboð*", "útibú*", "rakningar*", "miða*", "afhending*",
+]
+pickup = [
+  "póstbox*", "afhendingarsta*", "pósthús*", "sækja pakka*", "pakki", "pakkinn", "pakka", "pakkann",
+  "sending", "sendingin",
+]
+till = ["afsláttar*", "afsláttur*", "gjafabréf*", "á kassa", "við kassa", "móttöku"]
+sent = ["sendur", "sendum", "sent"]
+valid = ["gildir", "gilda", "gildur", "rennur út", "gildistím*"]
+confirm_address = [
+  "(staðfesta|staðfestu|staðfestið|sannreyna|sannreyndu) (netfang|netfangið|netfangið þitt)",
+  "(staðfesta|staðfestu|staðfestið|sannreyna|sannreyndu) (netfangið mitt|tölvupóst)",
+  "(staðfesta|staðfestu|staðfestið|sannreyna|sannreyndu) (tölvupóstfang|tölvupóstfangið)",
+  "(staðfesta|staðfestu|staðfestið|sannreyna|sannreyndu) tölvupóstfangið þitt",
+  "(staðfesta|staðfestu|staðfestið|sannreyna|sannreyndu) (tölvupóstinn|tölvupóstinn þinn)",
+]
+confirm = ["staðfesta", "staðfestu"]
+purchase = [
+  "afhending*", "sending*", "pöntun*", "pantan*", "greiðsl*", "reikning*", "kaup*", "pakk*",
+]

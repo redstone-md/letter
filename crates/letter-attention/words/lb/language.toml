@@ -65,17 +65,54 @@ prefixes = ["aw", "wg"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["sekonn", "sekonnen"]
-minute = ["min", "minutt", "minutten"]
-hour = ["h", "stonn", "stonnen", "auer"]
+minute = ["min", "minutt", "minutten", "minutte"]
+hour = ["h", "stonn", "stonnen", "auer", "stonne"]
 day = ["dag", "deeg", "cassetta", "porta", "portone", "cancello"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["packstatioun*", "ofhuel*", "ofhol*"]
-code = ["code"]
-sign_in = ["verificatioun*", "sécherheet*", "bestätegung*", "umeldung*", "zougang*", "eemoleg*"]
-whole = ["bestätegungscode*", "sécherheetscode*", "zougangscode*"]
+code = ["code", "coden", "de code", "ären code"]
+sign_in = [
+  "verificatioun*", "sécherheet*", "bestätegung*", "umeldung*", "zougang*", "aktivéierung*",
+  "authentifizéierung*", "authentifikatioun*", "zwee-faktor*", "zweefaktor*", "login*", "log-in*",
+  "autorisatioun*", "eemol*", "eemools*", "konfirmatioun*", "validatioun*",
+]
+whole = [
+  "bestätegungscode*", "sécherheetscode*", "zougangscode*", "verificatiounscode*",
+  "verifikatiounscode*", "umeldungscode*", "umeldecode*", "logincode*", "login-code*",
+  "aktivéierungscode*", "eemolcode*", "eemol-code*", "authentifizéierungscode*",
+  "authentifikatiounscode*", "konfirmatiounscode*", "validatiounscode*", "prüfcode*",
+  "eemolegt passwuert", "eenmolegt passwuert",
+]
+enter = [
+  "umellen", "unzemellen", "umeldung*", "anzeloggen", "aloggen", "anloggen", "login", "bestäteg*",
+  "ze bestätegen", "verifizéier*", "aktivéier*", "zougang*",
+]
 password = ["passwuert*", "passwierder"]
-your = ["ären", "däin"]
-is = ["ass"]
-other = ["gutschäin*", "rabatt*", "artikel*", "bestell*", "post*", "feeler*"]
+your = ["ären", "däin", "är", "äre", "ärem", "däi", "dengem", "dein"]
+is = ["ass", "heescht", "lautet"]
+other = [
+  "gutschäin*", "rabatt*", "artikel*", "bestell*", "feeler*", "postleitzuel*", "plz", "coupon*",
+  "bong*", "cadeau*", "promo*", "aktioun*", "client*", "commande*", "rechnung*", "reservatioun*",
+  "reservéierung*", "päck*", "pakeet*", "sendung*", "liwwer*", "tracking*", "produkt*", "landes*",
+  "länner*", "dier*", "dir-code", "hausdier*", "gebai*", "member*", "versécherung*", "zertifikat*",
+  "filial*", "steier*", "schlëssel*", "wifi", "ticket*", "de pak", "äre pak", "ären pak", "vum pak",
+  "ofhuel*", "ofhol*",
+]
+pickup = [
+  "packstatioun*", "ofhuel*", "ofhol*", "postbüro*", "packup*", "pickup*", "fir ofzehuelen",
+  "päckchen", "pakeet", "de pak", "äre pak", "ären pak",
+]
+till = ["keess*", "rabatt*", "gutschäi*", "bong*", "cadeauskaart*", "receptioun*"]
+sent = ["geschéckt", "verschéckt", "gesent"]
+valid = ["gülteg*", "gëllt", "gëlteg*", "leeft of", "oflaf*", "leeft an"]
+confirm_address = [
+  "(e-mail|email|e-mail-adress) (bestätegen|confirméieren|verifizéieren)",
+  "(email-adress|e-mailadress) (bestätegen|confirméieren|verifizéieren)",
+  "(meng e-mail-adress|är e-mail-adress) (bestätegen|confirméieren|verifizéieren)",
+  "(deng e-mail-adress|mailadress) (bestätegen|confirméieren|verifizéieren)",
+  "(bestätegt|bestäteg|confirméiert) (är e-mail|är e-mail-adress|är email-adress)",
+  "(bestätegt|bestäteg|confirméiert) (deng e-mail-adress|deng e-mail)",
+]
+confirm = ["bestätegen", "bestätegt", "bestäteg", "confirméieren"]
+purchase = ["liwwer*", "bestell*", "commande*", "bezuel*", "rechnung*", "akaf*", "pak", "sendung*"]

@@ -68,10 +68,42 @@ day = ["lá", "laethanta"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["pointe bailiúcháin", "bailiúchá*"]
-code = ["cód", "chód"]
-sign_in = ["fíoraithe", "slándála", "logála", "deimhnithe", "aonuaire", "rochtana"]
+code = ["cód", "chód", "chóid", "an cód", "an cód seo", "an chóid"]
+sign_in = [
+  "fíoraithe", "slándála", "logála", "deimhnithe", "aonuaire", "rochtana", "fíorú",
+  "fíordheimhnithe", "logáil", "dearbhaithe", "dearbhú", "deimhniú", "slándáil", "aon uaire",
+  "aon-uaire", "gníomhachtaithe", "gníomhachtú", "dhá fhachtóir", "dhá chéim", "rochtain",
+  "sínithe",
+]
+pin = ["uimhir phearsanta"]
+behind = ["do chód", "an cód", "bhur gcód"]
+enter = [
+  "logáil isteach", "logála isteach", "fíoraigh", "fhíorú", "fíorú", "deimhnigh", "dheimhniú",
+  "dearbhaigh", "dhearbhú", "gníomhachtaigh", "ghníomhachtú", "síniú isteach", "síneadh isteach",
+]
 password = ["focal faire", "pasfhocal*"]
-your = ["do"]
-is = ["is"]
-other = ["poist", "lascaine", "táirge", "ordaithe", "earráide", "tíre"]
+your = ["do", "bhur"]
+is = ["is", "ná", "é", "is é"]
+other = [
+  "poist", "táirge", "ordaithe", "earráide", "tíre", "eircode", "postchód", "chód poist",
+  "lascaine*", "dearbhán", "dhearbháin", "ordú*", "táirgí", "beartán", "beartáin", "pacáiste",
+  "rianaithe", "rianú", "áirithinte", "áirithint", "custaiméara", "custaiméir", "bronntanais",
+  "dorais", "doras", "geata", "foirgnimh", "ball", "ballraíochta", "árachais", "sonraisc", "cánach",
+  "réigiúin", "tairisceana", "earráid", "miondíola", "margaíochta", "dearbháin", "na háirithinte",
+  "an ordaithe", "bailithe", "bailiúcháin",
+]
+pickup = [
+  "pointe bailiúcháin", "bailiúchá*", "a bhailiú", "taisceadán", "beartán", "beartáin", "pacáiste",
+]
+till = ["ag an scipéad", "scipéad", "lascaine", "dearbhán", "cárta bronntanais", "fáiltiú"]
+sent = ["seoladh chuig", "sheolamar", "curtha", "chuig", "chuig an uimhir"]
+valid = ["bailí", "bhailí", "éag", "rachaidh as feidhm", "as feidhm"]
+confirm_address = [
+  "(deimhnigh|fíoraigh|dearbhaigh) (ríomhphost|do ríomhphost|seoladh ríomhphoist)",
+  "(deimhnigh|fíoraigh|dearbhaigh) (do sheoladh ríomhphoist|an seoladh ríomhphoist)",
+  "(deimhnigh|fíoraigh|dearbhaigh) bhur seoladh ríomhphoist",
+]
+confirm = ["deimhnigh", "fíoraigh", "dearbhaigh"]
+purchase = [
+  "seachadadh", "seachadta", "ordú", "íocaíocht", "íocaíochta", "sonrasc", "ceannachán", "beartán",
+]

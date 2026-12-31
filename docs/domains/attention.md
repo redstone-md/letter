@@ -224,11 +224,13 @@ A one-time code lies ready as a button: in the alert, in the row of the list, ab
 of the opened mail, on C, and as "Copy the last code" (Shift+C, or in the command field).
 
 - **Which ones.** The mail has to name the number as a code, or say beside it what to do with
-  it ("Enter this code to sign in"). Forms such as `482 913`, `G-482913`, `123-456` and
-  `ABCD-EFGH` count. Numbers of orders, invoices, telephones, postcodes, vouchers, parcels
-  and years do not, and a mail with two different codes offers none: a wrong code is worse
-  than none. A number that is only mentioned ("The code for card 4829 was sent") is no code
-  either: when other words stand between, it needs an "is", a colon or a line of its own.
+  it ("Enter this code to sign in"), in any of the [39 languages](../languages.md). A PIN or a TAN
+  counts only where the mail speaks of signing in. Forms such as `482 913`, `4 8 2 9 1 3`,
+  `G-482913`, `123-456` and `ABCD-EFGH` count. Numbers of orders, invoices, telephones,
+  postcodes, vouchers, parcels and years do not, in the same languages, and a mail with two
+  different codes offers none: a wrong code is worse than none. A number that is only mentioned
+  ("The code for card 4829 was sent") is no code either: when other words stand between, it needs
+  an "is", a colon or a line of its own.
 - **What is copied.** Digits alone, without spaces, hyphens and the letter in front, because
   fields often take only so many signs. Codes with letters are copied as they are written.
 - **How long.** Until the time that the mail names as the end of the code ("valid for", "expires
@@ -246,8 +248,8 @@ of the opened mail, on C, and as "Copy the last code" (Shift+C, or in the comman
   history cannot be told, and the code goes when you come back to Letter; the notice says so.
 
 "Confirm email" is offered when all of this is certain: the sender is proven and not at a public
-provider, the mail is no newsletter and not in Spam, the words of the one link say that it confirms
-an e-mail address, the subject speaks of no delivery, order or payment, and the link leads over HTTPS
+provider, the mail is no newsletter and not in Spam, the words of the one link say in one of the 39 languages
+that it confirms an e-mail address, the subject speaks of no delivery, order or payment, and the link leads over HTTPS
 to the domain of the sender and names no other one to go on to. The button shows the registered
 domain, never the part in front that its owner can choose. A proven sender may still be a stranger
 with a domain of his own, so for one who writes for the first time the button stands only in the
@@ -289,6 +291,8 @@ shown, with the digits in one piece. Its own button does not depend on that.
 - A demand that stands only in a picture or a file, from a sender you do not know. The text of
   PDF files reaches the rules as `file_texts`; no rule reads it yet.
 - Unconfirmed mail of an unknown person in the spam folder of the server.
+- A one-time code in a wording that the word lists do not have. They were written for 39 languages, but
+  no native speaker has read most of them.
 - A loss without a date at night, from an organisation that may not wake you: it rings in the
   morning.
 - Everything while the computer is off or Letter does not run. The next start tells it.

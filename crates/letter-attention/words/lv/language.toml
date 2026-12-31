@@ -71,22 +71,47 @@ prefixes = ["atb", "pārs"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["sekunde", "sekundes", "sekundi"]
-minute = ["min", "minūte", "minūtes", "minūtēm"]
-hour = ["h", "stunda", "stundas", "stundām"]
+minute = ["min", "minūte", "minūtes", "minūtēm", "minūšu"]
+hour = ["h", "stunda", "stundas", "stundām", "stundu"]
 day = ["diena", "dienas", "dienām"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["pakomāt*", "saņemšanas viet*"]
-code = ["kods", "kodu"]
+code = ["kods", "kodu", "koda", "kodam", "kodi", "šis kods"]
 sign_in = [
-  "vienreizēj*", "apstiprinājuma", "drošības", "pieteikšanās", "verifikācijas", "piekļuves",
-  "autorizācijas", "pieslēgšanās",
+  "apstiprinājuma", "drošības", "pieteikšanās", "verifikācijas", "piekļuves", "autorizācijas",
+  "pieslēgšanās", "apstiprināšanas", "verificēšanas", "autentifikācijas", "aktivizācijas",
+  "aktivizēšanas", "aktivācijas", "pierakstīšanās", "ielogošanās", "ieejas", "pārbaudes",
+  "divfaktoru", "divpakāpju", "divu faktoru", "vienreiz*", "autorizēšanās",
+]
+whole = ["vienreizējā parole", "vienreizējo paroli", "vienreizlietojama parole"]
+enter = [
+  "pierakstīt*", "pierakstie*", "pieteikt*", "piesakie*", "pieslēg*", "ielogo*", "ieiet",
+  "apstiprin*", "verific*", "aktiviz*", "autoriz*", "autentific*",
 ]
 password = ["parole", "paroli", "paroles"]
-your = ["jūsu", "tavs"]
+your = ["jūsu", "tavs", "tavu"]
 is = ["ir"]
 other = [
-  "pasta", "atlaid*", "preces", "produkta", "pasūtījuma", "kļūdas", "valsts", "bankas", "nodokļu",
-  "durvju", "atslēgu",
+  "atlaid*", "preces", "produkta", "kļūdas", "valsts", "bankas", "nodokļu", "durvju", "atslēgu",
+  "pasta indeks*", "pasta kod*", "pasta nodaļ*", "sūtījum*", "pakas", "paciņas", "rezervācij*",
+  "klienta", "dāvan*", "kupon*", "vaučer*", "akcij*", "reklām*", "izstrādājum*", "preču",
+  "pasūtījum*", "rēķina", "izsekošan*", "biedra", "dalībnieka", "apdrošināšan*", "sertifikāt*",
+  "ēkas", "kāpņu", "filiāles", "reģiona", "durvīm", "vārtu", "biļetes", "kampaņas", "atsauces",
+  "noliktavas", "saņemšan*", "izņemšan*",
 ]
+pickup = [
+  "pakomāt*", "saņemšanas viet*", "izņemt sūtījum*", "saņemt paku", "skapīt*", "sūtījum*", "paka",
+  "pakas", "paku",
+]
+till = ["kasē", "atlaid*", "dāvanu kart*", "kupon*", "reģistratūr*"]
+sent = ["nosūtīt*", "nosūtījām", "izsūtīt*"]
+valid = ["derīgs", "derīga", "derīgum*", "spēkā", "beidzas", "beigsies"]
+confirm_address = [
+  "(apstiprināt|apstipriniet|apstiprini|verificēt) (e-pastu|e-pasta adresi)",
+  "(apstiprināt|apstipriniet|apstiprini|verificēt) (savu e-pastu|savu e-pasta adresi)",
+  "(apstiprināt|apstipriniet|apstiprini|verificēt) (jūsu e-pasta adresi|epastu)",
+  "(apstiprināt|apstipriniet|apstiprini|verificēt) manu e-pasta adresi",
+]
+confirm = ["apstiprināt", "apstipriniet", "apstiprini"]
+purchase = ["piegād*", "sūtījum*", "pasūtījum*", "maksājum*", "apmaks*", "rēķin*", "pirkum*"]

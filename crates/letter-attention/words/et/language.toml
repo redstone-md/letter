@@ -77,20 +77,54 @@ prefixes = ["vs", "ed"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["sekund", "sekundit", "sekundi"]
-minute = ["min", "minut", "minutit"]
-hour = ["h", "tund", "tundi"]
+minute = ["min", "minut", "minutit", "minutiks"]
+hour = ["h", "tund", "tundi", "tunni", "tunniks"]
 day = ["päev", "päeva"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["pakiautomaa*", "väljastuspunkt*"]
-code = ["kood", "koodi"]
-sign_in = ["ühekordne", "ühekordse", "kinnitus*", "turva*", "sisselogimis*", "kontroll*"]
-whole = ["kinnituskood*", "turvakood*", "pin-kood*"]
+code = ["kood", "koodi", "koodiga", "koodid"]
+sign_in = [
+  "ühekordne", "ühekordse", "kinnitus*", "turva*", "sisselogimis*", "kontroll*", "ühekordset",
+  "ühekordseks", "kahefaktoril*", "kaheastmeli*", "aktiveerimis*", "autentimis*",
+  "verifitseerimis*", "ligipääsu*", "juurdepääsu*", "tuvastamis*", "tuvastus*", "kinnitamis*",
+]
+whole = [
+  "kinnituskood*", "turvakood*", "pin-kood*", "sisselogimiskood*", "aktiveerimiskood*",
+  "kontrollkood*", "autentimiskood*", "tuvastuskood*", "ühekordne parool", "ühekordse parooli",
+  "sms-kood*", "ligipääsukood*", "verifitseerimiskood*",
+]
+pin = ["pin-kood*", "pinkood*"]
+behind = ["koodi", "koodiga"]
+enter = [
+  "logi sisse", "logida sisse", "logige sisse", "sisse logida", "sisselogimi*", "sisenemi*",
+  "siseneda", "sisene", "kinnita*", "aktiveeri*", "tuvasta*",
+]
 password = ["parool*", "salasõna*"]
-your = ["teie", "sinu"]
+your = ["teie", "sinu", "sinu uus", "oma"]
 is = ["on"]
 other = [
-  "posti*", "sihtnumber", "soodus*", "toote*", "tellimuse*", "vea*", "riigi*", "kampaania*",
-  "ukse*", "võtme*",
+  "sihtnumber", "soodus*", "toote*", "tellimuse*", "kampaania*", "ukse*", "võtme*", "postiindeks*",
+  "postikood*", "posti kood*", "saadetis*", "paki", "pakk", "broneeri*", "kliendi*", "kingi*",
+  "kinke*", "kupongi*", "vautšer*", "liikme*", "kindlustus*", "sertifikaadi*", "jälgimis*", "arve*",
+  "viite*", "veakood*", "maakood*", "tellimiskood*", "hoone*", "filiaali*", "riigikood*", "kauba*",
+  "pileti*", "väljastus*", "kättesaami*",
+]
+pickup = [
+  "pakiautomaa*", "väljastuspunkt*", "postkontor*", "kapi number", "pakk", "paki", "pakki",
+  "saadetis*",
+]
+till = ["kassas", "kassasse", "soodustus*", "allahindlus*", "kinkekaar*", "vautšer*", "vastuvõtus"]
+sent = ["saadetud", "saadeti", "saatsime"]
+valid = ["kehtib", "kehtiv*", "aegub", "aegumi*"]
+confirm_address = [
+  "(kinnita|kinnitage|kinnitan|kinnitada) (e-post|e-posti|e-posti aadress)",
+  "(kinnita|kinnitage|kinnitan|kinnitada) (e-posti aadressi|oma e-post|oma e-posti)",
+  "(kinnita|kinnitage|kinnitan|kinnitada) (oma e-posti aadress|oma e-posti aadressi)",
+  "(kinnita|kinnitage|kinnitan|kinnitada) e-kirja aadress",
+  "(kinnita|kinnitage|kinnitan|kinnitada) (meiliaadress|oma meiliaadress)",
+]
+confirm = ["kinnita", "kinnitage", "kinnitan"]
+purchase = [
+  "tarne*", "kohaletoimetami*", "tellimus*", "makse*", "arve*", "ostu*", "ost", "saadetis*",
 ]

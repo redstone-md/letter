@@ -58,38 +58,68 @@ prefixes = ["rép", "tr", "réf"]
 second = ["seconde", "secondes"]
 minute = ["min", "minute", "minutes"]
 hour = ["h", "heure", "heures"]
-day = ["j", "jour", "jours", "schlüssel*", "tür*", "wlan-*"]
+day = ["j", "jour", "jours"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-enter = [
-  "connecter", "confirmer", "vérifier",
-]
-confirm_address = [
-  "confirmer l'adresse e-mail", "confirmer mon adresse e-mail", "confirmer votre adresse e-mail",
-  "confirmer mon e-mail", "vérifier l'adresse e-mail",
-  "vérifier mon adresse e-mail", "vérifier votre adresse e-mail",
-]
-confirm = [
-  "confirmer", "vérifier",
-]
-till = ["en caisse", "réduction*", "remise*", "bon d'achat", "carte cadeau"]
-sent = ["envoyé", "envoyée", "envoyés"]
-valid = ["valable*", "valide*", "expire*", "expiration"]
-purchase = ["livraison*", "commande*", "paiement*", "facture*", "achat*"]
-pickup = ["point relais", "relais colis", "consigne automatique"]
-code = ["code", "codes"]
+code = ["code", "codes", "le code", "code sms"]
 sign_in = [
   "vérification", "sécurité", "connexion", "confirmation", "authentification", "accès",
-  "validation", "usage unique",
+  "validation", "usage unique", "activation", "identification", "autorisation",
+  "double authentification", "deux facteurs", "deux étapes", "à usage unique",
+  "temporaire de connexion",
 ]
-whole = ["mot de passe à usage unique"]
+whole = [
+  "mot de passe à usage unique", "mot de passe temporaire à usage unique",
+  "mots de passe à usage unique", "code pin à usage unique", "otp",
+]
+enter = [
+  "connecter", "connectez-vous", "connecte-toi", "connexion", "accéder", "confirm*", "vérifi*",
+  "activer", "activez", "activation", "valider", "validez", "authentifi*", "identifier",
+  "finaliser votre inscription", "finaliser l'inscription",
+]
 password = ["mot de passe", "mots de passe"]
-your = ["votre", "ton"]
+your = ["votre", "ton", "vos", "votre nouveau"]
 is = ["est"]
 other = [
   "postal", "promo*", "réduction", "avantage", "article", "produit", "commande", "erreur", "pays",
-  "banque", "guichet", "pénal", "civil", "route", "travail", "fiscal", "porte", "boîte",
-  "immeuble", "réservation", "client", "cadeau", "suivi", "bâtiment", "agence", "abonné",
-  "certificat", "colis", "adhérent", "assuré",
+  "banque", "guichet", "pénal", "civil", "route", "travail", "fiscal", "porte", "boîte", "immeuble",
+  "réservation", "client", "cadeau", "suivi", "bâtiment", "agence", "abonné", "certificat", "colis",
+  "adhérent", "assuré", "postaux", "réductions", "parrainage", "coupon", "livraison", "retrait",
+  "relais", "facture", "référence", "barres", "étage", "clé", "clef", "assurance", "contrat",
+  "billet", "chambre", "wifi", "offre", "remise", "commandes", "dossier",
+]
+pickup = [
+  "point relais", "relais colis", "consigne automatique", "relais", "retirer votre colis",
+  "retrait", "casier*", "bureau de poste", "colis",
+]
+till = [
+  "en caisse", "réduction*", "remise*", "bon d'achat", "carte cadeau", "caisse*",
+  "bon de réduction", "code promo", "chèque cadeau", "à l'accueil", "réception",
+]
+sent = ["envoyé", "envoyée", "envoyés", "envoyées", "envoyons", "transmis", "adressé"]
+valid = ["valable*", "valide*", "expire*", "expiration", "validité", "expiré"]
+confirm_address = [
+  "confirmer mon e-mail",
+  "(confirmer|confirmez|je confirme|vérifier) (l'adresse email|mon adresse email)",
+  "(confirmer|confirmez|je confirme|vérifier) votre adresse email",
+  "(vérifiez|valider|validez|activer) (l'adresse email|mon adresse email|votre adresse email)",
+  "(confirmer|confirmez|je confirme|vérifier) (votre adresse e-mail|ton adresse e-mail)",
+  "(vérifiez|valider|validez|activer) (votre adresse e-mail|ton adresse e-mail)",
+  "(confirmer|confirmez|je confirme|vérifier) (ton adresse email|mon adresse mail)",
+  "(confirmer|confirmez|je confirme|vérifier) (votre adresse mail|mon email)",
+  "(vérifiez|valider|validez|activer) (ton adresse email|mon adresse mail)",
+  "(vérifiez|valider|validez|activer) (votre adresse mail|mon email)",
+  "(confirmer|confirmez|je confirme|vérifier) (votre e-mail|votre email|l'e-mail)",
+  "(confirmer|confirmez|je confirme|vérifier) (l'email|mon adresse e-mail)",
+  "(vérifiez|valider|validez|activer) (votre e-mail|votre email|l'e-mail)",
+  "(vérifiez|valider|validez|activer) (l'email|mon adresse e-mail)",
+  "(confirmer|confirmez|je confirme|vérifier) (l'adresse e-mail|adresse e-mail)",
+  "(vérifiez|valider|validez|activer) (l'adresse e-mail|adresse e-mail)",
+  "(confirmer|confirmez|je confirme|vérifier) (adresse électronique|votre adresse électronique)",
+  "(vérifiez|valider|validez|activer) (adresse électronique|votre adresse électronique)",
+]
+confirm = ["confirmer", "vérifier", "confirmez", "vérifiez", "je confirme", "valider"]
+purchase = [
+  "livraison*", "commande*", "paiement*", "facture*", "achat*", "colis", "expédition*", "envoi*",
 ]

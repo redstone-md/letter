@@ -55,38 +55,60 @@ prefixes = ["odp", "pd"]
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["sekunda", "sekundę", "sekundy", "sekund"]
-minute = ["min", "minuta", "minutę", "minuty", "minut"]
-hour = ["godz", "godzina", "godzinę", "godziny", "godzin"]
+minute = ["min", "minuta", "minutę", "minuty", "minut", "minutach"]
+hour = ["godz", "godzina", "godzinę", "godziny", "godzin", "godzinach"]
 day = ["dzień", "dni"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-enter = [
-  "zalogować", "zaloguj*", "potwierdź", "potwierdzić", "zweryfikuj*",
+code = ["kod", "kodu", "kodem", "kodzie", "kodowi"]
+sign_in = [
+  "jednorazow*", "weryfikacyjn*", "bezpieczeństw*", "logowani*", "potwierdz*", "autoryzacyjn*",
+  "uwierzytelni*", "dostęp*", "aktywacyjn*", "aktywacj*", "dwuetapow*", "dwuskładnikow*",
+  "dwustopniow*", "weryfikacj*", "autoryzacj*", "zabezpiecz*", "zalogowani*",
 ]
+whole = ["hasło jednorazowe", "jednorazowe hasło", "kod sms", "kod pin do logowania"]
+enter = [
+  "zalogować", "zaloguj*", "logowan*", "potwierd*", "zweryfik*", "weryfik*", "aktywow*", "aktywuj*",
+  "uwierzyteln*", "autoryz*",
+]
+password = ["hasł*", "pin"]
+your = ["twój", "pański", "twojego", "twoim", "swój", "pana", "pani", "państwa"]
+is = ["to", "brzmi"]
+other = [
+  "pocztow*", "promo*", "zamówieni*", "błęd*", "bank*", "kreskow*", "podatkow*", "skrytk*", "drzwi",
+  "domofon*", "rezerwac*", "klient*", "prezent*", "śledzeni*", "przesył*", "budynk*", "oddział*",
+  "abonent*", "płatnik*", "certyfikat*", "paczk*", "polis*", "członk*", "rabat*", "zniżk*",
+  "voucher*", "kupon*", "upominkow*", "produkt*", "artykuł*", "towar*", "faktur*", "ubezpiecz*",
+  "podarunk*", "furtk*", "bram*", "klatk*", "rejestracyjn*", "lojalnościow*", "referencyjn*",
+  "wifi", "bilet*", "kraj*", "kierunkow*", "listu przewozowego", "kod kraju", "bonu", "odbioru",
+]
+pickup = [
+  "automacie", "automatu", "odbioru", "odebrania", "skrytk*", "odebrać", "odbierz*", "punkcie",
+  "punktu odbioru", "paczk*", "przesyłk*",
+]
+till = [
+  "kasie", "kasy", "rabat*", "zniżk*", "prezentow*", "kupon*", "bonu", "voucher*", "podarunkow*",
+  "recepcj*",
+]
+sent = ["wysła*", "wysyła*"]
+valid = ["wygas*", "wygaś*", "obowiązuje", "traci ważność", "straci ważność", "ważn*"]
 confirm_address = [
   "potwierdź e-mail", "potwierdź email", "potwierdź adres e-mail", "potwierdź adres email",
   "zweryfikuj e-mail", "zweryfikuj adres e-mail",
+  "(potwierdź|potwierdzam|potwierdzić) (swój e-mail|swój email|swój adres e-mail)",
+  "(zweryfikuj|potwierdzenie|aktywuj) (swój e-mail|swój email|swój adres e-mail)",
+  "(potwierdź|potwierdzam|potwierdzić) (swój adres email|mój adres e-mail|adresu e-mail)",
+  "(zweryfikuj|potwierdzenie|aktywuj) (swój adres email|mój adres e-mail|adresu e-mail)",
+  "(potwierdź|potwierdzam|potwierdzić) (adres poczty|adres poczty elektronicznej)",
+  "(potwierdź|potwierdzam|potwierdzić) twój adres e-mail",
+  "(zweryfikuj|potwierdzenie|aktywuj) (adres poczty|adres poczty elektronicznej)",
+  "(zweryfikuj|potwierdzenie|aktywuj) twój adres e-mail",
+  "(potwierdź|potwierdzam|potwierdzić) (adres mailowy|swój adres poczty elektronicznej)",
+  "(zweryfikuj|potwierdzenie|aktywuj) (adres mailowy|swój adres poczty elektronicznej)",
 ]
-confirm = [
-  "potwierdź", "zweryfikuj",
-]
-till = ["kasie", "kasy", "rabat*", "zniżk*", "prezentow*"]
-sent = ["wysła*", "wysyła*"]
-valid = ["ważny", "ważna", "ważność", "ważności", "wygas*", "wygaś*"]
-purchase = ["dostaw*", "zamówieni*", "płatnoś*", "faktur*", "zakup*", "przesył*"]
-pickup = ["paczkomat*", "automacie", "automatu", "odbioru", "odebrania", "skrytk*"]
-code = ["kod", "kodu", "kodem"]
-sign_in = [
-  "jednorazow*", "weryfikacyjn*", "bezpieczeństw*", "logowani*", "potwierdz*", "autoryzacyjn*",
-  "uwierzytelni*", "dostęp*",
-]
-password = ["hasł*", "pin"]
-your = ["twój", "pański"]
-is = ["to"]
-other = [
-  "pocztow*", "rabatow*", "promo*", "towaru", "produktu", "zamówieni*", "błęd*", "kraju", "bank*",
-  "kreskow*", "podatkow*", "skrytk*", "drzwi", "domofon*", "rezerwac*", "klient*", "prezent*",
-  "śledzeni*", "przesył*", "budynk*", "oddział*", "abonent*", "płatnik*", "certyfikat*", "paczk*",
-  "polis*", "członk*",
+confirm = ["potwierdź", "zweryfikuj", "potwierdzam", "potwierdzić"]
+purchase = [
+  "dostaw*", "zamówieni*", "płatnoś*", "faktur*", "zakup*", "przesył*", "paczk*", "płac*",
+  "zapłat*",
 ]

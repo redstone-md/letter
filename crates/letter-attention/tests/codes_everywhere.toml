@@ -1,0 +1,120 @@
+# One mail with a code and one that only looks like it, for each language of the
+# interface. All of it is invented.
+
+[be]
+code = "Праверачны код\n\nДобры дзень! Каб пацвердзіць уваход у Example, увядзіце гэты код:\n\n482 913\n\nКод сапраўдны 10 хвілін. Нікому яго не паведамляйце.\n\n© 2026 Example"
+none = "Заказ 482913 аформлены\n\nКод заказу: 482913\n\nПрамакод на зніжку: 739201\n\nПаштовы індэкс: 220030\n\nДа аплаты 4829 BYN. Тэлефон: +375 17 482 91 30. Увайдзіце, каб сачыць за пасылкай."
+[bg]
+code = "Вашият код за проверка\n\nЗдравейте, използвайте кода 482913, за да потвърдите имейл адреса си. Валиден е 10 минути.\n\n© 2026 Example"
+none = "Поръчка 482913 е приета\n\nКод на поръчката: 482913\n\nПромо код за отстъпка: 739201\n\nПощенски код: 48291\n\nСума: 4829 лв. Телефон: +359 2 482 913. Влезте, за да проследите пратката."
+[bs]
+code = "Potvrda prijave\n\nZdravo, da biste potvrdili prijavu, unesite sljedeći kod:\n\n482-913\n\nKod ističe za 10 minuta.\n\n© 2026 Example"
+none = "Narudžba 482913 je primljena\n\nKod narudžbe: 482913\n\nPromo kod za popust: 739201\n\nPoštanski kod: 71000\n\nUkupno 4829 KM. Telefon: +387 33 482 913. Prijavite se da pratite pošiljku."
+[ca]
+code = "Verifica el teu compte\n\nHola, el teu codi per verificar l’adreça electrònica és:\n\n482913\n\nCaduca d’aquí a 10 minuts.\n\n© 2026 Example"
+none = "Comanda 482913 rebuda\n\nCodi de la comanda: 482913\n\nCodi de descompte: 739201\n\nCodi postal: 48291\n\nTotal: 4829 EUR. Telèfon: +34 93 482 913. Inicia sessió per seguir l’enviament."
+[cs]
+code = "Ověření e-mailu\n\nDobrý den, pro dokončení přihlášení opište tento kód:\n\n482 913\n\nPlatnost kódu vyprší za 10 minut.\n\n© 2026 Example"
+none = "Objednávka 482913 je přijata\n\nKód objednávky: 482913\n\nSlevový kód: 739201\n\nPSČ: 48291\n\nCelkem 4829 Kč. Telefon: +420 482 913 555. Přihlaste se a sledujte zásilku."
+[cy]
+code = "Dilysu eich cyfrif\n\nHelo, dyma eich cod diogelwch:\n\n482913\n\nMae’n ddilys am 10 munud.\n\n© 2026 Example"
+none = "Archeb 482913 wedi’i derbyn\n\nCod yr archeb: 482913\n\nCod disgownt: 739201\n\nCod post: 48291\n\nCyfanswm: 4829 GBP. Ffôn: +44 29 482 913. Mewngofnodwch i olrhain y parsel."
+[da]
+code = "Bekræft din e-mail\n\nHej! Din kode til at bekræfte din e-mailadresse er 482913. Den udløber om 10 minutter.\n\n© 2026 Example"
+none = "Ordre 482913 er modtaget\n\nKode for ordren: 482913\n\nKode til rabat: 739201\n\nPostnummer: 4829\n\nI alt 4829 DKK. Telefon: +45 48 29 13 55. Log ind for at følge pakken."
+[de]
+code = "Bestätigen Sie Ihre E-Mail-Adresse\n\nGuten Tag, bitte geben Sie zur Bestätigung den folgenden Code ein:\n\n482 913\n\nEr läuft in 10 Minuten ab.\n\n© 2026 Example"
+none = "Bestellung 482913 ist eingegangen\n\nCode der Bestellung: 482913\n\nRabatt-Code: 739201\n\nPostleitzahl: 48291\n\nGesamt 4829 EUR. Telefon: +49 30 482913. Melden Sie sich an, um die Sendung zu verfolgen."
+[el]
+code = "Επιβεβαίωση email\n\nΓεια σας, για να ολοκληρώσετε τη σύνδεση πληκτρολογήστε τον παρακάτω κωδικό:\n\n482913\n\nΛήγει σε 10 λεπτά.\n\n© 2026 Example"
+none = "Η παραγγελία 482913 παραλήφθηκε\n\nΚωδικός παραγγελίας: 482913\n\nΚωδικός έκπτωσης: 739201\n\nΤαχυδρομικός κώδικας: 48291\n\nΣύνολο 4829 EUR. Τηλέφωνο: +30 21 482 913. Συνδεθείτε για να δείτε το δέμα."
+[en]
+code = "Verify your email\n\nHi Jana, to finish signing in to Example, enter the code below when asked:\n\n482 913\n\nThis code will expire in 10 minutes.\n\n© 2026 Example"
+none = "We received order 482913\n\nOrder code: 482913\n\nPromo code: 739201\n\nPostcode: 48291\n\nPIN for your parcel locker: 739201\n\nTotal 4829 GBP. Phone: +44 20 482 913. Sign in to track the parcel."
+[es]
+code = "Verifica tu cuenta\n\nHola: para confirmar tu dirección de correo, escribe este código en la página:\n\n482913\n\nCaduca en 10 minutos.\n\n© 2026 Example"
+none = "Pedido 482913 recibido\n\nCódigo del pedido: 482913\n\nCódigo de descuento: 739201\n\nCódigo postal: 48291\n\nTotal: 4829 EUR. Teléfono: +34 91 482 913. Inicia sesión para seguir el envío."
+[et]
+code = "Kinnitage oma e-posti aadress\n\nTere! Sisselogimise lõpetamiseks sisestage see kood:\n\n482 913\n\nKood kehtib 10 minutit.\n\n© 2026 Example"
+none = "Tellimus 482913 on vastu võetud\n\nTellimuse kood: 482913\n\nSoodustuse kood: 739201\n\nPostiindeks: 48291\n\nKokku 4829 EUR. Telefon: +372 482 913. Logige sisse, et saadetist jälgida."
+[eu]
+code = "Egiaztatu zure helbide elektronikoa\n\nKaixo, erabili 482913 kodea saioa hasteko. 10 minutuz balio du.\n\n© 2026 Example"
+none = "482913 eskaera jaso dugu\n\nEskaeraren kodea: 482913\n\nDeskontuaren kodea: 739201\n\nPosta-kodea: 48291\n\nGuztira 4829 EUR. Telefonoa: +34 94 482 913. Hasi saioa bidalketa ikusteko."
+[fi]
+code = "Vahvista sähköpostiosoitteesi\n\nHei! Viimeistele kirjautuminen syöttämällä tämä koodi:\n\n4 8 2 9 1 3\n\nKoodi on voimassa 10 minuuttia.\n\n© 2026 Example"
+none = "Tilaus 482913 on vastaanotettu\n\nTilauksen koodi: 482913\n\nAlennuksen koodi: 739201\n\nPostinumero: 48291\n\nYhteensä 4829 EUR. Puhelin: +358 9 482 913. Kirjaudu sisään ja seuraa pakettia."
+[fr]
+code = "Vérifiez votre adresse e-mail\n\nBonjour, voici votre code d’accès à usage unique :\n\n482 913\n\nIl expire dans 10 minutes.\n\n© 2026 Example"
+none = "Commande 482913 reçue\n\nCode de la commande : 482913\n\nCode de réduction : 739201\n\nCode postal : 48291\n\nTotal : 4829 EUR. Téléphone : +33 1 48 29 13 55. Connectez-vous pour suivre le colis."
+[ga]
+code = "Deimhnigh do ríomhphost\n\nDia duit, úsáid an cód seo chun síniú isteach:\n\n482913\n\nTá sé bailí ar feadh 10 nóiméad.\n\n© 2026 Example"
+none = "Fuarthas ordú 482913\n\nCód an ordaithe: 482913\n\nCód lascaine: 739201\n\nCód poist: 48291\n\nIomlán: 4829 EUR. Fón: +353 1 482 913. Logáil isteach chun an beartán a leanúint."
+[gl]
+code = "Verifique a súa conta\n\nOla: para confirmar o seu correo electrónico, escriba este código:\n\n482913\n\nCaduca en 10 minutos.\n\n© 2026 Example"
+none = "Pedido 482913 recibido\n\nCódigo do pedido: 482913\n\nCódigo de desconto: 739201\n\nCódigo postal: 48291\n\nTotal: 4829 EUR. Teléfono: +34 98 482 913. Inicie sesión para seguir o envío."
+[hr]
+code = "Potvrdite svoju e-poštu\n\nPozdrav, za dovršetak prijave upišite ovaj kôd:\n\n482 913\n\nVrijedi 10 minuta.\n\n© 2026 Example"
+none = "Narudžba 482913 je zaprimljena\n\nKod narudžbe: 482913\n\nKod za popust: 739201\n\nPoštanski kod: 10000\n\nUkupno 4829 EUR. Telefon: +385 1 482 913. Prijavite se i pratite pošiljku."
+[hu]
+code = "Erősítse meg az e-mail-címét\n\nÜdvözöljük! A belépéshez használja a 482913 kódot. A kód 10 percig érvényes.\n\n© 2026 Example"
+none = "Megkaptuk a 482913 számú rendelést\n\nRendelés kódja: 482913\n\nKedvezmény kódja: 739201\n\nIrányítószám: 4829\n\nÖsszesen 4829 Ft. Telefon: +36 1 482 913. Jelentkezzen be a csomag követéséhez."
+[is]
+code = "Staðfestu netfangið þitt\n\nHalló, notaðu þennan kóða til að skrá þig inn:\n\n482913\n\nHann rennur út eftir 10 mínútur.\n\n© 2026 Example"
+none = "Pöntun 482913 er móttekin\n\nKóði pöntunar: 482913\n\nKóði fyrir afslátt: 739201\n\nPóstnúmer: 101\n\nSamtals 4829 ISK. Sími: +354 482 9135. Skráðu þig inn til að fylgjast með pakkanum."
+[it]
+code = "Verifica il tuo indirizzo email\n\nCiao, per completare l’accesso inserisci il codice qui sotto:\n\n482 913\n\nScade tra 10 minuti.\n\n© 2026 Example"
+none = "Ordine 482913 ricevuto\n\nCodice dell’ordine: 482913\n\nCodice sconto: 739201\n\nCodice postale: 48291\n\nTotale: 4829 EUR. Telefono: +39 06 482913. Accedi per seguire il pacco."
+[lb]
+code = "Bestätegt Är E-Mail-Adress\n\nMoien, gitt w.e.g. dëse Code an, fir Iech unzemellen:\n\n482913\n\nEn ass 10 Minutte gülteg.\n\n© 2026 Example"
+none = "Bestellung 482913 ass ukomm\n\nCode vun der Bestellung: 482913\n\nRabatt-Code: 739201\n\nPostleitzuel: 4829\n\nTotal 4829 EUR. Telefon: +352 48 29 13. Mellt Iech un, fir de Pak ze verfollegen."
+[lt]
+code = "Patvirtinkite el. pašto adresą\n\nSveiki, norėdami prisijungti, įveskite šį kodą:\n\n482 913\n\nKodas galios 10 minučių.\n\n© 2026 Example"
+none = "Užsakymas 482913 gautas\n\nUžsakymo kodas: 482913\n\nNuolaidos kodas: 739201\n\nPašto kodas: 48291\n\nIš viso 4829 EUR. Telefonas: +370 5 482 913. Prisijunkite ir sekite siuntą."
+[lv]
+code = "Apstipriniet savu e-pasta adresi\n\nLabdien! Lai pabeigtu pieslēgšanos, ievadiet šo kodu:\n\n482913\n\nKods derīgs 10 minūtes.\n\n© 2026 Example"
+none = "Pasūtījums 482913 ir saņemts\n\nPasūtījuma kods: 482913\n\nAtlaides kods: 739201\n\nPasta kods: 48291\n\nKopā 4829 EUR. Tālrunis: +371 67 482 913. Piesakieties, lai sekotu sūtījumam."
+[mk]
+code = "Потврдете ја вашата е-пошта\n\nЗдраво, за да ја завршите најавата, внесете го следниот код:\n\n482 913\n\nИстекува за 10 минути.\n\n© 2026 Example"
+none = "Нарачката 482913 е примена\n\nКод на нарачката: 482913\n\nКод за попуст: 739201\n\nПоштенски код: 1000\n\nВкупно 4829 ден. Телефон: +389 2 482 913. Најавете се за да ја следите пратката."
+[mt]
+code = "Ikkonferma l-email tiegħek\n\nBonġu, dan huwa l-kodiċi tas-sigurtà tiegħek:\n\n482913\n\nJiskadi fi żmien 10 minuti.\n\n© 2026 Example"
+none = "L-ordni 482913 waslet\n\nKodiċi tal-ordni: 482913\n\nKodiċi tal-iskont: 739201\n\nKodiċi postali: 48291\n\nTotal: 4829 EUR. Telefown: +356 2148 2913. Idħol biex issegwi l-pakkett."
+[nb]
+code = "Bekreft e-postadressen din\n\nHei! Bruk koden 482913 for å fullføre innloggingen. Den er gyldig i 10 minutter.\n\n© 2026 Example"
+none = "Ordre 482913 er mottatt\n\nKode for ordren: 482913\n\nKode for rabatt: 739201\n\nPostnummer: 4829\n\nTotalt 4829 NOK. Telefon: +47 48 29 13 55. Logg inn for å spore pakken."
+[nl]
+code = "Bevestig je e-mailadres\n\nHallo, vul deze code in om het inloggen af te ronden:\n\n482 913\n\nDe code is 10 minuten geldig.\n\n© 2026 Example"
+none = "Bestelling 482913 ontvangen\n\nCode van de bestelling: 482913\n\nCode voor korting: 739201\n\nPostcode: 48291\n\nTotaal 4829 EUR. Telefoon: +31 20 482 913. Log in om je pakket te volgen."
+[pl]
+code = "Potwierdź swój adres e-mail\n\nCześć! Aby dokończyć logowanie, przepisz poniższy kod:\n\n482913\n\nKod wygasa po 10 minutach.\n\n© 2026 Example"
+none = "Otrzymaliśmy zamówienie 482913\n\nKod zamówienia: 482913\n\nKod rabatowy: 739201\n\nKod pocztowy: 48291\n\nRazem 4829 zł. Telefon: +48 22 482 913. Zaloguj się, aby śledzić paczkę."
+[pt]
+code = "Confirme o seu e-mail\n\nOlá, para concluir o início de sessão, escreva o código abaixo:\n\n482 913\n\nExpira dentro de 10 minutos.\n\n© 2026 Example"
+none = "Encomenda 482913 recebida\n\nCódigo da encomenda: 482913\n\nCódigo de desconto: 739201\n\nCódigo postal: 48291\n\nTotal: 4829 EUR. Telefone: +351 21 482 913. Inicie sessão para seguir o envio."
+[ro]
+code = "Confirmă adresa de e-mail\n\nBună, pentru a finaliza autentificarea, introdu codul de mai jos:\n\n482913\n\nCodul expiră în 10 minute.\n\n© 2026 Example"
+none = "Am primit comanda 482913\n\nCodul comenzii: 482913\n\nCod de reducere: 739201\n\nCod poștal: 482913\n\nTotal: 4829 lei. Telefon: +40 21 482 913. Conectează-te ca să urmărești coletul."
+[ru]
+code = "Подтвердите адрес электронной почты\n\nЗдравствуйте! Чтобы завершить вход, введите код из этого письма:\n\n482 913\n\nКод действителен 10 минут.\n\n© 2026 Example"
+none = "Заказ 482913 принят\n\nКод заказа: 482913\n\nКод на скидку: 739201\n\nПочтовый индекс: 482913\n\nИтого 4829 руб. Телефон: +7 495 482 913. Войдите, чтобы отследить посылку."
+[sk]
+code = "Potvrďte svoju e-mailovú adresu\n\nDobrý deň, na dokončenie prihlásenia zadajte tento kód:\n\n482913\n\nPlatnosť kódu vyprší o 10 minút.\n\n© 2026 Example"
+none = "Objednávka 482913 je prijatá\n\nKód objednávky: 482913\n\nZľavový kód: 739201\n\nPSČ: 48291\n\nSpolu 4829 EUR. Telefón: +421 2 482 913. Prihláste sa a sledujte zásielku."
+[sl]
+code = "Potrdite svoj e-poštni naslov\n\nPozdravljeni, za dokončanje prijave vpišite naslednjo kodo:\n\n482 913\n\nKoda velja 10 minut.\n\n© 2026 Example"
+none = "Naročilo 482913 je prejeto\n\nKoda naročila: 482913\n\nKoda za popust: 739201\n\nPoštna številka: 4829\n\nSkupaj 4829 EUR. Telefon: +386 1 482 913. Prijavite se in spremljajte pošiljko."
+[sq]
+code = "Konfirmoni adresën tuaj të emailit\n\nPërshëndetje, për të përfunduar hyrjen shkruani kodin e mëposhtëm:\n\n482913\n\nSkadon pas 10 minutash.\n\n© 2026 Example"
+none = "Porosia 482913 u pranua\n\nKodi i porosisë: 482913\n\nKodi i zbritjes: 739201\n\nKodi postar: 4829\n\nGjithsej 4829 EUR. Telefoni: +355 4 482 913. Hyni për të ndjekur dërgesën."
+[sr]
+code = "Потврдите своју имејл адресу\n\nЗдраво, да бисте завршили пријаву, унесите следећи код:\n\n482 913\n\nКод истиче за 10 минута.\n\n© 2026 Example"
+none = "Porudžbina 482913 je primljena\n\nKod porudžbine: 482913\n\nКод за попуст: 739201\n\nПоштански код: 11000\n\nUkupno 4829 din. Telefon: +381 11 482 913. Prijavite se i pratite pošiljku."
+[sv]
+code = "Bekräfta din e-postadress\n\nHej! Skriv in koden nedan för att slutföra inloggningen:\n\n482913\n\nKoden är giltig i 10 minuter.\n\n© 2026 Example"
+none = "Vi har fått order 482913\n\nKod för ordern: 482913\n\nKod för rabatt: 739201\n\nPostnummer: 482 91\n\nTotalt 4829 SEK. Telefon: +46 8 482 913. Logga in för att följa paketet."
+[tr]
+code = "E-posta adresinizi doğrulayın\n\nMerhaba, girişi tamamlamak için aşağıdaki kodu yazın:\n\n482 913\n\nKod 10 dakika geçerlidir.\n\n© 2026 Example"
+none = "482913 numaralı siparişiniz alındı\n\nSipariş kodu: 482913\n\nİndirim kodu: 739201\n\nPosta kodu: 48291\n\nToplam 4829 TL. Telefon: +90 212 482 913. Kargonuzu izlemek için giriş yapın."
+[uk]
+code = "Підтвердьте адресу електронної пошти\n\nВітаємо! Щоб завершити вхід, введіть код із цього листа:\n\n482 913\n\nКод дійсний 10 хвилин.\n\n© 2026 Example"
+none = "Замовлення 482913 прийнято\n\nКод замовлення: 482913\n\nКод на знижку: 739201\n\nПоштовий індекс: 48291\n\nРазом 4829 грн. Телефон: +380 44 482 913. Увійдіть, щоб відстежити посилку."

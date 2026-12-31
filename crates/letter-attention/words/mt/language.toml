@@ -55,16 +55,51 @@ prefixes = []
 # Every form behind a number; "1 minute" and "9 minutes" are one wording.
 [units]
 second = ["sekonda", "sekondi"]
-minute = ["minuta", "minuti"]
+minute = ["minuta", "minuti", "minutu"]
 hour = ["siegħa", "sigħat"]
 day = ["jum", "jiem", "ġurnata", "ijiem"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
-pickup = ["post tal-ġbir", "ġbir", "tiġbor", "locker*"]
-code = ["kodiċi", "kodici"]
-sign_in = ["verifika", "sigurtà", "aċċess", "konferma", "darba", "awtentikazzjoni", "dħul"]
+code = ["kodiċi", "kodici", "il-kodiċi", "dan il-kodiċi", "kodiċijiet", "kowd", "l-kodiċi"]
+sign_in = [
+  "verifika", "sigurtà", "aċċess", "konferma", "awtentikazzjoni", "dħul", "verifikazzjoni",
+  "konfermazzjoni", "attivazzjoni", "awtorizzazzjoni", "login", "illoggjar", "żewġ fatturi",
+  "żewġ passi", "użu ta' darba", "użu wieħed", "ta' darba", "is-sigurtà", "l-aċċess", "il-verifika",
+  "validazzjoni",
+]
+whole = ["password ta' darba", "password ta’ darba"]
+enter = [
+  "tidħol", "idħol", "illoggja", "tilloggja", "tikkonferma", "ikkonferma", "tivverifika",
+  "ivverifika", "attiva", "tattiva", "id-dħul", "dħul",
+]
 password = ["password"]
-your = ["tiegħek"]
+your = ["tiegħek", "tiegħekom"]
 is = ["huwa", "hu"]
-other = ["postali", "skont", "prodott", "ordni", "żball", "pajjiż"]
+other = [
+  "postali", "skont", "prodott", "ordni", "żball", "pajjiż", "kodiċi postali", "promozzjoni",
+  "promozzjonali", "vawċer", "kupun", "rigal", "pakkett", "konsenja", "prenotazzjoni",
+  "riżervazzjoni", "klijent", "oġġett", "artiklu", "bieb", "bini", "membru", "sħubija",
+  "assigurazzjoni", "ċertifikat", "fattura", "traċċar", "taxxa", "fergħa", "biljett", "offerta",
+  "ordnijiet", "l-ordni", "tal-ordni", "l-iskont", "prodotti", "ġbir",
+]
+pickup = ["post tal-ġbir", "ġbir", "tiġbor", "locker*", "jinġabar", "uffiċċju postali", "pakkett*"]
+till = [
+  "il-kaxxa", "skont", "l-iskont", "vawċer", "kupun", "kard tar-rigal", "riċeviment", "iskont",
+  "fil-kaxxa",
+]
+sent = ["intbagħat", "bgħatna", "mibgħut", "ntbagħat", "ntbagħtet"]
+valid = ["validu", "valida", "jiskadi", "tiskadi", "skadenza"]
+confirm_address = [
+  "(ikkonferma|ivverifika|ikkonfermaw|ikkonferma l-|tikkonferma) (l-email|email|l-email tiegħek)",
+  "(ikkonferma|ivverifika|ikkonfermaw) (l-indirizz tal-email|l-indirizz tal-email tiegħek)",
+  "(ikkonferma l-|tikkonferma) (l-indirizz tal-email|l-indirizz tal-email tiegħek)",
+  "(ikkonferma|ivverifika|ikkonfermaw) (l-indirizz elettroniku tiegħek|indirizz tal-email)",
+  "(ikkonferma l-|tikkonferma) (l-indirizz elettroniku tiegħek|indirizz tal-email)",
+  "(ikkonferma|ivverifika|ikkonfermaw) (l-indirizz elettroniku|l-posta elettronika tiegħek)",
+  "(ikkonferma l-|tikkonferma) (l-indirizz elettroniku|l-posta elettronika tiegħek)",
+]
+confirm = ["ikkonferma", "ivverifika"]
+purchase = [
+  "konsenja", "kunsinna", "ordni", "l-ordni", "ħlas", "il-ħlas", "fattura", "xiri", "pakkett",
+]
