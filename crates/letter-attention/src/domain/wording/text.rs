@@ -45,17 +45,39 @@ static FINDER: LazyLock<Finder> = LazyLock::new(|| {
 
 /// The words of some lists, to see at once whether a text has any of them.
 #[derive(Debug)]
-pub(crate) struct Words(AhoCorasick);
+pub(crate) struct Words {
+    automaton: AhoCorasick,
+    /// For each word, whether any ending belongs to it.
+    endings: Vec<bool>,
+}
 
 impl Words {
     pub fn of<const N: usize>(lists: [List; N]) -> Self {
         let words = lists.into_iter().flat_map(List::words);
-        Self(AhoCorasick::new(words.map(|word| word.text)).expect("few words"))
+        let (words, endings): (Vec<_>, _) = words.map(|word| (word.text, word.has_ending)).unzip();
+        Self {
+            automaton: AhoCorasick::new(words).expect("few words"),
+            endings,
+        }
     }
 
     /// Also within another word.
     pub fn stand_in(&self, text: &str) -> bool {
-        self.0.is_match(&Folded::new(text).text)
+        self.automaton.is_match(&Folded::new(text).text)
+    }
+
+    /// Only as words of their own.
+    pub fn are_said_in(&self, text: &str) -> bool {
+        let text = Folded::new(text).text;
+        let mut found = self.automaton.find_overlapping_iter(&text);
+        found.any(|word| {
+            let starts = !text[..word.start()]
+                .chars()
+                .next_back()
+                .is_some_and(is_word);
+            let ends = !text[word.end()..].chars().next().is_some_and(is_word);
+            starts && (ends || self.endings[word.pattern()])
+        })
     }
 }
 
@@ -177,6 +199,21 @@ impl<'t> Part<'t> {
 
     pub(super) fn is_line_end(self, at: usize) -> bool {
         at == self.end() || self.sign_at(at) == Some('\n')
+    }
+
+    /// The words of a list in these languages, each with its ending and none
+    /// within another word.
+    pub fn words_of(self, list: List, languages: Languages) -> impl Iterator<Item = Range<usize>> {
+        let hits = self.hits(list);
+        let hits = hits.filter(move |hit| {
+            hit.languages & languages != 0
+                && self.is_word_edge(hit.start)
+                && (hit.has_ending || self.is_word_edge(hit.end))
+        });
+        hits.map(move |hit| {
+            let rest = self.part(hit.end..self.end()).as_str();
+            hit.start..hit.end + rest.find(|sign| !is_word(sign)).unwrap_or(rest.len())
+        })
     }
 
     /// Whether a word begins like one of this list.

@@ -67,7 +67,7 @@ sign_in = [
   "vérification", "sécurité", "connexion", "confirmation", "authentification", "accès",
   "validation", "usage unique", "activation", "identification", "autorisation",
   "double authentification", "deux facteurs", "deux étapes", "à usage unique",
-  "temporaire de connexion", "réinitialisation",
+  "temporaire de connexion", "réinitialisation", "récupération", "double facteur",
 ]
 whole = [
   "mot de passe à usage unique", "mot de passe temporaire à usage unique",
@@ -77,7 +77,7 @@ enter = [
   "connecter", "connectez-vous", "connecte-toi", "connexion", "accéder", "confirm*", "vérifi*",
   "activer", "activez", "activation", "valider", "validez", "authentifi*", "identifier",
   "finaliser votre inscription", "finaliser l'inscription", "inscription", "inscrire",
-  "réinitialis*",
+  "réinitialis*", "réinitialisation", "récupér*", "s'inscrire", "s'identifier",
 ]
 password = ["mot de passe", "mots de passe"]
 your = ["votre", "ton", "vos", "votre nouveau"]
@@ -99,7 +99,10 @@ till = [
   "bon de réduction", "code promo", "chèque cadeau", "à l'accueil", "réception",
 ]
 sent = ["envoyé", "envoyée", "envoyés", "envoyées", "envoyons", "transmis", "adressé"]
-valid = ["valable*", "valide*", "expire*", "expiration", "validité", "expiré"]
+valid = [
+  "valable*", "valide*", "expire*", "expiration", "validité", "expiré", "ne fonctionnera plus",
+  "ne sera plus", "cessera",
+]
 confirm_address = [
   "confirmer mon e-mail",
   "(confirmer|confirmez|je confirme|vérifier) (l'adresse email|mon adresse email)",
@@ -141,7 +144,8 @@ told = [
 ]
 typing = [
   "saisissez", "saisir", "saisis", "entrez", "entrer", "entre", "tapez", "taper", "tape",
-  "indiquez", "utilisez", "utilise",
+  "indiquez", "utilisez", "utilise", "recopiez", "recopie", "recopier", "copiez", "copie", "copier",
+  "renseignez", "renseigner", "inscrivez", "reportez", "insérez", "insérer", "indique",
 ]
 threat = [
   "sera (fermée|fermé|supprimé|supprimée|bloqué|bloquée|suspendu|suspendue|désactivé)",
@@ -151,3 +155,20 @@ threat = [
 copy = ["copier", "copier le code"]
 card = ["carte", "cartes"]
 access = ["accès"]
+page = [
+  "page", "site", "application", "appli", "app", "fenêtre", "champ", "case", "navigateur", "écran",
+  "formulaire", "appareil", "ordinateur", "téléphone", "tablette", "onglet",
+]
+digits = ["chiffres"]
+number = ["le nombre", "le numéro", "nombre", "ce nombre", "ce numéro"]
+filler = ["simplement", "ici", "maintenant", "juste", "le", "les", "alors"]
+account = [
+  "compte", "comptes", "e-mail", "mail", "email", "adresse mail", "adresse e-mail",
+  "adresse électronique", "courriel", "messagerie", "boîte mail", "profil", "mot de passe",
+  "connexion", "inscription", "identifiant",
+]
+within = ["dans les", "sous", "d'ici", "vous avez", "tu as"]
+figure = [
+  "montant", "somme", "compteur", "relevé", "recherche", "par téléphone", "poste", "appelez",
+  "alarme", "clavier", "numéro de série",
+]

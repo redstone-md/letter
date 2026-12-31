@@ -76,7 +76,8 @@ enter = [
   "sign in", "log in", "signing in", "logging in", "verify*", "confirm*", "activat*", "signin",
   "sign-in", "sign on", "authenticat*", "validat*", "authoris*", "authoriz*", "two-factor",
   "finish signing up", "complete your registration", "complete your sign-up", "registration",
-  "registering", "sign up", "signing up", "reset*", "recover*",
+  "registering", "sign up", "signing up", "reset*", "recover*", "get into your account",
+  "get back into your account",
 ]
 password = ["password", "passwords", "passcodes", "passphrase", "pin"]
 your = ["your"]
@@ -101,7 +102,10 @@ till = [
   "check-in desk", "reception", "the till", "front desk", "at the counter", "promo*",
 ]
 sent = ["sent", "texted", "sending", "delivered"]
-valid = ["valid", "expir*", "good for", "active for", "invalid after"]
+valid = [
+  "valid", "expir*", "good for", "active for", "invalid after", "stops working", "stop working",
+  "runs out",
+]
 confirm_address = [
   "confirm email", "confirm your email address", "confirm my email address", "verify email",
   "verify your email address", "verify my email address", "validate email", "activate email",
@@ -130,7 +134,10 @@ told = [
   "cannot (sign|log) in", "has expired", "was used", "already used", "customers", "no longer works",
   "no longer valid", "not valid any more", "blocked", "used the code",
 ]
-typing = ["enter", "type", "type in", "key in", "input", "put", "pop", "use"]
+typing = [
+  "enter", "type", "type in", "key in", "input", "put", "pop", "use", "typing", "enters", "copy",
+  "fill in", "paste",
+]
 threat = [
   "will be (closed|deleted|locked|suspended|blocked|disabled|deactivated)",
   "(is|was|been) (locked|suspended|blocked|closed|limited|restricted)",
@@ -140,3 +147,20 @@ threat = [
 copy = ["copy", "copy code"]
 card = ["card", "cards"]
 access = ["access"]
+page = [
+  "page", "app", "application", "website", "site", "window", "box", "field", "screen", "browser",
+  "device", "computer", "laptop", "tablet", "phone", "tab", "prompt", "login page", "sign-in page",
+]
+digits = ["digits", "figures", "numerals"]
+number = ["number", "the number", "this number"]
+filler = ["in", "please", "just", "simply", "now", "here", "then", "the"]
+account = [
+  "account", "accounts", "email", "e-mail", "inbox", "mailbox", "profile", "login", "log in",
+  "sign in", "signing in", "password", "registration", "registering", "sign-up", "sign up",
+  "signing up", "username",
+]
+within = ["within", "in the next", "you have"]
+figure = [
+  "amount", "sum", "meter", "meter reading", "search", "by phone", "hotline", "extension",
+  "call us", "alarm", "panel", "keypad", "serial",
+]

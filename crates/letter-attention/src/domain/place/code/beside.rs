@@ -7,8 +7,9 @@ use std::{ops::Range, sync::LazyLock};
 use super::{
     AUTHORISES, COUNTED, Candidates, MOST, OTHER_CODE, QUOTES, any_name,
     around::Around,
+    doubt::end_of_subject,
     is_year,
-    named::{SENT, is_of_same_language},
+    named::{NAMED_BEHIND, SENT, is_of_same_language},
     speakers::Speakers,
     whole_words,
     written::stands_alone,
@@ -40,6 +41,14 @@ static ANNOUNCED: LazyLock<Phrase> = LazyLock::new(|| {
     ))
 });
 
+/// "The code to confirm R7KM3Z".
+static NAMED_FOR: LazyLock<Phrase> = LazyLock::new(|| {
+    let (code, auth, enter) = (List::Code, List::SignIn, List::Enter);
+    Phrase::new(&format!(
+        r"\b{code}(?:\s+[\w-]+){{0,2}}?\s+(?:{auth}|{enter})\s*{QUOTES}$"
+    ))
+});
+
 /// "482913 kodunu girin": the name behind it, as Turkish, Hungarian, Basque,
 /// Finnish, Estonian and Irish put it.
 static NAME_BEHIND: LazyLock<Phrase> = LazyLock::new(|| {
@@ -53,19 +62,32 @@ static NAME_BEHIND: LazyLock<Phrase> = LazyLock::new(|| {
 pub(super) static ENTER: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Enter));
 
 /// "With the code 482913 you can set a new password."
-static PASSWORD: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Password));
+pub(super) static PASSWORD: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Password));
+
+/// "Type this code".
+static TYPING: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Typing));
 
 static WHOLE: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Whole));
 
 pub(super) fn found_in(text: &Text<'_>, numbers: &Candidates) -> Candidates {
     let numbers = numbers.iter().cloned();
     let numbers = numbers.filter(|at| is_code(text, at, false));
-    let letters = LETTERS.find_iter(text.all()).take(MOST);
-    let letters = letters.map(|found| found.range());
-    let letters = letters.filter(|at| is_code(text, at, true));
-    let mut codes: Vec<_> = numbers.chain(letters).collect();
+    let shaped = LETTERS.find_iter(text.all()).take(MOST);
+    let shaped = shaped.map(|found| found.range());
+    let shaped = shaped.filter(|at| is_code(text, at, true));
+    let mut codes: Vec<_> = numbers.chain(shaped).collect();
     codes.dedup();
     codes
+}
+
+/// What has the form of a code with letters and digits: "R7KM3Z".
+pub(super) fn letters(text: &Text<'_>) -> impl Iterator<Item = Range<usize>> {
+    let shaped = LETTERS.find_iter(text.all()).take(MOST);
+    let shaped = shaped.map(|found| found.range());
+    shaped.filter(|at| {
+        let word = &text.as_str()[at.clone()];
+        is_mixed(word) && word.contains(|sign: char| sign.is_ascii_digit())
+    })
 }
 
 /// Whether one of the lines around a candidate says it.
@@ -100,12 +122,19 @@ fn is_code(text: &Text<'_>, at: &Range<usize>, has_letters: bool) -> bool {
         is_named_before(around.before)
             || is_announced(around.before)
             || NAME_BEHIND.is_match(around.behind)
+            || (has_letters && is_named_loosely(text, &around, word))
     };
     let said = [&*AUTHORISES, &*WHOLE, &*ENTER, &*PASSWORD];
     // Bookings and vouchers look like codes with letters, so within a sentence
     // those need their full name.
     let is_authorised = if has_letters && !is_alone {
-        said[..2].iter().any(|it| it.is_match(around.before)) || is_announced(around.before)
+        said[..2].iter().any(|it| it.is_match(around.before))
+            || is_announced(around.before)
+            || (said
+                .iter()
+                .any(|it| says(&around, it) || it.is_match(subject(text)))
+                && !is_like_a_voucher(word)
+                && !is_booked(text, &around))
     } else {
         said.iter().any(|it| says(&around, it))
             || (is_alone
@@ -113,7 +142,32 @@ fn is_code(text: &Text<'_>, at: &Range<usize>, has_letters: bool) -> bool {
                 && (said[0].is_match(text.all()) || said[2].is_match(text.all())))
     };
     let is_offer = has_letters && whole.contains('%');
-    is_named && is_authorised && !is_offer && !(is_alone && is_headed_otherwise(around.above))
+    is_named && is_authorised && !is_offer && !(is_alone && is_headed_otherwise(&around))
+}
+
+fn subject<'t>(text: &'t Text<'_>) -> Part<'t> {
+    text.part(0..end_of_subject(text.as_str()))
+}
+
+/// "R7KM3Z is your security code", "the code to confirm R7KM3Z".
+fn is_named_loosely(text: &Text<'_>, around: &Around<'_>, word: &str) -> bool {
+    !is_like_a_voucher(word)
+        && !is_booked(text, around)
+        && ((around.before.as_str().trim().is_empty() && NAMED_BEHIND.is_match(around.behind))
+            || NAMED_FOR.is_match(around.before))
+}
+
+/// Whether the subject or a line around speaks of an order, a parcel or a till,
+/// whose codes have letters more often than those of an account.
+fn is_booked(text: &Text<'_>, around: &Around<'_>) -> bool {
+    let lines = [subject(text), around.before, around.behind, around.above];
+    let speakers = lines.map(Speakers::of);
+    let speakers = speakers.into_iter().fold(Speakers::NONE, Speakers::or);
+    lines.into_iter().any(|line| {
+        [List::Other, List::Purchase, List::Place]
+            .into_iter()
+            .any(|list| speakers.name_beside_accounts(list, line))
+    })
 }
 
 fn is_named_before(before: Part<'_>) -> bool {
@@ -124,9 +178,13 @@ fn is_named_before(before: Part<'_>) -> bool {
     })
 }
 
-/// "Order number", and the number below.
-fn is_headed_otherwise(above: Part<'_>) -> bool {
-    let is_whole = !above.as_str().trim_end().ends_with([',', '!']);
+/// "Order number", and the number below. A whole sentence is no heading when the
+/// line below says what the number is.
+fn is_headed_otherwise(around: &Around<'_>) -> bool {
+    let above = around.above;
+    let words = above.as_str().trim_end();
+    let is_whole = !words.ends_with([',', '!'])
+        && !(words.ends_with('.') && NAME.is_match(around.below) && TYPING.is_match(around.below));
     is_whole && OTHER_CODE.is_match(above) && !NAME.is_match(above)
 }
 
@@ -155,7 +213,8 @@ fn is_announced(before: Part<'_>) -> bool {
     if is_said.is_some_and(|is| !is_of_same_language(is, phrase.as_str())) {
         return false;
     }
-    if SENT.is_match(words) || !(ENTER.is_match(before) || WHOLE.is_match(phrase)) {
+    let is_for = |pattern: &Phrase| pattern.is_match(before);
+    if SENT.is_match(words) || !(is_for(&ENTER) || is_for(&PASSWORD) || WHOLE.is_match(phrase)) {
         return false;
     }
     let Some(comma) = words.as_str().rfind(',') else {
@@ -193,6 +252,12 @@ fn is_capitals(word: &str) -> bool {
     word.bytes().all(|sign| sign.is_ascii_uppercase())
 }
 
+/// The same with a short word: "JUN25", "VIP100".
+pub(super) fn is_like_a_voucher(word: &str) -> bool {
+    let name = word.trim_end_matches(|sign: char| sign.is_ascii_digit());
+    name.len() >= 3 && name.len() < word.len() && is_capitals(name)
+}
+
 /// "2024-2025", which has the form of a code in two groups.
 pub(super) fn is_span_of_years(word: &str) -> bool {
     let mut parts = word.split([' ', '-']);
@@ -205,9 +270,11 @@ pub(super) fn prepare() {
         &NAME,
         &NAME_BEFORE,
         &ANNOUNCED,
+        &NAMED_FOR,
         &NAME_BEHIND,
         &ENTER,
         &PASSWORD,
+        &TYPING,
         &WHOLE,
     ] {
         LazyLock::force(pattern);

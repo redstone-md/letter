@@ -71,20 +71,22 @@ sign_in = [
   "verificatie*", "beveiliging*", "inlog*", "bevestiging*", "eenmalig*", "toegang*", "aanmeld*",
   "activatie*", "tweestaps*", "twee-staps*", "twee-factor*", "tweefactor*", "authenticatie*",
   "autorisatie*", "identificatie*", "validatie*", "controle*", "login*", "log-in*", "herstel*",
+  "veiligheid*", "wachtwoordherstel*", "reset", "verifiëren",
 ]
 whole = [
   "verificatiecode*", "beveiligingscode*", "inlogcode*", "bevestigingscode*", "toegangscode*",
   "activatiecode*", "activeringscode*", "authenticatiecode*", "autorisatiecode*", "controlecode*",
   "validatiecode*", "logincode*", "login-code*", "inlog-code*", "aanmeldcode*", "tweestapscode*",
   "eenmalig wachtwoord", "eenmalige pincode", "identificatiecode*", "sms-code*", "tan-code*",
-  "tancode*", "eenmalige wachtwoord",
+  "tancode*", "eenmalige wachtwoord", "herstelcode*", "resetcode*", "reset-code*", "herstel-code*",
+  "veiligheidscode*", "wachtwoordcode*", "eenmalige code",
 ]
 pin = ["pincode*", "pin-code*"]
 enter = [
   "inloggen", "in te loggen", "log in", "logt in", "aan te melden", "aanmelden", "meld je aan",
   "te bevestigen", "bevestig*", "verifi*", "activeer*", "activeren", "te activeren", "controleer*",
   "toegang", "registratie", "registreren", "aanmelding", "opnieuw in te stellen",
-  "opnieuw instellen",
+  "opnieuw instellen", "herstel*", "resetten", "te resetten", "verifiëren",
 ]
 password = ["wachtwoord*", "pin"]
 your = ["uw", "je", "jouw", "jullie"]
@@ -102,7 +104,10 @@ pickup = [
 ]
 till = ["kassa*", "korting*", "cadeaubon*", "cadeaukaart*", "tegoedbon*", "waardebon*", "receptie"]
 sent = ["gestuurd", "verstuurd", "verzonden", "gezonden"]
-valid = ["geldig*", "verloopt", "verlopen", "vervalt", "loopt over", "loopt af"]
+valid = [
+  "geldig*", "verloopt", "verlopen", "vervalt", "loopt over", "loopt af", "werkt niet meer",
+  "niet meer geldig",
+]
 confirm_address = [
   "(bevestig|verifieer|bevestig hier|bevestig nu) (e-mailadres|e-mail|je e-mail)",
   "(bevestig|verifieer|bevestig hier|bevestig nu) (je e-mailadres|jouw e-mailadres|uw e-mail)",
@@ -133,7 +138,9 @@ told = [
 ]
 typing = [
   "typ", "typt", "voer", "voert u", "invoeren", "in te voeren", "vul", "vult u", "invullen",
-  "gebruik", "gebruikt u",
+  "gebruik", "gebruikt u", "voer in", "vul in", "tik", "tikt", "toets", "toets in", "neem over",
+  "neemt", "neem", "kopieer", "kopieert", "zet", "invult", "intypen", "in te vullen", "in te typen",
+  "gebruiken", "te gebruiken",
 ]
 threat = [
   "wordt (gesloten|verwijderd|geblokkeerd|opgeschort|gedeactiveerd)",
@@ -143,3 +150,21 @@ threat = [
 copy = ["kopieer", "kopiëren", "kopieer code"]
 card = ["kaart", "pas", "betaalpas", "bankpas"]
 access = ["toegang*"]
+page = [
+  "pagina", "website", "site", "app", "applicatie", "venster", "veld", "vakje", "vak", "invoerveld",
+  "browser", "scherm", "formulier", "apparaat", "computer", "laptop", "telefoon", "tablet",
+  "browservenster", "inlogpagina", "aanmeldpagina", "registratiepagina", "inlogscherm", "tekstvak",
+  "tabblad",
+]
+digits = ["cijfers", "getallen"]
+number = ["het getal", "getal", "het nummer", "dit getal", "dit nummer"]
+filler = ["in", "u", "dan", "hier", "nu", "gewoon", "alstublieft", "even", "de", "eenvoudig"]
+account = [
+  "account", "accounts", "e-mail", "email", "e-mailadres", "mailadres", "mailbox", "profiel",
+  "wachtwoord", "inloggen", "inlog", "registratie", "aanmelding", "aanmelden",
+]
+within = ["binnen", "in de komende", "je hebt", "u heeft", "u hebt"]
+figure = [
+  "bedrag*", "meterstand*", "meter", "zoekveld", "telefonisch", "toestelnummer", "bel", "alarm",
+  "alarmpaneel", "toetsenpaneel", "serienummer*",
+]

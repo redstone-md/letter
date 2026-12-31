@@ -64,12 +64,13 @@ code = ["codi", "el codi", "clau"]
 sign_in = [
   "verificació", "seguretat", "accés", "confirmació", "autenticació", "un sol ús", "activació",
   "validació", "autorització", "identificació", "inici de sessió", "doble factor", "dos factors",
-  "dos passos", "restabliment", "recuperació",
+  "dos passos", "restabliment", "recuperació", "restablir", "recuperar",
 ]
 enter = [
   "accedir", "iniciar sessió", "inicia sessió", "inicieu sessió", "iniciar la sessió", "entrar",
   "confirm*", "verific*", "activar", "activa", "activeu", "activi", "validar", "valideu",
-  "registre", "registrar-te", "registrar-se", "restabl*",
+  "registre", "registrar-te", "registrar-se", "restabl*", "recuper*", "autentic*", "registrar*",
+  "canviar la contrasenya",
 ]
 password = ["contrasenya", "contrasenyes"]
 your = ["seu", "teu", "vostre", "el teu", "el seu", "el vostre"]
@@ -89,7 +90,10 @@ till = [
   "recepció",
 ]
 sent = ["enviat", "enviada", "enviem", "hem enviat"]
-valid = ["vàlid", "vàlida", "validesa", "caduca*", "expira*", "venç", "vigència"]
+valid = [
+  "vàlid", "vàlida", "validesa", "caduca*", "expira*", "venç", "vigència", "deixa de funcionar",
+  "deixarà de funcionar", "deixarà de",
+]
 confirm_address = [
   "(confirma|confirmar|confirmeu|confirmi) (correu|el correu)",
   "(confirma|confirmar|confirmeu|confirmi) (correu electrònic|el correu electrònic)",
@@ -124,7 +128,9 @@ told = [
 ]
 typing = [
   "introdueix", "introduïu", "introduir", "escriu", "escriviu", "escriure", "posa", "poseu",
-  "tecleja", "fes servir", "feu servir", "utilitza",
+  "tecleja", "fes servir", "feu servir", "utilitza", "copia", "copieu", "copiar", "marca",
+  "marqueu", "escrigui", "introdueixi", "ompliu", "omple", "enganxa", "enganxeu", "tecleu",
+  "teclegeu", "teclegi", "utilitzeu", "utilitzi", "indiqueu", "indica",
 ]
 threat = [
   "es (tancarà|bloquejarà|suprimirà|suspendrà)", "serà (tancada|tancat|bloquejat|suprimit|suspès)",
@@ -135,3 +141,19 @@ copy = ["copia", "copiar", "copia el codi"]
 card = ["targeta", "targetes"]
 whole = ["contrasenya d'un sol ús"]
 access = ["accés"]
+page = [
+  "pàgina", "web", "lloc", "aplicació", "app", "finestra", "camp", "casella", "navegador",
+  "pantalla", "formulari", "requadre", "dispositiu", "ordinador", "mòbil", "pestanya",
+]
+digits = ["dígits", "xifres", "números", "nombres"]
+number = ["el número", "número", "aquest número", "el nombre"]
+filler = ["aquí", "ara", "simplement", "només", "el", "els", "si us plau", "llavors"]
+account = [
+  "compte", "comptes", "correu", "correu electrònic", "adreça electrònica", "email", "e-mail",
+  "perfil", "contrasenya", "registre", "sessió", "bústia",
+]
+within = ["en menys de", "abans de", "d'aquí a", "en els propers", "dins de", "tens", "teniu", "té"]
+figure = [
+  "import", "quantitat", "comptador", "lectura", "cerca", "cercador", "per telèfon", "extensió",
+  "truqueu", "truca", "alarma", "teclat", "sèrie",
+]

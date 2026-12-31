@@ -69,31 +69,40 @@ sign_in = [
   "hozzáférési", "azonosító", "aktiváló", "aktiválási", "aktivációs", "kétfaktoros", "kétlépcsős",
   "kétlépéses", "igazoló", "visszaigazoló", "belépő", "bejelentkező", "jóváhagyó",
   "bejelentkezéshez", "belépéshez", "ellenőrzési", "regisztrációt megerősítő", "visszaállítási",
+  "visszaállító", "visszaállítás*", "helyreállít*", "regisztrációs", "jelszó-visszaállító",
+  "jelszó-visszaállítási", "jelszóemlékeztető", "megerősítéshez",
 ]
 whole = [
   "jelszava", "egyszer használatos jelszó", "egyszeri jelszó", "egyszer használatos jelszava",
-  "sms-kód*", "smskód*", "egyszer használatos jelszót",
+  "sms-kód*", "smskód*", "egyszer használatos jelszót", "egyszeri kód*", "egyszer használatos kód*",
+  "megerősítőkód*", "ellenőrzőkód*", "belépőkód*", "biztonságikód*",
+  "egyszer használatos jelszóval",
 ]
 behind = ["kód", "kódot", "kóddal", "kódja"]
 enter = [
   "bejelentkez*", "belép*", "léphet be", "lépj be", "lépjen be", "jelentkezzen be", "jelentkezz be",
   "megerősít*", "erősítse meg", "erősítsd meg", "hitelesít*", "aktivál*", "igazol*",
   "visszaigazol*", "ellenőriz*", "regisztrác*", "regisztrál*", "visszaállít*", "beállít*",
+  "helyreállít*", "új jelszó*", "jelszócser*", "beléphet",
 ]
 password = ["jelszó", "jelszav*"]
 your = ["ön", "te"]
 is = ["az ön", "a te", "a következő"]
 other = [
-  "irányító*", "postai", "kedvezmény*", "kupon*", "termék*", "rendelés*", "bank*", "adó*", "vonal*",
-  "kapu*", "utalvány*", "akciós", "promóciós", "ajándék*", "vevő*", "ügyfél*", "csomag*",
-  "küldemény*", "szállítmány*", "nyomkövet*", "foglal*", "cikk*", "áru*", "számla*", "ajtó*",
-  "épület*", "tagsági", "biztosít*", "tanúsítvány*", "körzet*", "hibakód*", "partner*", "jegy*",
-  "wifi*", "hűség*", "országkód*", "ország", "országhívó*", "hiba", "kulcs", "átvétel*",
+  "irányító*", "postai", "kedvezmény*", "kupon*", "termék*", "rendelés*", "adó*", "vonal*", "kapu*",
+  "utalvány*", "akciós", "promóciós", "ajándék*", "vevő*", "ügyfél*", "csomag*", "küldemény*",
+  "szállítmány*", "nyomkövet*", "foglal*", "cikk*", "áru*", "számla*", "ajtó*", "épület*",
+  "tagsági", "biztosít*", "tanúsítvány*", "körzet*", "hibakód*", "partner*", "jegy*", "wifi*",
+  "hűség*", "országkód*", "ország", "országhívó*", "hiba", "kulcs", "átvétel*", "bankkód*", "banki",
+  "bank",
 ]
 pickup = ["átvétel*", "átvehet*", "átvevő*", "átvenni", "postán", "csomag*", "küldemény*"]
 till = ["pénztár*", "kedvezmény*", "kupon*", "utalvány*", "ajándékkártya*", "recepció*"]
 sent = ["elküldt*", "küldt*", "kiküld*"]
-valid = ["érvényes*", "lejár*", "hatályos"]
+valid = [
+  "érvényes*", "lejár*", "hatályos", "nem működik többé", "megszűnik", "nem lesz érvényes",
+  "után már nem",
+]
 confirm_address = [
   "(e-mail-cím|e-mail cím|email cím|email-cím|e-mail-címem) (megerősítése|igazolása|ellenőrzése)",
   "(e-mail-cím|e-mail cím|email cím|email-cím|e-mail-címem) (hitelesítése|visszaigazolása)",
@@ -122,7 +131,9 @@ told = [
 ]
 typing = [
   "írja be", "írd be", "írja", "írd", "adja meg", "add meg", "beírás*", "beírni", "használja",
-  "használd", "gépelje be",
+  "használd", "gépelje be", "adja", "beírása", "beírásával", "gépelje", "gépeld", "gépeld be",
+  "üsse be", "üsd be", "másolja be", "másold be", "másolja", "másold", "illessze be", "illeszd be",
+  "pötyögd be", "megadásával", "beírva", "vigye be", "vidd be",
 ]
 threat = [
   "(bezárjuk|töröljük|zároljuk|felfüggesztjük|letiltjuk)",
@@ -132,3 +143,23 @@ threat = [
 copy = ["másolás", "másolása", "kód másolása"]
 card = ["kártya", "kártyája", "kártyád", "kártyához", "bankkártya*"]
 access = ["hozzáférési", "belépési", "belépő"]
+page = [
+  "oldalon", "oldalra", "oldal", "weboldalon", "alkalmazásban", "alkalmazásba", "appban", "appba",
+  "ablakba", "ablakban", "mezőbe", "mezőben", "böngészőben", "böngészőbe", "képernyőn", "űrlapon",
+  "eszközön", "készüléken", "számítógépen", "telefonon", "böngészőablakba", "böngészőablakban",
+  "bejelentkezőoldalon", "bejelentkezési oldalon", "regisztrációs oldalon", "kódmezőbe",
+  "beviteli mezőbe", "szövegmezőbe", "honlapon", "honlapra", "webhelyen",
+]
+digits = ["számjegyet", "számjegyeket", "számokat", "számjegy"]
+number = ["számot", "szám", "ezt a számot"]
+filler = ["a", "az", "kérjük", "most", "ide", "itt", "csak", "egyszerűen", "ezt"]
+account = [
+  "fiók", "fiókot", "fiókja", "fiókját", "fiókjába", "fiókodba", "fiókod", "fiókodat", "fiókjához",
+  "fiókodhoz", "e-mail", "e-mail-cím*", "email", "email-cím*", "postafiók*", "profil*", "jelsz*",
+  "bejelentkez*", "belép*", "regisztráci*",
+]
+within = ["még", "van rá"]
+figure = [
+  "összeg*", "mérőállás*", "mérőór*", "óraállás*", "kereső*", "mellék", "hívja", "gyári szám*",
+  "gyári", "riasztó*", "kezelőpanel*", "sorozatszám*",
+]

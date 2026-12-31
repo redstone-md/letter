@@ -70,12 +70,13 @@ code = ["cod", "côd", "gôd", "chôd", "y cod", "y cod hwn", "dy god", "â chod
 sign_in = [
   "dilysu", "diogelwch", "mewngofnodi", "cadarnhau", "untro", "gwirio", "mynediad", "ddilysu",
   "cadarnhad", "gadarnhau", "dau ffactor", "actifadu", "fewngofnodi", "mynedfa", "awdurdodi",
-  "wirio", "defnydd untro", "un-tro", "ailosod", "adfer",
+  "wirio", "defnydd untro", "un-tro", "ailosod", "adfer", "ailosodiad", "adferiad",
 ]
 pin = ["rhif pin"]
 enter = [
   "mewngofnodi", "fewngofnodi", "cadarnhau", "gadarnhau", "cadarnhewch", "dilysu", "ddilysu",
   "dilyswch", "gwirio", "wirio", "actifadu", "mynd i mewn", "cofrestru", "gofrestru", "ailosod",
+  "adfer", "newid eich cyfrinair", "newid dy gyfrinair", "chwblhau'r cofrestriad",
 ]
 password = ["cyfrinair", "chyfrinair"]
 your = ["eich", "dy", "ch"]
@@ -90,7 +91,10 @@ other = [
 pickup = ["man casglu", "casglu", "locer", "gasglu", "casglwch", "man gollwng", "parsel*"]
 till = ["wrth y til", "disgownt", "gostyngiad", "taleb", "derbynfa"]
 sent = ["anfon", "hanfon", "anfonwyd", "anfonom", "hanfonwyd", "rhif"]
-valid = ["dilys", "ddilys", "dod i ben", "ddod i ben", "yn para"]
+valid = [
+  "dilys", "ddilys", "dod i ben", "ddod i ben", "yn para", "ni fydd yn gweithio",
+  "peidio â gweithio", "stopio gweithio",
+]
 confirm_address = [
   "(cadarnhau|cadarnhewch|dilysu|dilyswch|gwirio) (e-bost|ebost|eich e-bost)",
   "(cadarnhau|cadarnhewch|dilysu|dilyswch|gwirio) (eich ebost|cyfeiriad e-bost)",
@@ -114,12 +118,37 @@ told = [
   "rhywun", "ffoniwch", "twyllwyr", "stopio", "methu", "methodd", "gwall", "wedi dod i ben",
   "eisoes wedi'i ddefnyddio", "cwsmeriaid", "nid yw'n ddilys mwyach", "ddim yn ddilys mwyach",
 ]
-typing = ["rhowch", "rho", "teipiwch", "teipia", "nodwch", "defnyddiwch", "mewnbynnwch"]
+typing = [
+  "rhowch", "rho", "teipiwch", "teipia", "nodwch", "defnyddiwch", "mewnbynnwch", "teipio", "deipio",
+  "roi", "mewnbynna", "fewnbynnu", "ysgrifennwch", "ysgrifenna", "copïwch", "copïa", "llenwch",
+  "gosodwch", "rhoi", "rhowch i mewn", "defnyddia",
+]
 threat = [
   "bydd eich (blwch post|cyfrif) yn (cau|cael)", "(wedi'i|wedi'i) (gloi|atal|gau|gyfyngu)",
   "atal dros dro", "anarferol", "amheus",
 ]
 copy = ["copïo", "copïo'r cod"]
 card = ["cerdyn", "gerdyn"]
-whole = ["cyfrinair untro", "gyfrinair untro", "cod cadarnhau", "cod dilysu", "cod diogelwch"]
+whole = [
+  "cyfrinair untro", "gyfrinair untro", "cod cadarnhau", "cod dilysu", "cod diogelwch",
+  "cod ailosod", "cod adfer", "cod untro", "god diogelwch", "god dilysu", "god cadarnhau",
+  "cod mewngofnodi", "god ailosod", "god mewngofnodi",
+]
 access = ["mynediad", "mynedfa"]
+page = [
+  "dudalen", "tudalen", "thudalen", "gwefan", "wefan", "safle", "ap", "app", "ffenestr", "blwch",
+  "maes", "sgrin", "porwr", "ffurflen", "rhaglen", "dyfais", "ddyfais", "cyfrifiadur",
+  "gyfrifiadur", "ffôn",
+]
+digits = ["digid", "ddigid", "rhifau", "ffigurau", "digidau"]
+number = ["y rhif", "rhif", "y rhif hwn", "rif"]
+filler = ["yma", "nawr", "yn syml", "os gwelwch yn dda", "y", "yna"]
+account = [
+  "cyfrif", "gyfrif", "chyfrif", "e-bost", "ebost", "cyfeiriad e-bost", "proffil", "broffil",
+  "cyfrinair", "gyfrinair", "chyfrinair", "cofrestru", "gofrestru", "mewngofnodi", "fewngofnodi",
+]
+within = ["o fewn", "ymhen", "cyn pen", "mae gennych", "mae gen ti"]
+figure = [
+  "swm", "mesurydd", "darlleniad", "chwilio", "dros y ffôn", "ffoniwch", "larwm", "bysellbad",
+  "cyfresol",
+]

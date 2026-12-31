@@ -66,23 +66,29 @@ sign_in = [
   "jednorazow*", "weryfikacyjn*", "bezpieczeństw*", "logowani*", "potwierdz*", "autoryzacyjn*",
   "uwierzytelni*", "dostęp*", "aktywacyjn*", "aktywacj*", "dwuetapow*", "dwuskładnikow*",
   "dwustopniow*", "weryfikacj*", "autoryzacj*", "zabezpiecz*", "zalogowani*", "resetowani*",
-  "odzyskiwani*", "potwierdzając*",
+  "odzyskiwani*", "potwierdzając*", "zresetowani*", "resetując*", "odzyskani*", "weryfikując*",
 ]
-whole = ["hasło jednorazowe", "jednorazowe hasło", "kod sms", "kod pin do logowania"]
+whole = [
+  "hasło jednorazowe", "jednorazowe hasło", "kod sms", "kod pin do logowania", "kod jednorazowy",
+  "kodu jednorazowego", "jednorazowy kod", "kodem jednorazowym",
+]
 enter = [
   "zalogować", "zaloguj*", "logowan*", "potwierd*", "zweryfik*", "weryfik*", "aktywow*", "aktywuj*",
   "uwierzyteln*", "autoryz*", "rejestracj*", "zarejestr*", "zresetować", "zresetuj", "resetowan*",
+  "zresetowan*", "reset", "zmian hasła", "zmiany hasła", "zmienić hasło", "zmianę hasła",
+  "odzyska*", "dokończyć rejestrację", "zalogowani*",
 ]
 password = ["hasł*", "pin"]
 your = ["twój", "pański", "twojego", "twoim", "swój", "pana", "pani", "państwa"]
 is = ["to", "brzmi"]
 other = [
-  "pocztow*", "promo*", "zamówieni*", "błęd*", "bank*", "kreskow*", "podatkow*", "skrytk*", "drzwi",
+  "pocztow*", "promo*", "zamówieni*", "błęd*", "kreskow*", "podatkow*", "skrytk*", "drzwi",
   "domofon*", "rezerwac*", "klient*", "prezent*", "śledzeni*", "przesył*", "budynk*", "oddział*",
   "abonent*", "płatnik*", "certyfikat*", "paczk*", "polis*", "członk*", "rabat*", "zniżk*",
   "voucher*", "kupon*", "upominkow*", "produkt*", "artykuł*", "towar*", "faktur*", "ubezpiecz*",
   "podarunk*", "furtk*", "bram*", "klatk*", "rejestracyjn*", "lojalnościow*", "referencyjn*",
   "wifi", "bilet*", "kraj*", "kierunkow*", "listu przewozowego", "kod kraju", "bonu", "odbioru",
+  "banku", "bankowy", "bankowego",
 ]
 pickup = [
   "automacie", "automatu", "odbioru", "odebrania", "skrytk*", "odebrać", "odbierz*", "punkcie",
@@ -93,7 +99,10 @@ till = [
   "recepcj*",
 ]
 sent = ["wysła*", "wysyła*"]
-valid = ["wygas*", "wygaś*", "obowiązuje", "traci ważność", "straci ważność", "ważn*"]
+valid = [
+  "wygas*", "wygaś*", "obowiązuje", "traci ważność", "straci ważność", "ważn*",
+  "przestanie działać", "przestaje działać", "nie będzie działać", "utraci ważność",
+]
 confirm_address = [
   "potwierdź e-mail", "potwierdź email", "potwierdź adres e-mail", "potwierdź adres email",
   "zweryfikuj e-mail", "zweryfikuj adres e-mail",
@@ -120,15 +129,20 @@ lasting = [
   "następnych zakupach", "następne zakupy", "kolejne zakupy", "koszyk*", "karta podarunkowa",
   "karty podarunkowej", "prezent", "ankiet*", "kwestionariusz*", "twoje pytanie",
   "twoje zgłoszenie", "dla tego (zgłoszenia|pytania)", "do tego (zgłoszenia|pytania)", "skrytce",
-  "skrytk*", "stolik*", "restauracj*", "siłowni*", "do zobaczenia", "czekamy na", "bilet", "bilety",
-  "biletu", "router*",
+  "skrytk*", "stolik*", "restauracj*", "siłowni*", "czekamy na", "bilet", "bilety", "biletu",
+  "router*",
 ]
 told = [
   "ktoś", "zadzwoń", "zadzwonić", "dzwoń", "oszuści", "przerywa", "przerywana", "zatrzymuje",
   "nie powiodło", "błąd", "błędem", "wygasł", "już użyty", "wykorzystany", "klienci",
   "już nie działa", "nie jest już ważny", "stracił ważność",
 ]
-typing = ["wpisz", "wpisać", "wprowadź", "wprowadzić", "podaj", "podać", "użyj", "przepisz"]
+typing = [
+  "wpisz", "wpisać", "wprowadź", "wprowadzić", "podaj", "podać", "użyj", "przepisz", "przepisać",
+  "przepisując", "wpisując", "wklej", "wkleić", "skopiuj", "skopiować", "użyć", "wstukaj",
+  "wstukać", "wprowadzając", "proszę wpisać", "proszę podać", "proszę wprowadzić", "wklep",
+  "napisz",
+]
 threat = [
   "zostanie (zamknięta|zamknięte|usunięta|usunięte|zablokowane|zablokowana|zawieszone)",
   "(zablokowano|zamknięto|zawieszono)", "jest (zablokowane|zawieszone)",
@@ -137,3 +151,21 @@ threat = [
 copy = ["kopiuj", "skopiuj", "kopiuj kod"]
 card = ["karta", "karty", "kartą", "karcie"]
 access = ["dostęp*"]
+page = [
+  "stronie", "stronę", "strony", "aplikacji", "aplikację", "okno", "oknie", "okna", "okienko",
+  "okienku", "polu", "pole", "pola", "przeglądarce", "serwisie", "ekranie", "formularzu",
+  "urządzeniu", "komputerze", "telefonie", "karcie przeglądarki", "witrynie",
+]
+digits = ["cyfry", "cyfr"]
+number = ["liczbę", "numer", "tę liczbę"]
+filler = ["proszę", "po prostu", "teraz", "tutaj", "tu", "tylko", "te", "następnie", "tam"]
+account = [
+  "konto", "konta", "kontem", "koncie", "kont", "e-mail", "email", "mail", "mejl", "adres e-mail",
+  "poczta", "poczty", "pocztę", "skrzynk*", "profil", "profilu", "hasło", "hasła", "logowani*",
+  "rejestracj*",
+]
+within = ["w ciągu", "przez", "masz", "w czasie"]
+figure = [
+  "kwot*", "sum*", "licznik*", "odczyt*", "stan licznika", "wyszukiwar*", "telefonicznie",
+  "wewnętrzny", "zadzwoń*", "alarm*", "klawiatur*", "seryjn*",
+]

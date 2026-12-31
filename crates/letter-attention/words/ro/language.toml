@@ -65,6 +65,7 @@ sign_in = [
   "validare", "verificării", "activare", "activării", "autorizare", "autentificării",
   "identificare", "confirmării", "doi factori", "doi pași", "unică folosință", "de unică folosință",
   "logare", "login", "siguranță", "intrare în cont", "conectării", "resetare", "recuperare",
+  "resetării", "recuperării", "verificarea", "confirmarea", "resetarea",
 ]
 whole = [
   "parolă de unică folosință", "parola de unică folosință", "parolă unică", "parola unică",
@@ -73,7 +74,7 @@ whole = [
 enter = [
   "conecta*", "conectez*", "autentific*", "logh*", "loga", "confirm*", "verific*", "validez*",
   "validați", "intra în cont", "intri în cont", "intrați în cont", "accesa", "accesezi", "activa*",
-  "activez*", "înregistrare*", "înregistrez*", "reseta*", "resetez*", "alege*",
+  "activez*", "înregistrare*", "înregistrez*", "reseta*", "resetez*", "alege*", "recuper*",
 ]
 password = ["parola", "parolă", "parole"]
 your = ["dumneavoastră", "tău", "dvs"]
@@ -97,7 +98,9 @@ till = [
   "recepți*",
 ]
 sent = ["trimis", "trimisă", "trimitem", "expediat"]
-valid = ["valabil*", "valid", "expiră", "expira*"]
+valid = [
+  "valabil*", "valid", "expiră", "expira*", "nu va mai funcționa", "nu va mai fi", "încetează",
+]
 confirm_address = [
   "(confirmă|confirmați|confirmare|confirm) (e-mail|email|e-mailul|emailul)",
   "(verifică|verificați|validează) (e-mail|email|e-mailul|emailul)",
@@ -116,12 +119,13 @@ purchase = ["livr*", "comand*", "comenz*", "plat*", "plăț*", "factur*", "cump�
 lasting = [
   "sejur*", "oaspeți", "la sosire", "sosire*", "hotel*", "apartament*", "rezervarea dumneavoastră",
   "comanda dumneavoastră", "ședință", "ședința", "ședinței", "întâlnire*", "webinar*", "conferinț*",
-  "contract", "contractul", "contractului", "document", "documentul", "documentului", "rețet*",
-  "medic", "medicul", "farmaci*", "laborator*", "rezultatele", "licenț*", "următoarea cumpărătură",
+  "contract", "contractul", "contractului", "document", "documentul", "documentului", "medic",
+  "medicul", "farmaci*", "laborator*", "rezultatele", "licenț*", "următoarea cumpărătură",
   "următoarea comandă", "coș", "coșul", "card cadou", "cardul cadou", "un cadou", "chestionar*",
   "sondaj*", "întrebarea dumneavoastră", "întrebarea către",
   "pentru această (întrebare|solicitare)", "dulap*", "masă pentru", "masa pentru", "restaurant*",
   "sala de sport", "sală de sport", "vă așteptăm", "biletul", "bilete", "biletele", "router*",
+  "rețetă", "rețeta", "rețetei", "rețete", "rețetele", "rețetelor",
 ]
 told = [
   "cineva", "sunați", "sună-ne", "sunați-ne", "escrocii", "escroci", "infractorii", "se oprește",
@@ -130,7 +134,9 @@ told = [
 ]
 typing = [
   "introduceți", "introdu", "introduce", "scrieți", "scrie", "tastați", "tastează", "folosiți",
-  "folosește",
+  "folosește", "introducând", "introduc", "introduceți-l", "copiați", "copiază", "completați",
+  "completează", "scriind", "tastând", "folosiți-l", "utilizați", "utilizează", "lipește", "lipiți",
+  "introducă",
 ]
 threat = [
   "va fi (închisă|închis|șters|ștearsă|blocat|blocată|suspendat)",
@@ -140,3 +146,25 @@ threat = [
 copy = ["copiază", "copiere", "copiază codul"]
 card = ["card", "cardul", "cardului"]
 access = ["acces"]
+page = [
+  "pagină", "pagina", "site", "site-ul", "aplicație", "aplicația", "aplicației", "fereastră",
+  "fereastra", "câmp", "câmpul", "căsuță", "căsuța", "browser", "ecran", "formular", "dispozitiv",
+  "dispozitivul", "dispozitivului", "calculator", "telefon", "filă", "ferestrei",
+  "fereastra browserului",
+]
+digits = ["cifre", "cifrele"]
+number = ["numărul", "numarul", "acest număr"]
+filler = ["aici", "acum", "doar", "simplu", "pur și simplu", "vă rugăm", "te rugăm", "apoi", "cele"]
+account = [
+  "cont", "contul", "contului", "conturi", "e-mail", "email", "adresa de e-mail",
+  "poșta electronică", "profil", "profilul", "parola", "parolă", "parolei", "înregistrare",
+  "înregistrarea", "autentificare",
+]
+within = [
+  "în decurs de", "în maximum", "în termen de", "în următoarele", "în cel mult", "aveți",
+  "ai la dispoziție", "ai",
+]
+figure = [
+  "suma", "sumă", "sumei", "contor*", "căutare", "telefonic", "interior", "sunați", "sună",
+  "alarmă", "alarmei", "tastatur*", "serie",
+]

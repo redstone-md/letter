@@ -73,14 +73,15 @@ sign_in = [
   "fíoraithe", "slándála", "logála", "deimhnithe", "aonuaire", "rochtana", "fíorú",
   "fíordheimhnithe", "logáil", "dearbhaithe", "dearbhú", "deimhniú", "slándáil", "aon uaire",
   "aon-uaire", "gníomhachtaithe", "gníomhachtú", "dhá fhachtóir", "dhá chéim", "rochtain",
-  "sínithe", "athshocraithe",
+  "sínithe", "athshocraithe", "athshocrú", "aisghabhála",
 ]
 pin = ["uimhir phearsanta"]
 behind = ["do chód", "an cód", "bhur gcód"]
 enter = [
   "logáil isteach", "logála isteach", "fíoraigh", "fhíorú", "fíorú", "deimhnigh", "dheimhniú",
   "dearbhaigh", "dhearbhú", "gníomhachtaigh", "ghníomhachtú", "síniú isteach", "síneadh isteach",
-  "clárú", "chlárú", "clárúchán", "athshocr*",
+  "clárú", "chlárú", "clárúchán", "athshocr*", "síniú", "athrú do phasfhocail",
+  "athraigh do phasfhocal", "aisghabháil", "fíor*",
 ]
 password = ["focal faire", "pasfhocal*"]
 your = ["do", "bhur"]
@@ -98,7 +99,7 @@ pickup = [
 ]
 till = ["ag an scipéad", "scipéad", "lascaine", "dearbhán", "cárta bronntanais", "fáiltiú"]
 sent = ["seoladh chuig", "sheolamar", "curtha", "chuig", "chuig an uimhir"]
-valid = ["bailí", "bhailí", "éag", "rachaidh as feidhm", "as feidhm"]
+valid = ["bailí", "bhailí", "éag", "rachaidh as feidhm", "as feidhm", "ní oibreoidh", "stopfaidh"]
 confirm_address = [
   "(deimhnigh|fíoraigh|dearbhaigh) (ríomhphost|do ríomhphost|seoladh ríomhphoist)",
   "(deimhnigh|fíoraigh|dearbhaigh) (do sheoladh ríomhphoist|an seoladh ríomhphoist)",
@@ -123,7 +124,11 @@ told = [
   "as feidhm cheana", "úsáidte cheana", "custaiméirí", "níl sé bailí a thuilleadh",
   "níl feidhm leis",
 ]
-typing = ["cuir isteach", "clóscríobh", "iontráil", "úsáid", "scríobh"]
+typing = [
+  "cuir isteach", "clóscríobh", "iontráil", "úsáid", "scríobh", "cuirigí isteach", "clóscríobhaigí",
+  "iontrálaigí", "chur isteach", "cóipeáil", "líon isteach", "scríobhaigí", "úsáidigí",
+  "a chlóscríobh", "a iontráil",
+]
 threat = [
   "(dúnfar|scriosfar|cuirfear ar fionraí|glasálfar)", "faoi ghlas", "(dúnadh|cuireadh ar fionraí)",
   "fionraí", "neamhghnách", "amhrasach",
@@ -132,6 +137,25 @@ copy = ["cóipeáil", "cóipeáil an cód"]
 card = ["cárta", "chárta"]
 whole = [
   "focal faire aonuaire", "pasfhocal aonuaire", "cód deimhnithe", "cód fíoraithe",
-  "chód deimhnithe", "chód fíoraithe",
+  "chód deimhnithe", "chód fíoraithe", "chód slándála", "cód slándála", "cód aonuaire",
+  "cód athshocraithe", "chód athshocraithe", "gcód deimhnithe", "gcód fíoraithe", "cód aisghabhála",
 ]
 access = ["rochtana", "rochtain"]
+page = [
+  "leathanach", "leathanaigh", "suíomh", "suíomh gréasáin", "aip", "fheidhmchlár", "feidhmchlár",
+  "bhfuinneog", "fuinneog", "bosca", "mbosca", "réimse", "scáileán", "brabhsálaí", "fhuinneog",
+  "fhoirm", "gléas", "ngléas", "ríomhaire", "fón",
+]
+digits = ["digití", "figiúirí", "uimhreacha"]
+number = ["an uimhir", "uimhir", "an uimhir seo"]
+filler = ["anseo", "anois", "go simplí", "le do thoil", "ansin", "na"]
+account = [
+  "cuntas", "chuntas", "gcuntas", "chuntais", "ríomhphost", "ríomhphoist", "seoladh ríomhphoist",
+  "phróifíl", "próifíl", "focal faire", "fhocal faire", "phasfhocal", "pasfhocal", "clárú",
+  "chlárú", "logáil isteach",
+]
+within = ["laistigh de", "faoi cheann", "taobh istigh de", "tá agat"]
+figure = [
+  "méid", "suim", "méadar", "méadair", "léamh", "cuardach", "ar an nguthán", "glaoigh", "aláram",
+  "aláraim", "sraithuimhir",
+]

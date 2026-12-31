@@ -83,17 +83,20 @@ day = ["dagur", "dag", "dagar", "daga", "dögum"]
 code = ["kóði", "kóðinn", "kóðann", "kóða", "kóðanum", "kóðans", "kóðinn þinn", "kóðann þinn"]
 sign_in = [
   "einnota", "staðfesting*", "öryggis*", "innskráning*", "aðgang*", "tveggja þátta", "tvíþætt*",
-  "auðkenning*", "virkjunar*", "einskiptis*", "eins skiptis", "endurstilling*",
+  "auðkenning*", "virkjunar*", "einskiptis*", "eins skiptis", "endurstilling*", "endurheimt*",
+  "sannvottun*", "endurstill*",
 ]
 whole = [
   "staðfestingarkóð*", "öryggiskóð*", "innskráningarkóð*", "auðkenniskóð*", "auðkenningarkóð*",
   "aðgangskóð*", "virkjunarkóð*", "einskiptiskóð*", "einnota lykilorð*", "einskiptislykilorð*",
-  "tveggja þátta kóð*", "einnota lykilorðið",
+  "tveggja þátta kóð*", "einnota lykilorðið", "endurstillingarkóð*", "endurheimtarkóð*",
+  "staðfestingakóð*", "einnotakóð*", "einnota kóð*", "sannvottunarkóð*",
 ]
 pin = ["pin-númer", "pinnúmer", "pin-númerið", "pinnúmerið"]
 enter = [
   "skrá þig inn", "skráðu þig inn", "skrá mig inn", "innskráning*", "staðfest*", "virkja*",
-  "auðkenn*", "skrá inn", "skráning*", "skráningu*", "endurstill*",
+  "auðkenn*", "skrá inn", "skráning*", "skráningu*", "endurstill*", "endurheimt*", "nýskráning*",
+  "skráir þig inn", "breyta lykilorði", "breyta lykilorðinu",
 ]
 password = ["lykilorð*"]
 your = ["þinn", "þín", "þitt"]
@@ -110,7 +113,10 @@ pickup = [
 ]
 till = ["afsláttar*", "afsláttur*", "gjafabréf*", "á kassa", "við kassa", "móttöku"]
 sent = ["sendur", "sendum", "sent"]
-valid = ["gildir", "gilda", "gildur", "rennur út", "gildistím*"]
+valid = [
+  "gildir", "gilda", "gildur", "rennur út", "gildistím*", "hættir að virka", "virkar ekki lengur",
+  "fellur úr gildi",
+]
 confirm_address = [
   "(staðfesta|staðfestu|staðfestið|sannreyna|sannreyndu) (netfang|netfangið|netfangið þitt)",
   "(staðfesta|staðfestu|staðfestið|sannreyna|sannreyndu) (netfangið mitt|tölvupóst)",
@@ -136,7 +142,11 @@ told = [
   "villa", "er útrunninn", "rann út", "þegar notaður", "viðskiptavinir", "gildir ekki lengur",
   "ekki lengur gilt",
 ]
-typing = ["sláðu", "slá inn", "sláið", "skrifaðu", "notaðu", "notið", "setja inn"]
+typing = [
+  "sláðu", "slá inn", "sláið", "skrifaðu", "notaðu", "notið", "setja inn", "sláðu inn", "skrifið",
+  "skrifa", "skráðu", "færðu inn", "færðu", "færa inn", "settu", "setja", "settu inn", "afritaðu",
+  "notar", "nota", "límdu",
+]
 threat = [
   "verður (lokað|eytt|læst)", "var (lokað|læst|takmarkaður)", "er (lokaður|læstur|takmarkaður)",
   "lokun", "óvenjuleg*", "grunsamleg*",
@@ -144,3 +154,23 @@ threat = [
 copy = ["afrita", "afrita kóða"]
 card = ["kort", "kortið", "greiðslukort*"]
 access = ["aðgang*"]
+page = [
+  "síðuna", "síðunni", "síðu", "vefsíðu", "vefsíðuna", "vefsíðunni", "appið", "appinu", "forritið",
+  "forritinu", "gluggann", "glugganum", "reitinn", "reitnum", "reit", "vafranum", "vafrann",
+  "skjáinn", "skjánum", "app", "vefinn", "vefnum", "tækinu", "tækið", "tölvunni", "símanum",
+  "vafraglugganum", "vafragluggann", "innskráningarsíðunni", "innskráningarsíðuna",
+  "skráningarsíðunni", "textareitinn", "textareitnum",
+]
+digits = ["tölustafina", "tölustafi", "tölustafir", "tölurnar", "tölur", "stafina"]
+number = ["númerið", "töluna", "númer"]
+filler = ["inn", "hér", "nú", "bara", "einfaldlega", "svo", "vinsamlegast", "núna"]
+account = [
+  "reikning", "reikninginn", "reikningurinn", "reikningi", "reikningnum", "aðgang", "aðganginn",
+  "aðgangurinn", "aðgangi", "netfang", "netfangið", "netfanginu", "netfangi", "tölvupóst*",
+  "prófíl*", "lykilorð*", "innskráning*", "nýskráning*", "skráningu", "skráninguna",
+]
+within = ["innan", "á næstu", "þú hefur"]
+figure = [
+  "upphæð*", "fjárhæð*", "mæli*", "álestur*", "leit*", "símleiðis", "hringdu", "öryggiskerfi*",
+  "raðnúmer*",
+]

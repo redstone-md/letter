@@ -33,6 +33,14 @@ pub(crate) enum List {
     Valid,
     Enter,
     Copy,
+    Page,
+    Digits,
+    Number,
+    Filler,
+    Account,
+    Figure,
+    Within,
+    Purchase,
 }
 
 /// Private signs, which no mail means: the first list, and what follows it so
@@ -41,7 +49,7 @@ const FIRST: u32 = 0xE000;
 pub(super) const END: char = '\u{F8FF}';
 
 impl List {
-    pub const ALL: [Self; 19] = [
+    pub const ALL: [Self; 27] = [
         Self::Code,
         Self::SignIn,
         Self::Whole,
@@ -61,6 +69,14 @@ impl List {
         Self::Valid,
         Self::Enter,
         Self::Copy,
+        Self::Page,
+        Self::Digits,
+        Self::Number,
+        Self::Filler,
+        Self::Account,
+        Self::Figure,
+        Self::Within,
+        Self::Purchase,
     ];
 
     fn of(self, words: &CodeWords) -> [&[String]; 2] {
@@ -84,6 +100,14 @@ impl List {
             Self::Valid => &words.valid,
             Self::Enter => &words.enter,
             Self::Copy => &words.copy,
+            Self::Page => &words.page,
+            Self::Digits => &words.digits,
+            Self::Number => &words.number,
+            Self::Filler => &words.filler,
+            Self::Account => &words.account,
+            Self::Figure => &words.figure,
+            Self::Within => &words.within,
+            Self::Purchase => &words.purchase,
         };
         [one, &[]]
     }

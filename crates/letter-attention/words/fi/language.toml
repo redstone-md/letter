@@ -89,7 +89,7 @@ code = ["koodi", "koodisi", "koodilla", "koodin", "koodia", "koodinne", "koodill
 sign_in = [
   "kertakäyttö*", "vahvistus*", "turva*", "kirjautumis*", "tunnistus*", "kaksivaihei*",
   "aktivointi*", "todennus*", "varmennus*", "varmistus*", "valtuutus*", "sisäänkirjautumis*",
-  "tunnistautumis*", "kertakirjautumis*", "palautus*",
+  "tunnistautumis*", "kertakirjautumis*", "palautus*", "nollaus*", "kirjautum*",
 ]
 whole = [
   "vahvistuskoodi*", "turvakoodi*", "kirjautumiskoodi*", "tunnuslu*", "aktivointikoodi*",
@@ -97,13 +97,15 @@ whole = [
   "kertasalasana*", "kertatunnus*", "kertakäyttösalasana*", "kertakäyttöinen salasana",
   "kertakäyttöisen salasanan", "sisäänkirjautumiskoodi*", "tekstiviestikoodi*",
   "tunnistautumiskoodi*", "kertakäyttöko*", "käyttöoikeuskoodi*", "pääsykoodi*",
-  "kirjautumiskoodisi",
+  "kirjautumiskoodisi", "palautuskoodi*", "nollauskoodi*", "kertakäyttökoodi*", "vahvistustunnu*",
+  "salasanakoodi*",
 ]
 pin = ["pin-koodi*", "pinkoodi*"]
 behind = ["koodi", "koodia", "koodilla"]
 enter = [
   "kirjaudu*", "kirjautu*", "sisäänkirjautu*", "vahvista*", "aktivoi*", "todenna*", "varmenna*",
   "varmista*", "tunnistaudu*", "käyttöön", "rekisteröi*", "rekisteröity*", "palauta*", "palautta*",
+  "nollaa*", "nollata*", "nollaami*", "vaihda salasana*", "vaihtaa salasana*", "palautt*",
 ]
 password = ["salasana*"]
 your = ["sinun", "teidän"]
@@ -121,7 +123,10 @@ pickup = [
 ]
 till = ["kassalla", "kassalle", "alennu*", "lahjakort*", "vastaanotossa"]
 sent = ["lähetetty", "lähetettiin", "lähetimme", "lähetämme"]
-valid = ["voimassa", "vanhenee", "vanhentu*", "umpeutu*", "kelpaa", "erääntyy"]
+valid = [
+  "voimassa", "vanhenee", "vanhentu*", "umpeutu*", "kelpaa", "erääntyy", "lakkaa toimimasta",
+  "ei toimi enää",
+]
 confirm_address = [
   "(vahvista|varmista|vahvistakaa|vahvista nyt) (sähköposti|sähköpostisi)",
   "(vahvista|varmista|vahvistakaa|vahvista nyt) (sähköpostiosoite|sähköpostiosoitteesi)",
@@ -133,18 +138,23 @@ purchase = ["toimitu*", "toimitta*", "tilau*", "maksu*", "lasku*", "osto*", "lä
 lasting = [
   "majoitu*", "vierasta", "vieraat", "saapuessasi", "saapumi*", "hotelli*", "asunto*", "asunnon",
   "varauksesi", "tilauksesi", "kokou*", "palaveri*", "webinaari*", "konferenssi*", "sopimus",
-  "sopimuksen", "asiakirja*", "resepti*", "lääkäri*", "apteekki*", "laboratorio*", "tuloksesi",
-  "lisenssi*", "seuraava ostos", "seuraavaan ostokseen", "ostoskori*", "lahjakort*", "lahja",
-  "kysely", "kyselyn", "kyselyyn", "kysymyksesi", "tähän (kysymykseen|pyyntöön)", "lokerossa",
-  "lokero*", "pöytä", "pöytävaraus*", "ravintola*", "kuntosali*", "nähdään",
-  "tervetuloa lauantaina", "lippusi", "lippu", "liput", "reititin",
+  "sopimuksen", "asiakirja*", "lääkäri*", "apteekki*", "laboratorio*", "tuloksesi", "lisenssi*",
+  "seuraava ostos", "seuraavaan ostokseen", "ostoskori*", "lahjakort*", "lahja", "kysely",
+  "kyselyn", "kyselyyn", "kysymyksesi", "tähän (kysymykseen|pyyntöön)", "lokerossa", "lokero*",
+  "pöytä", "pöytävaraus*", "ravintola*", "kuntosali*", "nähdään", "tervetuloa lauantaina",
+  "lippusi", "lippu", "liput", "reititin", "resepti", "reseptin", "reseptisi", "reseptiä",
+  "reseptit", "reseptien", "reseptejä", "reseptistä", "reseptilääk*",
 ]
 told = [
   "joku", "soita", "soittakaa", "huijarit", "rikolliset", "pysähtyy", "keskeytyy", "epäonnistu*",
   "virhe*", "vanhentui", "on vanhentunut", "jo käytetty", "asiakkaat", "ei ole enää voimassa",
   "ei enää kelpaa",
 ]
-typing = ["syötä", "syöttä*", "anna", "antama*", "kirjoita", "näppäile", "käytä"]
+typing = [
+  "syötä", "syöttä*", "anna", "antama*", "kirjoita", "näppäile", "käytä", "syötät",
+  "kirjoittamalla", "kirjoittaa", "näppäillä", "näppäilemällä", "käyttää", "käyttämällä", "kopioi",
+  "liitä", "kirjoittakaa", "syöttäkää", "käyttäkää",
+]
 threat = [
   "(suljetaan|poistetaan|lukitaan|jäädytetään)", "on (suljettu|lukittu|jäädytetty|rajoitettu)",
   "sulkeminen", "epätavalli*", "epäilyttäv*",
@@ -152,3 +162,21 @@ threat = [
 copy = ["kopioi", "kopioi koodi"]
 card = ["kortti", "kortin", "korttisi", "pankkikort*"]
 access = ["käyttöoikeus*", "pääsy*"]
+page = [
+  "sivu*", "sovellu*", "appi*", "verkkosivu*", "ikkuna*", "kenttä*", "kentä*", "ruutu*", "ruudu*",
+  "selaime*", "lomak*", "laitte*", "tietokone*", "puhelime*", "selainikkuna*", "kirjautumissivu*",
+  "rekisteröitymissivu*", "vahvistussivu*", "tekstikenttä*", "välilehde*",
+]
+digits = ["numerot", "numeroa", "numerosarja", "luvut"]
+number = ["luku", "numero", "luvun", "numeron", "tämä luku"]
+filler = ["vain", "nyt", "tähän", "tänne", "ensin", "sitten"]
+account = [
+  "tili", "tilin", "tiliä", "tilisi", "tilillesi", "tiliisi", "tilillä", "käyttäjätili*",
+  "sähköposti*", "sähköpostiosoit*", "salasana*", "kirjautumi*", "rekisteröin*", "rekisteröity*",
+  "profiili*", "kirjautua",
+]
+within = ["kuluessa", "sisällä", "aikana", "sinulla on", "teillä on"]
+figure = [
+  "summa*", "määrä*", "mittari*", "lukema*", "hakukent*", "puhelimitse", "soita", "soittamalla",
+  "hälytysjärjestelmä*", "näppäimistö*", "sarjanumero*",
+]

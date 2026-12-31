@@ -224,7 +224,9 @@ A one-time code lies ready as a button: in the alert, in the row of the list, ab
 of the opened mail, on C, and as "Copy the last code" (Shift+C, or in the command field).
 
 - **Which ones.** The mail has to name the number as a code, or say beside it what to do with
-  it ("Enter this code to sign in"), in any of the [39 languages](../languages.md). A PIN or a TAN
+  it ("Enter this code to sign in"), in any of the [39 languages](../languages.md). A number without
+  any name counts when the mail asks to type it to sign in, to confirm or to reset something of an
+  account ("Type 7306 in the app"), and speaks of no order, meeting, locker or amount beside it. A PIN or a TAN
   counts only where the mail speaks of signing in. Forms such as `482 913`, `4 8 2 9 1 3`,
   `G-482913`, `123-456` and `ABCD-EFGH` count. Numbers of orders, invoices, telephones,
   postcodes, vouchers, parcels and years do not, in the same languages, and a mail with two
@@ -301,6 +303,8 @@ shown, with the digits in one piece. Its own button does not depend on that.
   ends in minutes: it looks like the code of a stay or a prescription.
 - The other way round, a "confirmation", "security" or "activation code" of something that the word
   lists do not name, such as a school trip, may still be offered as a code to sign in with.
+- A bare number that a mail asks to type and that reads like a year ("Type 1927 in the app") or like
+  an example ("123456").
 - A one-time code in a wording that the word lists do not have. They were written for 39 languages, but
   no native speaker has read most of them.
 - A loss without a date at night, from an organisation that may not wake you: it rings in the

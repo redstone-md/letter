@@ -77,7 +77,7 @@ sign_in = [
   "verificação", "segurança", "acesso", "confirmação", "autenticação", "uso único", "login",
   "validação", "ativação", "activação", "autorização", "identificação", "início de sessão",
   "utilização única", "um único uso", "dois fatores", "dois factores", "duas etapas", "dois passos",
-  "redefinição", "reposição", "recuperação",
+  "redefinição", "reposição", "recuperação", "recuperar", "redefinir",
 ]
 whole = [
   "senha de uso único", "senha descartável", "palavra-passe de utilização única",
@@ -87,7 +87,7 @@ enter = [
   "iniciar sessão", "inicie sessão", "inicia sessão", "aceder", "aceda", "acessar", "acesse",
   "entrar", "fazer login", "faça login", "login", "confirm*", "verific*", "ativar", "ative",
   "ativação", "activar", "validar", "autentic*", "registo", "registro", "registar", "redefinir",
-  "repor a",
+  "repor a", "recuper*", "cadastro", "concluir o registo", "concluir o cadastro", "redefini*",
 ]
 password = ["senha", "senhas", "palavra-passe"]
 your = ["seu", "teu", "sua", "o seu", "o teu"]
@@ -110,7 +110,10 @@ till = [
   "cartão presente", "vale-presente", "receção", "recepção",
 ]
 sent = ["enviado", "enviada", "enviámos", "enviamos"]
-valid = ["válido", "válida", "validade", "expira*", "caduca*", "vence"]
+valid = [
+  "válido", "válida", "validade", "expira*", "caduca*", "vence", "deixa de funcionar",
+  "deixará de funcionar", "deixa de ser", "vencerá",
+]
 confirm_address = [
   "(confirmar|confirme|confirma|verificar) (e-mail|email|o e-mail|o email|o seu e-mail)",
   "(verifique|validar|valide) (e-mail|email|o e-mail|o email|o seu e-mail)",
@@ -150,7 +153,9 @@ told = [
 ]
 typing = [
   "introduza", "introduz", "introduzir", "insira", "insere", "inserir", "escreva", "escreve",
-  "digite", "digita", "digitar", "use", "usa", "utilize",
+  "digite", "digita", "digitar", "use", "usa", "utilize", "copie", "copia", "copiar", "informe",
+  "informa", "informar", "preencha", "preenche", "coloque", "coloca", "colocar", "indique",
+  "indica", "marque", "usar", "utilizar", "utiliza", "escrever",
 ]
 threat = [
 
@@ -161,3 +166,20 @@ threat = [
 copy = ["copiar", "copiar código"]
 card = ["cartão", "cartões"]
 access = ["acesso"]
+page = [
+  "página", "site", "app", "aplicação", "aplicativo", "janela", "campo", "caixa", "navegador",
+  "ecrã", "tela", "formulário", "dispositivo", "aparelho", "computador", "telemóvel", "celular",
+  "separador", "aba",
+]
+digits = ["dígitos", "algarismos", "números"]
+number = ["o número", "número", "este número"]
+filler = ["aqui", "agora", "simplesmente", "o", "os", "só", "por favor", "então"]
+account = [
+  "conta", "contas", "e-mail", "email", "correio eletrónico", "perfil", "senha", "palavra-passe",
+  "registo", "registro", "cadastro", "sessão", "caixa de entrada",
+]
+within = ["em até", "dentro de", "nos próximos", "no prazo de", "tem", "tens", "você tem"]
+figure = [
+  "valor", "quantia", "montante", "contador", "leitura", "pesquisa", "busca", "por telefone",
+  "ramal", "extensão", "ligue", "alarme", "teclado", "série",
+]

@@ -72,7 +72,8 @@ sign_in = [
   "bestätigung*", "sicherheit*", "anmeldung*", "verifizierung*", "einmalig*", "authentifizierung*",
   "zugang*", "authentisierung*", "aktivierung*", "registrierungsbestätigung*", "zwei-faktor*",
   "zweifaktor*", "2-faktor*", "login*", "log-in*", "freigabe*", "legitimation*", "anmelde*",
-  "autorisierung*", "validierung*", "identifizierung*",
+  "autorisierung*", "validierung*", "identifizierung*", "wiederherstellung*", "zurücksetzung*",
+  "passwortrücksetzung*",
 ]
 whole = [
   "bestätigungscode*", "sicherheitscode*", "anmeldecode*", "einmalcode*", "verifizierungscode*",
@@ -82,14 +83,16 @@ whole = [
   "2-faktor-code*", "einmal-passwort*", "einmal-pin", "einmalpin", "einmalkennwort*",
   "einmal-kennwort*", "authentisierungscode*", "bestätigungs-pin", "mtan", "smstan", "sms-tan",
   "mobile tan", "push-tan", "pushtan", "ihre tan", "deine tan", "einmaliges passwort",
-  "pin zur anmeldung",
+  "pin zur anmeldung", "wiederherstellungscode*", "zurücksetzungscode*", "rücksetzcode*",
+  "reset-code*", "resetcode*", "kontosicherheitscode*",
 ]
 pin = ["die tan", "der tan", "eine tan", "einer tan", "mit tan", "tan-nummer"]
 enter = [
   "anmelden", "anzumelden", "einloggen", "einzuloggen", "anmeldung*", "melden sie sich an",
   "melde dich an", "login", "bestätig*", "zu bestätigen", "verifizier*", "aktivier*", "freigeben",
   "freizugeben", "legitimieren", "abzuschließen", "authentifizier*", "registrierung*",
-  "registrieren", "zurücksetzen", "zurückzusetzen",
+  "registrieren", "zurücksetzen", "zurückzusetzen", "wiederherstell*", "wiederherzustellen",
+  "zurücksetzung*", "zurücksetz*", "legitimier*",
 ]
 password = ["passwort*", "kennwort*", "passwörter", "pin"]
 your = ["ihr", "dein", "ihren", "deinen", "ihrem", "deinem", "euer"]
@@ -114,7 +117,8 @@ sent = [
 ]
 valid = [
   "gilt", "gültig*", "verfällt", "abläuft", "gelten", "läuft ab", "laufen ab", "verliert",
-  "ablauf*", "läuft in", "laufen in",
+  "ablauf*", "läuft in", "laufen in", "wird ungültig", "nicht mehr gültig",
+  "funktioniert nicht mehr",
 ]
 confirm_address = [
   "e-mail bestätigen", "e-mail-adresse bestätigen", "e-mail adresse bestätigen",
@@ -152,7 +156,8 @@ told = [
 ]
 typing = [
   "geben sie", "gib", "eingeben", "einzugeben", "eintippen", "tippen sie", "tippe", "tragen sie",
-  "trage", "verwenden sie", "verwende", "nutzen sie", "nutze",
+  "trage", "verwenden sie", "verwende", "nutzen sie", "nutze", "tragen", "eintragen", "einzutragen",
+  "einzutippen", "eingegeben", "kopieren sie", "kopiere", "übertragen sie", "übertrage",
 ]
 threat = [
   "wird (geschlossen|gelöscht|gesperrt|deaktiviert)",
@@ -162,3 +167,25 @@ threat = [
 copy = ["kopieren", "code kopieren"]
 card = ["karte", "karten", "bankkarte", "kreditkarte"]
 access = ["zugang*"]
+page = [
+  "seite", "website", "webseite", "internetseite", "anmeldeseite", "app", "anwendung", "fenster",
+  "feld", "eingabefeld", "formular", "browser", "bildschirm", "gerät", "geräts", "computer",
+  "rechner", "laptop", "tablet", "handy", "smartphone", "browserfenster", "registrierungsseite",
+  "bestätigungsseite", "loginseite", "login-seite", "startseite", "maske", "eingabemaske",
+  "codefeld", "textfeld", "bestätigungsfeld", "tab",
+]
+digits = ["ziffern", "zahlen"]
+number = ["die zahl", "die nummer", "diese nummer", "nummer", "zahl", "diese zahl"]
+filler = ["sie", "bitte", "einfach", "nur", "jetzt", "hier", "dann", "dort", "die"]
+account = [
+  "konto", "kundenkonto*", "benutzerkonto*", "nutzerkonto*", "kontos", "profil", "e-mail",
+  "e-mails", "e-mail-adresse", "mailadresse", "postfach", "passwort", "kennwort", "anmeldung",
+  "login", "registrierung", "anmelden", "einloggen", "registrieren",
+]
+within = [
+  "innerhalb von", "innerhalb der nächsten", "binnen", "in den nächsten", "sie haben", "du hast",
+]
+figure = [
+  "betrag*", "summe", "zählerstand*", "zähler", "suchfeld", "telefonisch", "hotline", "durchwahl",
+  "rufen sie", "alarmanlage*", "bedienfeld*", "tastenfeld*", "seriennummer*",
+]

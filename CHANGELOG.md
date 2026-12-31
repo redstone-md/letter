@@ -4,6 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- More one-time codes are found, in all 39 languages: a number that a mail only asks to type ("Type
+  7306 in the app to confirm your e-mail"), codes with letters ("R7KM3Z") as readily as those of
+  digits, and codes to reset a password or to get back into an account. A sender's name such as
+  "Hotel Birch" no longer hides the code of an account there.
+
 ## [0.0.3] - 2026-12-31
 
 Letter in 39 languages, translation of mail on your computer, and codes one key away.

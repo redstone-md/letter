@@ -72,18 +72,20 @@ code = ["kod", "koden", "koder", "kodens"]
 sign_in = [
   "engångs*", "verifiering*", "säkerhet*", "inloggning*", "bekräftelse*", "åtkomst*", "aktivering*",
   "tvåfaktor*", "två-faktor*", "tvåsteg*", "autentisering*", "auktorisering*", "godkännande*",
-  "identifiering*", "logga in", "behörighet*", "återställning*",
+  "identifiering*", "logga in", "behörighet*", "återställning*", "återställ*",
+  "lösenordsåterställning*",
 ]
 whole = [
   "engångskod*", "verifieringskod*", "säkerhetskod*", "inloggningskod*", "bekräftelsekod*",
   "aktiveringskod*", "autentiseringskod*", "tvåfaktorskod*", "tvåstegskod*", "godkännandekod*",
   "åtkomstkod*", "sms-kod*", "engångslösenord*", "identifieringskod*", "kontrollkod*",
-  "inloggnings-kod*", "logga in-kod*",
+  "inloggnings-kod*", "logga in-kod*", "återställningskod*", "återhämtningskod*", "engångs-kod*",
+  "reset-kod*", "lösenordskod*", "verifikationskod*",
 ]
 pin = ["pinkod*", "pin-kod*"]
 enter = [
   "logga in", "loggar in", "inlogg*", "bekräft*", "verifier*", "aktiver*", "godkänn*",
-  "registrering*", "återställ*",
+  "registrering*", "återställ*", "nollställ*", "slutföra registreringen", "stadfäst*",
 ]
 password = ["lösenord*"]
 your = ["din", "er", "ditt"]
@@ -103,7 +105,10 @@ pickup = [
 ]
 till = ["kassa*", "rabatt*", "presentkort*", "tillgodokvitto*", "receptionen"]
 sent = ["skickad", "skickats", "skickades", "skickat", "skickade"]
-valid = ["giltig*", "gäller", "förfall*", "går ut", "upphör*"]
+valid = [
+  "giltig*", "gäller", "förfall*", "går ut", "upphör*", "slutar fungera", "fungerar inte längre",
+  "sluta fungera", "giltighetstid*",
+]
 confirm_address = [
   "(bekräfta|verifiera|godkänn) (e-post|e-posten|epost|din e-post)",
   "(bekräfta|verifiera|godkänn) (din epost|mejladress|din mejladress|din mejl)",
@@ -128,7 +133,11 @@ told = [
   "misslyckades", "fel", "har gått ut", "redan använd", "redan använts", "kunder",
   "gäller inte längre", "inte längre giltig", "fungerar inte längre",
 ]
-typing = ["skriv", "skriva", "skriver", "ange", "anger", "knappa", "mata", "fyll", "använd"]
+typing = [
+  "skriv", "skriva", "skriver", "ange", "anger", "knappa", "mata", "fyll", "använd", "skriv in",
+  "skriva in", "fyll i", "fylla i", "knappa in", "mata in", "slå in", "kopiera", "klistra in",
+  "använda", "slå",
+]
 threat = [
   "(stängs|raderas|spärras|inaktiveras)", "kommer att (stängas|raderas|spärras)",
   "är (låst|stängt|spärrat|begränsat)", "har (låsts|spärrats|stängts)", "avstängning", "spärrning",
@@ -137,3 +146,22 @@ threat = [
 copy = ["kopiera", "kopiera kod"]
 card = ["kort", "kortet", "bankkort*"]
 access = ["åtkomst*", "behörighet*"]
+page = [
+  "sidan", "sida", "appen", "app", "webbplatsen", "webbsidan", "webbplats", "fönstret", "fönster",
+  "rutan", "ruta", "fältet", "fält", "webbläsaren", "skärmen", "formuläret", "enheten", "datorn",
+  "telefonen", "mobilen", "webbläsarfönstret", "webbläsarfönster", "inloggningssidan",
+  "registreringssidan", "verifieringssidan", "textfältet", "inmatningsfältet", "fliken", "formulär",
+]
+digits = ["siffrorna", "siffror"]
+number = ["numret", "siffran", "talet", "nummer"]
+filler = ["in", "bara", "nu", "här", "då", "helt enkelt", "de"]
+account = [
+  "konto", "kontot", "konton", "kontots", "e-post", "e-postadress", "e-postadressen", "mejl",
+  "mejladress", "mejladressen", "mejlen", "profil", "profilen", "lösenord", "lösenordet",
+  "inloggning", "inloggningen", "registreringen", "registrering",
+]
+within = ["inom", "inom de närmaste", "du har"]
+figure = [
+  "belopp*", "summa*", "mätare*", "mätarställning*", "sökfält*", "sökruta*", "per telefon",
+  "anknytning", "ring", "larm*", "knappsats*", "manöverpanel*", "serienummer*",
+]

@@ -82,13 +82,17 @@ sign_in = [
   "vienkartin*", "saugos", "tapatybės", "prieigos", "patvirtinim*", "saugumo", "prisijungim*",
   "aktyvinimo", "aktyvavimo", "tapatybės patvirtinimo", "autentifikavimo", "autentifikacijos",
   "tikrinimo", "patikros", "patikrinimo", "dviejų veiksnių", "dviejų žingsnių", "dviejų etapų",
-  "autorizacijos", "autorizavimo", "atkūrimo",
+  "autorizacijos", "autorizavimo", "atkūrimo", "patvirtinimo", "prisijungimo", "nustatymo",
+  "slaptažodžio keitimo", "atstatymo", "patikrinim*",
 ]
-whole = ["vienkartinis slaptažodis", "vienkartinį slaptažodį"]
+whole = [
+  "vienkartinis slaptažodis", "vienkartinį slaptažodį", "vienkartinis kodas", "vienkartinį kodą",
+]
 enter = [
   "prisijungt*", "prisijunk*", "prisijungim*", "patvirtin*", "aktyvuo*", "aktyvin*", "patikrin*",
   "autentifik*", "suaktyvin*", "registracij*", "registruotis", "užsiregistr*", "atkurti",
-  "atkurkite", "nustatyti iš naujo",
+  "atkurkite", "nustatyti iš naujo", "atkūr*", "atstaty*", "pakeisti slaptažod*",
+  "pasikeisti slaptažod*", "nustatyti slaptažod*", "registruok*", "užbaigti registracij*",
 ]
 password = ["slaptažod*"]
 your = ["tavo", "jūsų"]
@@ -104,7 +108,10 @@ other = [
 pickup = ["paštomat*", "atsiėmimo viet*", "atsiimti", "atsiimk*", "spintel*", "siunt*"]
 till = ["kasoje", "nuolaid*", "dovanų kuponas", "dovanų čekis", "registratūr*"]
 sent = ["išsiųst*", "išsiuntėme", "nusiųst*", "siunčiam*"]
-valid = ["galioja", "galios", "galiojim*", "baigsis", "baigiasi"]
+valid = [
+  "galioja", "galios", "galiojim*", "baigsis", "baigiasi", "nebeveiks", "nustos veikti",
+  "nebegalios", "baigs galioti", "nustoja galioti",
+]
 confirm_address = [
   "(patvirtinti|patvirtinkite|patvirtink|patvirtinu) (el. paštą|el. pašto adresą)",
   "(patvirtinti|patvirtinkite|patvirtink|patvirtinu) (savo el. paštą|savo el. pašto adresą)",
@@ -129,7 +136,12 @@ told = [
   "nepavyko", "nepavyksta", "klaida", "baigėsi", "jau panaudotas", "klientai", "nebegalioja",
   "daugiau negalioja",
 ]
-typing = ["įvesk", "įveskite", "įvesti", "įrašykite", "įrašyk", "naudokite", "naudok"]
+typing = [
+  "įvesk", "įveskite", "įvesti", "įrašykite", "įrašyk", "naudokite", "naudok", "suveskite",
+  "suvesk", "suvesti", "rašykite", "rašyk", "parašykite", "parašyk", "įrašyti", "įvesdami", "įvedę",
+  "panaudokite", "panaudok", "nukopijuokite", "nukopijuok", "įklijuokite", "įklijuok", "surinkite",
+  "surink",
+]
 threat = [
   "bus (uždaryta|uždarytas|ištrinta|užblokuota|sustabdyta)",
   "yra (užblokuota|uždaryta|sustabdyta|apribota)", "(paskyra|dėžutė) (užblokuota|uždaryta)",
@@ -138,3 +150,22 @@ threat = [
 copy = ["kopijuoti", "nukopijuoti", "kopijuoti kodą"]
 card = ["kortelė", "kortelės", "kortelę"]
 access = ["prieigos"]
+page = [
+  "puslapyje", "puslapį", "puslapio", "svetainėje", "svetainę", "programėlėje", "programėlę",
+  "programoje", "programėlės", "lange", "langą", "langelyje", "langelį", "lauke", "laukelyje",
+  "laukelį", "lauką", "naršyklėje", "ekrane", "formoje", "įrenginyje", "kompiuteryje", "telefone",
+  "skirtuke",
+]
+digits = ["skaitmenis", "skaičius", "skaitmenys"]
+number = ["skaičių", "numerį", "šį skaičių", "šį numerį"]
+filler = ["prašome", "dabar", "čia", "tiesiog", "tada", "tik"]
+account = [
+  "paskyra", "paskyrą", "paskyros", "paskyroje", "paskyrai", "el. paštas", "el. paštą", "el. pašto",
+  "pašto adresą", "profilis", "profilį", "profilio", "slaptažod*", "registracij*", "prisijungim*",
+  "prisijungti", "pašto dėžut*",
+]
+within = ["per", "per artimiausias", "turite", "turi"]
+figure = [
+  "suma", "sumą", "sumos", "skaitikl*", "rodmen*", "paieška", "paieškos", "telefonu", "skambinkite",
+  "signalizacij*", "klaviatūr*", "serijos",
+]

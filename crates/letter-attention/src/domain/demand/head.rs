@@ -76,6 +76,20 @@ pub struct CodeWords {
     pub told: Vec<String>,
     /// Bringing a number to a page: "enter", "type".
     pub typing: Vec<String>,
+    /// Where a number is brought to: "page", "app", "field".
+    pub page: Vec<String>,
+    /// How a bare number is called: "digits", and in the singular "number", which
+    /// only counts right beside its verb, because a customer has a number too.
+    pub digits: Vec<String>,
+    pub number: Vec<String>,
+    /// What may stand between a verb and its number: "please", "now".
+    pub filler: Vec<String>,
+    /// What people sign in to or register with: "account", "e-mail".
+    pub account: Vec<String>,
+    /// What else a mail asks to type or to count: "amount", "meter", "search".
+    pub figure: Vec<String>,
+    /// Beside a time, that something ends with it: "within", "you have".
+    pub within: Vec<String>,
     /// "Card": its PIN is none to sign in with.
     pub card: Vec<String>,
     /// The words of a button that copies a code.

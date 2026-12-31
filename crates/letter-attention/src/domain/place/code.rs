@@ -10,6 +10,7 @@ mod named;
 mod sentences;
 mod speakers;
 mod tidy;
+mod typed;
 mod words;
 mod written;
 
@@ -110,10 +111,11 @@ fn numbers(text: &Text<'_>) -> Candidates {
 
 /// A phrase that names a code is worth more than the words beside a number, and
 /// those are worth more than a number that somebody only shall type.
-const FINDERS: [fn(&Text<'_>, &Candidates) -> Candidates; 3] = [
+const FINDERS: [fn(&Text<'_>, &Candidates) -> Candidates; 4] = [
     |text, numbers| [named::found_in(text, numbers), exact::found_in(text)].concat(),
     beside::found_in,
     loose::found_in,
+    typed::found_in,
 ];
 
 fn found_in(text: &Text<'_>) -> Candidates {
@@ -146,4 +148,5 @@ pub(crate) fn prepare() {
     exact::prepare();
     loose::prepare();
     tidy::prepare();
+    typed::prepare();
 }

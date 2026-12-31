@@ -74,13 +74,13 @@ sign_in = [
   "verificación", "seguridade", "acceso", "confirmación", "autenticación", "un só uso",
   "activación", "validación", "autorización", "identificación", "inicio de sesión", "un único uso",
   "uso único", "dous factores", "dobre factor", "dous pasos", "unha soa vez", "restablecemento",
-  "recuperación",
+  "recuperación", "recuperar", "restablecer",
 ]
 whole = ["contrasinal dun só uso", "contrasinal de uso único", "contrasinal dun único uso"]
 enter = [
   "iniciar sesión", "inicie sesión", "inicia sesión", "acceder", "acceda", "accede", "entrar",
   "confirm*", "verific*", "activar", "activa", "active", "validar", "rexistro", "rexistrarte",
-  "rexistrarse", "restablec*",
+  "rexistrarse", "restablec*", "recuper*", "autentic*",
 ]
 password = ["contrasinal", "contrasinais"]
 your = ["seu", "teu", "o seu", "o teu", "súa", "túa"]
@@ -101,7 +101,10 @@ till = [
   "na caixa", "desconto*", "cupón", "cupóns", "tarxeta agasallo", "tarxeta regalo", "recepción",
 ]
 sent = ["enviado", "enviada", "enviamos"]
-valid = ["válido", "válida", "caduca*", "expira*", "vence", "validez", "vixencia"]
+valid = [
+  "válido", "válida", "caduca*", "expira*", "vence", "validez", "vixencia", "deixa de funcionar",
+  "deixará de funcionar", "deixa de",
+]
 confirm_address = [
   "(confirmar|confirma|confirme) (correo|o correo|correo electrónico)",
   "(verificar|verifica|verifique) (correo|o correo|correo electrónico)",
@@ -139,7 +142,8 @@ told = [
 ]
 typing = [
   "introduce", "introduza", "introducir", "escribe", "escriba", "escribir", "teclea", "pon", "poña",
-  "usa", "use", "utiliza",
+  "usa", "use", "utiliza", "copia", "copie", "copiar", "marca", "marque", "tecle", "teclee", "pór",
+  "usar", "utilice", "indica", "indique", "encha", "enche", "insira",
 ]
 threat = [
   "(pecharase|eliminarase|bloquearase|suspenderase)",
@@ -150,3 +154,19 @@ threat = [
 copy = ["copiar", "copiar código"]
 card = ["tarxeta", "tarxetas"]
 access = ["acceso"]
+page = [
+  "páxina", "web", "sitio", "aplicación", "app", "xanela", "campo", "caixa", "navegador",
+  "pantalla", "formulario", "recadro", "dispositivo", "ordenador", "móbil", "pestana",
+]
+digits = ["díxitos", "cifras", "números"]
+number = ["o número", "número", "este número"]
+filler = ["aquí", "agora", "simplemente", "só", "o", "os", "por favor", "entón"]
+account = [
+  "conta", "contas", "correo", "correo electrónico", "enderezo electrónico", "email", "e-mail",
+  "perfil", "contrasinal", "rexistro", "sesión", "caixa de correo",
+]
+within = ["en menos de", "dentro de", "nos próximos", "antes de", "ten", "tes"]
+figure = [
+  "importe", "cantidade", "contador", "lectura", "busca", "buscador", "por teléfono", "extensión",
+  "chame", "alarma", "teclado", "serie",
+]

@@ -66,13 +66,17 @@ sign_in = [
   "verifika", "sigurtà", "aċċess", "konferma", "awtentikazzjoni", "dħul", "verifikazzjoni",
   "konfermazzjoni", "attivazzjoni", "awtorizzazzjoni", "login", "illoggjar", "żewġ fatturi",
   "żewġ passi", "użu ta' darba", "użu wieħed", "ta' darba", "is-sigurtà", "l-aċċess", "il-verifika",
-  "validazzjoni", "risettjar", "irkupru",
+  "validazzjoni", "risettjar", "irkupru", "l-irkupru", "reset", "il-konferma",
 ]
-whole = ["password ta' darba", "password ta’ darba", "kodiċi ta' konferma", "kodiċi ta' verifika"]
+whole = [
+  "password ta' darba", "password ta’ darba", "kodiċi ta' konferma", "kodiċi ta' verifika",
+  "kodiċi ta' rkupru", "kodiċi tas-sigurtà", "kodiċi ta' sigurtà", "kodiċi ta' darba",
+]
 enter = [
   "tidħol", "idħol", "illoggja", "tilloggja", "tikkonferma", "ikkonferma", "tivverifika",
   "ivverifika", "attiva", "tattiva", "id-dħul", "dħul", "reġistrazzjoni", "r-reġistrazzjoni",
-  "tirreġistra", "tirrisettja", "irrisettja",
+  "tirreġistra", "tirrisettja", "irrisettja", "irkupra", "tirkupra", "ibdel il-password",
+  "tibdel il-password",
 ]
 password = ["password"]
 your = ["tiegħek", "tiegħekom"]
@@ -90,7 +94,7 @@ till = [
   "fil-kaxxa",
 ]
 sent = ["intbagħat", "bgħatna", "mibgħut", "ntbagħat", "ntbagħtet"]
-valid = ["validu", "valida", "jiskadi", "tiskadi", "skadenza"]
+valid = ["validu", "valida", "jiskadi", "tiskadi", "skadenza", "ma jibqax jaħdem", "jieqaf jaħdem"]
 confirm_address = [
   "(ikkonferma|ivverifika|ikkonfermaw|ikkonferma l-|tikkonferma) (l-email|email|l-email tiegħek)",
   "(ikkonferma|ivverifika|ikkonfermaw) (l-indirizz tal-email|l-indirizz tal-email tiegħek)",
@@ -117,7 +121,10 @@ told = [
   "xi ħadd", "ċempel", "ċemplilna", "frodisti", "il-frodisti", "jieqaf", "falla", "żball", "skada",
   "diġà ntuża", "klijenti", "m'għadux validu", "ma għadux validu",
 ]
-typing = ["daħħal", "ddaħħal", "ikteb", "uża", "ittajpja"]
+typing = [
+  "daħħal", "ddaħħal", "ikteb", "uża", "ittajpja", "iddaħħal", "daħħlu", "iktbu", "użaw", "ikkopja",
+  "tittajpja", "tikteb", "ittajpjaw", "dħħal", "imla", "ittajpa",
+]
 threat = [
   "(se|ser) (tingħalaq|jingħalaq|jitħassar|jiġi sospiż|jiġi mblukkat)",
   "ġie (mblukkat|magħluq|sospiż|limitat)", "sospensjoni", "għeluq", "mhux tas-soltu", "suspettuż*",
@@ -125,3 +132,20 @@ threat = [
 copy = ["ikkopja", "ikkopja l-kodiċi"]
 card = ["karta", "kard"]
 access = ["aċċess", "l-aċċess"]
+page = [
+  "paġna", "il-paġna", "fil-paġna", "sit", "is-sit", "fis-sit", "app", "l-app", "fl-app",
+  "applikazzjoni", "l-applikazzjoni", "tieqa", "fit-tieqa", "kaxxa", "fil-kaxxa", "browser",
+  "skrin", "l-iskrin", "websajt", "apparat", "kompjuter", "mowbajl",
+]
+digits = ["ċifri", "numri"]
+number = ["in-numru", "numru", "dan in-numru"]
+filler = ["hawn", "issa", "sempliċement", "jekk jogħġbok", "il"]
+account = [
+  "kont", "il-kont", "kontijiet", "email", "l-email", "e-mail", "indirizz elettroniku",
+  "indirizz tal-email", "profil", "il-profil", "password", "il-password", "reġistrazzjoni",
+  "r-reġistrazzjoni",
+]
+within = ["fi żmien", "sa", "f'inqas minn", "għandek"]
+figure = [
+  "ammont", "somma", "meter", "qari", "tfittxija", "bit-telefown", "ċempel", "allarm", "serje",
+]

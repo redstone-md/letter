@@ -73,29 +73,34 @@ code = ["kode", "koden", "koder"]
 sign_in = [
   "engangs*", "bekræftelse*", "sikkerhed*", "login*", "verifikation*", "adgang*", "aktivering*",
   "to-faktor*", "tofaktor*", "totrins*", "godkendelse*", "autentificering*", "autorisation*",
-  "log ind", "log-ind", "nulstilling*", "gendannelse*",
+  "log ind", "log-ind", "nulstilling*", "gendannelse*", "nulstil*", "gendan*", "verificering*",
+  "genoprettelse*",
 ]
 whole = [
   "engangskode*", "bekræftelseskode*", "sikkerhedskode*", "loginkode*", "verifikationskode*",
   "pinkode*", "aktiveringskode*", "godkendelseskode*", "autentificeringskode*", "totrinskode*",
   "tofaktorkode*", "to-faktor-kode*", "sms-kode*", "log ind-kode*", "log-ind-kode*", "login-kode*",
-  "bekræftelses-kode*", "adgangskode til engangsbrug", "engangsadgangskode*",
+  "bekræftelses-kode*", "adgangskode til engangsbrug", "engangsadgangskode*", "nulstillingskode*",
+  "gendannelseskode*", "autorisationskode*", "reset-kode*", "genoprettelseskode*",
+  "adgangskode-kode*", "kontrolkode*", "verificeringskode*",
 ]
 pin = ["pinkode*"]
 enter = [
   "log ind", "logge ind", "logger ind", "log på", "logge på", "login", "bekræft*", "verificer*",
-  "aktiver*", "godkend*", "tilmelding*", "registrering*", "oprettelse", "nulstil*",
+  "aktiver*", "godkend*", "tilmelding*", "registrering*", "oprettelse", "nulstil*", "gendan*",
+  "genopret*", "fuldfør login", "ny adgangskode", "nye adgangskode", "skift adgangskode",
+  "skifte adgangskode", "nulstille adgangskoden",
 ]
 password = ["adgangskode*", "kodeord*"]
 your = ["din", "jeres", "dit"]
 is = ["er", "lyder"]
 other = [
-  "rabat*", "kampagne*", "artikel*", "vare*", "produkt*", "ordre*", "bestilling*", "fejl*",
-  "lande*", "dør*", "nøgle*", "postnummer*", "postkode*", "gavekort*", "gavekode*", "kupon*",
-  "værdibevis*", "tilbud*", "booking*", "reservation*", "pakke*", "forsendelse*", "sporing*",
-  "track*", "faktura*", "medlem*", "forsikring*", "certifikat*", "bygning*", "afdeling*",
-  "portkode*", "skat*", "referencenummer*", "wifi*", "billet*", "kundekod*", "kundenumm*", "kunden",
-  "kundeklub*",
+  "rabat*", "kampagne*", "artikel*", "produkt*", "ordre*", "bestilling*", "fejl*", "lande*", "dør*",
+  "nøgle*", "postnummer*", "postkode*", "gavekort*", "gavekode*", "kupon*", "værdibevis*",
+  "tilbud*", "booking*", "reservation*", "pakke*", "forsendelse*", "sporing*", "track*", "faktura*",
+  "medlem*", "forsikring*", "certifikat*", "bygning*", "afdeling*", "portkode*", "skat*",
+  "referencenummer*", "wifi*", "billet*", "kundekod*", "kundenumm*", "kunden", "kundeklub*", "vare",
+  "varen", "varerne", "varenummer*", "varenr", "varekode*", "vareprøve*",
 ]
 pickup = [
   "pakkeshop*", "pakkeboks*", "afhent*", "udleverings*", "pakkeautomat*", "nærboks*", "posthus*",
@@ -103,7 +108,10 @@ pickup = [
 ]
 till = ["kasse*", "rabat*", "gavekort*", "værdibevis*", "tilgodebevis*", "reception*"]
 sent = ["sendt", "afsendt", "sender"]
-valid = ["gyldig*", "gælder", "udløb*", "gældende"]
+valid = [
+  "gyldig*", "gælder", "udløb*", "gældende", "virker ikke længere", "holder op med at virke",
+  "stopper med at virke",
+]
 confirm_address = [
   "(bekræft|bekræfte|verificer|godkend) (e-mail|e-mailen|email|mail)",
   "(bekræft|bekræfte|verificer|godkend) (din e-mail|din email|din mail|e-mailadresse)",
@@ -130,7 +138,11 @@ told = [
   "mislykkedes", "fejl", "er udløbet", "allerede brugt", "kunder", "gælder ikke længere",
   "ikke længere gyldig", "virker ikke længere",
 ]
-typing = ["skriv", "skrive", "indtast", "indtaste", "tast", "brug", "bruge", "angiv"]
+typing = [
+  "skriv", "skrive", "indtast", "indtaste", "tast", "brug", "bruge", "angiv", "skriv ind",
+  "skrive ind", "indtaster", "indtastes", "tast ind", "taste", "taste ind", "kopier", "kopiere",
+  "indsæt", "sæt", "udfyld", "benyt", "benytte",
+]
 threat = [
   "(lukkes|slettes|spærres|deaktiveres)", "bliver (lukket|slettet|spærret)",
   "er (låst|lukket|spærret|begrænset|deaktiveret)", "lukning", "spærring", "usædvanlig*",
@@ -139,3 +151,22 @@ threat = [
 copy = ["kopiér", "kopier", "kopiér kode"]
 card = ["kort", "kortet", "betalingskort*", "dankort*"]
 access = ["adgang*"]
+page = [
+  "siden", "side", "appen", "app", "hjemmesiden", "websitet", "vinduet", "vindue", "feltet", "felt",
+  "boksen", "browseren", "skærmen", "formularen", "enheden", "computeren", "telefonen", "mobilen",
+  "browservinduet", "browservindue", "loginsiden", "login-siden", "tilmeldingssiden",
+  "registreringssiden", "tekstfeltet", "indtastningsfeltet", "fanen", "formular",
+]
+digits = ["cifre", "cifrene", "tal", "tallene"]
+number = ["tallet", "nummeret", "nummer"]
+filler = ["ind", "bare", "nu", "her", "blot", "venligst", "så", "de"]
+account = [
+  "konto", "kontoen", "konti", "e-mail", "e-mailadresse", "e-mailadressen", "mail", "mailadresse",
+  "mailadressen", "profil", "profilen", "adgangskode", "adgangskoden", "login", "loginforsøg",
+  "registreringen", "tilmeldingen", "brugerkonto", "loginnet",
+]
+within = ["inden for", "inden", "du har"]
+figure = [
+  "beløb*", "sum", "måler*", "aflæsning*", "søgefelt*", "telefonisk", "lokalnummer", "ring",
+  "alarm*", "tastatur*", "betjeningspanel*", "serienummer*",
+]

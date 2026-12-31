@@ -78,12 +78,19 @@ code = ["kod", "kôd", "koda", "kodom", "kodu"]
 sign_in = [
   "jednokratn*", "potvrd*", "sigurnosn*", "prijav*", "provjer*", "pristup*", "verifikacij*",
   "verifikacion*", "autentifikacij*", "autorizacij*", "dvofaktorsk*", "aktivacij*", "aktivacion*",
-  "autentikacij*", "oporavak",
+  "autentikacij*", "oporavak", "resetovanj*", "resetiranj*", "ponovno postavljanje", "oporavk*",
+  "promjenu lozink*", "dvostepen*",
 ]
-whole = ["jednokratna šifra", "jednokratnu šifru", "jednokratna lozinka", "jednokratnu lozinku"]
+whole = [
+  "jednokratna šifra", "jednokratnu šifru", "jednokratna lozinka", "jednokratnu lozinku",
+  "jednokratni kod", "jednokratnog koda", "sms-kod*", "sms kod",
+]
 enter = [
   "prijavi*", "prijava", "prijave", "prijavu", "potvrdi*", "verifikuj*", "verificiraj*",
-  "aktiviraj*", "registracij*", "registrir*", "resetuj*", "aktivira*",
+  "aktiviraj*", "registracij*", "registrir*", "resetuj*", "aktivira*", "promjenu lozinke",
+  "promjene lozinke", "promijeniti lozinku", "novu lozinku", "nove lozinke", "novu šifru",
+  "resetira*", "ponovno postav*", "oporav*", "provjeri*", "uloguj*", "ulogova*", "registrova*",
+  "dovršiti registraciju",
 ]
 password = ["lozink*", "šifr*"]
 your = ["vaš", "tvoj", "vašim", "tvojim", "vašeg"]
@@ -97,7 +104,10 @@ other = [
 pickup = ["preuzimanj*", "poštanski ormarić", "pošiljk*", "paket*"]
 till = ["blagajn*", "popust*", "vaučer*", "poklon*", "recepcij*"]
 sent = ["poslan*", "poslal*", "poslat*", "šaljemo"]
-valid = ["važi", "vrijedi", "važeći", "istič*", "istek*", "istječ*"]
+valid = [
+  "važi", "vrijedi", "važeći", "istič*", "istek*", "istječ*", "prestaje važiti",
+  "prestaje vrijediti", "prestaje raditi", "neće raditi", "neće više", "prestat će",
+]
 confirm_address = [
   "(potvrdi|potvrdite|potvrda|potvrditi|verifikujte) (e-mail|email|e-poštu|e-pošte)",
   "(potvrdi|potvrdite|potvrda|potvrditi|verifikujte) (e-mail adresu|email adresu|e-mail adrese)",
@@ -123,6 +133,9 @@ told = [
 ]
 typing = [
   "unesite", "unesi", "unijeti", "upišite", "upiši", "ukucajte", "koristite", "upotrijebite",
+  "ukucaj", "ukucati", "upisati", "upotrijebi", "koristi", "prepišite", "prepiši", "prepisati",
+  "kopirajte", "kopiraj", "zalijepite", "zalijepi", "napišite", "napiši", "ispunite", "unosom",
+  "otkucajte", "otkucaj", "utipkajte", "utipkaj",
 ]
 threat = [
   "(bit će|biti|će biti) (zatvoren|zatvorena|izbrisan|blokiran|zaključan|onemogućen)",
@@ -132,3 +145,21 @@ threat = [
 copy = ["kopiraj", "kopirajte", "kopiraj kod"]
 card = ["kartica", "kartice", "karticu", "kartici"]
 access = ["pristup*"]
+page = [
+  "stranici", "stranicu", "stranice", "aplikaciju", "aplikaciji", "aplikacije", "prozor", "prozoru",
+  "polje", "polju", "pregledniku", "preglednik", "ekranu", "obrascu", "obrazac", "sajtu", "uređaju",
+  "uređaj", "računaru", "mobitelu", "telefonu",
+]
+digits = ["cifre", "cifara", "brojke", "brojeve"]
+number = ["broj", "ovaj broj"]
+filler = ["molimo", "samo", "jednostavno", "sada", "ovdje", "tamo", "ove", "zatim"]
+account = [
+  "račun", "računa", "računu", "e-pošta", "e-poštu", "e-pošte", "e-mail", "email", "mail",
+  "e-mail adresu", "profil", "profila", "lozink*", "šifr*", "prijav*", "registracij*", "nalog",
+  "naloga", "nalogu", "sandučić*",
+]
+within = ["u roku od", "tokom", "imate", "imaš", "unutar", "za"]
+figure = [
+  "iznos*", "svot*", "brojil*", "očitanj*", "pretrag*", "telefonom", "pozovite", "nazovite",
+  "alarm*", "tastatur*", "serijsk*",
+]

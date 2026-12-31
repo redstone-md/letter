@@ -3,7 +3,12 @@
 
 use std::{cell::LazyCell, ops::Range, sync::LazyLock};
 
-use super::{around, beside::ENTER, life, sentences, speakers::Speakers};
+use super::{
+    around,
+    beside::ENTER,
+    life, sentences,
+    speakers::{Speakers, names_of_accounts},
+};
 use crate::domain::{expression::Expression, mask::within, wording::Text};
 
 /// So far before a code the thing may be named that it belongs to: "It waits in
@@ -33,7 +38,14 @@ pub(super) fn speaks_against(text: &Text<'_>, at: &Range<usize>) -> bool {
     let (line, neighbours) = around::with_neighbours(text, at);
     // Nobody books a room or opens a licence with a code that ends in minutes.
     let is_brief = LazyCell::new(|| life::ends_within_the_hour(text, at.clone()));
-    let lasts = |part| speakers.name_something_lasting(part) || speakers.name_a_place(part);
+    // Enough against a word like "fitness", which a sender may be called by, but
+    // not against a locker, whose door may close within minutes.
+    let is_urgent = LazyCell::new(|| life::leaves_minutes(text, at.clone()));
+    let names = LazyCell::new(|| names_of_accounts(text));
+    let lasts = |part| {
+        (speakers.name_something_lasting(part, &names) && !*is_urgent)
+            || speakers.name_a_place(part)
+    };
     speakers.only_tell(sentence)
         || speakers.name_another_kind(line)
         || neighbours
@@ -43,7 +55,7 @@ pub(super) fn speaks_against(text: &Text<'_>, at: &Range<usize>) -> bool {
         || ([subject, before, behind].into_iter().any(lasts) && !*is_brief)
 }
 
-fn end_of_subject(text: &str) -> usize {
+pub(super) fn end_of_subject(text: &str) -> usize {
     text.find('\n').unwrap_or(text.len())
 }
 

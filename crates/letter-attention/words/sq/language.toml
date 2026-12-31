@@ -73,16 +73,18 @@ sign_in = [
   "verifikim*", "siguri*", "hyrje*", "konfirmim*", "njëpërdorim*", "aksesi*", "vërtetim*",
   "verifikues*", "konfirmues*", "identifikim*", "autentifikim*", "autentikim*", "vërtetues*",
   "aktivizim*", "autorizim*", "dyfaktorësh", "dy faktorë*", "dy hapa", "dy-faktor*", "qasje*",
-  "kyçje*", "rivendosje*",
+  "kyçje*", "rivendosje*", "rivendosj*", "rikthim*", "rikuperim*",
 ]
 whole = [
   "fjalëkalim njëpërdorimsh", "fjalëkalimi njëpërdorimsh", "fjalëkalimin njëpërdorimsh",
-  "fjalëkalimin njëpërdorimësh", "fjalëkalimi njëpërdorimësh",
+  "fjalëkalimin njëpërdorimësh", "fjalëkalimi njëpërdorimësh", "kod njëpërdorimsh",
+  "kodi njëpërdorimsh", "kodin njëpërdorimsh", "kod një herë",
 ]
 enter = [
   "hyrë", "hyni", "hyrje*", "hyr", "kyçur", "kyçuni", "kyçje*", "identifik*", "konfirm*",
   "verifik*", "vërtet*", "aktiviz*", "autentifik*", "loguar", "logohu*", "qasur", "regjistrim*",
-  "regjistrohu*", "rivendos*",
+  "regjistrohu*", "rivendos*", "rikuper*", "riktheni", "ndryshuar fjalëkalimin",
+  "ndryshimin e fjalëkalimit", "rivendosj*", "regjistro*", "verifikoni", "përfunduar regjistrimin",
 ]
 password = ["fjalëkalim*"]
 your = ["juaj", "yt", "tuaj", "tënd"]
@@ -100,7 +102,10 @@ pickup = [
 ]
 till = ["në arkë", "arkë", "zbritje*", "kupon*", "kartë dhuratë", "recepsion*"]
 sent = ["dërgua", "dërguar", "dërguam"]
-valid = ["vlen", "vlefshëm", "vlefshme", "skadon", "skadojë", "vlefshmëri*"]
+valid = [
+  "vlen", "vlefshëm", "vlefshme", "skadon", "skadojë", "vlefshmëri*", "nuk do të funksionojë",
+  "nuk funksionon më", "nuk do të vlejë", "pushon së",
+]
 confirm_address = [
   "(konfirmo|konfirmoni|konfirmimi i|verifiko) (email|email-in|emailin|email-in tuaj)",
   "(verifikoni|vërtetoni|vërteto) (email|email-in|emailin|email-in tuaj)",
@@ -137,6 +142,9 @@ told = [
 ]
 typing = [
   "vendosni", "vendos", "vendosur", "shkruani", "shkruaj", "futni", "fut", "përdorni", "përdor",
+  "shkruajeni", "shkruaje", "shkruar", "vendoseni", "vendose", "futeni", "fute", "përdoreni",
+  "përdore", "kopjoni", "kopjo", "ngjitni", "ngjit", "shtypni", "shtyp", "plotësoni", "plotëso",
+  "jepni", "jep", "përdorur",
 ]
 threat = [
   "do të (mbyllet|fshihet|bllokohet|pezullohet)", "(u bllokua|u mbyll|u pezullua)",
@@ -146,3 +154,21 @@ threat = [
 copy = ["kopjo", "kopjoni", "kopjo kodin"]
 card = ["karta", "kartë", "kartën", "kartës"]
 access = ["aksesi*", "qasje*"]
+page = [
+  "faqe", "faqen", "faqes", "aplikacion", "aplikacionin", "aplikacioni", "dritare", "dritaren",
+  "fushë", "fushën", "kutinë", "kuti", "shfletues", "shfletuesin", "ekran", "ekranin", "sajt",
+  "sajtin", "formular", "pajisje", "pajisjen", "kompjuter", "kompjuterin", "telefon", "telefonin",
+]
+digits = ["shifra", "shifrat"]
+number = ["numrin", "numri", "këtë numër"]
+filler = ["ju lutemi", "tani", "këtu", "thjesht", "vetëm", "pastaj", "këto"]
+account = [
+  "llogari", "llogaria", "llogarinë", "llogarisë", "email", "email-in", "emailin", "e-mail",
+  "posta elektronike", "postës elektronike", "adresën e email-it", "profil", "profili", "profilin",
+  "fjalëkalim*", "regjistrim*", "hyrje*", "kyçje*",
+]
+within = ["brenda", "për", "keni", "ke"]
+figure = [
+  "shum*", "matës*", "lexim*", "kërkim*", "me telefon", "telefononi", "alarm*", "tastier*",
+  "serial*",
+]

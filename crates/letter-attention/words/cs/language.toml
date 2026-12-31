@@ -74,14 +74,17 @@ sign_in = [
   "jednorázov*", "ověřovací*", "přihlašovací*", "potvrzovací*", "aktivační*", "ověření",
   "přihlášení", "potvrzení", "aktivac*", "autorizační*", "autentizační*", "autentifikační*",
   "verifikační*", "dvoufázov*", "dvoufaktorov*", "přístupov*", "zabezpečen*", "bezpečnost*",
-  "obnoven*", "registrační",
+  "obnoven*", "registrační", "resetovací*", "resetování", "reset", "obnovovací*", "verifikac*",
+  "autentizac*",
 ]
 whole = [
   "jednorázové heslo", "jednorázové sms heslo", "jednorázový pin", "smskód*", "sms kód", "sms-kód",
+  "jednorázový kód", "jednorázového kódu", "jednorázovým kódem",
 ]
 enter = [
   "přihlás*", "přihlaš*", "přihláš*", "potvrď*", "potvrzen*", "aktivac*", "ověř*", "aktivuj*",
   "aktivovat", "potvrd*", "přihlas*", "registrac*", "registrov*", "obnov*", "resetov*",
+  "reset hesla", "změnu hesla", "změně hesla", "změnit heslo", "resetuj*", "dokončit registraci",
 ]
 password = ["hesl*"]
 your = ["váš", "tvůj", "vaším", "tvým", "vašeho"]
@@ -89,14 +92,18 @@ is = ["je", "zní"]
 other = [
   "výrobk*", "objednávk*", "slevov*", "psč", "poštovn*", "chyb*", "schránk*", "dveř*", "domofon*",
   "rezervac*", "zákazni*", "dárkov*", "sledován*", "zásilk*", "poukaz*", "pojišt*", "variabiln*",
-  "budov*", "poboč*", "certifikát*", "region*", "účastník*", "plátc*", "člensk*", "bank*", "zbož*",
+  "budov*", "poboč*", "certifikát*", "region*", "účastník*", "plátc*", "člensk*", "zbož*",
   "faktur*", "země", "zemí", "měn*", "wifi", "wi-fi", "vstupenk*", "voucher*", "kupón*", "kupon*",
-  "kampan*", "akční*", "vchod*", "klíč*", "výdejn*", "vyzvednut*", "balík*", "balíč*",
+  "kampan*", "akční*", "vchod*", "klíč*", "výdejn*", "vyzvednut*", "balík*", "balíč*", "banky",
+  "bankovní",
 ]
 pickup = ["výdejn*", "vyzvednut*", "vyzvednout", "balík*", "balíč*", "zásilk*"]
 till = ["pokladn*", "slev*", "poukaz*", "dárkov*", "recepc*", "kupón*", "kupon*", "voucher*"]
-sent = ["odesl*", "posl*", "zasl*", "zasíl*"]
-valid = ["platn*", "vyprší", "vypršel*", "vypršet", "platí*", "konč*"]
+sent = ["odesl*", "zasl*", "zasíl*", "poslal*", "poslán*", "poslat", "pošlem*", "posílám*"]
+valid = [
+  "platn*", "vyprší", "vypršel*", "vypršet", "platí*", "konč*", "přestane fungovat",
+  "přestane platit", "nebude fungovat", "nebude platit", "propadne",
+]
 confirm_address = [
   "potvrdit e-mail", "potvrdit email", "potvrdit e-mailovou adresu", "potvrďte e-mail",
   "potvrďte svůj e-mail", "potvrďte e-mailovou adresu", "potvrďte svou e-mailovou adresu",
@@ -129,7 +136,9 @@ told = [
 ]
 typing = [
   "zadejte", "zadej", "zadat", "napište", "napiš", "opište", "opiš", "vepište", "vyplňte",
-  "použijte", "použij",
+  "použijte", "použij", "opsat", "přepište", "přepiš", "přepsat", "vepsat", "vepiš", "vyplnit",
+  "vyplň", "použít", "zkopírujte", "zkopíruj", "vložte", "vlož", "vložit", "naťukejte", "naťukej",
+  "napsat", "zadáním", "zapište", "zapiš", "vyťukejte",
 ]
 threat = [
   "bude (zrušena|zrušen|uzavřena|smazána|smazán|zablokována|zablokován|pozastaven)",
@@ -139,3 +148,21 @@ threat = [
 copy = ["kopírovat", "zkopírovat", "kopírovat kód"]
 card = ["karta", "karty", "kartě", "kartu", "kartou"]
 access = ["přístup*"]
+page = [
+  "stránce", "stránku", "stránky", "stránek", "aplikaci", "aplikace", "okna", "okně", "okénka",
+  "okénku", "pole", "poli", "políčka", "políčku", "prohlížeči", "prohlížeče", "webu", "obrazovce",
+  "formuláři", "zařízení", "počítači", "notebooku", "telefonu", "kartě prohlížeče", "stránkách",
+]
+digits = ["číslice", "číslic", "čísla", "cifry"]
+number = ["číslo", "toto číslo", "tohle číslo"]
+filler = ["prosím", "jen", "jenom", "prostě", "teď", "nyní", "sem", "tam", "tady", "tyto", "pak"]
+account = [
+  "účet", "účtu", "účtem", "účty", "e-mail", "e-mailu", "e-mailem", "email", "mail", "mailu",
+  "adresa", "adresu", "schránk*", "profil", "profilu", "heslo", "hesla", "přihlášení",
+  "přihlašovací*", "registrac*",
+]
+within = ["do", "během", "máte", "máš", "v průběhu"]
+figure = [
+  "částk*", "sum*", "elektroměr*", "plynoměr*", "vodoměr*", "odečet*", "odečt*", "vyhledáv*",
+  "telefonicky", "zavolejte", "volejte", "alarm*", "klávesnic*", "sériov*",
+]

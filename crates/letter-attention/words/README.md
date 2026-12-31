@@ -69,7 +69,12 @@ in the mail or a life of minutes. `lasting` names what has codes that are good f
 meeting, a licence, a document, a survey. Near the number it refuses the code, unless the mail says
 that it ends within the hour. `told` stands in a sentence that only tells about a code: "somebody",
 "expired", "call us", "error". `typing` is bringing a number to a page ("enter", "type"), `copy` the
-button beside a code, `card` the card whose PIN is no code. `threat` is what a mail says that frightens
+button beside a code, `card` the card whose PIN is no code. A number that the mail only asks to type
+("Type 7306 in the app") is a code when a word of `account` ("account", "e-mail") and one about signing
+in stand near it. `page` is where it is typed ("app", "field"), `digits` and `number` how it is
+called ("digits", "number"), `filler` what may stand between the verb and the number ("please",
+"now"), and `figure` what else is typed there: an amount, a meter, a serial number. `within` says
+beside a time that something ends with it ("within", "you have"). `threat` is what a mail says that frightens
 its reader into a click ("will be closed", "unusual activity"): it gets no button to confirm. `*` is
 any ending, and `(confirm|verify) (email|e-mail)` holds a choice in each pair of brackets. Only in
 `threat`, `purchase`, `confirm` and `confirm_address` may a `*` stand before another word.

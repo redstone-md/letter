@@ -13,7 +13,7 @@ use crate::domain::{
     demand::Packs,
     expression::Expression,
     mask::within,
-    wording::{List, Part, Phrase, Text},
+    wording::{List, Part, Phrase, Text, is_word},
 };
 
 /// For a mail that names no time. Most codes end between five and fifteen
@@ -29,6 +29,8 @@ const LIKELY: RangeInclusive<TimeDelta> = TimeDelta::minutes(5)..=TimeDelta::min
 /// Bytes behind the code, and before it.
 const BEHIND: usize = 400;
 const BEFORE: usize = 200;
+/// A time with its unit is no longer, nor are the words beside it.
+const NEAR: usize = 60;
 
 /// "10 minutes", in Romanian "20 de minute".
 static TIME: LazyLock<Expression> = LazyLock::new(|| {
@@ -39,11 +41,17 @@ static TIME: LazyLock<Expression> = LazyLock::new(|| {
     }
     let either = |words: BTreeSet<String>| Vec::from_iter(words).join("|");
     compile(&format!(
-        r"\b(?P<number>\d{{1,3}})[\s-]{{0,2}}(?:de\s+)?(?:(?P<minutes>{})|(?P<hours>{}))\b",
+        r"^(?P<number>\d{{1,3}})[\s-]{{0,2}}(?:de\s+)?(?:(?P<minutes>{})|(?P<hours>{}))\b",
         either(minutes),
         either(hours)
     ))
 });
+
+/// "Within 10 minutes", "10 perc múlva": "within" beside a time.
+static WITHIN_BEFORE: LazyLock<Phrase> =
+    LazyLock::new(|| Phrase::new(&format!(r"\b{}\s+$", List::Within)));
+static WITHIN_BEHIND: LazyLock<Phrase> =
+    LazyLock::new(|| Phrase::new(&format!(r"^\w*\s+{}\b", List::Within)));
 
 /// "Valid", "expires".
 static VALID: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Valid));
@@ -116,23 +124,51 @@ pub(super) fn ends_within_the_hour(text: &Text<'_>, code: Range<usize>) -> bool 
     said.into_iter().any(|time| time <= TimeDelta::hours(1))
 }
 
+/// Whether the mail says that so little time is left: "You have 15 minutes",
+/// "enter it within 10 minutes".
+pub(super) fn leaves_minutes(text: &Text<'_>, code: Range<usize>) -> bool {
+    let whole = text.as_str();
+    let from = whole.ceil_char_boundary(code.start.saturating_sub(BEFORE));
+    let until = code.end + within(&whole[code.end..], BEHIND).len();
+    times_at(&whole[from..until]).any(|(at, time)| {
+        let (start, end) = (from + at.start, from + at.end);
+        let before = whole
+            .ceil_char_boundary(start.saturating_sub(NEAR))
+            .max(from);
+        let behind = whole.floor_char_boundary(end + NEAR).min(until);
+        (SHORTEST..=TimeDelta::hours(1)).contains(&time)
+            && (WITHIN_BEFORE.is_match(text.part(before..start))
+                || WITHIN_BEHIND.is_match(text.part(end..behind)))
+    })
+}
+
 fn times(text: &str) -> impl Iterator<Item = TimeDelta> {
-    // Most sentences have no number, which is seen sooner than that no time is there.
-    let has_number = text.contains(char::is_numeric);
-    let found = has_number.then(|| TIME.captures_iter(text));
-    found.into_iter().flatten().filter_map(|found| {
+    times_at(text).map(|(_, time)| time)
+}
+
+/// The times of a text with their places. The pattern is long, so it is only
+/// asked where a number begins.
+fn times_at(text: &str) -> impl Iterator<Item = (Range<usize>, TimeDelta)> {
+    let mut before = None;
+    let beginnings = text.char_indices().filter(move |(_, sign)| {
+        let is_inside = before.replace(*sign).is_some_and(is_word);
+        sign.is_numeric() && !is_inside
+    });
+    beginnings.filter_map(|(at, _)| {
+        let found = TIME.captures(within(&text[at..], NEAR))?;
         let number: i64 = found.name("number")?.as_str().parse().ok()?;
-        Some(if found.name("minutes").is_some() {
+        let time = if found.name("minutes").is_some() {
             TimeDelta::minutes(number)
         } else {
             TimeDelta::hours(number)
-        })
+        };
+        Some((at..at + found.get(0)?.end(), time))
     })
 }
 
 pub(super) fn prepare() {
     LazyLock::force(&TIME);
-    for phrase in [&VALID, &NAME] {
+    for phrase in [&VALID, &NAME, &WITHIN_BEFORE, &WITHIN_BEHIND] {
         LazyLock::force(phrase);
     }
 }

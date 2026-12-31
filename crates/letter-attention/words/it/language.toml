@@ -74,12 +74,13 @@ sign_in = [
   "verifica", "sicurezza", "accesso", "conferma", "autenticazione", "monouso", "login",
   "attivazione", "autorizzazione", "convalida", "identificazione", "due fattori", "due passaggi",
   "uso singolo", "un solo uso", "temporaneo", "otp", "reimpostazione", "ripristino", "recupero",
+  "reimpostare", "ripristinare", "recuperare",
 ]
 whole = ["password monouso", "codice otp", "pin monouso"]
 enter = [
   "accedere", "accedi", "acceda", "accesso", "conferm*", "verific*", "attiva*", "convalid*",
   "autentic*", "completare la registrazione", "registrazione", "registrarti", "reimposta*",
-  "ripristina*",
+  "ripristina*", "recuper*", "registrarsi",
 ]
 password = ["password"]
 your = ["suo", "tuo", "il tuo", "il suo", "vostro"]
@@ -102,7 +103,10 @@ till = [
   "buoni", "reception",
 ]
 sent = ["inviato", "inviata", "spedito", "inviati", "inviate", "spedita", "mandato"]
-valid = ["valido", "valida", "validità", "scade", "scadrà", "scadenza", "validi", "scadono"]
+valid = [
+  "valido", "valida", "validità", "scade", "scadrà", "scadenza", "validi", "scadono",
+  "smette di funzionare", "smetterà di funzionare", "non sarà più", "non funzionerà più",
+]
 confirm_address = [
   "conferma e-mail", "conferma email", "conferma indirizzo email", "verifica e-mail",
   "verifica email", "verifica indirizzo email",
@@ -145,7 +149,9 @@ told = [
 ]
 typing = [
   "inserisci", "inserisca", "inserire", "digita", "digiti", "digitare", "scrivi", "scriva",
-  "immetti", "usa", "usi", "utilizza",
+  "immetti", "usa", "usi", "utilizza", "copia", "copi", "copiare", "riporta", "riporti", "inserite",
+  "digitate", "immetta", "immettere", "scrivere", "usare", "indica", "indichi", "utilizzi",
+  "utilizzare", "incolla",
 ]
 threat = [
   "sarà (chiusa|chiuso|eliminata|eliminato|bloccata|bloccato|sospesa|sospeso)",
@@ -155,3 +161,19 @@ threat = [
 copy = ["copia", "copia codice"]
 card = ["carta", "carte"]
 access = ["accesso"]
+page = [
+  "pagina", "sito", "app", "applicazione", "finestra", "campo", "casella", "browser", "schermata",
+  "schermo", "modulo", "riquadro", "dispositivo", "computer", "telefono", "scheda", "sito web",
+]
+digits = ["cifre", "numeri"]
+number = ["il numero", "numero", "questo numero"]
+filler = ["qui", "ora", "semplicemente", "il", "le", "per favore", "poi"]
+account = [
+  "account", "profilo", "e-mail", "email", "posta elettronica", "indirizzo", "casella di posta",
+  "password", "registrazione", "accesso", "conto online",
+]
+within = ["entro", "nei prossimi", "entro i prossimi", "hai", "ha"]
+figure = [
+  "importo", "somma", "contatore", "lettura", "ricerca", "per telefono", "interno", "chiama",
+  "chiami", "allarme", "tastierino", "serie",
+]
