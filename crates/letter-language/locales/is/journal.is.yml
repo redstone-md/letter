@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Ferill"
+  terms: "saga skrá afturkalla hvað gerðist dagbók"
+  hint: "Hvað var gert, af hverjum og hvers vegna. Í 30 daga er hægt að afturkalla allt og í eitt ár er hægt að lesa það."
+  open: "Opna ferilinn"
+  reading: "Les ferilinn…"
+  failed: "Ekki tókst að lesa ferilinn"
+  again: "Lesa aftur"
+  empty: "Ekkert gerðist á þessum tíma"
+  cut: "Eldri aðgerðir þessa tímabils eru ekki sýndar. Veldu styttra tímabil."
+  period:
+    today: "Í dag"
+    week: "7 dagar"
+    month: "30 dagar"
+    year: "Ár"
+  by:
+    all: "Allir"
+    you: "Þú"
+    letter: "Letter"
+    programs: "Forrit"
+  received:
+    one: "móttekið: %{count}"
+    other: "móttekið: %{count}"
+  place:
+    needs_me:
+      one: "%{count} bíður mín"
+      other: "%{count} bíða mín"
+    unclear:
+      one: "%{count} óljóst"
+      other: "%{count} óljóst"
+    later:
+      one: "%{count} síðar"
+      other: "%{count} síðar"
+    quiet:
+      one: "%{count} þaggað"
+      other: "%{count} þaggað"
+    spam:
+      one: "%{count} í ruslpósti"
+      other: "%{count} í ruslpósti"
+    ordinary:
+      one: "%{count} annað"
+      other: "%{count} annað"
+  adds_up: "Stemmir, engan póst vantar"
+  missing:
+    one: "%{count} póstur er ekki þar sem hann á að vera"
+    other: "%{count} póstar eru ekki þar sem þeir eiga að vera"
+  made_quiet: "Þaggað"
+  bulk: "fréttabréf og tilboð"
+  no_reason: "án ástæðu"
+  new_senders: "Ný fréttabréf"
+  senders:
+    one: "%{count} sendandi"
+    other: "%{count} sendendur"
+  spam: "Talið ruslpóstur"
+  found_in_spam: "Fannst í ruslpóstsmöppunni"
+  read: "Lesið af forriti"
+  keys_locked: "lyklageymsla tölvunnar var læst"
+  not_sent: "Ekki sent"
+  sent_unclear: "Sent, ekki staðfest"
+  sent_again: "Sent eftir nýja tilraun"
+  acts:
+    one: "%{count} aðgerð"
+    other: "%{count} aðgerðir"
+  decisions:
+    one: "%{count} ákvörðun"
+    other: "%{count} ákvarðanir"
+  every_newsletter: "öll fréttabréf"
+  gone: "Þessi póstur er ekki lengur hér"
+  act:
+    done: "Lokið"
+    later: "Frestað"
+    needs_me: "Bíður mín"
+    forward: "Alltaf sýnt fremst"
+    visible: "Haldið sýnilegu"
+    quiet: "Þaggað"
+    spam: "Merkt sem ruslpóstur"
+    not_spam: "Ekki ruslpóstur"
+    no_case: "Þarf ekkert að gera"
+    date: "Dagsetning staðfest"
+    pin: "Merkt sem mikilvægt"
+  reach:
+    text: "gildir fyrir allan póst með þessum texta"
+    sender: "gildir fyrir sendandann"
+    organisation: "gildir fyrir þennan aðila"
+    newsletter: "gildir fyrir fréttabréfið"
+  outcome:
+    refused: "þjónninn hafnaði þessu"
+    refused_because: "þjónninn hafnaði þessu: %{reason}"
+    elsewhere: "breytt annars staðar í millitíðinni, nýrri breytingin gildir"
+    gone: "ekki lengur á þjóninum"
+    ambiguous: "varð ekki greint frá öðrum pósti og var því látið kyrrt liggja"
+  until: "Hægt að afturkalla til %{date}"
+  taken_back: "afturkallað"
+  final: "ekki hægt að afturkalla"
+  expired: "eldra en 30 daga"
+  sent: "Sent"

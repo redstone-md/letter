@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Samtöl birtast hér þegar einhver skrifar þér."
+  choose: "Veldu samtal til að lesa það"
+  placeholder: "Skrifaðu skilaboð"
+  you: "Þú: %{text}"
+  leaving: "Á leiðinni"
+  not_sent: "Ekki sent"
+  unclear: "Þjónninn staðfesti þetta ekki"
+  retry: "Reyna aftur"
+  edit: "Taka til baka"

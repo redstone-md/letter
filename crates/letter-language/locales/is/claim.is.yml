@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} pósthólf"
+    other: "%{count} pósthólf"
+  some_never_checked:
+    one: "%{count} pósthólf er ekki lesið og hefur aldrei verið."
+    other: "%{count} pósthólf eru ekki lesin, sum þeirra hafa aldrei verið það."
+  no_mailbox: "Ekkert pósthólf enn"
+  no_mailbox_hint: "Letter les pósthólfin þín og sýnir hér það sem þarf svar eða ákvörðun."
+  add_mailbox: "Bæta við pósthólfi"
+  open_accounts: "Opna pósthólf"
+  unexamined:
+    one: "%{count} póstur barst og hefur ekki verið skoðaður enn."
+    other: "%{count} póstar bárust og hafa ekki verið skoðaðir enn."
+  unexamined_hint: "Letter reynir aftur af sjálfu sér."
+  catching_up: "Letter var lokað frá %{from} til %{to}. Athugað: %{read} af %{total}."
+  not_read:
+    one: "Ekkert í %{count} pósthólfi."
+    other: "Ekkert í %{count} pósthólfum."
+  none_read: "Ekkert pósthólf er lesið."
+  never_checked: "%{account} hefur aldrei verið lesið."
+  not_found_yet: "Ekkert fundist hingað til."
+  history: "%{percent}% póstsins hafa verið lesin."
+  history_unknown: "Sum pósthólf hafa ekki verið athuguð enn."
+  not_certain: "Ekkert öruggt."
+  pressing:
+    one: "Ekkert öruggt, en %{count} áríðandi póstur er óljós."
+    other: "Ekkert öruggt, en %{count} áríðandi póstar eru óljósir."
+  unclear:
+    one: "Óljóst: %{count}."
+    other: "Óljóst: %{count}."
+  proved: "Ekkert þarf svar eða ákvörðun."
+  checked:
+    one: "%{count} pósthólf athugað, %{age}."
+    other: "Öll %{count} pósthólfin athuguð, %{age}."
+  next: "Næst: %{date}, %{title}."
+  unreadable: "Enginn veit hvað bíður þín."
+  loading: "Les það sem bíður þín…"
+  all_checked_at:
+    one: "%{count} pósthólf var síðast athugað kl. %{time}."
+    other: "%{count} pósthólf voru síðast athuguð kl. %{time}."
+  all_checked_on:
+    one: "%{count} pósthólf var síðast athugað %{date}."
+    other: "%{count} pósthólf voru síðast athuguð %{date}."
+  last_checked_at: "%{account} var síðast athugað kl. %{time}."
+  last_checked_on: "%{account} var síðast athugað %{date}."

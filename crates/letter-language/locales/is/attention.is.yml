@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Núna"
+  mail: "Póstur"
+  messenger: "Spjall"
+  accounts: "Pósthólf"
+place:
+  needs_me: "Bíður mín"
+  needs_me_short: "Bíður mín"
+  unclear: "Óljóst"
+  later: "Síðar"
+  quiet: "Þaggað"
+  spam: "Ruslpóstur"
+thing:
+  notices: "sjálfvirkur póstur"
+  newsletters: "fréttabréf"
+act:
+  clear: "Lesið, allt í lagi"
+  done: "Lokið"
+  later: "Fresta"
+  needs_me: "Bíður mín"
+  stay_visible: "Hafa sýnilegt"
+  quiet: "Þagga"
+  spam: "Ruslpóstur"
+  not_spam: "Ekki ruslpóstur"
+  archive: "Setja í geymslu"
+  delete: "Eyða"
+  why: "Hvers vegna"
+  undo: "Afturkalla"
+  open: "Opna"
+  sort_out: "Fara yfir"
+now:
+  title:
+    one: "%{count} mál bíður þín"
+    other: "%{count} mál bíða þín"
+  nearest_in: "það næsta eftir %{time}"
+  nearest_on: "það næsta: %{time}"
+  late:
+    one: "%{count} komið fram yfir frest"
+    other: "%{count} komin fram yfir frest"
+  new:
+    one: "Sýna %{count} nýtt"
+    other: "Sýna %{count} ný"
+  no_place:
+    one: "%{count} póstur hefur engan stað"
+    other: "%{count} póstar hafa engan stað"
+  closed: "lokið"
+  more_unclear:
+    one: "%{count} til viðbótar, elst %{time}"
+    other: "%{count} til viðbótar, elst %{time}"
+  people: "Frá þeim sem þú hefur skrifað"
+  people_new:
+    one: "%{count} nýr:"
+    other: "%{count} nýir:"
+  people_left:
+    one: "%{count} lesinn, ósvarað:"
+    other: "%{count} lesnir, ósvarað:"
+  people_none: "ekkert nýtt"
+  and_more: "og %{count} í viðbót"
+  unreadable: "Letter gat ekki lesið skrárnar sínar: þessi síða gæti verið úrelt. Reynt er aftur á hverri mínútu."
+  later_none: "engu er frestað"
+  later_today:
+    one: "%{count} á dagskrá í dag:"
+    other: "%{count} á dagskrá í dag:"
+  later_next: "næst %{date}:"
+  since: "%{count} síðan í gær kl. %{time}"
+  need_sign_in:
+    one: "%{count} pósthólf þarf innskráningu"
+    other: "%{count} pósthólf þurfa innskráningu"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: %{count} svipaður til viðbótar"
+    other: "%{who}: %{count} svipaðir til viðbótar"
+  old:
+    one: "Sýna %{count} eldra mál án nýrra frétta"
+    other: "Sýna %{count} eldri mál án nýrra frétta"
+  old_open:
+    one: "Fela %{count} eldra mál án nýrra frétta"
+    other: "Fela %{count} eldri mál án nýrra frétta"
+  more_pressing:
+    one: "%{count} nefnir tjón eða dagsetningu"
+    other: "%{count} nefna tjón eða dagsetningu"
+case:
+  open_panel: "Opna þjónustuvef"
+  reply: "Svara"
+  answer_leaving: "svarið þitt er á leiðinni"
+  answer_stuck: "svarið þitt var ekki sent"
+  answer_unclear: "óvíst er að svarið þitt hafi borist"
+group:
+  text:
+    one: "%{count} póstur með þessum texta, ekkert ákveðið enn"
+    other: "%{count} póstar með sama texta, ekkert ákveðið enn"
+  first_seen:
+    one: "%{count} nýr texti, ekkert ákveðið enn"
+    other: "%{count} mismunandi textar, ekkert ákveðið enn"
+  unconfirmed:
+    one: "%{count} áríðandi póstur, sendandi ekki staðfestur"
+    other: "%{count} áríðandi póstar, sendandi ekki staðfestur"
+  urgent_bulk:
+    one: "%{count} fjöldapóstur með áríðandi orðalagi"
+    other: "%{count} fjöldapóstar með áríðandi orðalagi"
+  bulk:
+    one: "%{count} fréttabréf: beiðni eða annað tungumál"
+    other: "%{count} fréttabréf: beiðnir eða annað tungumál"
+  people:
+    one: "%{count} nýr sendandi skrifaði"
+    other: "%{count} nýir sendendur skrifuðu"
+  services:
+    one: "%{count} ný þjónusta skrifaði"
+    other: "%{count} nýjar þjónustur skrifuðu"
+  unnoticed:
+    one: "%{count} póstur frá þekktum sendanda, ekkert stóð upp úr"
+    other: "%{count} póstar frá þekktum sendendum, ekkert stóð upp úr"
+  doubted:
+    one: "%{count} póstur frá þekktum sendanda, eitthvað í honum gæti skipt máli"
+    other: "%{count} póstar frá þekktum sendendum, eitthvað í þeim gæti skipt máli"
+unclear:
+  position: "%{index} af %{total}"
+  why: "Hvað er óljóst"
+  to: "til %{account}"
+  next: "Næst: %{names}"
+  last: "Þetta er sá síðasti"
+  whole: "Allur pósturinn"
+  links: "Tenglar vísa á %{domains}"
+  no_text: "Hér er enginn texti. Opnaðu allan póstinn."
+  nothing: "Ekkert óljóst."
+  cut: "Allur textinn er í póstinum sjálfum."
+  finish:
+    one: "Lesið: %{count}"
+    other: "Lesið: allir %{count}"
+  answer_by: "Í póstinum stendur: í síðasta lagi %{date}"
+  was_due: "Dagsetningin í póstinum er liðin: %{date}"
+  loading: "Enn í vinnslu: %{count}"
+  sorting: "enn verið að flokka"
+  older: "Frá því fyrir upphafið: %{count}, opna"
+waiting:
+  until_answer: "Þar til svar berst"
+  until_date: "Til ákveðins dags"
+  asked: "Spurt, ekkert svar"
+  asked_note: "spurningar þínar, eldri en 3 virkir dagar"
+  since: "síðan %{date}"
+  asked_on: "spurt %{date}"
+  today: "í dag"
+  tomorrow: "á morgun"
+  write: "Skrifa"
+  nothing: "Engu er frestað."
+  no_mail: "Póstur sem er ekki kominn enn"
+later:
+  title: "Hve lengi?"
+  date_title: "Hvor dagsetningin er rétt?"
+  today: "Síðar í dag"
+  tomorrow: "Á morgun"
+  monday: "Mánudagur"
+  working_days: "Eftir 3 virka daga"
+  before: "2 dögum fyrir frestinn"
+  other: "Annar tími"
+  example: "14. feb. 9:00, fös., 18:30"
+  answer: "eða þegar svar berst"
+  note: "Minnispunktur fyrir þá stund"
+  put_away: "Fresta"
+  set_date: "Setja dagsetningu"
+  past: "Þessi tími er liðinn."
+  too_late: "Málið rennur út %{date}. Veldu fyrri tíma."
+  small_words: "kl klukkan þann á um"
+  not_understood: "Skrifaðu dag, tíma eða hvort tveggja."
+  late_case: "Frestur þessa máls er að renna út eða liðinn. Það ætti ekki að bíða."
+  stated: "Í póstinum stendur: %{date}"
+  after_date: "eftir frestinn"
+bar:
+  done_mail: "Allt í lagi: aðeins þessi póstur"
+  done: "Lokið"
+  back: "Frestað: kemur aftur %{date}"
+  back_or_answer: "Frestað: kemur aftur %{date} eða þegar svar berst"
+  now_a_case: "Nú er þetta mál. Sýna svona póst alltaf fremst?"
+  always:
+    one: "Alltaf sýnt fremst: %{count} svona hingað til"
+    other: "Alltaf sýnt fremst: %{count} svona hingað til"
+  always_not: "Aðeins þessi póstur: hann hefur engan texta til að þekkja aðra af"
+  no_case:
+    one: "Ekki lengur mál: %{count} svona"
+    other: "Ekki lengur mál: %{count} svona"
+  no_case_one: "Ekki lengur mál: aðeins þessi póstur"
+  visible:
+    one: "Helst sýnilegt: %{count} svona"
+    other: "Helst sýnilegt: %{count} svona"
+  visible_sender: "Helst sýnilegt: allt frá sendandanum %{who}"
+  visible_one: "Helst sýnilegt: aðeins þessi póstur"
+  spam_sender: "Ruslpóstur: allt frá sendandanum %{who}"
+  spam_domain: "Ruslpóstur: allt frá @%{who}"
+  spam_text: "Ruslpóstur: aðeins þessi texti. %{who} helst sýnilegt"
+  spam_text_only: "Ruslpóstur: aðeins þessi texti"
+  spam_one: "Ruslpóstur: aðeins þessi póstur"
+  not_spam: "Ekki ruslpóstur"
+  date: "Dagsetning ákveðin: %{date}"
+  case_stays: "Málið er áfram opið"
+  unclear_stays: "Þetta er áfram undir Óljóst"
+  not_a_case: "Þetta er ekki mál, hér er engu að loka"
+  case_visible: "Opið mál er alltaf sýnilegt. Aðeins „Lokið“ lokar því"
+  is_a_case: "Þetta er nú þegar mál"
+  not_here: "Póstur þessa máls er ekki á þessari tölvu"
+  no_panel: "Þú hefur ekki vistað slóð á þjónustuvefinn"
+  gone: "Pósturinn á undan þessum var afgreiddur annars staðar"
+  typed: "Þetta líkist innslætti, engu var breytt"
+  undone:
+    decision: "Ákvörðunin var afturkölluð"
+    mail: "Bíður þess aftur að þú lítir á hann"
+    case: "Bíður þín aftur"
+    later: "Ekki lengur frestað"
+    needs_me: "Ekki lengur mál"
+    visible: "Ekki lengur alltaf sýnilegt"
+    spam: "Ekki lengur ruslpóstur"
+    not_spam: "Aftur ruslpóstur"
+    date: "Fyrri dagsetning gildir aftur"
+  done_group:
+    one: "Lesið: %{count} póstur"
+    other: "Lesið: %{count} póstar"
+offer:
+  remind: "Minna mig á ef staðfesting berst ekki"
+  always: "Já"
+  close: "Einnig lokið"
+  search: "Leita að „%{text}“"
+  save: "Vista"
+keys:
+  then: "síðan"
+  drafts: "Drög"
+  top: "Efst í listann"
+shelf:
+  total:
+    one: "póstur síðan í gær, %{time}"
+    other: "póstar síðan í gær, %{time}"
+  none: "Enginn póstur hefur borist síðan í gær, %{time}"
+  now: "núna"
+  needs_me:
+    one: "bíður mín"
+    other: "bíða mín"
+  unclear:
+    one: "óljóst"
+    other: "óljóst"
+  later:
+    one: "síðar"
+    other: "síðar"
+  ordinary:
+    one: "annar póstur"
+    other: "annar póstur"
+  quiet:
+    one: "þaggað"
+    other: "þaggað"
+  spam:
+    one: "ruslpóstur"
+    other: "ruslpóstur"
+  mails:
+    one: "%{count} póstur"
+    other: "%{count} póstar"
+  shared:
+    one: "1 strik er %{count} póstur"
+    other: "1 strik er allt að %{count} póstar"
+  show: "Sýna hilluna"
+  fold: "Fella hilluna saman"

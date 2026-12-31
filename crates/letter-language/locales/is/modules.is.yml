@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Slóð á API sem er samhæft við OpenAI"
+  description: "Samantektir og drög að svörum. Notar Ollama-þjón á þessari tölvu nema þú veljir annan."
+  key: "API-lykill, ef þjónninn þarf hann"
+  model: "Líkan"
+  name: "Gervigreindaraðstoð"
+  reply: "Semja drög að svari"
+  save: "Vista"
+  saved: "Stillingar gervigreindar vistaðar"
+  summarize: "Taka saman"
+modules:
+  access: "Aðgangur: %{list}"
+  hint: "Afritaðu möppu einingar í einingamöppuna og hún birtist hér strax. Eining er forrit sem keyrir með þínum notandaréttindum, svo kveiktu aðeins á þeim sem þú treystir."
+  open_folder: "Opna einingamöppuna"
+  running: "Í vinnslu…"
+  title: "Einingar"
+permission:
+  network: "netið"
+  read_body: "texti opna póstsins"
+  read_headers: "sendandi, efni og dagsetning"
