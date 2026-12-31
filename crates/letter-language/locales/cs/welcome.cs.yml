@@ -21,7 +21,7 @@ welcome:
         what: "Aktualizujte údaje z občanky"
       friend:
         flag: "pá"
-        who: "Irena Skřivánková"
+        who: "Irena Slavíková"
         what: "Potvrdíš mi termín?"
       rest: "Dalších %{count} nespěchá"
   setup:

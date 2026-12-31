@@ -169,6 +169,12 @@ impl Welcome {
             .focus_visible(|style| style.shadow(focus_ring(palette.accent, palette.surface)))
             .on_click(cx.listener(move |this, _, _, cx| this.choose_service(choice, cx)))
             .child(TallStamp::new(choice.letters, choice.color(), 30., 36.))
-            .child(div().w_full().truncate().child(label))
+            .child(
+                div()
+                    .w_full()
+                    .line_height(dp(18.))
+                    .line_clamp(2)
+                    .child(label),
+            )
     }
 }

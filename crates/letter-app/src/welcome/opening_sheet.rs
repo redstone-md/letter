@@ -70,9 +70,9 @@ fn sheet_row(line: usize, measures: &Measures, ms: f32, palette: &Palette) -> Di
     let word = |part: &str| t!(format!("welcome.opening.sample.{key}.{part}")).into_owned();
     let at = arrival(line);
     let (column, who, gap) = if measures.is_narrow {
-        (118., 104., 10.)
+        (118., 126., 10.)
     } else {
-        (124., 140., 20.)
+        (124., 152., 20.)
     };
     let shown = part(ms, at, at + ROW);
     div()
@@ -94,6 +94,7 @@ fn sheet_row(line: usize, measures: &Measures, ms: f32, palette: &Palette) -> Di
             div()
                 .w(dp(who))
                 .ml(dp(gap))
+                .pr(dp(12.))
                 .flex_none()
                 .truncate()
                 .font_weight(FontWeight::SEMIBOLD)
