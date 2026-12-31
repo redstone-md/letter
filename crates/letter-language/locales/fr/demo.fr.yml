@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Maquette du numéro d’automne"
+    fair: "Soirée au salon de l’estampe"
+    place: "Atelier, premier étage"
+    invitation: "Invitation : %{title}"
+    called_off: "Annulé : %{title}"
+  cover:
+    subject: "Couverture, troisième version"
+    body: "Salut Mira,\n\nJ’ai remonté le titre et donné plus d’air au phare. Le bleu est maintenant celui de l’affiche, les deux iront donc bien ensemble sur une étagère.\n\nTu peux jeter un œil au dos avant que je l’envoie à l’imprimeur ? L’épreuve est ici : https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Samedi"
+    body: "Le train part à 8:12, voie 4. J’ai les deux billets, apporte juste le thermos."
+  review-1:
+    subject: "Remarques sur le numéro d’automne"
+    body: "L’entretien est très fort. Je couperais un tiers de la deuxième page et j’ouvrirais sur la tempête, c’est là que ça prend vie."
+  review-2:
+    subject: "Re: Remarques sur le numéro d’automne"
+    body: "D’accord pour la tempête. Si on coupe aussi le paragraphe du port, la photo peut prendre toute la page.\n\n> Je couperais un tiers de la deuxième page et j’ouvrirais sur la tempête"
+  review-3:
+    subject: "Re: Remarques sur le numéro d’automne"
+    body: "Oui, fais ça. Tu peux m’envoyer la nouvelle maquette d’ici jeudi ? Vendredi, je serai dans l’avion."
+  news:
+    subject: "Janvier à la bibliothèque"
+    button: "Tous les événements"
+    body: "Les longues soirées sont faites pour lire. Voici notre programme pour la nouvelle année.\n\nLe Journal du gardien de phare\nTomas Lind lit des extraits et répond aux questions. 16 janvier, 19:00, grande salle.\n\nCartes à la main\nUn atelier pour tous ceux qui se sont déjà perdus avec plaisir. 21 janvier, 18:00, deuxième étage.\n\nUne nuit à la bibliothèque\nCouvertures, thé et histoires de fantômes jusqu’au matin. 30 janvier, apportez votre lampe de poche."
+  library:
+    subject: "Votre livre vous attend"
+    body: "« Le Journal du gardien de phare » vous est réservé à l’accueil jusqu’au 14 janvier."
+  print:
+    subject: "Devis 1187"
+    body: "Bonjour,\n\n500 exemplaires sur papier non couché 120 g reviennent à 1 140, livraison comprise. Ce prix est valable deux semaines. Le devis est joint.\n\nHarbour Print"
+  tent-1:
+    subject: "Tente"
+    body: "Tu as toujours la tente verte ? La mienne n’a pas survécu au mois d’août."
+  tent-2:
+    subject: "Re: Tente"
+    body: "Oui, et toutes les sardines aussi. Je l’apporte samedi."
+  palette-1:
+    subject: "Couleurs du numéro d’hiver"
+    body: "J’hésite entre un bleu froid avec une touche de rouge et un papier kraft chaleureux. Lequel te fait penser à l’hiver ?"
+  palette-2:
+    subject: "Re: Couleurs du numéro d’hiver"
+    body: "Le bleu avec le rouge. Ça me rappelle les enveloppes par avion."
+  lottery:
+    subject: "Vous avez gagné, répondez sous 24 heures"
+    body: "Félicitations ! Votre adresse a été tirée au sort. Envoyez vos coordonnées bancaires pour recevoir le prix."
+  weekly:
+    tools:
+      subject: "Numéro %{number} : des outils pour un petit atelier"
+      body: "Trois rabots comparés, comment garder un ciseau affûté toute une année, et un établi qui se replie."
+    prints:
+      subject: "Nouvelles estampes de la semaine, nº %{number}"
+      body: "Des gravures sur bois de la côte, une carte des anciens ferrys, et des cadres épuisés au printemps."
+    fonts:
+      subject: "Notes de typographie %{number}"
+      body: "Pourquoi les minuscules ont grandi, une police à empattements gratuite pour les textes longs, et cinq enseignes photographiées par nos lecteurs."
+    trains:
+      subject: "Tarifs du week-end, semaine %{number}"
+      body: "Trains de nuit vers la mer à partir de 29. La petite ligne le long du fleuve roule de nouveau le dimanche."
+    books:
+      subject: "Sur l’étagère, nº %{number}"
+      body: "Un roman sur un phare, une histoire du pain, et deux livres que nos lecteurs ont renvoyés."
+    talks:
+      subject: "Résumé des Conférences du soir %{number}"
+      body: "Six nouveaux enregistrements : des jardins sur les toits, la réparation des radios et les mathématiques du tricot."

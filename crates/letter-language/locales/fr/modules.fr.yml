@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Adresse d’une API compatible avec OpenAI"
+  description: "Résumés et projets de réponse. Utilise un serveur Ollama local, sauf si vous en indiquez un autre."
+  key: "Clé d’API, si le serveur en demande une"
+  model: "Modèle"
+  name: "Assistant IA"
+  reply: "Proposer une réponse"
+  save: "Enregistrer"
+  saved: "Paramètres de l’IA enregistrés"
+  summarize: "Résumer"
+modules:
+  access: "Accès : %{list}"
+  hint: "Copiez le dossier d’un module dans le dossier des modules et il apparaît aussitôt ici. Un module est un programme qui s’exécute avec vos droits d’utilisateur : n’activez que ceux auxquels vous faites confiance."
+  open_folder: "Ouvrir le dossier des modules"
+  running: "En cours…"
+  title: "Modules"
+permission:
+  network: "réseau"
+  read_body: "texte du message ouvert"
+  read_headers: "expéditeur, objet et date"

@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Les discussions apparaissent ici quand une personne vous écrit."
+  choose: "Choisissez une discussion pour la lire"
+  placeholder: "Écrivez un message"
+  you: "Vous : %{text}"
+  leaving: "En train de partir"
+  not_sent: "Non envoyé"
+  unclear: "Le serveur n’a pas confirmé"
+  retry: "Réessayer"
+  edit: "Remettre en brouillon"

@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Retirer %{name}"
+  broken: "Ce n’est pas une adresse"
+  more_later: "D’autres personnes apparaîtront pendant la lecture des anciens messages."
+  name: "Nom"
+  rename: "Enregistrer le nom"
+  renamed: "%{address} s’appelle maintenant %{name}"
+  as_before: "Le carnet d’adresses est comme avant"
+  same_as: "La même personne que…"
+  merged: "%{name} et %{other} sont une seule personne"
+  separate: "Séparer"
+  separated: "%{address} est de nouveau une personne à part"
+  forget: "Ne plus proposer"
+  forgotten: "%{address} n’apparaîtra plus dans les suggestions"
+  take_out: "Retirer du message"
+  new: "Vous n’avez jamais écrit à cette adresse"
