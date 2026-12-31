@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Conversațiile apar aici când îți scrie o persoană."
+  choose: "Alege o conversație ca să o citești"
+  placeholder: "Scrie un mesaj"
+  you: "Tu: %{text}"
+  leaving: "Pleacă"
+  not_sent: "Netrimis"
+  unclear: "Serverul nu l-a confirmat"
+  retry: "Reîncearcă"
+  edit: "Retrage"

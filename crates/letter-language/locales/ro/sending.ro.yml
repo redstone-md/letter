@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Trimitere"
+  undo: "Timp pentru a retrage un mesaj"
+  undo_hint: "Atât așteaptă un mesaj după „Trimite”. Dacă închizi Letter, mesajul nu pleacă, iar la următoarea pornire Letter te întreabă ce faci cu el."
+  at_once: "Fără"
+  seconds: "%{count} s"
+  awaits: "Așteaptă răspuns la o întrebare"
+  awaits_hint: "Când un mesaj întreabă ceva, Letter propune să îl aducă înapoi dacă nu răspunde nimeni. Poți schimba asta la fiecare mesaj."
+  signs: "Semnătură sub răspunsuri"
+  signs_hint: "Un mesaj nou are mereu semnătura adresei sale."

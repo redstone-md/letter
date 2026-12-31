@@ -1,0 +1,56 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} căsuță poștală"
+    few: "%{count} căsuțe poștale"
+    other: "%{count} de căsuțe poștale"
+  some_never_checked:
+    one: "%{count} căsuță poștală nu este citită și nu a fost niciodată."
+    few: "%{count} căsuțe poștale nu sunt citite, unele nu au fost niciodată."
+    other: "%{count} de căsuțe poștale nu sunt citite, unele nu au fost niciodată."
+  no_mailbox: "Încă nicio căsuță poștală"
+  no_mailbox_hint: "Letter îți citește căsuțele poștale și arată aici ce cere un răspuns sau o decizie."
+  add_mailbox: "Adaugă o căsuță poștală"
+  open_accounts: "Deschide conturile"
+  unexamined:
+    one: "A venit %{count} mesaj care nu a fost încă examinat."
+    few: "Au venit %{count} mesaje care nu au fost încă examinate."
+    other: "Au venit %{count} de mesaje care nu au fost încă examinate."
+  unexamined_hint: "Letter încearcă din nou singur."
+  catching_up: "Letter a fost închis: %{from} – %{to}. Verificate: %{read} din %{total}."
+  not_read:
+    one: "Nimic în %{count} căsuță poștală."
+    few: "Nimic în %{count} căsuțe poștale."
+    other: "Nimic în %{count} de căsuțe poștale."
+  none_read: "Nicio căsuță poștală nu este citită."
+  never_checked: "%{account} nu a fost citită niciodată."
+  not_found_yet: "Până acum nu s-a găsit nimic."
+  history: "S-au citit %{percent} % din mesaje."
+  history_unknown: "Unele căsuțe poștale nu au fost încă verificate."
+  not_certain: "Nimic sigur."
+  pressing:
+    one: "Nimic sigur, dar %{count} mesaj urgent este neclar."
+    few: "Nimic sigur, dar %{count} mesaje urgente sunt neclare."
+    other: "Nimic sigur, dar %{count} de mesaje urgente sunt neclare."
+  unclear:
+    one: "%{count} neclar."
+    few: "%{count} neclare."
+    other: "%{count} neclare."
+  proved: "Nimic nu cere un răspuns sau o decizie."
+  checked:
+    one: "%{count} căsuță poștală verificată (%{age})."
+    few: "Toate cele %{count} căsuțe poștale verificate (%{age})."
+    other: "Toate cele %{count} de căsuțe poștale verificate (%{age})."
+  next: "Urmează: %{date}, %{title}."
+  unreadable: "Nu se știe ce te așteaptă."
+  loading: "Se caută ce te așteaptă…"
+  all_checked_at:
+    one: "%{count} căsuță poștală a fost verificată ultima dată la %{time}."
+    few: "%{count} căsuțe poștale au fost verificate ultima dată la %{time}."
+    other: "%{count} de căsuțe poștale au fost verificate ultima dată la %{time}."
+  all_checked_on:
+    one: "%{count} căsuță poștală a fost verificată ultima dată pe %{date}."
+    few: "%{count} căsuțe poștale au fost verificate ultima dată pe %{date}."
+    other: "%{count} de căsuțe poștale au fost verificate ultima dată pe %{date}."
+  last_checked_at: "%{account}: ultima verificare la %{time}."
+  last_checked_on: "%{account}: ultima verificare pe %{date}."

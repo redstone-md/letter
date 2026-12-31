@@ -1,0 +1,33 @@
+_version: 1
+programs:
+  title: "Programe conectate"
+  serve: "Lasă programele să citească mesajele"
+  serve_hint: "Programul pe care îl conectezi poate citi aceste mesaje și e posibil să le trimită propriului furnizor. Nu poate modifica, trimite sau decide nimic."
+  accounts: "Conturi pe care le pot citi programele"
+  none: "Niciun cont nu este bifat, așa că programele nu primesc mesaje."
+  others: "Programele citesc doar conturile bifate."
+  security: "Și codurile și mesajele de securitate"
+  security_hint: "Coduri de unică folosință, conectări și parole. Fără bifă, Letter le lasă deoparte, la fel și mesajele pe care nu le-a examinat încă."
+  connect: "Conectează un program"
+  connect_hint: "Dă programului această comandă. Funcționează cu orice program care folosește MCP."
+  copy: "Copiază comanda"
+  copied: "Comanda a fost copiată"
+  log: "Ce au citit programele"
+  log_hint: "Câte un rând pentru fiecare program și zi, păstrat un an."
+  log_note: "Numele este cel pe care și-l dă programul însuși."
+  log_empty: "Niciun program nu a citit încă mesaje"
+  log_reading: "Se citește lista"
+  log_failed: "Lista nu a putut fi citită"
+  again: "Citește din nou"
+  searches:
+    one: "%{count} căutare"
+    few: "%{count} căutări"
+    other: "%{count} de căutări"
+  mails:
+    one: "%{count} mesaj citit"
+    few: "%{count} mesaje citite"
+    other: "%{count} de mesaje citite"
+  gone:
+    one: "%{count} cont eliminat"
+    few: "%{count} conturi eliminate"
+    other: "%{count} de conturi eliminate"
