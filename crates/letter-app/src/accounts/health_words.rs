@@ -70,6 +70,17 @@ pub(super) fn remedy(session: &Entity<Session>, account: &Account, state: &Accou
     })
 }
 
+/// For a mailbox that is read and cannot send.
+pub(super) fn sign_in_again(session: &Entity<Session>, account: &Account) -> Button {
+    let id = gpui::SharedString::from(format!("repair {}", account.address));
+    let (session, account) = (session.clone(), account.clone());
+    let button = Button::new(id, t!("sign_in.again")).small();
+    button.on_click(move |_, _, cx| {
+        cx.stop_propagation();
+        session.update(cx, |session, cx| session.repair_account(&account, cx));
+    })
+}
+
 const NEVER_ASKED: AccountState = AccountState::NotRead {
     since: None,
     reason: FailureKind::Other,

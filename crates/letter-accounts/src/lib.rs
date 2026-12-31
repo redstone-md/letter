@@ -11,10 +11,11 @@ pub use domain::{
     endpoint::{Endpoint, Security},
     identity::{Identity, IdentityError, OwnAddress},
     proposals::{AddressProposal, AddressProposals},
-    provider::{AppPassword, MailProvider},
+    provider::{AppPassword, GuideStep, MailProvider, SignInGuide},
     result_servers::{LearntResults, ResultServerSurvey},
     secret_store::{SecretError, SecretKey, SecretStore},
     stamp::{InvalidShortName, Stamp, StampColor, complete_stamps},
+    typed_password::typed_password,
 };
 pub use infrastructure::{
     account_repository::AccountRepository,

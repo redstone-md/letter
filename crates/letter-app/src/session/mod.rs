@@ -30,6 +30,7 @@ mod paging;
 mod preferences;
 pub mod presence;
 mod refreshing;
+mod refusal;
 mod row_facts;
 pub mod seeing;
 mod standpoint;
@@ -46,7 +47,7 @@ mod waiting_rows;
 mod way_back;
 pub mod writing;
 
-pub use accounts::{Outcome, Refusal};
+pub use accounts::Outcome;
 pub use attachments::is_program;
 pub use chips::{ListChip, ListChips};
 pub use first_start::FirstLook;
@@ -59,6 +60,7 @@ pub use mailbox::Mailbox;
 pub use modules::ModuleOutput;
 pub use notices::Offer;
 pub use now_list::NowCase;
+pub use refusal::Refusal;
 pub use row_facts::RowFacts;
 pub use standpoint::Standpoint;
 #[cfg(test)]

@@ -1,4 +1,5 @@
 use gpui::{Context, Div, Focusable, Window, div, prelude::*};
+use letter_accounts::MailProvider;
 use rust_i18n::t;
 
 use super::AccountForm;
@@ -11,6 +12,8 @@ pub struct ProviderChoice {
     name: Option<&'static str>,
     /// Ends every address there, if the service has one domain.
     ending: &'static str,
+    /// Stands for the service where the address does not say who hosts it.
+    home: Option<&'static str>,
     /// A key under `connect` that says who this is for.
     hint: Option<&'static str>,
 }
@@ -19,34 +22,46 @@ const CHOICES: [ProviderChoice; 6] = [
     ProviderChoice {
         name: Some("Gmail"),
         ending: "@gmail.com",
+        home: Some("@gmail.com"),
         hint: None,
     },
     ProviderChoice {
         name: Some("iCloud"),
         ending: "@icloud.com",
+        home: Some("@icloud.com"),
         hint: None,
     },
     ProviderChoice {
         name: Some("Seznam"),
         ending: "@seznam.cz",
+        home: None,
         hint: None,
     },
     ProviderChoice {
         name: Some("Email Profi"),
         ending: "",
+        home: Some("@firma.seznam.cz"),
         hint: Some("connect.own_domain"),
     },
     ProviderChoice {
         name: Some("@sreality.cz"),
         ending: "@sreality.cz",
+        home: None,
         hint: Some("connect.sreality"),
     },
     ProviderChoice {
         name: None,
         ending: "",
+        home: None,
         hint: Some("connect.other_hint"),
     },
 ];
+
+impl ProviderChoice {
+    pub fn provider(self) -> Option<&'static MailProvider> {
+        MailProvider::of_address(self.home?)
+    }
+}
 
 impl AccountForm {
     /// The services by name, and what the form will do.

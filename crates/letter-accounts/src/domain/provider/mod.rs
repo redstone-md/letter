@@ -1,7 +1,11 @@
+mod guides;
 mod known;
+mod names;
 
+pub use guides::{GuideStep, SignInGuide};
 use known::KNOWN_PROVIDERS;
 pub(crate) use known::{GMAIL, MICROSOFT_365, OUTLOOK};
+use names::NameForm;
 
 use super::endpoint::{Endpoint, Security};
 
@@ -30,6 +34,15 @@ pub struct MailProvider {
     smtp_port: u16,
     smtp_security: Security,
     pub app_password: AppPassword,
+    /// The forms of the user name that it may take, the likeliest first.
+    imap_names: &'static [NameForm],
+    smtp_names: &'static [NameForm],
+    /// Users of other domains sign in with their address at the service.
+    wants_own_login: bool,
+    /// The spaces between the groups do not belong to the password.
+    shows_password_in_groups: bool,
+    /// How to get the password, and what to check when it is refused.
+    pub guide: Option<&'static SignInGuide>,
 }
 
 impl MailProvider {
@@ -57,11 +70,19 @@ impl MailProvider {
         self == &GMAIL
     }
 
-    /// The servers for receiving and sending.
-    pub fn endpoints(&self, username: &str) -> (Endpoint, Endpoint) {
+    /// The servers for receiving and sending, with the likeliest user names of
+    /// somebody who signs in with this address.
+    pub fn endpoints(&self, login: &str) -> (Endpoint, Endpoint) {
+        // Of an address elsewhere, the part before the @ belongs to a stranger.
+        let is_foreign = self.hides_login_of(login);
+        let first = |forms: &[NameForm]| match forms.first() {
+            Some(form) if !is_foreign => form.of(login),
+            _ => login,
+        };
+        let (imap, smtp) = (first(self.imap_names), first(self.smtp_names));
         (
-            Endpoint::new(self.imap, IMAP_TLS_PORT, Security::Tls, username),
-            Endpoint::new(self.smtp, self.smtp_port, self.smtp_security, username),
+            Endpoint::new(self.imap, IMAP_TLS_PORT, Security::Tls, imap),
+            Endpoint::new(self.smtp, self.smtp_port, self.smtp_security, smtp),
         )
     }
 

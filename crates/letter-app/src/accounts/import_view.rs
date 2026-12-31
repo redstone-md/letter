@@ -2,12 +2,11 @@
 //! the browser in one block.
 
 use gpui::{Context, Div, Focusable, FontWeight, SharedString, Window, div, prelude::*};
-use letter_accounts::{AppPassword, MailProvider, SignIn};
+use letter_accounts::SignIn;
 use rust_i18n::t;
 
 use super::import_list::{Candidate, EditByHand, ImportList, Search};
 use crate::{
-    attention::TextLink,
     session::Session,
     shared::{
         palette::Palette,
@@ -65,44 +64,23 @@ impl ImportList {
                     .filter(|_| is_open && !known.is_checking)
                     .map(|field| div().w(dp(190.)).flex_none().child(field)),
             );
-        let fault = known.fault.clone().filter(|_| is_open).map(|fault| {
-            let account = known.account.clone();
-            // Servers that refused a password are the right ones.
-            let servers = (!fault.is_login).then(|| {
-                TextLink::new(
-                    ("by-hand", index),
-                    t!("import.by_hand"),
-                    cx.listener(move |_, _, _, cx| cx.emit(EditByHand(account.clone()))),
-                )
-            });
+        let fault = is_open.then(|| self.fault(index, known, cx)).flatten();
+        let id = &known.account.id;
+        let cannot_send = self.session.read(cx).cannot_send.get(id);
+        let cannot_send = cannot_send.filter(|_| is_connected).map(|words| {
             note(cx)
                 .text_color(palette.signal)
-                .child(div().min_w_0().child(fault.words))
-                .children(servers)
+                .child(div().min_w_0().child(words.clone()))
         });
         let help = is_open
             .then(|| self.app_password(index, known, cx))
             .flatten();
-        Some(div().child(head).children(fault).children(help))
-    }
-
-    /// Where the password that this service takes is made.
-    fn app_password(&self, index: usize, known: &Candidate, cx: &Context<Self>) -> Option<Div> {
-        let provider = MailProvider::of_address(&known.account.address)?;
-        let page = match provider.app_password {
-            _ if known.password.is_none() => return None,
-            AppPassword::Never => return None,
-            AppPassword::WithTwoSteps(page) | AppPassword::Always(page) => page,
-        };
-        let link = TextLink::new(
-            ("make-password", index),
-            t!("account.app_password_open"),
-            move |_, _, cx| cx.open_url(page),
-        );
         Some(
-            note(cx)
-                .child(t!("import.app_password").into_owned())
-                .child(link),
+            div()
+                .child(head)
+                .children(fault)
+                .children(cannot_send)
+                .children(help),
         )
     }
 
@@ -271,7 +249,7 @@ fn plain(words: String, cx: &Context<ImportList>) -> Div {
 }
 
 /// A line under a mailbox.
-fn note(cx: &Context<ImportList>) -> Div {
+pub(super) fn note(cx: &Context<ImportList>) -> Div {
     div()
         .pl(dp(26.))
         .pb(dp(4.))

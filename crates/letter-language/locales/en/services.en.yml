@@ -1,0 +1,77 @@
+_version: 1
+service:
+  icloud:
+    step:
+      account: "Open your Apple Account page and sign in."
+      open: "Under “Sign-In and Security”, open “App-Specific Passwords”. It is there only with two-factor authentication on."
+      create: "Create a password, name it Letter, for example."
+      paste: "Copy the password and paste it here with its dashes."
+    check:
+      app_password: "This is an app password, not the password of your Apple Account. Changing the Apple password cancels all app passwords, so make a new one then."
+      two_factor: "Two-factor authentication is on for your Apple Account."
+      mailbox: "You have an iCloud Mail address. An Apple Account on a Gmail address, for example, may have none. On iPhone: Settings, your name, iCloud, iCloud Mail."
+      address: "The address above is the one ending in @icloud.com, @me.com or @mac.com, without a typing mistake."
+  gmail:
+    step:
+      two_factor: "Turn on 2-Step Verification in your Google Account, if it is off."
+      open: "Open the “App passwords” page."
+      create: "Enter a name, Letter for example, and create the password."
+      paste: "Copy the 16 letters and paste them here. Spaces do not matter."
+    check:
+      app_password: "This is an app password of 16 letters, not the password of your Google Account."
+      two_factor: "2-Step Verification is on. Without it there are no app passwords."
+      changed: "You did not change your Google password since: that cancels app passwords."
+      work: "In a work or school account the administrator may have switched off IMAP or app passwords. In a private one IMAP is always on."
+  yandex:
+    step:
+      imap: "In the settings of Yandex Mail, under “Email clients”, allow access “From the imap.yandex.ru server via IMAP” with “App passwords and OAuth tokens”, and save."
+      open: "Open “App passwords” in Yandex ID."
+      create: "Choose “Mail”, enter a name and create the password. It is shown only once."
+      paste: "Paste it here. Yandex may need 2 to 3 hours until it works."
+    check:
+      imap: "IMAP is allowed: Yandex Mail, Settings, “Email clients”. Both switches there are on, IMAP and app passwords."
+      app_password: "This is an app password of the type “Mail”, not the password of Yandex ID."
+      wait: "A new app password may start to work only after 2 to 3 hours."
+  mail_ru:
+    step:
+      phone: "Link a phone number to the mailbox, if there is none. Without it Mail.ru gives no app passwords."
+      open: "Open “Passwords for external apps” in the security settings."
+      create: "Create a password and name it Letter, for example."
+      access: "Choose full access to Mail, so that Letter can read and send."
+      paste: "Copy the password and paste it here."
+    check:
+      app_password: "This is a password for external apps, not the password of the mailbox."
+      access: "The password was created with full access to Mail. One for sending only cannot read."
+      plan: "For some mailboxes Mail.ru allows other programs only with a paid plan. It says so when you create the password."
+  seznam:
+    step:
+      need: "You need this only with two-factor authentication on. Without it, use your usual password."
+      open: "Sign in to your Seznam account and open the account security section."
+      set: "At two-factor authentication (“Dvoufázové ověření”), find “Heslo pro aplikace” and set one. It must differ from your usual password."
+      paste: "Enter the same password here."
+    check:
+      two_factor: "With two-factor authentication on, only the application password works here, not the usual one."
+      password: "Without it, this is the password with which you sign in on seznam.cz. After switching two-factor authentication off, the application password no longer works."
+      address: "The address is complete and spelled correctly. IMAP is always on at Seznam."
+  yahoo:
+    step:
+      open: "Open the account security page and sign in."
+      create: "Choose to create an app password, enter a name and generate it."
+      paste: "Copy the password and paste it here."
+    check:
+      app_password: "This is an app password, not the usual one."
+      missing: "If the security page offers no app passwords, use a browser in which you have been signed in for some days. Not every account has them."
+  fastmail:
+    step:
+      open: "In Fastmail, open Settings, “Privacy & Security”."
+      create: "Under “Connected apps & API tokens”, open the app passwords and add a new one."
+      access: "Leave the access at “Mail, Contacts & Calendars” and generate the password."
+      paste: "Copy the password and paste it here."
+    check:
+      app_password: "This is an app password with access to mail, not the usual one."
+      plan: "Your plan is not Basic: that one does not allow other mail programs."
+  other:
+    check:
+      password: "The password is the one of this mailbox. Try it on the website of the service."
+      app_password: "Some services need an app password, above all with two-step sign-in, and want IMAP switched on in their settings."
+      name: "The server may know you under another name than the address. Correct it under “Servers”."

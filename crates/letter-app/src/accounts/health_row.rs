@@ -3,7 +3,7 @@ use letter_accounts::{Account, MailProvider};
 
 use super::{
     account_stamp,
-    health_words::{detail_words, remedy, state_words},
+    health_words::{detail_words, remedy, sign_in_again, state_words},
     space_words::space_words,
 };
 use crate::{
@@ -41,7 +41,17 @@ impl RenderOnce for HealthRow {
         let repair = mailbox
             .filter(|_| is_lost)
             .map(|mailbox| remedy(&self.session, &self.account, &mailbox.state));
-        let facts = [Some(&state), Some(&details), space.as_ref().map(|it| &it.0)];
+        let cannot_send = session.cannot_send.get(&self.account.id).cloned();
+        let repair = repair.or_else(|| {
+            cannot_send.as_ref()?;
+            Some(sign_in_again(&self.session, &self.account))
+        });
+        let facts = [
+            Some(&state),
+            Some(&details),
+            space.as_ref().map(|it| &it.0),
+            cannot_send.as_ref(),
+        ];
         let facts: Vec<_> = facts.into_iter().flatten().map(String::as_str).collect();
         let facts = facts.join(". ");
         let chevron = if self.is_open {
@@ -92,6 +102,10 @@ impl RenderOnce for HealthRow {
                             .child(state),
                     )
                     .child(div().type_note().text_color(palette.muted).child(details))
+                    .children(
+                        cannot_send
+                            .map(|words| div().type_note().text_color(palette.signal).child(words)),
+                    )
                     .children(space.map(|(words, is_urgent)| {
                         let color = if is_urgent {
                             palette.signal

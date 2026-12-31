@@ -84,6 +84,14 @@ impl SmtpSender {
         result.err().unwrap_or(SendResult::Accepted)
     }
 
+    /// Whether the server lets this user in. Nothing is sent.
+    pub async fn check(self, account: &Account, credential: &Credential) -> Result<(), SendResult> {
+        let mut line = self.connect(account).await.map_err(Fault::at_start)?;
+        let result = self.log_in(&mut line, account, credential).await;
+        tokio::spawn(async move { timeout(AFTERWARDS, line.abort()).await });
+        result
+    }
+
     async fn connect(self, account: &Account) -> Result<AsyncSmtpConnection, Fault> {
         let server = &account.smtp;
         let me = greeting();

@@ -10,7 +10,7 @@ impl AccountForm {
     pub(super) fn password_part(&self, form: Div, cx: &Context<Self>) -> Div {
         let is_online = self.session.read(cx).services.is_online;
         let address = self.address.read(cx).text();
-        let provider = self.hosting.provider(address);
+        let provider = self.provider(cx);
         let filled = !address.trim().is_empty() && !self.password.read(cx).text().is_empty();
         let connect_label = if self.is_checking {
             t!("account.checking")
@@ -30,15 +30,14 @@ impl AccountForm {
                     this.choose(Some(service), cx);
                 }))
         });
-        form.child(Self::labelled("account.password", &self.password, cx))
+        form.children(self.login_part(cx))
+            .child(Self::labelled("account.password", &self.password, cx))
+            .children(self.refused_part(cx))
             .child(Self::label(t!("account.password_hint").into_owned(), cx))
             .when_some(provider, |this, provider| {
                 this.children(Self::app_password(provider.app_password, cx))
             })
-            .when(self.shows_servers, |this| {
-                this.child(Self::labelled("account.imap", &self.imap, cx))
-                    .child(Self::labelled("account.smtp", &self.smtp, cx))
-            })
+            .when(self.shows_servers, |this| this.child(self.servers.part(cx)))
             .child(
                 div()
                     .flex()

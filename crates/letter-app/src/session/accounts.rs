@@ -3,63 +3,25 @@ use letter_accounts::{
     Account, AccountId, BrowserPages, Credential, CredentialError, MailProvider, ProviderDiscovery,
     Registration, SecretKey, SignIn,
 };
-use letter_mail::{FailureKind, ImapConnection, MailError};
+use letter_mail::Admitted;
 use rust_i18n::t;
 use secrecy::SecretString;
 use tokio::sync::oneshot;
 
-use super::{Page, Session, notices::Notice};
-use crate::{app::registrations::registration, shared::errors::describe};
+use super::{
+    Page, Session,
+    notices::Notice,
+    refusal::{Refusal, enter, sending_words, told},
+};
+use crate::app::registrations::registration;
 
 /// Whether an account is connected now, or the words that say why not. `false`
 /// when the user stopped it.
 pub type Outcome = Result<bool, Refusal>;
 
-/// Why an account is not connected.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Refusal {
-    pub words: String,
-    /// The servers were found and did not accept the password.
-    pub is_login: bool,
-}
-
-impl Refusal {
-    fn of(error: &anyhow::Error) -> Self {
-        let mail = error.downcast_ref::<MailError>();
-        Self {
-            words: describe(error),
-            is_login: mail.is_some_and(|it| FailureKind::of(it).needs_user()),
-        }
-    }
-}
-
-/// Hands an error on as words instead of showing it to the user at once.
-async fn told<T>(
-    work: impl Future<Output = anyhow::Result<T>>,
-) -> anyhow::Result<Result<T, Refusal>> {
-    Ok(work.await.map_err(|error| {
-        tracing::warn!(%error, "an account was not accepted");
-        Refusal::of(&error)
-    }))
-}
-
 impl Session {
-    /// Saves the account only after its server accepted the password, and goes
-    /// to its mail.
-    pub fn add_account(
-        &mut self,
-        account: Account,
-        password: SecretString,
-        cx: &mut Context<Self>,
-        finish: impl FnOnce(&Outcome, &mut Context<Self>) + 'static,
-    ) {
-        self.try_password(account, password, cx, move |session, outcome, cx| {
-            session.arrive(&outcome, cx);
-            finish(&outcome, cx);
-        });
-    }
-
-    /// The same without leaving the page. `finish` gets what went wrong.
+    /// Saves the account only after its server accepted the password. The page
+    /// stays, and `finish` gets what went wrong.
     pub fn try_password(
         &mut self,
         account: Account,
@@ -70,9 +32,9 @@ impl Session {
         let secrets = self.services.secrets.clone();
         let work = async move {
             let credential = Credential::Password(password.clone());
-            Self::check(&account, &credential).await?;
-            secrets.set(&SecretKey::account(&account.id), password)?;
-            Ok(Some(account))
+            let admitted = enter(account, &credential).await?;
+            secrets.set(&SecretKey::account(&admitted.account.id), password)?;
+            Ok(Some(admitted))
         };
         self.run(told(work), cx, move |session, accepted, cx| {
             let outcome = session.take_in(accepted, cx);
@@ -98,13 +60,20 @@ impl Session {
 
     fn take_in(
         &mut self,
-        accepted: Option<Result<Option<Account>, Refusal>>,
+        accepted: Option<Result<Option<Admitted>, Refusal>>,
         cx: &mut Context<Self>,
     ) -> Outcome {
-        let Some(account) = accepted.transpose()?.flatten() else {
+        let Some(Admitted { account, sending }) = accepted.transpose()?.flatten() else {
             return Ok(false);
         };
+        let id = account.id.clone();
+        let fault = sending.err().map(|fault| sending_words(&account, &fault));
         self.store_account(account, cx)?;
+        self.cannot_send.remove(&id);
+        if let Some((words, short)) = fault {
+            self.tell(words, cx);
+            self.cannot_send.insert(id, short);
+        }
         Ok(true)
     }
 
@@ -178,9 +147,9 @@ impl Session {
                 return Err(CredentialError::OtherUser(username.clone()).into());
             }
             let credential = Credential::AccessToken(signed.access.secret().clone());
-            Self::check(&account, &credential).await?;
-            credentials.accept(&account.id, signed).await?;
-            Ok(Some(account))
+            let admitted = enter(account, &credential).await?;
+            credentials.accept(&admitted.account.id, signed).await?;
+            Ok(Some(admitted))
         };
         self.run(told(work), cx, move |session, accepted, cx| {
             // After a cancellation the field may belong to the next sign-in.
@@ -236,12 +205,6 @@ impl Session {
         }
         let work = async move { Ok(ProviderDiscovery.find(&address).await) };
         self.run(work, cx, |_, found, cx| finish(found.flatten(), cx));
-    }
-
-    async fn check(account: &Account, credential: &Credential) -> anyhow::Result<()> {
-        let connection = ImapConnection::open(&account.imap, credential).await?;
-        connection.close().await;
-        Ok(())
     }
 
     /// Saves an account and starts to read it. A known one is replaced and keeps

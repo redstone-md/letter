@@ -1,15 +1,15 @@
 use gpui::{Context, Entity, SharedString, Window, div, prelude::*};
-use letter_accounts::{Account, Endpoint, Security, SignIn};
+use letter_accounts::{Account, SignIn, typed_password};
 use rust_i18n::t;
-use secrecy::SecretString;
 
 use super::{
     hosting::Hosting,
     import_list::{EditByHand, ImportList},
     provider_choice::ProviderChoice,
+    servers::ServerFields,
 };
 use crate::{
-    session::{Page, Session},
+    session::{Outcome, Page, Refusal, Session},
     shared::{
         palette::Palette,
         ui::{TextField, TextFieldEvent, TypeScale, dp, page_head},
@@ -25,8 +25,9 @@ pub struct AccountForm {
     pub(super) name: Entity<TextField>,
     pub(super) address: Entity<TextField>,
     pub(super) password: Entity<TextField>,
-    pub(super) imap: Entity<TextField>,
-    pub(super) smtp: Entity<TextField>,
+    /// The address at the service, for a domain that it only hosts.
+    pub(super) login: Entity<TextField>,
+    pub(super) servers: ServerFields,
     pub(super) client_id: Entity<TextField>,
     pub(super) client_secret: Entity<TextField>,
     pub(super) shows_servers: bool,
@@ -37,6 +38,9 @@ pub struct AccountForm {
     /// The service chosen by name.
     pub(super) provider: Option<ProviderChoice>,
     pub(super) is_checking: bool,
+    /// Why the last try did not succeed. It stands until the next one.
+    pub(super) refusal: Option<Refusal>,
+    pub(super) shows_answer: bool,
     import: Entity<ImportList>,
     /// A mailbox that only needs its password again.
     pub(super) renewed: Option<Account>,
@@ -59,21 +63,22 @@ impl AccountForm {
         .detach();
         let mut field = |key: &'static str| cx.new(|cx| TextField::new(key, cx).labelled());
         let (name, address) = (field("account.name"), field("account.address"));
-        let (imap, smtp) = (field("account.imap"), field("account.smtp"));
+        let login = field("account.login");
+        let servers = ServerFields::new(&mut field);
         let client_id = field("sign_in.client_id");
         let mut secret =
             |key: &'static str| cx.new(|cx| TextField::new(key, cx).masked().labelled());
         let client_secret = secret("sign_in.client_secret");
         let password = secret("account.password");
-        for input in [
+        let texts = [
             &name,
             &address,
             &password,
-            &imap,
-            &smtp,
+            &login,
             &client_id,
             &client_secret,
-        ] {
+        ];
+        for input in texts.into_iter().chain(servers.fields()) {
             cx.subscribe(input, |this, _, event: &TextFieldEvent, cx| {
                 if *event == TextFieldEvent::Submitted {
                     this.connect(cx);
@@ -82,8 +87,17 @@ impl AccountForm {
             })
             .detach();
         }
-        cx.subscribe(&address, |this, _, _: &TextFieldEvent, cx| this.look_up(cx))
-            .detach();
+        cx.subscribe(&address, |this, _, event: &TextFieldEvent, cx| {
+            if *event == TextFieldEvent::Changed {
+                this.look_up(cx);
+                this.propose_servers(cx);
+            }
+        })
+        .detach();
+        cx.subscribe(&login, |this, _, _: &TextFieldEvent, cx| {
+            this.propose_servers(cx)
+        })
+        .detach();
         let import = cx.new(|cx| ImportList::new(session.clone(), cx));
         cx.subscribe(&import, |this, _, EditByHand(account), cx| {
             this.fill(account, cx)
@@ -94,8 +108,8 @@ impl AccountForm {
             name,
             address,
             password,
-            imap,
-            smtp,
+            login,
+            servers,
             client_id,
             client_secret,
             shows_servers: false,
@@ -103,6 +117,8 @@ impl AccountForm {
             choice: None,
             provider: None,
             is_checking: false,
+            refusal: None,
+            shows_answer: false,
             import,
             renewed: None,
             wants_password: false,
@@ -111,36 +127,14 @@ impl AccountForm {
 
     /// The account as entered. Empty server fields keep the guessed servers.
     pub(super) fn account(&self, cx: &Context<Self>) -> anyhow::Result<Account> {
-        let text = |field: &Entity<TextField>| field.read(cx).text().trim().to_owned();
-        let (name, address) = (text(&self.name), text(&self.address));
-        let (mut imap, mut smtp) = self.hosting.endpoints(&address);
-        for (field, endpoint) in [(&self.imap, &mut imap), (&self.smtp, &mut smtp)] {
-            let entered = text(field);
-            if !entered.is_empty() {
-                *endpoint = Self::parse_server(&entered, endpoint)?;
-            }
-        }
-        Ok(Account::new(&name, &address, imap, smtp)?)
-    }
-
-    /// Reads `host` or `host:port`. Ports 143 and 587 mean STARTTLS.
-    fn parse_server(text: &str, guess: &Endpoint) -> anyhow::Result<Endpoint> {
-        let (host, port) = match text.rsplit_once(':') {
-            Some((host, port)) => (
-                host,
-                port.parse()
-                    .map_err(|_| anyhow::anyhow!(t!("account.bad_port", server = text)))?,
-            ),
-            None => (text, guess.port),
-        };
-        let is_local = matches!(host, "localhost" | "127.0.0.1");
-        let security = match port {
-            // A mail bridge on this computer; nothing crosses the network.
-            _ if is_local => Security::Plain,
-            143 | 587 => Security::StartTls,
-            _ => Security::Tls,
-        };
-        Ok(Endpoint::new(host, port, security, &guess.username))
+        let (imap, smtp) = self.servers.read(self.endpoints(cx), cx)?;
+        let name = self.name.read(cx).text();
+        Ok(Account::new(
+            name,
+            self.address.read(cx).text(),
+            imap,
+            smtp,
+        )?)
     }
 
     pub(super) fn connect(&mut self, cx: &mut Context<Self>) {
@@ -161,20 +155,35 @@ impl AccountForm {
                 return;
             }
         };
-        let password = SecretString::from(self.password.read(cx).text().to_owned());
+        if let Some(words) = self.missing_login(cx) {
+            self.refusal = Some(Refusal::of_entry(words));
+            cx.notify();
+            return;
+        }
+        let password = typed_password(self.password.read(cx).text(), self.provider(cx));
         self.is_checking = true;
+        self.refusal = None;
+        self.shows_answer = false;
         let form = cx.entity();
         self.session.update(cx, |session, cx| {
             session.dismiss_notice(cx);
-            session.add_account(account, password, cx, move |outcome, cx| {
-                form.update(cx, |form, cx| {
-                    // What was guessed from the address may be wrong.
-                    form.shows_servers |= matches!(outcome, Err(refusal) if !refusal.is_login);
-                    form.finish(*outcome == Ok(true), cx);
-                });
+            session.try_password(account, password, cx, move |session, outcome, cx| {
+                if outcome == Ok(true) {
+                    session.show_new_mail(cx);
+                }
+                // The form reads the session, which is busy until this ends.
+                cx.defer(move |cx| form.update(cx, |form, cx| form.settle(outcome, cx)));
             });
         });
         cx.notify();
+    }
+
+    fn settle(&mut self, outcome: Outcome, cx: &mut Context<Self>) {
+        let is_saved = outcome == Ok(true);
+        self.refusal = outcome.err();
+        // What was guessed from the address may be wrong.
+        self.shows_servers |= self.refusal.as_ref().is_some_and(|it| !it.is_login);
+        self.finish(is_saved, cx);
     }
 
     pub(super) fn finish(&mut self, saved: bool, cx: &mut Context<Self>) {
@@ -183,33 +192,9 @@ impl AccountForm {
             self.choice = None;
             self.renewed = None;
             self.hosting = Hosting::default();
-            let fields = [
-                &self.name,
-                &self.address,
-                &self.password,
-                &self.imap,
-                &self.smtp,
-            ];
-            for field in fields {
-                field.update(cx, |field, cx| field.set_text("", cx));
-            }
+            self.password.update(cx, |field, cx| field.set_text("", cx));
+            self.clear(cx);
         }
-        cx.notify();
-    }
-
-    /// Fills the form from another client. Its password is never read.
-    pub(super) fn fill(&mut self, account: &Account, cx: &mut Context<Self>) {
-        let server = |endpoint: &Endpoint| format!("{}:{}", endpoint.host, endpoint.port);
-        for (field, text) in [
-            (&self.name, account.name.clone()),
-            (&self.address, account.address.clone()),
-            (&self.imap, server(&account.imap)),
-            (&self.smtp, server(&account.smtp)),
-        ] {
-            field.update(cx, |field, cx| field.set_text(&text, cx));
-        }
-        self.shows_servers = true;
-        self.choice = None;
         cx.notify();
     }
 
@@ -258,11 +243,11 @@ impl Render for AccountForm {
             .child(self.provider_part(cx))
             .child(Self::labelled("account.name", &self.name, cx))
             .child(Self::labelled("account.address", &self.address, cx))
-            .children(
-                self.hosting
-                    .name(self.address.read(cx).text())
-                    .map(|name| Self::label(t!("account.found", service = name).into_owned(), cx)),
-            )
+            .children(self.provider(cx).map(|provider| {
+                let found = t!("account.found", service = provider.name);
+                Self::label(found.into_owned(), cx)
+            }))
+            .children(self.elsewhere_part(cx))
             .map(|this| {
                 if service.is_password() {
                     self.password_part(this, cx)

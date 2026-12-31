@@ -18,14 +18,16 @@ impl AccountForm {
         self.password.update(cx, |field, cx| field.set_text("", cx));
         let health = &self.session.read(cx).health;
         let state = health.mailbox(&account.id).map(|mailbox| &mailbox.state);
+        let cannot_send = self.session.read(cx).cannot_send.contains_key(&account.id);
         // The servers matter only when they are the fault.
-        self.shows_servers = matches!(
-            state,
-            Some(AccountState::NotRead {
-                reason: FailureKind::ServerNotFound,
-                ..
-            })
-        );
+        self.shows_servers = cannot_send
+            || matches!(
+                state,
+                Some(AccountState::NotRead {
+                    reason: FailureKind::ServerNotFound,
+                    ..
+                })
+            );
         self.renewed = Some(account);
         self.wants_password = true;
     }
@@ -70,9 +72,7 @@ impl AccountForm {
             |this, _, _, cx| {
                 this.renewed = None;
                 this.shows_servers = false;
-                for field in [&this.name, &this.address, &this.imap, &this.smtp] {
-                    field.update(cx, |field, cx| field.set_text("", cx));
-                }
+                this.clear(cx);
                 cx.notify();
             },
         ));
