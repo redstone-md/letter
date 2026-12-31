@@ -25,6 +25,8 @@ after the first start, which takes a few minutes in a large mailbox.
   days is judged again. A case that you touched, that holds several mails or whose mail still warns
   of a loss or names a date stays.
 - A date that you gave to a case during the first reading of a mailbox could be lost with the case.
+- A designed mail of up to 128 kB is read whole at the first look. The limit was 16 kB, which its
+  styles often fill, so a warning in the text could be missed until the mail was read again.
 - A case without a date says "no date" and no longer "today". It is as urgent as before.
 - The row of a case offers Reply only where answers are read. A reminder of a program offers Open.
 

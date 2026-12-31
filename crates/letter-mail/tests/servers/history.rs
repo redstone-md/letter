@@ -94,7 +94,7 @@ async fn recent_mail_is_read_whole_and_old_mail_by_its_headers() {
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "needs Dovecot and root"]
 async fn of_a_long_old_message_the_beginning_and_the_end_are_read() {
-    let lines: String = (0..2000)
+    let lines: String = (0..8000)
         .map(|line| format!("Line {line} of the report\n"))
         .collect();
     let date = Utc::now() - TimeDelta::days(200);
@@ -121,9 +121,34 @@ async fn of_a_long_old_message_the_beginning_and_the_end_are_read() {
         message
             .body
             .trim_end()
-            .ends_with("\nLine 1999 of the report")
+            .ends_with("\nLine 7999 of the report")
     );
     assert!(!message.body.contains("Line 1000 "));
+}
+
+/// The styles of a designed mail fill an excerpt and leave no word of the text.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "needs Dovecot and root"]
+async fn a_designed_message_is_read_whole_at_the_first_look() {
+    let styles = "td.card { padding: 0 16px; color: #202124; }\n".repeat(1400);
+    let html = format!(
+        "<html><head><style>\n{styles}</style></head><body><p>Your server will be \
+         suspended.</p></body></html>\n"
+    );
+    let head = "MIME-Version: 1.0\nContent-Type: text/html; charset=utf-8\n\n";
+    let date = Utc::now() - TimeDelta::days(200);
+    let message = filed(0, date).replace("\n\nBody of 0\n\n", &format!("\n{head}{html}\n"));
+    assert!(message.len() > 60_000);
+    let server = Dovecot::with(MailLayout::Mbox, "");
+    server.fill_inbox(std::iter::once(message));
+    let mailbox = Mailbox::new(server.port, 1);
+    let _running = mailbox.start(PASSWORD, quick());
+    soon("the message is here", LIMIT, || mailbox.events.is_over(1)).await;
+
+    let id = mailbox.list(FolderRole::Inbox)[0].id;
+    let message = mailbox.store.message(id).expect("a message");
+    assert_eq!(message.state.stage, ReadStage::Complete);
+    assert!(message.body.contains("Your server will be suspended."));
 }
 
 #[tokio::test(flavor = "multi_thread")]
