@@ -33,6 +33,10 @@ pub(super) struct Card {
 /// How a notification was shown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Way {
+    #[cfg_attr(
+        target_os = "macos",
+        expect(dead_code, reason = "macOS plays no sound")
+    )]
     Usual,
     /// The desktop took it, but this way knows no sound.
     WithoutSound,
