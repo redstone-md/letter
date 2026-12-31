@@ -26,7 +26,10 @@ pub struct BrowserPages {
 #[derive(Debug, Default)]
 pub struct Answer {
     pub code: Option<String>,
+    /// The code of an error, such as `access_denied`.
     pub error: String,
+    /// The same in the words of the service, if it has any.
+    pub reason: String,
 }
 
 /// Waits on this computer for the browser to come back.
@@ -130,8 +133,8 @@ impl Desk {
             match name.as_ref() {
                 "state" => state = Some(value.into_owned()),
                 "code" => answer.code = Some(value.into_owned()),
-                "error" if answer.error.is_empty() => answer.error = value.into_owned(),
-                "error_description" => answer.error = value.into_owned(),
+                "error" => answer.error = value.into_owned(),
+                "error_description" => answer.reason = value.into_owned(),
                 _ => {}
             }
         }

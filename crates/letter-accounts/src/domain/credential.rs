@@ -59,6 +59,12 @@ pub enum CredentialError {
     SignInTimeout,
     #[error("the provider refused the sign-in: {0}")]
     Refused(String),
+    #[error("the user or the provider ended the sign-in")]
+    Declined,
+    #[error("the provider does not know this client id and secret")]
+    UnknownProgram,
+    #[error("the administrator of the account does not allow Letter")]
+    BlockedByAdministrator,
     #[error("the user did not grant access to mail")]
     NoMailAccess,
     #[error("cannot reach the sign-in service: {0}")]

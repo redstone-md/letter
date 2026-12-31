@@ -46,6 +46,10 @@ error:
   timeout: "%{host} did not answer in time"
   unencrypted: "%{host} would receive the password without encryption"
   no_mail_access: "Letter was not allowed to read mail. Sign in again and tick access to Gmail."
+  sign_in_declined: "Google let nobody in. Either “Cancel” was pressed on its page, or Letter has reached the limit of 100 people that Google sets until it has verified the program. In the first case, sign in once more."
+  unknown_program: "Google does not recognise this copy of Letter: its client ID or secret is wrong. Install the newest version. If you entered them yourself, check them."
+  administrator: "The administrator of this work or school account does not allow Letter. Ask them to allow it in the Google admin console."
+  mail_after_sign_in: "The sign-in succeeded, but the mail server refused it. In a work or school account the administrator may have switched IMAP off."
   no_sending_password: "The outgoing mail server wants a password of its own. Enter it on the Accounts page: “Sign in again”, then “Servers”."
   sign_in_unreachable: "Cannot reach the sign-in service: %{reason}"
   act_lost: "Letter could not finish this act. Look at what came of it and try again."
@@ -76,3 +80,8 @@ notice:
   not_opened: "The file could not be opened, no program takes it"
 phrase:
   colon: "%{first}: %{second}"
+page:
+  unopened: "The page did not open in the browser. Copy the link and paste it into the address bar."
+  copy: "Copy the link"
+  copied: "The link is copied"
+  again: "Try again"

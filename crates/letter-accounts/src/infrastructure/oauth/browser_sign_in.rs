@@ -3,11 +3,8 @@ use std::{sync::RwLock, time::Duration};
 use oauth2::{
     AuthType, AuthUrl, AuthorizationCode, Client, ClientId, ClientSecret, CsrfToken,
     EndpointNotSet, EndpointSet, HttpRequest, HttpResponse, PkceCodeChallenge, PkceCodeVerifier,
-    RedirectUrl, RefreshToken, RequestTokenError, Scope, StandardRevocableToken, TokenUrl,
-    basic::{
-        BasicErrorResponse, BasicErrorResponseType, BasicRevocationErrorResponse,
-        BasicTokenIntrospectionResponse,
-    },
+    RedirectUrl, RefreshToken, Scope, StandardRevocableToken, TokenUrl,
+    basic::{BasicErrorResponse, BasicRevocationErrorResponse, BasicTokenIntrospectionResponse},
     url::ParseError,
 };
 use reqwest::redirect::Policy;
@@ -16,6 +13,7 @@ use secrecy::{ExposeSecret, SecretString};
 use super::{
     callback::{BrowserPages, CallbackListener},
     provider::{OAuthProvider, Registration},
+    refusal::{refused, renewal_error, token_error},
     tokens::{Renewed, SignedIn, Tokens, access_token, lacks_scope, refresh_token},
 };
 use crate::domain::credential::{CredentialError, SignIn};
@@ -112,7 +110,7 @@ impl BrowserSignIn {
             .add_scopes(self.scopes())
             .request_async(&|request| send(http.clone(), request))
             .await
-            .map_err(renewal_error)?;
+            .map_err(|error| renewal_error(self.provider.service, error))?;
         Ok(Renewed {
             access: access_token(&tokens),
             refresh: refresh_token(&tokens),
@@ -174,7 +172,7 @@ impl PendingSignIn {
             .map_err(|_| CredentialError::SignInTimeout)??;
         let code = answer
             .code
-            .ok_or(CredentialError::Refused(readable(&answer.error)))?;
+            .ok_or_else(|| refused(self.service, &answer.error, &answer.reason))?;
         let http = self.http;
         let tokens = self
             .client
@@ -182,7 +180,7 @@ impl PendingSignIn {
             .set_pkce_verifier(self.verifier)
             .request_async(&|request| send(http.clone(), request))
             .await
-            .map_err(token_error)?;
+            .map_err(|error| token_error(self.service, error))?;
         // On Google's page the user can untick the access to mail.
         if self.service == SignIn::Google && lacks_scope(&tokens, self.mail_scope) {
             return Err(CredentialError::NoMailAccess);
@@ -208,44 +206,6 @@ async fn send(http: reqwest::Client, request: HttpRequest) -> reqwest::Result<Ht
     *answer.headers_mut() = response.headers().clone();
     *answer.body_mut() = response.bytes().await?.to_vec();
     Ok(answer)
-}
-
-type TokenError = RequestTokenError<reqwest::Error, BasicErrorResponse>;
-
-/// Access ends when the user changes the password or withdraws the consent.
-fn renewal_error(error: TokenError) -> CredentialError {
-    if let RequestTokenError::ServerResponse(answer) = &error {
-        let ended = match answer.error() {
-            BasicErrorResponseType::InvalidGrant => true,
-            BasicErrorResponseType::Extension(kind) => kind == "interaction_required",
-            _ => false,
-        };
-        if ended {
-            return CredentialError::SignInAgain;
-        }
-    }
-    token_error(error)
-}
-
-fn token_error(error: TokenError) -> CredentialError {
-    match error {
-        RequestTokenError::ServerResponse(answer) => {
-            let reason = answer.error_description().cloned();
-            CredentialError::Refused(readable(&reason.unwrap_or_else(|| answer.to_string())))
-        }
-        RequestTokenError::Request(error) => {
-            CredentialError::Unreachable(error.without_url().to_string())
-        }
-        // The answer itself may hold a token and must not be shown.
-        RequestTokenError::Parse(error, _) => CredentialError::Unreachable(error.to_string()),
-        RequestTokenError::Other(reason) => CredentialError::Unreachable(reason),
-    }
-}
-
-/// Microsoft ends its reasons with numbers for its own support.
-fn readable(reason: &str) -> String {
-    let end = reason.find(" Trace ID:").unwrap_or(reason.len());
-    reason[..end].trim().to_owned()
 }
 
 fn misconfigured(error: ParseError) -> CredentialError {

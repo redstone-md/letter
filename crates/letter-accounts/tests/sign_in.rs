@@ -183,6 +183,37 @@ async fn a_refusal_in_the_browser_is_reported() {
 }
 
 #[tokio::test]
+async fn the_usual_errors_of_google_are_told_apart() {
+    let (sign_in, _) = token_server(OAuthProvider::google(), Vec::new()).await;
+    for (code, is_expected) in [
+        (
+            "access_denied",
+            (|it| matches!(it, CredentialError::Declined)) as fn(&CredentialError) -> bool,
+        ),
+        ("admin_policy_enforced", |it| {
+            matches!(it, CredentialError::BlockedByAdministrator)
+        }),
+    ] {
+        let pending = sign_in.begin("").expect("a sign-in");
+        let asked = query(&pending);
+        let answer = format!("error={code}&state={}", asked["state"]);
+        let redirect = asked["redirect_uri"].clone();
+        tokio::spawn(async move { visit(&redirect, &answer).await });
+        let refused = pending.finish(pages()).await.expect_err("a refusal");
+        assert!(is_expected(&refused), "{code}: {refused}");
+    }
+
+    let answer = (401, r#"{"error":"invalid_client"}"#.to_owned());
+    let (sign_in, _requests) = token_server(OAuthProvider::google(), vec![answer]).await;
+    let pending = sign_in.begin("").expect("a sign-in");
+    let asked = query(&pending);
+    let (redirect, state) = (asked["redirect_uri"].clone(), asked["state"].clone());
+    tokio::spawn(async move { visit(&redirect, &format!("code=real&state={state}")).await });
+    let refused = pending.finish(pages()).await;
+    assert!(matches!(refused, Err(CredentialError::UnknownProgram)));
+}
+
+#[tokio::test]
 async fn google_must_grant_access_to_mail() {
     for (scope, is_granted) in [("openid https://mail.google.com/", true), ("openid", false)] {
         // `{"email":"ann@gmail.com","name":"Ann"}`

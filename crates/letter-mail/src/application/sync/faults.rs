@@ -50,6 +50,9 @@ impl FailureKind {
                 }
                 CredentialError::OtherUser(_)
                 | CredentialError::Refused(_)
+                | CredentialError::Declined
+                | CredentialError::UnknownProgram
+                | CredentialError::BlockedByAdministrator
                 | CredentialError::NoMailAccess => Self::PasswordRefused,
                 _ => Self::Other,
             },
