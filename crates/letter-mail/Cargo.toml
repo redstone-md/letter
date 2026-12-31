@@ -11,6 +11,7 @@ workspace = true
 
 [dependencies]
 async-imap.workspace = true
+base64.workspace = true
 calcard.workspace = true
 chrono-tz.workspace = true
 chrono.workspace = true
