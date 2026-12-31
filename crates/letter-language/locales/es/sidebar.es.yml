@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Añadir un buzón"
+  settings: "Ajustes"
+  sync: "Comprobar el correo"
+sidebar:
+  fold: "Plegar la barra lateral"
+  syncing:
+    one: "Comprobando %{count} cuenta"
+    other: "Comprobando %{count} cuentas"
+window:
+  minimize: "Minimizar"
+  maximize: "Maximizar"
+  close: "Cerrar"
+tree:
+  all: "Todas las cuentas"
+  no_sign_in: "sin sesión"
+  not_read: "sin comprobar"
+safety:
+  more_cases:
+    one: "y %{count} caso más"
+    other: "y %{count} casos más"
+  not_read_since: "%{account} sin comprobar; última vez: %{since}"
+  never_read: "%{account} aún sin comprobar"
+  never_read_because: "%{account} sin comprobar: %{reason}"
+  none_read: "No se comprueba ninguna cuenta: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} cuenta no se comprueba"
+    other: "%{count} cuentas no se comprueban"
+status:
+  no_accounts: "Aún no hay cuentas"
+  all_read:
+    one: "%{count} cuenta comprobada"
+    other: "%{count} cuentas comprobadas"
+  some_read: "%{read} de %{total} comprobadas"
+  few_read: "%{read} de %{total} comprobadas"
+  of_mailboxes:
+    one: "%{count} cuenta"
+    other: "%{count} cuentas"
+  ago: "hace %{time}"
+  just_now: "ahora mismo"
+  oldest: "la más antigua, hace %{time}"
+  reading_old: "Cargando correo antiguo"
+  judging: "Clasificando el correo"
+  oldest_short: "comprobado hace %{time}"
+  missing:
+    one: "falta %{count} correo"
+    other: "faltan %{count} correos"
+due:
+  none: "sin fecha"
+  unsure: "fecha dudosa"
+  this_day: "hoy"
+  passed: "venció hace %{time}"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} h"
+    other: "%{count} h"
+  days:
+    one: "%{count} d"
+    other: "%{count} d"
+  today: "Hoy, %{date}"
+  yesterday: "Ayer, %{date}"
+  at_today: "hoy, %{time}"
+  at_tomorrow: "mañana, %{time}"
+  said: "hace %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Movido a la bandeja de entrada"
+  archive: "Archivado"
+  spam: "Movido a spam"
+  trash: "Movido a la papelera"

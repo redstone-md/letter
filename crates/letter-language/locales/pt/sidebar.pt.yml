@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Adicionar uma caixa de correio"
+  settings: "Definições"
+  sync: "Verificar o correio"
+sidebar:
+  fold: "Recolher a barra lateral"
+  syncing:
+    one: "A verificar %{count} conta"
+    other: "A verificar %{count} contas"
+window:
+  minimize: "Minimizar"
+  maximize: "Maximizar"
+  close: "Fechar"
+tree:
+  all: "Todas as contas"
+  no_sign_in: "sem sessão"
+  not_read: "não verificada"
+safety:
+  more_cases:
+    one: "e mais %{count} caso"
+    other: "e mais %{count} casos"
+  not_read_since: "%{account} não é verificada; última vez: %{since}"
+  never_read: "%{account} ainda não foi verificada"
+  never_read_because: "%{account} não é verificada: %{reason}"
+  none_read: "Nenhuma conta está a ser verificada: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} conta não é verificada"
+    other: "%{count} contas não são verificadas"
+status:
+  no_accounts: "Ainda não há contas"
+  all_read:
+    one: "%{count} conta verificada"
+    other: "%{count} contas verificadas"
+  some_read: "%{read} de %{total} verificadas"
+  few_read: "%{read} de %{total} verificadas"
+  of_mailboxes:
+    one: "%{count} conta"
+    other: "%{count} contas"
+  ago: "há %{time}"
+  just_now: "agora mesmo"
+  oldest: "verificação mais antiga há %{time}"
+  reading_old: "A carregar correio antigo"
+  judging: "A organizar o correio"
+  oldest_short: "verificação há %{time}"
+  missing:
+    one: "falta %{count} e-mail"
+    other: "faltam %{count} e-mails"
+due:
+  none: "sem data"
+  unsure: "data incerta"
+  this_day: "hoje"
+  passed: "passou há %{time}"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} h"
+    other: "%{count} h"
+  days:
+    one: "%{count} dia"
+    other: "%{count} dias"
+  today: "Hoje, %{date}"
+  yesterday: "Ontem, %{date}"
+  at_today: "hoje, %{time}"
+  at_tomorrow: "amanhã, %{time}"
+  said: "há %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Movida para a caixa de entrada"
+  archive: "Arquivada"
+  spam: "Movida para o spam"
+  trash: "Movida para o lixo"

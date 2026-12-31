@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Agora"
+  mail: "Correo"
+  messenger: "Conversas"
+  accounts: "Contas"
+place:
+  needs_me: "Agarda por min"
+  needs_me_short: "Agarda por min"
+  unclear: "Sen aclarar"
+  later: "Adiados"
+  quiet: "Silenciados"
+  spam: "Spam"
+thing:
+  notices: "avisos"
+  newsletters: "boletíns"
+act:
+  clear: "Lido, todo claro"
+  done: "Feito"
+  later: "Adiar"
+  needs_me: "Agarda por min"
+  stay_visible: "Non silenciar"
+  quiet: "Silenciar"
+  spam: "Spam"
+  not_spam: "Non é spam"
+  archive: "Arquivar"
+  delete: "Eliminar"
+  why: "Por que está aquí"
+  undo: "Desfacer"
+  open: "Abrir"
+  sort_out: "Aclarar"
+now:
+  title:
+    one: "%{count} caso pendente"
+    other: "%{count} casos pendentes"
+  nearest_in: "o máis próximo, en %{time}"
+  nearest_on: "o máis próximo: %{time}"
+  late:
+    one: "%{count} fóra de prazo"
+    other: "%{count} fóra de prazo"
+  new:
+    one: "Amosar %{count} novo"
+    other: "Amosar %{count} novos"
+  no_place:
+    one: "%{count} mensaxe sen clasificar"
+    other: "%{count} mensaxes sen clasificar"
+  closed: "pechado"
+  more_unclear:
+    one: "%{count} máis, recibido: %{time}"
+    other: "%{count} máis, o máis antigo: %{time}"
+  people: "De persoas ás que escribiu"
+  people_new:
+    one: "%{count} novo:"
+    other: "%{count} novos:"
+  people_left:
+    one: "%{count} lido, sen responder:"
+    other: "%{count} lidos, sen responder:"
+  people_none: "nada novo"
+  and_more: "e %{count} máis"
+  unreadable: "Letter non puido ler os seus ficheiros: pode que esta páxina non estea ao día. Inténtao de novo cada minuto."
+  later_none: "non hai nada adiado"
+  later_today:
+    one: "%{count} volve hoxe:"
+    other: "%{count} volven hoxe:"
+  later_next: "próximo, %{date}:"
+  since: "%{count} desde onte, %{time}"
+  need_sign_in:
+    one: "%{count} caixa de correo pide iniciar sesión"
+    other: "%{count} caixas de correo piden iniciar sesión"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: %{count} máis coma este"
+    other: "%{who}: %{count} máis coma este"
+  old:
+    one: "Amosar %{count} caso antigo sen novidades"
+    other: "Amosar %{count} casos antigos sen novidades"
+  old_open:
+    one: "Agochar %{count} caso antigo sen novidades"
+    other: "Agochar %{count} casos antigos sen novidades"
+  more_pressing:
+    one: "%{count} fala dunha perda ou dun prazo"
+    other: "%{count} falan dunha perda ou dun prazo"
+case:
+  open_panel: "Abrir o panel"
+  reply: "Responder"
+  answer_leaving: "a súa resposta está a saír"
+  answer_stuck: "a súa resposta non se enviou"
+  answer_unclear: "pode que a súa resposta non chegase"
+group:
+  text:
+    one: "%{count} correo con este texto, aínda sen decidir"
+    other: "%{count} correos co mesmo texto, aínda sen decidir"
+  first_seen:
+    one: "%{count} texto novo, aínda sen decidir"
+    other: "%{count} textos distintos, aínda sen decidir"
+  unconfirmed:
+    one: "%{count} correo urxente, remitente sen confirmar"
+    other: "%{count} correos urxentes, remitente sen confirmar"
+  urgent_bulk:
+    one: "%{count} envío masivo con ton urxente"
+    other: "%{count} envíos masivos con ton urxente"
+  bulk:
+    one: "%{count} boletín: pide algo ou está noutro idioma"
+    other: "%{count} boletíns: piden algo ou están noutro idioma"
+  people:
+    one: "Escribiu %{count} persoa nova"
+    other: "Escribiron %{count} persoas novas"
+  services:
+    one: "Escribiu %{count} servizo novo"
+    other: "Escribiron %{count} servizos novos"
+  unnoticed:
+    one: "%{count} correo dun remitente coñecido, nada chama a atención"
+    other: "%{count} correos de remitentes coñecidos, nada chama a atención"
+  doubted:
+    one: "%{count} correo dun remitente coñecido, pode conter algo importante"
+    other: "%{count} correos de remitentes coñecidos, poden conter algo importante"
+unclear:
+  position: "%{index} de %{total}"
+  why: "Que falta por aclarar"
+  to: "para %{account}"
+  next: "Despois: %{names}"
+  last: "Este é o último"
+  whole: "Correo completo"
+  links: "As ligazóns levan a %{domains}"
+  no_text: "Aquí non hai texto. Abra o correo completo."
+  nothing: "Non queda nada sen aclarar."
+  cut: "O texto completo está no propio correo."
+  finish:
+    one: "Lido: %{count}"
+    other: "Lidos: os %{count}"
+  answer_by: "Prazo segundo o correo: %{date}"
+  was_due: "O prazo que indica o correo xa pasou: %{date}"
+  loading: "Aínda cargando: %{count}"
+  sorting: "clasificando"
+  older: "Anteriores ao inicio: %{count}, abrir"
+waiting:
+  until_answer: "Ata que respondan"
+  until_date: "Ata unha data"
+  asked: "Preguntado, sen resposta"
+  asked_note: "as súas preguntas de hai máis de 3 días laborables"
+  since: "desde: %{date}"
+  asked_on: "preguntado: %{date}"
+  today: "hoxe"
+  tomorrow: "mañá"
+  write: "Escribir"
+  nothing: "Non hai nada adiado."
+  no_mail: "Correo que aínda non está aquí"
+later:
+  title: "Ata cando?"
+  date_title: "Cal é a data correcta?"
+  today: "Hoxe, máis tarde"
+  tomorrow: "Mañá"
+  monday: "O luns"
+  working_days: "En 3 días laborables"
+  before: "2 días antes da data"
+  other: "Outro momento"
+  example: "14 feb. 9:00, venres, 18:30"
+  answer: "ou cando respondan"
+  note: "Nota para ese momento"
+  put_away: "Adiar"
+  set_date: "Fixar a data"
+  past: "Esa hora xa pasou."
+  too_late: "O prazo do caso remata antes: %{date}. Escolla un momento anterior."
+  small_words: "ás á as a o en ao de para"
+  not_understood: "Escriba un día, unha hora ou ambas as cousas."
+  late_case: "O prazo deste caso está preto ou xa pasou. Non debería agardar."
+  stated: "O correo di: %{date}"
+  after_date: "despois do prazo"
+bar:
+  done_mail: "Todo claro: só esta mensaxe"
+  done: "Feito"
+  back: "Adiado. Volve: %{date}"
+  back_or_answer: "Adiado. Volve: %{date}, ou cando respondan"
+  now_a_case: "Agora é un caso. Amosar sempre primeiro os correos coma este?"
+  always:
+    one: "Amósanse sempre primeiro: %{count} coma este ata agora"
+    other: "Amósanse sempre primeiro: %{count} coma este ata agora"
+  always_not: "Só este correo: o seu texto non serve para recoñecer outros"
+  no_case:
+    one: "Non é un caso: %{count} coma este"
+    other: "Non son casos: %{count} coma este"
+  no_case_one: "Non é un caso: só este correo"
+  visible:
+    one: "Non se silencia: %{count} coma este"
+    other: "Non se silencian: %{count} coma este"
+  visible_sender: "Non se silencia: todo o de %{who}"
+  visible_one: "Non se silencia: só este correo"
+  spam_sender: "Spam: todo o de %{who}"
+  spam_domain: "Spam: todo o de @%{who}"
+  spam_text: "Spam: só este texto. O demais de %{who} segue á vista"
+  spam_text_only: "Spam: só este texto"
+  spam_one: "Spam: só este correo"
+  not_spam: "Non é spam"
+  date: "Data fixada: %{date}"
+  case_stays: "O caso segue aberto"
+  unclear_stays: "Segue en “Sen aclarar”"
+  not_a_case: "Non é un caso, non hai nada que pechar"
+  case_visible: "Un caso aberto sempre está á vista. Só “Feito” o pecha"
+  is_a_case: "Isto xa é un caso"
+  not_here: "O correo deste caso non está neste equipo"
+  no_panel: "Non gardou o enderezo do panel deste remitente"
+  gone: "O correo anterior a este resolveuse noutro sitio"
+  typed: "Parece que estaba a escribir; non se cambiou nada"
+  undone:
+    decision: "Anulouse a decisión"
+    mail: "Volve agardar a que o mire"
+    case: "Volve agardar por vostede"
+    later: "Xa non está adiado"
+    needs_me: "Xa non é un caso"
+    visible: "Xa se pode silenciar"
+    spam: "Xa non é spam"
+    not_spam: "Volve ser spam"
+    date: "Recuperouse a data anterior"
+  done_group:
+    one: "Lido: %{count} correo"
+    other: "Lidos: %{count} correos"
+offer:
+  remind: "Lembrarmo se non o confirman"
+  always: "Si"
+  close: "Pechar o caso"
+  search: "Buscar “%{text}”"
+  save: "Gardar"
+keys:
+  then: "e despois"
+  drafts: "Borradores"
+  top: "Ir ao principio da lista"
+shelf:
+  total:
+    one: "mensaxe desde onte, %{time}"
+    other: "mensaxes desde onte, %{time}"
+  none: "Non chegou correo desde onte, %{time}"
+  now: "agora"
+  needs_me:
+    one: "agarda por min"
+    other: "agardan por min"
+  unclear:
+    one: "sen aclarar"
+    other: "sen aclarar"
+  later:
+    one: "adiado"
+    other: "adiados"
+  ordinary:
+    one: "outro"
+    other: "outros"
+  quiet:
+    one: "silenciado"
+    other: "silenciados"
+  spam:
+    one: "en spam"
+    other: "en spam"
+  mails:
+    one: "%{count} mensaxe"
+    other: "%{count} mensaxes"
+  shared:
+    one: "1 barra é %{count} mensaxe"
+    other: "1 barra equivale a un máximo de %{count} mensaxes"
+  show: "Amosar o andel"
+  fold: "Pregar o andel"

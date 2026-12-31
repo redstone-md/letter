@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Maquetación del número de otoño"
+    fair: "Tarde en la feria de la imprenta"
+    place: "Estudio, primera planta"
+    invitation: "Invitación: %{title}"
+    called_off: "Cancelada: %{title}"
+  cover:
+    subject: "Portada, tercera versión"
+    body: "Hola, Mira:\n\nHe subido el título y le he dado más aire al faro. El azul es ahora el del cartel, así que quedarán bien juntos en una estantería.\n\n¿Puedes echarle un vistazo al lomo antes de que lo mande a imprenta? La prueba está en https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Sábado"
+    body: "El tren sale a las 8:12 de la vía 4. Tengo los dos billetes, tú trae solo el termo."
+  review-1:
+    subject: "Notas sobre el número de otoño"
+    body: "La entrevista tiene mucha fuerza. Yo recortaría un tercio de la segunda página y empezaría con la tormenta, que es donde cobra vida."
+  review-2:
+    subject: "Re: Notas sobre el número de otoño"
+    body: "De acuerdo con lo de la tormenta. Si quitamos también el párrafo del puerto, la foto puede ocupar toda la página.\n\n> Yo recortaría un tercio de la segunda página y empezaría con la tormenta"
+  review-3:
+    subject: "Re: Notas sobre el número de otoño"
+    body: "Sí, hazlo. ¿Me mandas la maquetación nueva para el jueves? El viernes estaré en un avión."
+  news:
+    subject: "Enero en la biblioteca"
+    button: "Todas las actividades"
+    body: "Las tardes largas están hechas para leer. Esto es lo que hemos preparado para el nuevo año.\n\nEl diario del farero\nTomas Lind lee pasajes del libro y responde a preguntas. 16 de enero, 19:00, sala principal.\n\nMapas a mano\nUn taller para quienes alguna vez se han perdido con gusto. 21 de enero, 18:00, segunda planta.\n\nNoche en la biblioteca\nMantas, té e historias de fantasmas hasta el amanecer. 30 de enero, trae tu propia linterna."
+  library:
+    subject: "Tu libro ya está listo para recoger"
+    body: "“El diario del farero” está reservado para ti en el mostrador de la entrada hasta el 14 de enero."
+  print:
+    subject: "Presupuesto 1187"
+    body: "Buenas tardes:\n\n500 ejemplares en papel sin estucar de 120 g salen por 1140, envío incluido. El precio se mantiene dos semanas. Adjuntamos el presupuesto.\n\nHarbour Print"
+  tent-1:
+    subject: "Tienda de campaña"
+    body: "¿Todavía tienes la tienda verde? La mía no sobrevivió a agosto."
+  tent-2:
+    subject: "Re: Tienda de campaña"
+    body: "Sí, y también todas las piquetas. La llevo el sábado."
+  palette-1:
+    subject: "Colores para el número de invierno"
+    body: "Dudo entre un azul frío con un toque de rojo y un papel kraft cálido. ¿Cuál te suena más a invierno?"
+  palette-2:
+    subject: "Re: Colores para el número de invierno"
+    body: "Azul con rojo. Me recuerda a los sobres de correo aéreo."
+  lottery:
+    subject: "Tienes un premio, reclámalo en 24 horas"
+    body: "¡Enhorabuena! Tu dirección ha sido seleccionada. Envía los datos de tu tarjeta para recibir el premio."
+  weekly:
+    tools:
+      subject: "Número %{number}: herramientas para un taller pequeño"
+      body: "Tres cepillos comparados, cómo mantener afilado un formón durante un año y un banco que se puede plegar."
+    prints:
+      subject: "Nuevas láminas de la semana, n.º %{number}"
+      body: "Xilografías de la costa, un mapa de antiguos transbordadores y marcos que se agotaron en primavera."
+    fonts:
+      subject: "Notas de tipografía %{number}"
+      body: "Por qué crecieron las minúsculas, una letra con serifas gratuita para textos largos y cinco rótulos fotografiados por lectores."
+    trains:
+      subject: "Tarifas de fin de semana, semana %{number}"
+      body: "Trenes nocturnos al mar desde solo 29. La línea lenta junto al río vuelve a circular los domingos."
+    books:
+      subject: "Del estante, n.º %{number}"
+      body: "Una novela sobre un faro, una historia del pan y dos libros que nos devolvieron los lectores."
+    talks:
+      subject: "Charlas de la tarde, resumen %{number}"
+      body: "Seis grabaciones nuevas: jardines en las azoteas, cómo reparar radios y las matemáticas del punto."

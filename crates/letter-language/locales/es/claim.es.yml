@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} buzón"
+    other: "%{count} buzones"
+  some_never_checked:
+    one: "%{count} buzón no se comprueba y nunca se ha comprobado."
+    other: "%{count} buzones no se comprueban; algunos, nunca."
+  no_mailbox: "Aún no hay ningún buzón"
+  no_mailbox_hint: "Letter lee tus buzones y muestra aquí lo que necesita una respuesta o una decisión."
+  add_mailbox: "Añadir un buzón"
+  open_accounts: "Abrir las cuentas"
+  unexamined:
+    one: "Ha llegado %{count} mensaje que aún no se ha examinado."
+    other: "Han llegado %{count} mensajes que aún no se han examinado."
+  unexamined_hint: "Letter lo intentará de nuevo por su cuenta."
+  catching_up: "Letter ha estado cerrado (%{from} – %{to}). Comprobados: %{read} de %{total}."
+  not_read:
+    one: "Nada en %{count} buzón."
+    other: "Nada en %{count} buzones."
+  none_read: "No se está comprobando ningún buzón."
+  never_checked: "%{account} nunca se ha comprobado."
+  not_found_yet: "De momento, nada."
+  history: "Se ha leído el %{percent} % del correo."
+  history_unknown: "Aún quedan buzones sin comprobar."
+  not_certain: "Nada con certeza."
+  pressing:
+    one: "Nada con certeza, pero hay %{count} correo urgente por aclarar."
+    other: "Nada con certeza, pero hay %{count} correos urgentes por aclarar."
+  unclear:
+    one: "%{count} por aclarar."
+    other: "%{count} por aclarar."
+  proved: "Nada necesita una respuesta ni una decisión."
+  checked:
+    one: "%{count} buzón comprobado, %{age}."
+    other: "Los %{count} buzones comprobados, %{age}."
+  next: "Próximo: %{date}, %{title}."
+  unreadable: "No se puede saber qué te espera."
+  loading: "Leyendo qué te espera…"
+  all_checked_at:
+    one: "Última comprobación de %{count} buzón: %{time}."
+    other: "Última comprobación de los %{count} buzones: %{time}."
+  all_checked_on:
+    one: "Última comprobación de %{count} buzón: %{date}."
+    other: "Última comprobación de los %{count} buzones: %{date}."
+  last_checked_at: "Última comprobación de %{account}: %{time}."
+  last_checked_on: "Última comprobación de %{account}: %{date}."

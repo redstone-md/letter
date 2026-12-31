@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Maquetación do número de outono"
+    fair: "Tardiña na feira da imprenta"
+    place: "Estudio, primeiro andar"
+    invitation: "Invitación: %{title}"
+    called_off: "Cancelada: %{title}"
+  cover:
+    subject: "Portada, terceira versión"
+    body: "Ola, Mira:\n\nSubín o título e deille máis aire ao faro. O azul é agora o do cartel, así que quedarán ben xuntos nun andel.\n\nPodes botarlle unha ollada ao lombo antes de que o mande á imprenta? A proba está en https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Sábado"
+    body: "O tren sae ás 8:12 da vía 4. Teño os dous billetes, ti trae só o termo."
+  review-1:
+    subject: "Notas sobre o número de outono"
+    body: "A entrevista ten moita forza. Eu recortaría un terzo da segunda páxina e comezaría coa tormenta, que é onde cobra vida."
+  review-2:
+    subject: "Re: Notas sobre o número de outono"
+    body: "De acordo co da tormenta. Se quitamos tamén o parágrafo do porto, a foto pode ocupar toda a páxina.\n\n> Eu recortaría un terzo da segunda páxina e comezaría coa tormenta"
+  review-3:
+    subject: "Re: Notas sobre o número de outono"
+    body: "Si, faino. Podes mandarme a maquetación nova para o xoves? O venres estarei nun avión."
+  news:
+    subject: "Xaneiro na biblioteca"
+    button: "Todas as actividades"
+    body: "As noites longas están feitas para ler. Isto é o que preparamos para o ano novo.\n\nO diario do fareiro\nTomas Lind le pasaxes do libro e responde preguntas. 16 de xaneiro, 19:00, sala principal.\n\nMapas a man\nUn obradoiro para quen algunha vez se perdeu con gusto. 21 de xaneiro, 18:00, segundo andar.\n\nNoite na biblioteca\nMantas, té e historias de pantasmas ata o amencer. 30 de xaneiro, traia a súa propia lanterna."
+  library:
+    subject: "O seu libro xa está listo para recoller"
+    body: "“O diario do fareiro” está reservado para vostede no mostrador da entrada ata o 14 de xaneiro."
+  print:
+    subject: "Orzamento 1187"
+    body: "Boas tardes:\n\n500 exemplares en papel sen estucar de 120 g saen por 1140, envío incluído. O prezo mantense dúas semanas. Anexamos o orzamento.\n\nHarbour Print"
+  tent-1:
+    subject: "Tenda de campaña"
+    body: "Aínda tes a tenda verde? A miña non sobreviviu a agosto."
+  tent-2:
+    subject: "Re: Tenda de campaña"
+    body: "Teño, e tamén todas as estacas. Lévoa o sábado."
+  palette-1:
+    subject: "Cores para o número de inverno"
+    body: "Dubido entre un azul frío cun toque de vermello e un papel kraft cálido. Cal che soa máis a inverno?"
+  palette-2:
+    subject: "Re: Cores para o número de inverno"
+    body: "Azul con vermello. Lémbrame os sobres do correo aéreo."
+  lottery:
+    subject: "Ten un premio, reclámeo en 24 horas"
+    body: "Parabéns! O seu enderezo foi seleccionado. Envíe os datos da súa tarxeta para recibir o premio."
+  weekly:
+    tools:
+      subject: "Número %{number}: ferramentas para un obradoiro pequeno"
+      body: "Tres garlopas comparadas, como manter afiado un formón durante un ano e un banco que se pode pregar."
+    prints:
+      subject: "Novas láminas da semana, n.º %{number}"
+      body: "Xilografías da costa, un mapa de antigos transbordadores e marcos que se esgotaron na primavera."
+    fonts:
+      subject: "Notas de tipografía %{number}"
+      body: "Por que medraron as minúsculas, unha letra con serifas gratuíta para textos longos e cinco rótulos fotografados por lectores."
+    trains:
+      subject: "Tarifas de fin de semana, semana %{number}"
+      body: "Trens nocturnos ao mar desde só 29. A liña lenta a carón do río volve circular os domingos."
+    books:
+      subject: "Do andel, n.º %{number}"
+      body: "Unha novela sobre un faro, unha historia do pan e dous libros que nos devolveron os lectores."
+    talks:
+      subject: "Charlas da tardiña, resumo %{number}"
+      body: "Seis gravacións novas: xardíns nos tellados, como arranxar radios e as matemáticas da calceta."

@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Engadir unha caixa de correo"
+  settings: "Axustes"
+  sync: "Comprobar o correo"
+sidebar:
+  fold: "Pregar a barra lateral"
+  syncing:
+    one: "Comprobando %{count} conta"
+    other: "Comprobando %{count} contas"
+window:
+  minimize: "Minimizar"
+  maximize: "Maximizar"
+  close: "Pechar"
+tree:
+  all: "Todas as contas"
+  no_sign_in: "sen sesión"
+  not_read: "sen comprobar"
+safety:
+  more_cases:
+    one: "e %{count} caso máis"
+    other: "e %{count} casos máis"
+  not_read_since: "%{account} sen comprobar; última vez: %{since}"
+  never_read: "%{account} aínda sen comprobar"
+  never_read_because: "%{account} sen comprobar: %{reason}"
+  none_read: "Non se comproba ningunha conta: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} conta non se comproba"
+    other: "%{count} contas non se comproban"
+status:
+  no_accounts: "Aínda non hai contas"
+  all_read:
+    one: "%{count} conta comprobada"
+    other: "%{count} contas comprobadas"
+  some_read: "%{read} de %{total} comprobadas"
+  few_read: "%{read} de %{total} comprobadas"
+  of_mailboxes:
+    one: "%{count} conta"
+    other: "%{count} contas"
+  ago: "hai %{time}"
+  just_now: "agora mesmo"
+  oldest: "a máis antiga, hai %{time}"
+  reading_old: "Cargando correo antigo"
+  judging: "Clasificando o correo"
+  oldest_short: "comprobado hai %{time}"
+  missing:
+    one: "falta %{count} correo"
+    other: "faltan %{count} correos"
+due:
+  none: "sen data"
+  unsure: "data dubidosa"
+  this_day: "hoxe"
+  passed: "venceu hai %{time}"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} h"
+    other: "%{count} h"
+  days:
+    one: "%{count} día"
+    other: "%{count} días"
+  today: "Hoxe, %{date}"
+  yesterday: "Onte, %{date}"
+  at_today: "hoxe, %{time}"
+  at_tomorrow: "mañá, %{time}"
+  said: "hai %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Moveuse á caixa de entrada"
+  archive: "Arquivouse"
+  spam: "Moveuse a spam"
+  trash: "Moveuse á papeleira"

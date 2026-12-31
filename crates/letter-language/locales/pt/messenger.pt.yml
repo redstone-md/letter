@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "As conversas aparecem aqui quando uma pessoa lhe escreve."
+  choose: "Escolha uma conversa para a ler"
+  placeholder: "Escreva uma mensagem"
+  you: "Eu: %{text}"
+  leaving: "A sair"
+  not_sent: "Não enviada"
+  unclear: "O servidor não a confirmou"
+  retry: "Tentar novamente"
+  edit: "Anular o envio"

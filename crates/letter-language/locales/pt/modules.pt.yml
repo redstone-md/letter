@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Endereço de uma API compatível com a OpenAI"
+  description: "Resumos e rascunhos de resposta. Usa um servidor local do Ollama, a não ser que indique outro."
+  key: "Chave da API, se o servidor precisar de uma"
+  model: "Modelo"
+  name: "Assistente de IA"
+  reply: "Redigir uma resposta"
+  save: "Guardar"
+  saved: "Definições de IA guardadas"
+  summarize: "Resumir"
+modules:
+  access: "Acesso: %{list}"
+  hint: "Copie a pasta de um módulo para a pasta de módulos e ele aparece aqui de imediato. Um módulo é um programa que é executado com as suas permissões de utilizador, por isso ative apenas os que forem de confiança."
+  open_folder: "Abrir a pasta de módulos"
+  running: "A trabalhar…"
+  title: "Módulos"
+permission:
+  network: "rede"
+  read_body: "texto da mensagem aberta"
+  read_headers: "remetente, assunto e data"

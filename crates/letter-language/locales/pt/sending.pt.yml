@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Envio"
+  undo: "Tempo para anular um envio"
+  undo_hint: "É o tempo que uma mensagem espera depois de “Enviar”. Se fechar o Letter, ela não sai, e o Letter pergunta no próximo arranque."
+  at_once: "Sem espera"
+  seconds: "%{count} s"
+  awaits: "Esperar pela resposta a uma pergunta"
+  awaits_hint: "Quando uma mensagem pergunta algo, o Letter propõe um lembrete para o caso de ninguém responder. Pode alterar isto em cada mensagem."
+  signs: "Assinatura nas respostas"
+  signs_hint: "Uma mensagem nova leva sempre a assinatura do seu endereço."

@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Silenciar os correos coma este?"
+    newsletter: "Silenciar este boletín?"
+    every_newsletter: "Silenciar todos os boletíns?"
+    impossible: "Os correos coma este non se silencian"
+    agreed: "Isto xa está silenciado"
+    rare:
+      one: "Visto unha vez. Silenciar a partir de agora exactamente este texto?"
+      other: "Visto %{count} veces. Silenciar a partir de agora exactamente este texto?"
+    reading: "Silencialo?"
+  last_90_days: "últimos 90 días"
+  based_on:
+    one: "segundo %{count} día de correo"
+    other: "segundo %{count} días de correo"
+  reading: "Probándoo co correo dos últimos 90 días…"
+  reading_mail: "Lendo o correo…"
+  no_text: "Aquí non hai texto."
+  failed: "Non se puido crear a vista previa e non se cambiou nada. %{reason}"
+  gone: "Este correo xa non está aquí."
+  back: "Volver aos correos"
+  of: "%{some} de %{all}"
+  start: "comeza a incidencia"
+  end: "remata a incidencia"
+  seen_only:
+    one: "visto só unha vez"
+    other: "visto só %{count} veces"
+  along:
+    one: "%{count} vai cos marcados"
+    other: "%{count} van cos marcados"
+  other_mail: "Outros correos deste remitente"
+  sentences: "Debe aparecer en todos eses correos"
+  may_differ: "En lugar de # pode haber outros números, nomes e datas"
+  missing_in: "faltaba en %{some} de %{all}"
+  may_be_missing: "pode faltar"
+  stays:
+    one: "Segue á vista, %{count} correo"
+    other: "Seguen á vista, %{count} correos"
+  why:
+    you_decided: "vostede decidiu outra cousa"
+    from_person: "dunha persoa á que escribiu"
+    raised: "contén unha pregunta, unha data ou unha esixencia"
+    unknown_end: "Letter non sabe que correo pon fin a isto. Segue á vista ata que chegue un"
+    not_confirmed: "remitente sen confirmar"
+    unclear_state: "fala dunha incidencia, pero non queda claro de cal"
+    other_subject: "outro asunto"
+    new_sentence: "ten unha frase nova"
+    missing_sentence: "fáltalle unha frase"
+    new_part: "ten un ficheiro, unha ligazón ou unha imaxe nova"
+    other_name: "outro nome de remitente"
+    not_ticked:
+      one: "sen marcar arriba"
+      other: "sen marcar arriba"
+    needs_you:
+      one: "está pendente"
+      other: "están pendentes"
+    not_only_to_read:
+      one: "non é só para ler"
+      other: "non son só para ler"
+    invitation:
+      one: "é unha invitación"
+      other: "son invitacións"
+    not_delivered:
+      one: "di que o seu correo non se entregou"
+      other: "din que o seu correo non se entregou"
+    answers_you:
+      one: "responde a un correo seu"
+      other: "responden a correos seus"
+    may_matter:
+      one: "pode que lle afecte"
+      other: "pode que lle afecten"
+    rare:
+      one: "chegou moi poucas veces para ter certeza"
+      other: "chegaron moi poucas veces para ter certeza"
+    not_read:
+      one: "Letter non puido lelo enteiro"
+      other: "Letter non puido lelos enteiros"
+    points_elsewhere:
+      one: "só di que hai algo pendente noutro sitio"
+      other: "só din que hai algo pendente noutro sitio"
+    not_loaded: "texto aínda sen cargar. A decisión aplicarase cando se cargue"
+  already:
+    one: "%{count} correo deste remitente xa está silenciado."
+    other: "%{count} correos deste remitente xa están silenciados."
+  forward:
+    title: "Volve amosarse por si só"
+    trouble: "unha frase nova ou que falta, unha pregunta, unha data, un ficheiro, unha incidencia que non remata a tempo"
+    notice: "unha frase nova ou que falta, unha pregunta, unha data, un ficheiro"
+    newsletter: "unha esixencia ou unha data que lle afecta, un remitente sen confirmar"
+  server: "Servidor: non cambia nada"
+  cancel: "Cancelar"
+  close: "Pechar"
+  only_try: "Só probalo durante 7 días"
+  counting: "Contando…"
+  tick_first: "Marque un texto"
+  agree: "Silenciar %{quiet}, deixar %{kept}"
+  agree_all: "Silenciar %{quiet}"
+  stop: "Deixar de silenciar"
+  end_trial: "Rematar a proba"
+  one_at_a_time: "Só se pode silenciar un tipo de correo á vez. Marque un só"
+  agreed:
+    like_this: "Silenciou os correos coma este: %{date}."
+    newsletter: "Silenciou este boletín: %{date}."
+    every_newsletter: "Silenciou todos os boletíns: %{date}."
+  bar:
+    no_longer: "Xa non se silencia: %{who}"
+    quiet_again: "Silenciado de novo"
+    agreed: "Silenciados: os correos coma este de %{who}, tamén os antigos"
+    newsletter: "Silenciado: todo o de %{who}"
+    every_newsletter: "Silenciados: todos os boletíns"
+    trial: "A proba, ata: %{date}. Todo segue á vista"
+    stopped: "De novo á vista"
+    still_with_all: "Segue silenciado, xunto con todos os boletíns"
+    trial_ended: "A proba rematou"
+  trying_on:
+    one: "Probándoo con %{count} correo dos últimos 90 días…"
+    other: "Probándoo con %{count} correos dos últimos 90 días…"

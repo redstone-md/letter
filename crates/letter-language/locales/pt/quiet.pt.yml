@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Silenciar os e-mails como este?"
+    newsletter: "Silenciar esta newsletter?"
+    every_newsletter: "Silenciar todas as newsletters?"
+    impossible: "Os e-mails como este não são silenciados"
+    agreed: "Isto já está silenciado"
+    rare:
+      one: "Visto %{count} vez. Silenciar a partir de agora exatamente este texto?"
+      other: "Visto %{count} vezes. Silenciar a partir de agora exatamente este texto?"
+    reading: "Silenciar?"
+  last_90_days: "últimos 90 dias"
+  based_on:
+    one: "com base em %{count} dia de correio"
+    other: "com base em %{count} dias de correio"
+  reading: "A testar com o correio dos últimos 90 dias…"
+  reading_mail: "A ler o correio…"
+  no_text: "Não há texto aqui."
+  failed: "Não foi possível criar a pré-visualização e nada foi alterado. %{reason}"
+  gone: "Este e-mail já não está aqui."
+  back: "Voltar aos e-mails"
+  of: "%{some} de %{all}"
+  start: "início do incidente"
+  end: "fim do incidente"
+  seen_only:
+    one: "visto só %{count} vez"
+    other: "visto só %{count} vezes"
+  along:
+    one: "%{count} vai com os assinalados"
+    other: "%{count} vão com os assinalados"
+  other_mail: "Outros e-mails deste remetente"
+  sentences: "Tem de estar em todos esses e-mails"
+  may_differ: "No lugar de # pode haver outros números, nomes e datas"
+  missing_in: "faltava em %{some} de %{all}"
+  may_be_missing: "pode faltar"
+  stays:
+    one: "Continua à vista, %{count} e-mail"
+    other: "Continuam à vista, %{count} e-mails"
+  why:
+    you_decided: "a sua decisão foi outra"
+    from_person: "de uma pessoa a quem escreveu"
+    raised: "contém uma pergunta, uma data ou uma exigência"
+    unknown_end: "o Letter não sabe que e-mail põe fim a isto. Continua à vista até chegar um"
+    not_confirmed: "remetente não confirmado"
+    unclear_state: "fala de um incidente, mas não é claro de qual"
+    other_subject: "outro assunto"
+    new_sentence: "tem uma frase nova"
+    missing_sentence: "falta-lhe uma frase"
+    new_part: "tem um ficheiro, uma ligação ou uma imagem nova"
+    other_name: "outro nome de remetente"
+    not_ticked:
+      one: "não assinalado acima"
+      other: "não assinalados acima"
+    needs_you:
+      one: "está à sua espera"
+      other: "estão à sua espera"
+    not_only_to_read:
+      one: "não é só para ler"
+      other: "não são só para ler"
+    invitation:
+      one: "é um convite"
+      other: "são convites"
+    not_delivered:
+      one: "diz que o seu e-mail não foi entregue"
+      other: "dizem que o seu e-mail não foi entregue"
+    answers_you:
+      one: "responde a um e-mail seu"
+      other: "respondem a e-mails seus"
+    may_matter:
+      one: "pode dizer-lhe respeito"
+      other: "podem dizer-lhe respeito"
+    rare:
+      one: "chegou poucas vezes para haver certeza"
+      other: "chegaram poucas vezes para haver certeza"
+    not_read:
+      one: "o Letter não conseguiu lê-lo por inteiro"
+      other: "o Letter não conseguiu lê-los por inteiro"
+    points_elsewhere:
+      one: "só diz que há algo à espera noutro lado"
+      other: "só dizem que há algo à espera noutro lado"
+    not_loaded: "texto ainda não carregado. A decisão aplica-se quando estiver"
+  already:
+    one: "%{count} e-mail deste remetente já está silenciado."
+    other: "%{count} e-mails deste remetente já estão silenciados."
+  forward:
+    title: "Volta a aparecer automaticamente"
+    trouble: "uma frase nova ou em falta, uma pergunta, uma data, um ficheiro, um incidente que não termina a tempo"
+    notice: "uma frase nova ou em falta, uma pergunta, uma data, um ficheiro"
+    newsletter: "uma exigência ou uma data que lhe diga respeito, um remetente não confirmado"
+  server: "Servidor: nada muda"
+  cancel: "Cancelar"
+  close: "Fechar"
+  only_try: "Só experimentar durante 7 dias"
+  counting: "A contar…"
+  tick_first: "Assinale um texto"
+  agree: "Silenciar %{quiet}, manter %{kept}"
+  agree_all: "Silenciar %{quiet}"
+  stop: "Deixar de silenciar"
+  end_trial: "Terminar a experiência"
+  one_at_a_time: "Só se pode silenciar um tipo de e-mail de cada vez. Assinale apenas um"
+  agreed:
+    like_this: "Silenciou os e-mails como este: %{date}."
+    newsletter: "Silenciou esta newsletter: %{date}."
+    every_newsletter: "Silenciou todas as newsletters: %{date}."
+  bar:
+    no_longer: "Já não é silenciado: %{who}"
+    quiet_again: "Novamente silenciado"
+    agreed: "Silenciados: os e-mails como este de %{who}, também os antigos"
+    newsletter: "Silenciado: tudo de %{who}"
+    every_newsletter: "Silenciadas: todas as newsletters"
+    trial: "À experiência até %{date}. Tudo continua à vista"
+    stopped: "Novamente à vista"
+    still_with_all: "Continua silenciada, com todas as newsletters"
+    trial_ended: "A experiência terminou"
+  trying_on:
+    one: "A testar com %{count} e-mail dos últimos 90 dias…"
+    other: "A testar com %{count} e-mails dos últimos 90 dias…"
