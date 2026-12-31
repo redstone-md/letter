@@ -8,6 +8,7 @@ mod failure;
 mod files;
 mod headers;
 pub(crate) mod html;
+mod latin;
 mod links;
 mod meeting_notes;
 mod names;
@@ -15,6 +16,7 @@ mod protected;
 mod reading;
 mod received;
 mod tidy;
+mod words;
 
 use calcard::icalendar::ICalendar;
 use chrono::{DateTime, TimeDelta, Utc};

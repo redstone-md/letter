@@ -195,11 +195,11 @@ fn a_wrongly_named_character_set_is_seen_through() {
 
 #[test]
 fn a_text_in_an_alphabet_that_nobody_named_counts_as_not_read() {
-    // Greek, "Your server will be locked".
-    let greek = b"\xcf \xe4\xe9\xe1\xea\xef\xec\xe9\xf3\xf4\xde\xf2 \xf3\xe1\xf2 \xe8\xe1 \xea\xeb\xe5\xe9\xe4\xf9\xe8\xe5\xdf";
+    // Hebrew, "Your server will be locked".
+    let hebrew = b"\xe4\xf9\xf8\xfa \xf9\xec\xea \xe9\xe9\xf0\xf2\xec \xee\xe7\xf8";
 
-    let unread = message("text/plain; charset=iso-8859-1", greek);
+    let unread = message("text/plain; charset=iso-8859-1", hebrew);
     assert_eq!(unread.content.gaps, [Gap::Unreadable]);
-    let read = message("text/plain; charset=iso-8859-7", greek);
+    let read = message("text/plain; charset=windows-1255", hebrew);
     assert!(read.content.gaps.is_empty());
 }

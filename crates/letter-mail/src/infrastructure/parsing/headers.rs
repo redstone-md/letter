@@ -9,6 +9,7 @@ use super::{
     reading::{MAX_LINE, Reading},
     received::trace_of,
     tidy::one_line,
+    words,
 };
 
 const SPAM_HEADERS: &[&str] = &["X-Spam-Flag", "X-Spam-Status", "X-Spam"];
@@ -27,7 +28,11 @@ const MAX_ID: usize = 998;
 /// Everything that stands in the headers. The rest keeps its default.
 pub(super) fn headers_of(message: MessageRef<'_>, reading: &mut Reading) -> MessageContent {
     let root = message.root_part();
-    let content = match in_utf8(root.raw_headers(), declared_in(&root)) {
+    let block = match in_utf8(root.raw_headers(), declared_in(&root)) {
+        Cow::Borrowed(block) => words::repaired(block),
+        Cow::Owned(block) => Cow::Owned(words::repaired(&block).into_owned()),
+    };
+    let content = match block {
         // Some senders write other alphabets into headers without marking them.
         Cow::Owned(block) => MessageParser::new()
             .parse_headers(&block)
@@ -77,7 +82,7 @@ fn read(headers: Headers<'_>, reading: &mut Reading) -> MessageContent {
 }
 
 /// The header block in UTF-8, borrowed when it already is.
-fn in_utf8(block: &[u8], declared: Option<Charset>) -> Cow<'_, [u8]> {
+pub(super) fn in_utf8(block: &[u8], declared: Option<Charset>) -> Cow<'_, [u8]> {
     if std::str::from_utf8(block).is_ok() {
         return Cow::Borrowed(block);
     }

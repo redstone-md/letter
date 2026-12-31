@@ -7,6 +7,9 @@ pub(super) const HEAD_BYTES: u32 = 8 * 1024;
 /// The end often holds the date and the way to answer.
 pub(super) const TAIL_BYTES: u32 = 4 * 1024;
 
+/// A line of this length without a space or a sign is encoded data.
+const BASE64_LINE: usize = 60;
+
 /// Containers inside containers are followed to this depth.
 const MAX_DEPTH: usize = 16;
 
@@ -108,7 +111,9 @@ pub(super) fn assemble(header: &[u8], part: Option<&PartBytes>) -> Vec<u8> {
             raw.extend_from_slice(&part.head);
         } else {
             raw.extend_from_slice(until_last_line_end(&part.head));
-            raw.extend_from_slice(after_first_line_end(&part.tail));
+            if !is_in_odd_groups(&part.head) {
+                raw.extend_from_slice(after_first_line_end(&part.tail));
+            }
         }
     }
     raw
@@ -135,6 +140,18 @@ fn split_header(header: &[u8]) -> (Vec<u8>, Vec<u8>) {
         }
     }
     (content, rest)
+}
+
+/// Base64 has four signs for three bytes. When its lines break such a group, no
+/// line but the first one can be read alone.
+fn is_in_odd_groups(head: &[u8]) -> bool {
+    let line = head.split(|byte| *byte == b'\n').next().unwrap_or_default();
+    let line = line.trim_ascii();
+    line.len() >= BASE64_LINE
+        && !line.len().is_multiple_of(4)
+        && line
+            .iter()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"+/".contains(byte))
 }
 
 fn until_last_line_end(bytes: &[u8]) -> &[u8] {
@@ -172,5 +189,20 @@ mod tests {
             "Subject: Offer\r\nFrom: a@example.com\r\nContent-Type: text/plain\r\n\r\n\
              first line\r\nlast line\r\n"
         );
+    }
+
+    #[test]
+    fn the_end_of_data_in_odd_groups_is_left_out() {
+        let line =
+            |length: usize| [b"QUJD".repeat(length / 4), b"QUJD"[..length % 4].to_vec()].concat();
+        for (length, is_kept) in [(76, true), (73, false)] {
+            let part = PartBytes {
+                mime: b"Content-Transfer-Encoding: base64\r\n".to_vec(),
+                head: [&line(length), b"\r\n".as_slice()].concat(),
+                tail: b"QU\r\nVEVTVA==\r\n".to_vec(),
+            };
+            let raw = assemble(b"Subject: Offer\r\n\r\n", Some(&part));
+            assert_eq!(raw.ends_with(b"VEVTVA==\r\n"), is_kept, "{length}");
+        }
     }
 }
