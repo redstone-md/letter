@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} кутия"
+    other: "%{count} кутии"
+  some_never_checked:
+    one: "%{count} кутия не се чете и никога не е четена."
+    other: "%{count} кутии не се четат, някои никога не са четени."
+  no_mailbox: "Още няма кутия"
+  no_mailbox_hint: "Letter чете кутиите ви и показва тук какво има нужда от отговор или решение."
+  add_mailbox: "Добавяне на кутия"
+  open_accounts: "Отваряне на „Кутии“"
+  unexamined:
+    one: "Дойде %{count} писмо, което още не е прегледано."
+    other: "Дойдоха %{count} писма, които още не са прегледани."
+  unexamined_hint: "Letter ще опита отново сам."
+  catching_up: "Letter беше затворен от %{from} до %{to}. Проверени са %{read} от %{total}."
+  not_read:
+    one: "В %{count} кутия няма нищо."
+    other: "В %{count} кутии няма нищо."
+  none_read: "Нито една кутия не се чете."
+  never_checked: "%{account}: кутията още не е четена."
+  not_found_yet: "Засега не е намерено нищо."
+  history: "Прочетени са %{percent}% от пощата."
+  history_unknown: "Някои кутии още не са проверени."
+  not_certain: "Няма нищо сигурно."
+  pressing:
+    one: "Няма нищо сигурно, но %{count} спешно писмо е неясно."
+    other: "Няма нищо сигурно, но %{count} спешни писма са неясни."
+  unclear:
+    one: "%{count} неясно."
+    other: "%{count} неясни."
+  proved: "Нищо не изисква отговор или решение."
+  checked:
+    one: "Проверена е %{count} кутия, %{age}."
+    other: "Проверени са всичките %{count} кутии, %{age}."
+  next: "Следва: %{date}, %{title}."
+  unreadable: "Не се знае какво ви чака."
+  loading: "Проверява се какво ви чака…"
+  all_checked_at:
+    one: "%{count} кутия: последна проверка в %{time}."
+    other: "%{count} кутии: последна проверка в %{time}."
+  all_checked_on:
+    one: "%{count} кутия: последна проверка на %{date}."
+    other: "%{count} кутии: последна проверка на %{date}."
+  last_checked_at: "%{account}: последна проверка в %{time}."
+  last_checked_on: "%{account}: последна проверка на %{date}."

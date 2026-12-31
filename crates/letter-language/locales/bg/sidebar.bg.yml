@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Добавяне на кутия"
+  settings: "Настройки"
+  sync: "Проверка за поща"
+sidebar:
+  fold: "Свиване на страничната лента"
+  syncing:
+    one: "Проверява се %{count} кутия"
+    other: "Проверяват се %{count} кутии"
+window:
+  minimize: "Намаляване"
+  maximize: "Увеличаване"
+  close: "Затваряне"
+tree:
+  all: "Всички кутии"
+  no_sign_in: "без вход"
+  not_read: "не се чете"
+safety:
+  more_cases:
+    one: "и още %{count} случай"
+    other: "и още %{count} случая"
+  not_read_since: "%{account} не се чете от %{since}"
+  never_read: "%{account}: още не е четена"
+  never_read_because: "%{account} не се чете: %{reason}"
+  none_read: "Нито една кутия не се чете: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} кутия не се чете"
+    other: "%{count} кутии не се четат"
+status:
+  no_accounts: "Още няма кутии"
+  all_read:
+    one: "%{count} кутия е прочетена"
+    other: "%{count} кутии са прочетени"
+  some_read: "%{read} от %{total} са прочетени"
+  few_read: "Прочетени %{read} от %{total}"
+  of_mailboxes:
+    one: "%{count} кутия"
+    other: "%{count} кутии"
+  ago: "преди %{time}"
+  just_now: "току-що"
+  oldest: "най-стара проверка: преди %{time}"
+  reading_old: "Зарежда се старата поща"
+  judging: "Писмата се подреждат отново"
+  oldest_short: "проверка преди %{time}"
+  missing:
+    one: "остава %{count} писмо"
+    other: "остават %{count} писма"
+due:
+  none: "без срок"
+  unsure: "неясен срок"
+  this_day: "днес"
+  passed: "просрочен %{time}"
+  minutes:
+    one: "%{count} мин"
+    other: "%{count} мин"
+  hours:
+    one: "%{count} ч"
+    other: "%{count} ч"
+  days:
+    one: "%{count} д"
+    other: "%{count} д"
+  today: "Днес, %{date}"
+  yesterday: "Вчера, %{date}"
+  at_today: "в %{time}"
+  at_tomorrow: "утре, %{time}"
+  said: "преди %{time}"
+  year: "%{year}"
+moved:
+  inbox: "Преместено във „Входящи“"
+  archive: "Архивирано"
+  spam: "Преместено в спама"
+  trash: "Преместено в кошчето"
