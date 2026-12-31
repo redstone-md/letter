@@ -173,3 +173,22 @@ fn an_answer_to_a_corrected_password_says_nothing(cx: &mut TestAppContext) {
         assert!(form.refusal.is_none(), "the old password was refused");
     });
 }
+
+#[gpui::test]
+fn a_taken_over_server_keeps_the_encryption_of_its_unusual_port(cx: &mut TestAppContext) {
+    let known = Door::open().account("mira@host.example");
+    let (_home, session) = session(known.clone(), cx);
+    let form = cx.new(|cx| AccountForm::new(session, cx));
+    let mut other = known;
+    other.smtp = Endpoint::new(
+        "mail.host.example",
+        2525,
+        Security::StartTls,
+        &other.smtp.username,
+    );
+    form.update(cx, |form, cx| {
+        form.begin_with(&other, None, cx);
+        let account = form.account(cx).expect("an account");
+        assert_eq!(account.smtp, other.smtp);
+    });
+}
