@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Egy OpenAI-kompatibilis API címe"
+  description: "Összefoglalók és válaszvázlatok. Helyi Ollama kiszolgálót használ, hacsak nem ad meg másikat."
+  key: "API-kulcs, ha a kiszolgáló kéri"
+  model: "Modell"
+  name: "MI-asszisztens"
+  reply: "Válasz vázlata"
+  save: "Mentés"
+  saved: "Az MI beállításai mentve"
+  summarize: "Összefoglalás"
+modules:
+  access: "Hozzáférés: %{list}"
+  hint: "Másolja a modul mappáját a modulok mappájába, és azonnal megjelenik itt. A modul olyan program, amely az Ön felhasználói jogaival fut, ezért csak azt engedélyezze, amelyikben megbízik."
+  open_folder: "A modulok mappájának megnyitása"
+  running: "Dolgozik…"
+  title: "Modulok"
+permission:
+  network: "hálózat"
+  read_body: "a megnyitott levél szövege"
+  read_headers: "feladó, tárgy és dátum"

@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Napló"
+  terms: "előzmények napló visszavonás mi történt"
+  hint: "Mi történt, ki tette és miért. 30 napig minden visszavonható, és egy évig olvasható."
+  open: "Napló megnyitása"
+  reading: "Napló beolvasása…"
+  failed: "A naplót nem lehetett beolvasni"
+  again: "Beolvasás újra"
+  empty: "Ebben az időben semmi sem történt"
+  cut: "Az időszak régebbi műveletei nem látszanak. Válasszon rövidebbet."
+  period:
+    today: "Ma"
+    week: "7 nap"
+    month: "30 nap"
+    year: "Év"
+  by:
+    all: "Mindenki"
+    you: "Ön"
+    letter: "Letter"
+    programs: "Programok"
+  received:
+    one: "%{count} érkezett"
+    other: "%{count} érkezett"
+  place:
+    needs_me:
+      one: "%{count} rám vár"
+      other: "%{count} rám vár"
+    unclear:
+      one: "%{count} tisztázandó"
+      other: "%{count} tisztázandó"
+    later:
+      one: "%{count} elhalasztva"
+      other: "%{count} elhalasztva"
+    quiet:
+      one: "%{count} elnémítva"
+      other: "%{count} elnémítva"
+    spam:
+      one: "%{count} spam"
+      other: "%{count} spam"
+    ordinary:
+      one: "%{count} egyéb"
+      other: "%{count} egyéb"
+  adds_up: "Az összeg stimmel, egy levél sem hiányzik"
+  missing:
+    one: "%{count} levél nincs a helyén"
+    other: "%{count} levél nincs a helyén"
+  made_quiet: "Elnémítva"
+  bulk: "hírlevelek és ajánlatok"
+  no_reason: "ok nélkül"
+  new_senders: "Új hírlevelek"
+  senders:
+    one: "%{count} feladó"
+    other: "%{count} feladó"
+  spam: "Spamnek tekintve"
+  found_in_spam: "A spammappában volt"
+  read: "Program olvasta"
+  keys_locked: "a számítógép kulcstára zárolva volt"
+  not_sent: "Nem ment el"
+  sent_unclear: "Elküldve, nincs megerősítve"
+  sent_again: "Új próbálkozás után elküldve"
+  acts:
+    one: "%{count} művelet"
+    other: "%{count} művelet"
+  decisions:
+    one: "%{count} döntés"
+    other: "%{count} döntés"
+  every_newsletter: "minden hírlevél"
+  gone: "Ez a levél már nincs itt"
+  act:
+    done: "Kész"
+    later: "Elhalasztva"
+    needs_me: "Rám vár"
+    forward: "Mindig előre"
+    visible: "Látható marad"
+    quiet: "Elnémítva"
+    spam: "Spamnek jelölve"
+    not_spam: "Nem spam"
+    no_case: "Nem számít ügynek"
+    date: "Dátum megerősítve"
+    pin: "Fontosnak jelölve"
+  reach:
+    text: "minden ilyen szövegű levélre érvényes"
+    sender: "a feladóra érvényes"
+    organisation: "a szervezetre érvényes"
+    newsletter: "a hírlevélre érvényes"
+  outcome:
+    refused: "a kiszolgáló elutasította"
+    refused_because: "a kiszolgáló elutasította: %{reason}"
+    elsewhere: "közben máshol módosult, az újabb módosítás marad"
+    gone: "már nincs a kiszolgálón"
+    ambiguous: "nem volt megkülönböztethető egy másik levéltől, ezért változatlan maradt"
+  until: "Visszavonható eddig: %{date}"
+  taken_back: "visszavonva"
+  final: "nem vonható vissza"
+  expired: "30 napnál régebbi"
+  sent: "Elküldve"

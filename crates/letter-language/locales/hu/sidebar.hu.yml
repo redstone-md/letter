@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Postafiók hozzáadása"
+  settings: "Beállítások"
+  sync: "Levelek lekérése"
+sidebar:
+  fold: "Oldalsáv összecsukása"
+  syncing:
+    one: "%{count} postafiók ellenőrzése"
+    other: "%{count} postafiók ellenőrzése"
+window:
+  minimize: "Kis méret"
+  maximize: "Teljes méret"
+  close: "Bezárás"
+tree:
+  all: "Minden postafiók"
+  no_sign_in: "kijelentkezve"
+  not_read: "nincs lekérés"
+safety:
+  more_cases:
+    one: "és még %{count} ügy"
+    other: "és még %{count} ügy"
+  not_read_since: "%{account}: nincs lekérés %{since} óta"
+  never_read: "%{account}: még nem volt lekérés"
+  never_read_because: "%{account}: nincs lekérés, %{reason}"
+  none_read: "Egyik postafiók lekérése sem működik: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} postafiókból nem jön levél"
+    other: "%{count} postafiókból nem jön levél"
+status:
+  no_accounts: "Még nincs postafiók"
+  all_read:
+    one: "%{count} postafiók ellenőrizve"
+    other: "%{count} postafiók ellenőrizve"
+  some_read: "Ellenőrizve: %{read} / %{total}"
+  few_read: "Ellenőrizve: %{read} / %{total}"
+  of_mailboxes:
+    one: "%{count} postafiók"
+    other: "%{count} postafiók"
+  ago: "%{time} telt el azóta"
+  just_now: "az imént"
+  oldest: "a legrégebbi ellenőrzés óta eltelt: %{time}"
+  reading_old: "Régebbi levelek betöltése"
+  judging: "A helyek frissítése"
+  oldest_short: "ellenőrzés óta: %{time}"
+  missing:
+    one: "még %{count} levél"
+    other: "még %{count} levél"
+due:
+  none: "nincs dátum"
+  unsure: "bizonytalan"
+  this_day: "ma"
+  passed: "lejárt: %{time}"
+  minutes:
+    one: "%{count} perc"
+    other: "%{count} perc"
+  hours:
+    one: "%{count} óra"
+    other: "%{count} óra"
+  days:
+    one: "%{count} nap"
+    other: "%{count} nap"
+  today: "Ma, %{date}"
+  yesterday: "Tegnap, %{date}"
+  at_today: "ma %{time}"
+  at_tomorrow: "holnap %{time}"
+  said: "%{time} telt el"
+  year: "%{year}"
+moved:
+  inbox: "Áthelyezve a beérkezettek közé"
+  archive: "Archiválva"
+  spam: "Áthelyezve a spam közé"
+  trash: "Áthelyezve a kukába"

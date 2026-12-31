@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Az őszi szám tördelése"
+    fair: "Este a nyomatvásáron"
+    place: "Stúdió, első emelet"
+    invitation: "Meghívó: %{title}"
+    called_off: "Elmarad: %{title}"
+  cover:
+    subject: "Borító, harmadik változat"
+    body: "Szia, Mira!\n\nFeljebb tettem a címet, és több levegőt hagytam a világítótorony körül. A kék most ugyanaz, mint a plakáton, így jól mutatnak majd egymás mellett a polcon.\n\nRánéznél a gerincre, mielőtt elküldöm a nyomdának? A próbanyomat itt van: https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Szombat"
+    body: "A vonat 8:12-kor indul a 4. vágányról. Mindkét jegy nálam van, te csak a termoszt hozd."
+  review-1:
+    subject: "Megjegyzések az őszi számhoz"
+    body: "Az interjú erős. A második oldalt a harmadával megkurtítanám, és a viharral kezdeném, ott kel életre a szöveg."
+  review-2:
+    subject: "Re: Megjegyzések az őszi számhoz"
+    body: "A viharral egyetértek. Ha a kikötős bekezdést is kihúzzuk, a fotó kitöltheti az egész oldalt.\n\n> A második oldalt a harmadával megkurtítanám, és a viharral kezdeném"
+  review-3:
+    subject: "Re: Megjegyzések az őszi számhoz"
+    body: "Igen, csináld így. Át tudod küldeni az új tördelést csütörtökig? Pénteken repülőn ülök."
+  news:
+    subject: "Január a könyvtárban"
+    button: "Minden esemény"
+    body: "A hosszú esték olvasásra valók. Íme, mit tervezünk az új évre.\n\nA világítótorony-őr naplója\nTomas Lind felolvas a könyvből, és válaszol a kérdésekre. Január 16., 19:00, nagyterem.\n\nKézzel rajzolt térképek\nMűhely mindenkinek, aki tévedt már el örömmel. Január 21., 18:00, második emelet.\n\nÉjszaka a könyvtárban\nTakarók, tea és kísértethistóriák reggelig. Január 30., zseblámpát mindenki hozzon magával."
+  library:
+    subject: "Könyve átvehető"
+    body: "„A világítótorony-őr naplója” január 14-ig várja Önt a kölcsönzőpultnál."
+  print:
+    subject: "1187. számú árajánlat"
+    body: "Jó napot kívánok!\n\n500 példány 120 grammos, bevonat nélküli papíron 1140, szállítással együtt. Az ár két hétig érvényes. Az ajánlatot mellékeljük.\n\nHarbour Print"
+  tent-1:
+    subject: "Sátor"
+    body: "Megvan még a zöld sátrad? Az enyém nem élte túl az augusztust."
+  tent-2:
+    subject: "Re: Sátor"
+    body: "Megvan, az összes cövekkel együtt. Szombaton viszem."
+  palette-1:
+    subject: "Színek a téli számhoz"
+    body: "A piros díszítésű hideg kék és a meleg barna csomagolópapír között vacillálok. Neked melyik jelenti a telet?"
+  palette-2:
+    subject: "Re: Színek a téli számhoz"
+    body: "A kék pirossal. A légipostai borítékokra emlékeztet."
+  lottery:
+    subject: "Ön nyert, 24 órán belül jelentkezzen"
+    body: "Gratulálunk! Az Ön címét kisorsoltuk. A nyeremény átvételéhez küldje el a kártyaadatait."
+  weekly:
+    tools:
+      subject: "%{number}. szám: szerszámok kis műhelybe"
+      body: "Három gyalu összehasonlítva, hogyan marad éles egy véső egy évig, és egy összecsukható munkapad."
+    prints:
+      subject: "A hét új nyomatai, %{number}. szám"
+      body: "Fametszetek a tengerpartról, régi kompok térképe és keretek, amelyek tavasszal elfogytak."
+    fonts:
+      subject: "Betűjegyzetek %{number}"
+      body: "Miért nőttek meg a kisbetűk, egy ingyenes talpas betű hosszú szövegekhez, és öt felirat az olvasók fotóin."
+    trains:
+      subject: "Hétvégi jegyárak, %{number}. hét"
+      body: "Éjszakai vonatok a tengerhez már 29 eurótól. A folyó menti lassú vonal vasárnaponként újra jár."
+    books:
+      subject: "A polcról, %{number}. szám"
+      body: "Regény egy világítótoronyról, a kenyér története, és két könyv, amelyet olvasóink visszaküldtek."
+    talks:
+      subject: "Esti beszélgetések, %{number}. összefoglaló"
+      body: "Hat új felvétel: kertek a tetőkön, rádiók javítása és a kötés matematikája."

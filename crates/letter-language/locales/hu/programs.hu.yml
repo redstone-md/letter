@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Csatlakoztatott programok"
+  serve: "Programok olvashatják a leveleket"
+  serve_hint: "A csatlakoztatott program olvashatja ezeket a leveleket, és elküldheti őket a saját szolgáltatójának. Semmit sem módosíthat, küldhet el vagy dönthet el."
+  accounts: "Postafiókok, amelyeket a programok olvashatnak"
+  none: "Nincs bejelölt postafiók, ezért a programok nem kapnak levelet."
+  others: "A programok csak a bejelölt postafiókokat olvassák."
+  security: "Kódok és biztonsági levelek is"
+  security_hint: "Egyszeri kódok, bejelentkezések és jelszavak. Bejelölés nélkül a Letter kihagyja ezeket, és azokat a leveleket is, amelyeket még nem vizsgált meg."
+  connect: "Program csatlakoztatása"
+  connect_hint: "Adja meg a programnak ezt a parancsot. Minden programmal működik, amely ismeri az MCP protokollt."
+  copy: "Parancs másolása"
+  copied: "A parancs másolva"
+  log: "Mit olvasnak a programok"
+  log_hint: "Programonként és naponként egy sor, egy évig megőrizve."
+  log_note: "A név az, amelyet a program saját magának ad."
+  log_empty: "Még egy program sem olvasott levelet"
+  log_reading: "Lista beolvasása"
+  log_failed: "A listát nem lehetett beolvasni"
+  again: "Beolvasás újra"
+  searches:
+    one: "%{count} keresés"
+    other: "%{count} keresés"
+  mails:
+    one: "%{count} elolvasott levél"
+    other: "%{count} elolvasott levél"
+  gone:
+    one: "%{count} eltávolított postafiók"
+    other: "%{count} eltávolított postafiók"

@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Itt jelennek meg a beszélgetések, ha valaki ír Önnek."
+  choose: "Válasszon egy beszélgetést az olvasáshoz"
+  placeholder: "Írjon üzenetet"
+  you: "Ön: %{text}"
+  leaving: "Küldés alatt"
+  not_sent: "Nem ment el"
+  unclear: "A kiszolgáló nem erősítette meg"
+  retry: "Újra"
+  edit: "Visszavonás"
