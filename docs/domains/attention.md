@@ -144,6 +144,11 @@ If a server checks nobody, the route of earlier mail has to do, or
 - When newer rules judge the mail of a case again and read no date in it any more, a date that came
   from this very mail goes. One that you set or that another mail named stays. The same holds for
   the consequence.
+- A case that only older rules opened goes once, when its mail is judged with newer ones: the mail
+  names no loss and no date any more, or reports the failure of another open case again. It goes only
+  if it holds this one mail, was read whole, stands on Now, and you never touched it: no decision,
+  name, date, reply or time in Later. That its sender is not known any more is no reason. The mail
+  then stands where a new one would.
 - That the middle of a long mail was not read stands in its case until the mail is read whole. The
   row leaves it out where it quotes a loss or a request with a date.
 - After its date a case stays and says how long ago that was.

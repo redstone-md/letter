@@ -97,6 +97,32 @@ fn a_crash_between_two_writes_loses_and_doubles_nothing() {
     }
 }
 
+/// A case of older rules is taken out and its mail joins another one.
+#[test]
+fn a_crash_while_an_old_case_goes_loses_no_failure() {
+    let writes = [LastWrite::Case, LastWrite::Place, LastWrite::Alert];
+    for after in writes {
+        let bench = Bench::new();
+        let runs = [(3, "abc1234"), (2, "abc1235")].map(|(hours, commit)| {
+            let title = format!("Run failed: CI - main ({commit})");
+            let text = "The build failed in 3 minutes.";
+            bench.old_case(&title, text, TimeDelta::hours(hours)).0
+        });
+        let intake = bench.start().intake();
+        let placer = Placer::new(bench.store.clone(), Arc::new(Killed { intake, after }));
+        placer.place(runs[0], Origin::Again).expect("a place");
+
+        for _ in 0..2 {
+            let desk = bench.start();
+            desk.catch_up().expect("caught up");
+            bench.assert_balance(&desk);
+        }
+        let cases = bench.cases(CaseState::NeedsMe);
+        assert_eq!(cases.len(), 1, "{after:?}");
+        assert_eq!(cases[0].messages.len(), 2, "{after:?}");
+    }
+}
+
 #[test]
 fn a_place_that_lost_its_case_is_found_and_judged_again() {
     let bench = Bench::new();

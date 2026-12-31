@@ -4,11 +4,13 @@ use chrono::{DateTime, Utc};
 use letter_core::{CalendarMethod, MessageKey, PortError};
 
 mod draft;
+mod outgrown;
 mod repeated;
 mod update;
 
 use draft::replied_title;
 pub(crate) use draft::{draft, repeats_title, title};
+pub(crate) use outgrown::is_outgrown;
 use repeated::failed_again;
 pub(crate) use update::update;
 

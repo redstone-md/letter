@@ -207,6 +207,9 @@ impl Intake for TriageIntake {
         let evidence = self.evidence.of(message)?;
         let facts = self.triage.read(&evidence)?;
         self.settling().take_back(&message.key, origin)?;
+        if self.triage.is_outgrown(&evidence, &facts)? && self.work.take_out(&message.key)? {
+            tracing::info!("took out a case that newer rules do not open");
+        }
         let mut placement = self.triage.place(&evidence, &facts)?;
         if is_own_draft(message, &evidence) {
             // Nobody has got it: it answers nothing and ends no case.

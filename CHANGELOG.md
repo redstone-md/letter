@@ -4,7 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-Fewer false cases, and no important mail less.
+Fewer false cases, and no important mail less. The program judges the mail of the last 90 days again
+after the first start, which takes a few minutes in a large mailbox.
 
 ### Fixed
 
@@ -20,6 +21,10 @@ Fewer false cases, and no important mail less.
   that you set, or that another mail of the case named, stays.
 - The note that the middle of a long mail was not read leaves its case when the mail is read whole,
   and the row does not show it beside a loss or a date.
+- Cases that only the old rules opened leave Now once, with the first start: the mail of the last 90
+  days is judged again. A case that you touched, that holds several mails or whose mail still warns
+  of a loss or names a date stays.
+- A date that you gave to a case during the first reading of a mailbox could be lost with the case.
 - A case without a date says "no date" and no longer "today". It is as urgent as before.
 - The row of a case offers Reply only where answers are read. A reminder of a program offers Open.
 
