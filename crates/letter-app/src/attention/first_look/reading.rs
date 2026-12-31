@@ -22,6 +22,8 @@ const FACTS: [(IconName, &str); 3] = [
 const FACTS_HEIGHT: f32 = 128.;
 const HEADING: f32 = 32.;
 const CARD: f32 = 65.;
+/// Between the finds and this.
+const TOP: f32 = 20.;
 /// Below the last line of either column.
 const FOOT: f32 = 12.;
 
@@ -47,11 +49,12 @@ impl Reading {
 
     pub fn height(self) -> f32 {
         let cards = HEADING + 3. * CARD + FOOT;
-        match (self.is_wide, self.has_facts) {
+        let columns = match (self.is_wide, self.has_facts) {
             (true, _) => cards.max(HEADING + FACTS_HEIGHT + FOOT),
             (false, true) => FACTS_HEIGHT + cards,
             (false, false) => cards,
-        }
+        };
+        TOP + columns
     }
 }
 
@@ -98,6 +101,8 @@ impl FirstLookPage {
             .children(cards);
         div()
             .h(dp(reading.height()))
+            .w_full()
+            .pt(dp(TOP))
             .px(dp(24.))
             .flex()
             .map(|it| {

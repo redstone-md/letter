@@ -46,7 +46,11 @@ impl AccountForm {
             }
             let (imap, smtp) = self.servers_to_ask(cx);
             let (imap, smtp) = (imap.host, smtp.host);
-            return Some(t!("welcome.own.servers", imap = imap, smtp = smtp).into_owned());
+            return Some(if imap == smtp {
+                t!("welcome.own.server", host = imap).into_owned()
+            } else {
+                t!("welcome.own.servers", imap = imap, smtp = smtp).into_owned()
+            });
         }
         let wants_own = choice
             .provider()
@@ -178,7 +182,7 @@ impl AccountForm {
         if !self.is_checking {
             return t!("welcome.guide.kept").into_owned();
         }
-        let host = self.endpoints(cx).0.host;
+        let host = self.host(cx);
         let service = self.provider(cx).map_or(host.as_str(), |it| it.name);
         t!("welcome.guide.asking", service = service).into_owned()
     }

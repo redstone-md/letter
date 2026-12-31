@@ -52,7 +52,11 @@ const A_PILE: u64 = 30;
 
 /// The list goes first in a low window; from a common height on the pile is
 /// high enough to be read as one.
-fn room(window: &Window) -> f32 {
+fn room(stage: Option<FirstLook>, window: &Window) -> f32 {
+    if stage == Some(FirstLook::Started) {
+        // The pile has sunk, and one line is left of it.
+        return 56.;
+    }
     let height = window.viewport_size().height / window.rem_size() * 16.;
     (130. + (height - 760.) * 0.9).clamp(130., 270.)
 }
@@ -66,7 +70,7 @@ impl FirstLookPage {
             .all(|account| session.old_mail(&account.id) == 0);
         let area = div()
             .flex_1()
-            .min_h(dp(room(window)))
+            .min_h(dp(room(session.first_look(), window)))
             .px(dp(24.))
             .pt(dp(8.))
             .overflow_hidden();

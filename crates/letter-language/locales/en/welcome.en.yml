@@ -121,6 +121,7 @@ welcome:
     address: "Type the address. If Google, iCloud or Yandex keeps the mail, their steps appear here."
     password: "Enter the password of the mailbox, the one that opens your mail in the browser."
     stuck: "You do not know it? It is set in the panel of your hosting company, or your administrator has it."
+    server: "Letter asks the server %{host}"
     servers: "Letter asks the servers %{imap} and %{smtp}"
     keeper: "%{service} keeps the mail of this domain"
   refused:
