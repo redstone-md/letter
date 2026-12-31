@@ -56,9 +56,10 @@ Letter in 39 languages, translation of mail on your computer, and codes one key 
 
 ### Known limits
 
-- In a blind test on 369 invented mails in 40 languages and scripts Letter offered no wrong code, but
-  found only 121 of 164 codes. It misses most often a number without the word "code" beside it, such
-  as "Type 7306 in the app", and codes with letters that reset a password.
+- In two blind tests on 779 invented mails in 40 languages and scripts Letter found 200 of 328 codes
+  and offered one wrong code in 451 mails without one, the passcode of a meeting. It misses most
+  often a number without the word "code" beside it, such as "Type 7306 in the app", and codes with
+  letters that reset a password.
 
 ## [0.0.2] - 2026-12-31
 
