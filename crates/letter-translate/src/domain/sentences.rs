@@ -10,7 +10,8 @@ use super::masks::is_mark;
 const SHORT_FORM: usize = 3;
 
 /// The sentences of a paragraph without the spaces between them. The rules of
-/// Unicode cut "15. Januar" and "Mrs. Schneider"; those pieces are joined.
+/// Unicode cut "15. Januar" and "Mrs. Schneider"; those pieces are joined, and
+/// so are words like "za?ne", in which "?" stands for a lost letter.
 pub fn sentences(text: &str) -> Vec<Range<usize>> {
     let segmenter = SentenceSegmenter::new(SentenceBreakInvariantOptions::default());
     let ends: Vec<usize> = segmenter.segment_str(text).collect();
@@ -23,11 +24,25 @@ pub fn sentences(text: &str) -> Vec<Range<usize>> {
             continue;
         }
         match found.last_mut() {
-            Some(last) if belong_together(&text[last.clone()], &text[start..end]) => last.end = end,
+            Some(last)
+                if (last.end == start && is_one_word(&text[last.clone()], &text[start..end]))
+                    || belong_together(&text[last.clone()], &text[start..end]) =>
+            {
+                last.end = end;
+            }
             _ => found.push(start..end),
         }
     }
     found
+}
+
+fn is_one_word(before: &str, after: &str) -> bool {
+    let Some(stem) = before.strip_suffix('?') else {
+        return false;
+    };
+    let is_capital = |sign: Option<char>| sign.is_some_and(char::is_uppercase);
+    let next = after.chars().next();
+    next.is_some_and(char::is_lowercase) || (is_capital(stem.chars().last()) && is_capital(next))
 }
 
 fn belong_together(before: &str, after: &str) -> bool {

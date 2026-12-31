@@ -132,3 +132,17 @@ async fn a_link_keeps_its_words_through_marks() {
         .collect();
     assert_eq!(shown, ["www.example.com", "zde"]);
 }
+
+/// Some programs send "?" for each letter that their alphabet lacks.
+#[tokio::test]
+async fn a_question_mark_inside_a_word_does_not_end_a_sentence() {
+    for (text, count) in [
+        ("Oprava za?ne v ?ervnu a skon?í v ?ervenci.", 1),
+        ("P?ÍLE?ITOST pro vás. Dorazí?te?", 2),
+        ("Kdy p?ijde? Zítra.", 2),
+        ("Really?Certainly. Good.", 3),
+    ] {
+        let (_, heard) = translate(words(text), str::to_owned).await;
+        assert_eq!(heard.len(), count, "{heard:?}");
+    }
+}
