@@ -6,6 +6,7 @@ mod elision;
 mod endings;
 mod findings;
 mod fold;
+mod forge;
 mod head;
 mod hits;
 mod imprint;

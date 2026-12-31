@@ -158,6 +158,14 @@ If a server checks nobody, the route of earlier mail has to do, or
   row leaves it out where it quotes a loss or a request with a date.
 - After its date a case stays and says how long ago that was.
 
+### Notices of a code forge
+
+A notice about a talk is known by the copy that names its reason (`author@noreply.<forge>`). Code in it
+(fences, back quotes, `<code>`) gives no loss, date or request. When a program wrote the comment (its
+name ends with `[bot]`), the losses in its text only keep the mail in sight, and its dates do not
+count. A failed run or deployment that it reports is a loss as ever. Notices about runs
+(`ci_activity`) and about weak spots (`security_alert`) are read like any other mail.
+
 ## Cases
 
 - **Done** closes at once. The mail does not move.

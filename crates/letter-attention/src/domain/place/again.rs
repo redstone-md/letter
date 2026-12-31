@@ -4,7 +4,7 @@ use super::context::Context;
 use crate::{
     domain::{
         cases::{self, Joined, Tie},
-        mask::one_line,
+        readable::readable,
         rules::Hits,
     },
     model::{
@@ -60,6 +60,6 @@ fn is_misread(context: &Context, due: &Deadline) -> bool {
 fn is_said_here(context: &Context, quote: &Quote) -> bool {
     let text = context.evidence.content.text_of(quote.source.part);
     let words = text.and_then(|text| text.get(quote.source.start..quote.source.end));
-    // A date keeps the line breaks of the mail, and a long quote is cut.
-    words.is_some_and(|words| one_line(words).starts_with(&one_line(&quote.text)))
+    // A long quote is cut, and one of an older version is as raw as the mail.
+    words.is_some_and(|words| readable(words).starts_with(&readable(&quote.text)))
 }

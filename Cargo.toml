@@ -35,6 +35,7 @@ asn1-rs = "0.7"
 cbc = "0.1"
 des = "0.8"
 hmac = "0.12"
+html-escape = "0.2"
 pbkdf2 = { version = "0.12", default-features = false }
 sha1 = "0.10"
 # Safe wrapper around Windows DPAPI (CryptUnprotectData), Windows only.

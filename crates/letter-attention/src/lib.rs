@@ -31,6 +31,7 @@ pub use domain::{
         code::{OneTimeCode, one_time_code},
         confirming::confirming_link,
     },
+    readable::readable,
     rest,
     role::is_service,
     second_opinion::{DamagedNumbers, SmallReader, sentences_seen},

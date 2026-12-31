@@ -11,6 +11,7 @@ use super::{
     case_number::case_numbers,
     endings::ending,
     findings::{Found, answers_in_quote, limit, short_note},
+    forge::without_code,
     hits::Hits,
     imprint::without_imprint,
     lexicon::Lexicon,
@@ -113,6 +114,7 @@ impl LanguageRules for WordRules {
         tidied(lexicon, &zones, &mut findings);
         without_imprint(content, &mut findings);
         findings.extend(reports::faults(lexicon, &zones, reading.is_over));
+        without_code(content, &mut findings);
         findings.extend(short_note(content, &findings));
         findings.extend(answers_in_quote(content));
         let ends = |found: &Finding| found.counts && is_ending(&found.what);

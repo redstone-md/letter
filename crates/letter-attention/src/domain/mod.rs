@@ -23,6 +23,7 @@ mod phrase;
 mod pictures;
 pub(crate) mod place;
 mod question;
+pub(crate) mod readable;
 mod relation;
 pub(crate) mod role;
 pub(crate) mod rules;

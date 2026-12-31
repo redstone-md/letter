@@ -24,6 +24,10 @@ after the first start, which takes a few minutes in a large mailbox.
 - "New sign-in. If this was not you, reset your password immediately" is no overdue case and stands in
   Unclear. A sign-in that is called suspicious or of somebody else, a changed address and a locked
   account still open one.
+- A comment of a program on a pull request ("reviewer[bot]") opens no case for the losses and dates in
+  its review, and code in such notices counts for nobody. A failed deployment and a request for your
+  review stay in sight.
+- Quotes show the words of a mail without its markup: "B's cart" and not `B&apos;s <code>cart</code>`.
 - A date or a loss that older rules misread goes from a case when its mail is judged again. A date
   that you set, or that another mail of the case named, stays.
 - The note that the middle of a long mail was not read leaves its case when the mail is read whole,

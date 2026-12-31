@@ -11,9 +11,12 @@ use super::{
     tokens::Span,
     zones::{Zone, own_length},
 };
-use crate::model::{
-    deadline::Quote,
-    finding::{Finding, What},
+use crate::{
+    domain::readable::readable,
+    model::{
+        deadline::Quote,
+        finding::{Finding, What},
+    },
 };
 
 /// Text shorter than this is not the content of the mail when a document is
@@ -81,7 +84,7 @@ impl<'a> Found<'a> {
             .find(holds)
             .and_then(|(offset, piece)| piece.get(bytes.start - offset..bytes.end - offset));
         Quote {
-            text: text.unwrap_or_default().to_owned(),
+            text: text.map(readable).unwrap_or_default(),
             source,
         }
     }

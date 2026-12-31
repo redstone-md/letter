@@ -30,6 +30,8 @@ mod plain_words;
 mod providers;
 #[path = "understood/repeated.rs"]
 mod repeated;
+#[path = "understood/reviews.rs"]
+mod reviews;
 #[path = "understood/routine.rs"]
 mod routine;
 #[path = "understood/waiting.rs"]
