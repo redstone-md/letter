@@ -93,6 +93,10 @@ pub fn one_time_code(text: &str) -> Option<OneTimeCode> {
     });
     let first = codes.next()?;
     let copied = first.copied();
+    // Digits of another script, which no field for a code takes.
+    if copied.is_empty() {
+        return None;
+    }
     codes.all(|other| other.copied() == copied).then_some(first)
 }
 

@@ -104,7 +104,7 @@ fn stand_between(
     text.match_indices(signs).any(|(at, sign)| {
         let rest = &text[at + sign.len()..];
         rest.trim_start().starts_with(behind)
-            && (at == 0 || text[..at].trim_end().ends_with(before))
+            && text[..at].trim_end().chars().next_back().is_none_or(before)
     })
 }
 

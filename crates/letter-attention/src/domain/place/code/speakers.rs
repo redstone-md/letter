@@ -78,7 +78,7 @@ impl Speakers {
 
     /// Whether a language ties one of its own words to its own name of a code.
     fn tie(self, line: Part<'_>, word: List, tied: &Phrase) -> bool {
-        each(self.0 & line.languages_of(word)).any(|language| tied.is_match_in(line, language))
+        each(self.0 & line.languages_with(word)).any(|language| tied.is_match_in(line, language))
     }
 }
 

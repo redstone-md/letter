@@ -184,6 +184,12 @@ impl<'t> Part<'t> {
         self.hits(list).any(|hit| self.is_word_edge(hit.start))
     }
 
+    /// The languages with a word of this list here, also within another: "zipcode".
+    pub fn languages_with(self, list: List) -> Languages {
+        self.hits(list)
+            .fold(0, |languages, hit| languages | hit.languages)
+    }
+
     /// The languages whose words of this list end a word here. What stands before
     /// them in the same word does not matter: "Chirpline-code", "Sicherheitscode".
     pub fn languages_of(self, list: List) -> Languages {
@@ -198,5 +204,6 @@ pub(crate) fn is_word(sign: char) -> bool {
     if sign.is_ascii() {
         return sign.is_ascii_alphanumeric() || sign == '_';
     }
-    sign.is_alphabetic() || regex_syntax::is_word_character(sign)
+    // Not `is_alphabetic`, which knows newer letters than the patterns do.
+    regex_syntax::is_word_character(sign)
 }

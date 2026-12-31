@@ -88,6 +88,31 @@ fn a_page_may_draw_a_code_in_boxes() {
 }
 
 #[test]
+fn a_code_is_found_at_the_very_edge_of_a_text() {
+    assert_copied(&[
+        // The line of an empty subject stands before it.
+        ("\n[482913] is your verification code", "482913"),
+        ("\n> 482913\nis your verification code", "482913"),
+        // A letter that is newer than the patterns.
+        ("Your sign-in code is 482913\u{88f}", "482913"),
+    ]);
+}
+
+#[test]
+fn a_word_written_together_names_a_code_of_another_kind() {
+    assert_none(&[
+        "Shop\nHello\nYour login code: 482913 zipcode",
+        "Your verification code is 482913 (ordercode)",
+        "Τ.κ. Κωδικού 34631",
+    ]);
+}
+
+#[test]
+fn a_code_that_cannot_be_copied_is_none() {
+    assert_none(&["8 τ.κ. Ο κωδικός ٢٨٠٩"]);
+}
+
+#[test]
 fn codes_that_last_for_days_are_no_codes_to_sign_in() {
     assert_none(&[
         "Your stay in Lisbon\nTwo guests.\nYour confirmation code: 730184. Show it on arrival.",
