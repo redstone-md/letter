@@ -4,6 +4,7 @@
 mod bars;
 mod columns;
 mod detail;
+mod group;
 mod others;
 mod page;
 mod row;

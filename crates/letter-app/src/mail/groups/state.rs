@@ -4,11 +4,11 @@ use std::sync::Arc;
 
 use chrono::{TimeDelta, Utc};
 use gpui::{AppContext as _, Context};
-use letter_attention::{Incidents as _, MessageKey, Party, Stream, Target};
-use letter_mail::MessageId;
+use letter_attention::{Incidents as _, Stream};
 use rust_i18n::t;
 
-use super::GROUPS;
+pub use super::group::Group;
+use super::{GROUPS, group::GroupId};
 use crate::{
     app::{
         groups::{GroupReader, Groups, Newsletter, NoticeGroup},
@@ -25,15 +25,6 @@ pub enum Tab {
     Newsletters,
 }
 
-/// A group, whatever mail joins it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum GroupId {
-    State(Stream),
-    /// One without a state goes by its oldest mail.
-    Repeated(Party, Option<MessageKey>),
-    Newsletter(Target),
-}
-
 /// `Session::area::<GroupsState>()`.
 #[derive(Default)]
 pub struct GroupsState {
@@ -44,43 +35,8 @@ pub struct GroupsState {
     cursor: Option<GroupId>,
     is_reading: bool,
     is_stale: bool,
-}
-
-/// The group under the cursor.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Group {
-    Notices(NoticeGroup),
-    Newsletter(Newsletter),
-}
-
-impl Group {
-    pub fn newest(&self) -> MessageId {
-        match self {
-            Self::Notices(group) => group.newest,
-            Self::Newsletter(group) => group.newest,
-        }
-    }
-
-    /// The newest mail of each of its texts, the newest first.
-    pub fn voices(&self) -> Vec<MessageId> {
-        match self {
-            Self::Notices(group) => {
-                let mut voices = group.voices.clone();
-                voices.sort_unstable_by(|one, other| other.cmp(one));
-                voices
-            }
-            Self::Newsletter(group) => vec![group.newest],
-        }
-    }
-}
-
-impl GroupId {
-    fn of(group: &NoticeGroup) -> Self {
-        match &group.stream {
-            Some(stream) => Self::State(stream.clone()),
-            None => Self::Repeated(group.party.clone(), group.mails.last().cloned()),
-        }
-    }
+    /// The visit whose rows stay in their order.
+    visit: u64,
 }
 
 impl GroupsState {
@@ -128,6 +84,24 @@ impl GroupsState {
         }
     }
 
+    /// Puts groups that were read by themselves into the order of those on the
+    /// screen: no row moves while somebody looks. New ones stand at the end
+    /// until the page is opened again.
+    fn in_old_order(&self, mut new: Groups) -> Groups {
+        if let Some(old) = &self.groups {
+            let at = |group| old.notices.iter().position(|it| GroupId::of(it) == group);
+            new.notices
+                .sort_by_cached_key(|group| at(GroupId::of(group)).unwrap_or(usize::MAX));
+            let at = |group: &Newsletter| {
+                let mut letters = old.newsletters.iter();
+                letters.position(|it| it.target == group.target)
+            };
+            new.newsletters
+                .sort_by_cached_key(|group| at(group).unwrap_or(usize::MAX));
+        }
+        new
+    }
+
     fn put_at(&mut self, index: usize) {
         let Some(groups) = &self.groups else { return };
         let id = match self.tab {
@@ -150,11 +124,8 @@ impl Session {
     pub fn show_groups(&mut self, tab: Option<Tab>, cx: &mut Context<Self>) {
         let state = self.groups_state();
         state.tab = tab.unwrap_or(state.tab);
-        let is_known = state.groups.is_some() && !state.is_stale;
         self.go_to(Page::Area(GROUPS), cx);
-        if !is_known {
-            self.read_groups(cx);
-        }
+        self.read_groups(cx);
     }
 
     pub fn choose_group(&mut self, index: usize, cx: &mut Context<Self>) {
@@ -227,11 +198,18 @@ impl Session {
     }
 
     fn show_read_groups(&mut self, read: Result<Groups, Fault>, cx: &mut Context<Self>) {
+        let visit = self.visits;
         let state = self.groups_state();
         state.is_reading = false;
         match read {
             Ok(groups) => {
                 state.fault = None;
+                let is_visit = std::mem::replace(&mut state.visit, visit) != visit;
+                let groups = if is_visit {
+                    groups
+                } else {
+                    state.in_old_order(groups)
+                };
                 state.groups = Some(Arc::new(groups));
             }
             Err(error) => {
