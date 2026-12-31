@@ -1,0 +1,27 @@
+name: Setup trial
+on: { push: { branches: [chore/setup-trial] } }
+permissions: { contents: read }
+jobs:
+  inno:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: |
+          set +e
+          export MSYS2_ARG_CONV_EXCL='*'
+          curl -fsSL -o inno.exe https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe
+          sha256sum inno.exe
+          try() {
+            name=$1; dir=$2; shift 2
+            ./inno.exe "$@" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/LOG=$(cygpath -w "$PWD/$name.log")" "/DIR=$(cygpath -w "$dir")"
+            echo "== $name: $?"; ls "$dir" | head; tail -25 "$name.log"
+          }
+          a=$(mktemp -d); cygpath -w "$a"
+          try as-now "$a/inno" /PORTABLE=1 /CURRENTUSER
+          b=$(cygpath -u "$RUNNER_TEMP")/b; mkdir -p "$b"
+          try runner-temp "$b/inno" /PORTABLE=1 /CURRENTUSER
+          try no-user "$b/inno2" /PORTABLE=1
+          try all-users "$b/inno3" /PORTABLE=1 /ALLUSERS
