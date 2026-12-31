@@ -48,9 +48,12 @@ registry=${CARGO_HOME:-$HOME/.cargo}
 remap="--remap-path-prefix=$registry=cargo --remap-path-prefix=$root=letter"
 export RUSTFLAGS="${RUSTFLAGS:-} $remap --remap-path-prefix=$target=target"
 GPUI_SHADERS_DIR=$shaders cargo build --release --locked --target "$triple" -p letter-app
+"$root/packaging/translator.sh" "$target/$triple/release" "$triple"
 
 mkdir "$work/letter"
-cp "$target/$triple/release/letter.exe" "$target/$triple/release/letter-cli.exe" "$work/letter"
+for program in letter letter-cli letter-translator; do
+    cp "$target/$triple/release/$program.exe" "$work/letter"
+done
 for program in "$work/letter"/*.exe; do
     # C code and build scripts can name a folder too, so the result is checked.
     if strings -n 6 "$program" | grep -F -e "$target" -e "$root" -e "$HOME/" -e /tmp/; then
