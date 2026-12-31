@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Fjern %{name}"
+  broken: "Dette er ikke en adresse"
+  more_later: "Flere personer dukker opp mens gammel e-post leses."
+  name: "Navn"
+  rename: "Lagre navnet"
+  renamed: "%{address} heter nå %{name}"
+  as_before: "Adresseboken er som den var"
+  same_as: "Samme person som…"
+  merged: "%{name} og %{other} er nå én person"
+  separate: "Skill ut"
+  separated: "%{address} er en egen person igjen"
+  forget: "Ikke foreslå igjen"
+  forgotten: "%{address} foreslås ikke lenger"
+  take_out: "Fjern fra e-posten"
+  new: "Du har aldri skrevet til denne adressen"

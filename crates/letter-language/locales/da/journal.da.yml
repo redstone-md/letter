@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Log"
+  terms: "historik journal fortryd hvad skete der"
+  hint: "Hvad der er gjort, af hvem og hvorfor. I 30 dage kan alt fortrydes, og i et år kan det læses."
+  open: "Åbn loggen"
+  reading: "Læser loggen…"
+  failed: "Loggen kunne ikke læses"
+  again: "Læs igen"
+  empty: "Der skete intet i denne periode"
+  cut: "Ældre handlinger fra denne periode vises ikke. Vælg en kortere."
+  period:
+    today: "I dag"
+    week: "7 dage"
+    month: "30 dage"
+    year: "År"
+  by:
+    all: "Alle"
+    you: "Du"
+    letter: "Letter"
+    programs: "Programmer"
+  received:
+    one: "%{count} modtaget"
+    other: "%{count} modtaget"
+  place:
+    needs_me:
+      one: "%{count} venter på mig"
+      other: "%{count} venter på mig"
+    unclear:
+      one: "%{count} uafklaret"
+      other: "%{count} uafklarede"
+    later:
+      one: "%{count} udsat"
+      other: "%{count} udsatte"
+    quiet:
+      one: "%{count} dæmpet"
+      other: "%{count} dæmpede"
+    spam:
+      one: "%{count} i spam"
+      other: "%{count} i spam"
+    ordinary:
+      one: "%{count} øvrig"
+      other: "%{count} øvrige"
+  adds_up: "Tallene stemmer, ingen mails mangler"
+  missing:
+    one: "%{count} mail er ikke, hvor den hører til"
+    other: "%{count} mails er ikke, hvor de hører til"
+  made_quiet: "Dæmpet"
+  bulk: "nyhedsbreve og tilbud"
+  no_reason: "uden angivet grund"
+  new_senders: "Nye nyhedsbreve"
+  senders:
+    one: "%{count} afsender"
+    other: "%{count} afsendere"
+  spam: "Opfattet som spam"
+  found_in_spam: "Fundet i spammappen"
+  read: "Læst af et program"
+  keys_locked: "computerens nøglering var låst"
+  not_sent: "Ikke sendt"
+  sent_unclear: "Sendt, ikke bekræftet"
+  sent_again: "Sendt efter et nyt forsøg"
+  acts:
+    one: "%{count} handling"
+    other: "%{count} handlinger"
+  decisions:
+    one: "%{count} beslutning"
+    other: "%{count} beslutninger"
+  every_newsletter: "alle nyhedsbreve"
+  gone: "Denne mail er her ikke længere"
+  act:
+    done: "Færdig"
+    later: "Udsat"
+    needs_me: "Venter på mig"
+    forward: "Fremhæves altid"
+    visible: "Holdes synlig"
+    quiet: "Dæmpet"
+    spam: "Markeret som spam"
+    not_spam: "Ikke spam"
+    no_case: "Ikke en sag"
+    date: "Dato bekræftet"
+    pin: "Markeret som vigtig"
+  reach:
+    text: "gælder alle mails med denne tekst"
+    sender: "gælder afsenderen"
+    organisation: "gælder organisationen"
+    newsletter: "gælder nyhedsbrevet"
+  outcome:
+    refused: "serveren afviste"
+    refused_because: "serveren afviste: %{reason}"
+    elsewhere: "ændret et andet sted i mellemtiden, den nyeste ændring gælder"
+    gone: "findes ikke længere på serveren"
+    ambiguous: "kunne ikke skelnes fra en anden mail og blev derfor ikke rørt"
+  until: "Kan fortrydes indtil %{date}"
+  taken_back: "fortrudt"
+  final: "kan ikke fortrydes"
+  expired: "ældre end 30 dage"
+  sent: "Sendt"

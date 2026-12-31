@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} brevlåda"
+    other: "%{count} brevlådor"
+  some_never_checked:
+    one: "%{count} brevlåda läses inte och har aldrig lästs."
+    other: "%{count} brevlådor läses inte, och några av dem har aldrig lästs."
+  no_mailbox: "Ingen brevlåda än"
+  no_mailbox_hint: "Letter läser dina brevlådor och visar här vad som kräver ett svar eller ett beslut."
+  add_mailbox: "Lägg till en brevlåda"
+  open_accounts: "Gå till Konton"
+  unexamined:
+    one: "%{count} mejl har kommit men inte granskats än."
+    other: "%{count} mejl har kommit men inte granskats än."
+  unexamined_hint: "Letter försöker igen av sig självt."
+  catching_up: "Letter var stängt från %{from} till %{to}. Kontrollerat: %{read} av %{total}."
+  not_read:
+    one: "Inget i %{count} brevlåda."
+    other: "Inget i %{count} brevlådor."
+  none_read: "Ingen brevlåda läses."
+  never_checked: "%{account} har aldrig lästs."
+  not_found_yet: "Inget har hittats hittills."
+  history: "%{percent} % av e-posten är läst."
+  history_unknown: "Några brevlådor har inte kontrollerats än."
+  not_certain: "Inget säkert."
+  pressing:
+    one: "Inget säkert, men %{count} brådskande mejl är oklart."
+    other: "Inget säkert, men %{count} brådskande mejl är oklara."
+  unclear:
+    one: "%{count} oklart."
+    other: "%{count} oklara."
+  proved: "Inget kräver ett svar eller ett beslut."
+  checked:
+    one: "%{count} brevlåda kontrollerad, %{age}."
+    other: "Alla %{count} brevlådor kontrollerade, %{age}."
+  next: "Härnäst: %{date}, %{title}."
+  unreadable: "Det går inte att veta vad som väntar på dig."
+  loading: "Tar reda på vad som väntar på dig…"
+  all_checked_at:
+    one: "%{count} brevlåda kontrollerades senast kl. %{time}."
+    other: "%{count} brevlådor kontrollerades senast kl. %{time}."
+  all_checked_on:
+    one: "%{count} brevlåda kontrollerades senast %{date}."
+    other: "%{count} brevlådor kontrollerades senast %{date}."
+  last_checked_at: "%{account} kontrollerades senast kl. %{time}."
+  last_checked_on: "%{account} kontrollerades senast %{date}."

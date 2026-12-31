@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Ta bort %{name}"
+  broken: "Det här är inte en adress"
+  more_later: "Fler personer dyker upp medan gammal e-post läses."
+  name: "Namn"
+  rename: "Spara namnet"
+  renamed: "%{address} heter nu %{name}"
+  as_before: "Adressboken är som den var"
+  same_as: "Samma person som…"
+  merged: "%{name} och %{other} är nu samma person"
+  separate: "Dela upp"
+  separated: "%{address} är en egen person igen"
+  forget: "Föreslå inte igen"
+  forgotten: "%{address} föreslås inte längre"
+  take_out: "Ta bort från mejlet"
+  new: "Du har aldrig skrivit till den här adressen"

@@ -1,0 +1,30 @@
+_version: 1
+programs:
+  title: "Tilkoblede programmer"
+  serve: "La programmer lese e-post"
+  serve_hint: "Programmet du kobler til, kan lese denne e-posten og kan sende den til sin egen leverandør. Det kan ikke endre, sende eller bestemme noe."
+  accounts: "Kontoer programmer får lese"
+  none: "Ingen konto er krysset av, så programmer får ingen e-post."
+  others: "Programmer leser bare de avkryssede kontoene."
+  security: "Koder og sikkerhets-e-post også"
+  security_hint: "Engangskoder, innlogginger og passord. Uten avkryssing utelater Letter dem, og også e-post som ikke er gjennomgått ennå."
+  connect: "Koble til et program"
+  connect_hint: "Gi programmet denne kommandoen. Den virker med alle programmer som snakker MCP."
+  copy: "Kopier kommandoen"
+  copied: "Kommandoen er kopiert"
+  log: "Hva programmer leser"
+  log_hint: "Én linje for hvert program og hver dag, lagres i et år."
+  log_note: "Navnet er det programmet selv oppgir."
+  log_empty: "Ingen programmer har lest e-post ennå"
+  log_reading: "Leser listen"
+  log_failed: "Listen kunne ikke leses"
+  again: "Les på nytt"
+  searches:
+    one: "%{count} søk"
+    other: "%{count} søk"
+  mails:
+    one: "%{count} e-post lest"
+    other: "%{count} e-poster lest"
+  gone:
+    one: "%{count} fjernet konto"
+    other: "%{count} fjernede kontoer"

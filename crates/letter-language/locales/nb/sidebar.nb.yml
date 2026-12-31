@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Legg til en postkasse"
+  settings: "Innstillinger"
+  sync: "Hent ny e-post"
+sidebar:
+  fold: "Skjul sidefeltet"
+  syncing:
+    one: "Sjekker %{count} konto"
+    other: "Sjekker %{count} kontoer"
+window:
+  minimize: "Minimer"
+  maximize: "Maksimer"
+  close: "Lukk"
+tree:
+  all: "Alle kontoer"
+  no_sign_in: "ikke innlogget"
+  not_read: "leses ikke"
+safety:
+  more_cases:
+    one: "og %{count} sak til"
+    other: "og %{count} saker til"
+  not_read_since: "%{account} er ikke lest siden %{since}"
+  never_read: "%{account} er ikke lest ennå"
+  never_read_because: "%{account} leses ikke: %{reason}"
+  none_read: "Ingen kontoer leses: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} konto leses ikke"
+    other: "%{count} kontoer leses ikke"
+status:
+  no_accounts: "Ingen kontoer ennå"
+  all_read:
+    one: "%{count} konto lest"
+    other: "%{count} kontoer lest"
+  some_read: "%{read} av %{total} lest"
+  few_read: "%{read} av %{total} kontoer lest"
+  of_mailboxes:
+    one: "%{count} konto"
+    other: "%{count} kontoer"
+  ago: "for %{time} siden"
+  just_now: "akkurat nå"
+  oldest: "eldste sjekk: for %{time} siden"
+  reading_old: "Henter eldre e-post"
+  judging: "Oppdaterer plasseringene"
+  oldest_short: "sjekket for %{time} siden"
+  missing:
+    one: "%{count} e-post igjen"
+    other: "%{count} e-poster igjen"
+due:
+  none: "ingen dato"
+  unsure: "usikker dato"
+  this_day: "i dag"
+  passed: "%{time} forsinket"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} t"
+    other: "%{count} t"
+  days:
+    one: "%{count} d"
+    other: "%{count} d"
+  today: "I dag, %{date}"
+  yesterday: "I går, %{date}"
+  at_today: "kl. %{time}"
+  at_tomorrow: "i morgen, %{time}"
+  said: "for %{time} siden"
+  year: "%{year}"
+moved:
+  inbox: "Flyttet til innboksen"
+  archive: "Arkivert"
+  spam: "Flyttet til søppelpost"
+  trash: "Flyttet til papirkurven"

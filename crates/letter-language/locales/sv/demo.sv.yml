@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Layouten till höstnumret"
+    fair: "Kväll på tryckmässan"
+    place: "Ateljén, en trappa upp"
+    invitation: "Inbjudan: %{title}"
+    called_off: "Inställt: %{title}"
+  cover:
+    subject: "Omslaget, tredje versionen"
+    body: "Hej Mira!\n\nJag har flyttat upp titeln och gett fyren mer luft. Det blå är nu samma som på affischen, så de två kommer att passa fint ihop på hyllan.\n\nKan du titta på ryggen innan jag skickar det till tryckeriet? Korrekturet finns på https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Lördag"
+    body: "Tåget går 8:12 från spår 4. Jag har båda biljetterna, så ta bara med termosen."
+  review-1:
+    subject: "Synpunkter på höstnumret"
+    body: "Intervjun är stark. Jag skulle korta andra sidan med en tredjedel och börja med stormen, det är där den får liv."
+  review-2:
+    subject: "Sv: Synpunkter på höstnumret"
+    body: "Håller med om stormen. Om vi stryker stycket om hamnen också kan fotot få hela sidan.\n\n> Jag skulle korta andra sidan med en tredjedel och börja med stormen"
+  review-3:
+    subject: "Sv: Synpunkter på höstnumret"
+    body: "Ja, gör det. Kan du skicka den nya layouten senast på torsdag? På fredag sitter jag på ett flyg."
+  news:
+    subject: "Januari på biblioteket"
+    button: "Alla evenemang"
+    body: "Långa kvällar är som gjorda för läsning. Det här har vi planerat för det nya året.\n\nFyrvaktarens loggbok\nTomas Lind läser ur boken och svarar på frågor. 16 januari, 19:00, stora salen.\n\nKartor för hand\nEn workshop för alla som någon gång har gått vilse med glädje. 21 januari, 18:00, två trappor upp.\n\nNatt på biblioteket\nFiltar, te och spökhistorier ända till morgonen. 30 januari, ta med egen ficklampa."
+  library:
+    subject: "Din bok finns att hämta"
+    body: "”Fyrvaktarens loggbok” ligger reserverad åt dig i receptionen till och med 14 januari."
+  print:
+    subject: "Offert 1187"
+    body: "Hej!\n\n500 exemplar på obestruket papper, 120 g, kostar 1 140 inklusive leverans. Priset gäller i två veckor. Offerten är bifogad.\n\nHarbour Print"
+  tent-1:
+    subject: "Tältet"
+    body: "Har du kvar det gröna tältet? Mitt överlevde inte augusti."
+  tent-2:
+    subject: "Sv: Tältet"
+    body: "Ja, och alla pinnar också. Jag tar med det på lördag."
+  palette-1:
+    subject: "Färger till vinternumret"
+    body: "Jag väljer mellan kall blå med röd accent och varmt kraftpapper. Vad känns som vinter för dig?"
+  palette-2:
+    subject: "Sv: Färger till vinternumret"
+    body: "Blått med rött. Det påminner mig om luftpostkuvert."
+  lottery:
+    subject: "Du har vunnit, hämta ut priset inom 24 timmar"
+    body: "Grattis! Din adress har valts ut. Skicka dina kortuppgifter för att få priset."
+  weekly:
+    tools:
+      subject: "Nr %{number}: verktyg för en liten verkstad"
+      body: "Tre hyvlar i jämförelse, hur ett stämjärn håller sig vasst i ett år och en hyvelbänk som går att fälla ihop."
+    prints:
+      subject: "Veckans nya tryck, nr %{number}"
+      body: "Träsnitt från kusten, en karta över gamla färjor och ramarna som tog slut i våras."
+    fonts:
+      subject: "Typografinotiser %{number}"
+      body: "Varför gemenerna växte, en fri antikva för långa texter och fem skyltar som läsarna har fotograferat."
+    trains:
+      subject: "Helgpriser, vecka %{number}"
+      body: "Nattåg till havet från 29. Den långsamma linjen längs floden går igen på söndagar."
+    books:
+      subject: "Från hyllan, nr %{number}"
+      body: "En roman om en fyr, brödets historia och två böcker som våra läsare skickade tillbaka."
+    talks:
+      subject: "Kvällsföredrag, sammanfattning %{number}"
+      body: "Sex nya inspelningar: trädgårdar på tak, att laga radioapparater och stickningens matematik."

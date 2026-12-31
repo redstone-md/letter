@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Fjern %{name}"
+  broken: "Dette er ikke en adresse"
+  more_later: "Der kommer flere personer, mens gamle mails læses."
+  name: "Navn"
+  rename: "Gem navnet"
+  renamed: "%{address} hedder nu %{name}"
+  as_before: "Adressebogen er, som den var"
+  same_as: "Samme person som…"
+  merged: "%{name} og %{other} er nu én person"
+  separate: "Adskil"
+  separated: "%{address} er igen en person for sig"
+  forget: "Foreslå ikke igen"
+  forgotten: "%{address} foreslås ikke længere"
+  take_out: "Fjern fra mailen"
+  new: "Du har aldrig skrevet til denne adresse"

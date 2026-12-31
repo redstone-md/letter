@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Lägg till en brevlåda"
+  settings: "Inställningar"
+  sync: "Hämta ny e-post"
+sidebar:
+  fold: "Fäll ihop sidofältet"
+  syncing:
+    one: "Kontrollerar %{count} konto"
+    other: "Kontrollerar %{count} konton"
+window:
+  minimize: "Minimera"
+  maximize: "Maximera"
+  close: "Stäng"
+tree:
+  all: "Alla konton"
+  no_sign_in: "ej inloggad"
+  not_read: "läses inte"
+safety:
+  more_cases:
+    one: "och %{count} ärende till"
+    other: "och %{count} ärenden till"
+  not_read_since: "%{account} har inte lästs sedan %{since}"
+  never_read: "%{account} har inte lästs än"
+  never_read_because: "%{account} läses inte: %{reason}"
+  none_read: "Inget konto läses: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} konto läses inte"
+    other: "%{count} konton läses inte"
+status:
+  no_accounts: "Inga konton än"
+  all_read:
+    one: "%{count} konto läst"
+    other: "%{count} konton lästa"
+  some_read: "%{read} av %{total} lästa"
+  few_read: "%{read} av %{total} konton lästa"
+  of_mailboxes:
+    one: "%{count} konto"
+    other: "%{count} konton"
+  ago: "för %{time} sedan"
+  just_now: "nyss"
+  oldest: "äldsta kontroll: för %{time} sedan"
+  reading_old: "Hämtar äldre e-post"
+  judging: "Uppdaterar platserna"
+  oldest_short: "kontroll för %{time} sedan"
+  missing:
+    one: "%{count} mejl kvar"
+    other: "%{count} mejl kvar"
+due:
+  none: "inget datum"
+  unsure: "osäkert datum"
+  this_day: "i dag"
+  passed: "%{time} försenat"
+  minutes:
+    one: "%{count} min"
+    other: "%{count} min"
+  hours:
+    one: "%{count} tim"
+    other: "%{count} tim"
+  days:
+    one: "%{count} d"
+    other: "%{count} d"
+  today: "I dag, %{date}"
+  yesterday: "I går, %{date}"
+  at_today: "kl. %{time}"
+  at_tomorrow: "i morgon, %{time}"
+  said: "för %{time} sedan"
+  year: "%{year}"
+moved:
+  inbox: "Flyttat till inkorgen"
+  archive: "Arkiverat"
+  spam: "Flyttat till skräpposten"
+  trash: "Flyttat till papperskorgen"

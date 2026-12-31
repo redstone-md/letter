@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Dæmp mails som denne?"
+    newsletter: "Dæmp dette nyhedsbrev?"
+    every_newsletter: "Dæmp alle nyhedsbreve?"
+    impossible: "Mails som denne holdes synlige"
+    agreed: "Dette er allerede dæmpet"
+    rare:
+      one: "Set én gang. Dæmp præcis denne tekst fra nu af?"
+      other: "Set %{count} gange. Dæmp præcis denne tekst fra nu af?"
+    reading: "Skal det dæmpes?"
+  last_90_days: "seneste 90 dage"
+  based_on:
+    one: "baseret på %{count} dags mails"
+    other: "baseret på %{count} dages mails"
+  reading: "Prøver det på mails fra de seneste 90 dage…"
+  reading_mail: "Læser mailen…"
+  no_text: "Der er ingen tekst her."
+  failed: "Forhåndsvisningen kunne ikke laves, intet blev ændret. %{reason}"
+  gone: "Denne mail er her ikke længere."
+  back: "Tilbage til mailene"
+  of: "%{some} af %{all}"
+  start: "problemet begynder"
+  end: "problemet slutter"
+  seen_only:
+    one: "kun set én gang"
+    other: "kun set %{count} gange"
+  along:
+    one: "%{count} følger med de valgte"
+    other: "%{count} følger med de valgte"
+  other_mail: "Andre mails fra denne afsender"
+  sentences: "Skal være i hver af disse mails"
+  may_differ: "Andre tal, navne og datoer kan stå i stedet for #"
+  missing_in: "manglede i %{some} af %{all}"
+  may_be_missing: "må gerne mangle"
+  stays:
+    one: "Holdes synlig, %{count} mail"
+    other: "Holdes synlige, %{count} mails"
+  why:
+    you_decided: "du har besluttet noget andet"
+    from_person: "fra en person, du har skrevet til"
+    raised: "indeholder et spørgsmål, en dato eller et krav"
+    unknown_end: "Letter ved ikke, hvilken mail der afslutter dette. Det holdes synligt, indtil der kommer en"
+    not_confirmed: "afsenderen er ikke bekræftet"
+    unclear_state: "handler om et problem, men det er uklart hvilket"
+    other_subject: "et andet emne"
+    new_sentence: "har en ny sætning"
+    missing_sentence: "mangler en sætning"
+    new_part: "har en ny fil, et nyt link eller et nyt billede"
+    other_name: "et andet afsendernavn"
+    not_ticked:
+      one: "ikke valgt ovenfor"
+      other: "ikke valgt ovenfor"
+    needs_you:
+      one: "venter på dig"
+      other: "venter på dig"
+    not_only_to_read:
+      one: "skal ikke kun læses"
+      other: "skal ikke kun læses"
+    invitation:
+      one: "er en invitation"
+      other: "er invitationer"
+    not_delivered:
+      one: "siger, at din mail ikke blev leveret"
+      other: "siger, at din mail ikke blev leveret"
+    answers_you:
+      one: "svarer på din mail"
+      other: "svarer på din mail"
+    may_matter:
+      one: "vedrører måske dig"
+      other: "vedrører måske dig"
+    rare:
+      one: "kom for sjældent til en sikker vurdering"
+      other: "kom for sjældent til en sikker vurdering"
+    not_read:
+      one: "Letter kunne ikke læse hele mailen"
+      other: "Letter kunne ikke læse dem helt"
+    points_elsewhere:
+      one: "siger kun, at noget venter et andet sted"
+      other: "siger kun, at noget venter et andet sted"
+    not_loaded: "teksten er ikke hentet endnu. Beslutningen gælder, så snart den er det"
+  already:
+    one: "%{count} mail fra denne afsender er allerede dæmpet."
+    other: "%{count} mails fra denne afsender er allerede dæmpet."
+  forward:
+    title: "Fremhæves af sig selv"
+    trouble: "en ny eller manglende sætning, et spørgsmål, en dato, en fil, et problem, der ikke slutter i tide"
+    notice: "en ny eller manglende sætning, et spørgsmål, en dato, en fil"
+    newsletter: "et krav eller en dato, der vedrører dig, en afsender, der ikke er bekræftet"
+  server: "Server: intet ændres"
+  cancel: "Annuller"
+  close: "Luk"
+  only_try: "Prøv det først i 7 dage"
+  counting: "Tæller…"
+  tick_first: "Vælg en tekst"
+  agree: "Dæmp %{quiet}, behold %{kept}"
+  agree_all: "Dæmp %{quiet}"
+  stop: "Hold op med at dæmpe"
+  end_trial: "Afslut prøveperioden"
+  one_at_a_time: "Du dæmper én slags mails ad gangen. Vælg en enkelt"
+  agreed:
+    like_this: "Du dæmpede mails som denne %{date}."
+    newsletter: "Du dæmpede dette nyhedsbrev %{date}."
+    every_newsletter: "Du dæmpede alle nyhedsbreve %{date}."
+  bar:
+    no_longer: "Ikke længere dæmpet: %{who}"
+    quiet_again: "Dæmpet igen"
+    agreed: "Nu dæmpet: mails som denne fra %{who}, også ældre"
+    newsletter: "Dæmpet: alt fra %{who}"
+    every_newsletter: "Dæmpet: alle nyhedsbreve"
+    trial: "På prøve indtil %{date}. Alt holdes synligt"
+    stopped: "Synlig igen"
+    still_with_all: "Stadig dæmpet sammen med alle nyhedsbreve"
+    trial_ended: "Prøveperioden er slut"
+  trying_on:
+    one: "Prøver det på %{count} mail fra de seneste 90 dage…"
+    other: "Prøver det på %{count} mails fra de seneste 90 dage…"

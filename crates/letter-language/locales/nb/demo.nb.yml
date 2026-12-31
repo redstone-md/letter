@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Layout til høstnummeret"
+    fair: "Kveld på grafikkmessen"
+    place: "Atelieret, andre etasje"
+    invitation: "Invitasjon: %{title}"
+    called_off: "Avlyst: %{title}"
+  cover:
+    subject: "Omslaget, tredje versjon"
+    body: "Hei Mira!\n\nJeg har flyttet tittelen opp og gitt fyret mer luft. Blåfargen er nå den samme som på plakaten, så de to kommer til å stå fint sammen på en hylle.\n\nKan du se på ryggen før jeg sender det til trykkeriet? Korrekturen ligger på https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Lørdag"
+    body: "Toget går 8:12 fra spor 4. Jeg har begge billettene, så bare ta med termosen."
+  review-1:
+    subject: "Notater til høstnummeret"
+    body: "Intervjuet er sterkt. Jeg ville kuttet en tredjedel av side to og åpnet med stormen, det er der det kommer til live."
+  review-2:
+    subject: "Sv: Notater til høstnummeret"
+    body: "Enig om stormen. Hvis vi kutter avsnittet om havnen også, kan bildet få hele siden.\n\n> Jeg ville kuttet en tredjedel av side to og åpnet med stormen"
+  review-3:
+    subject: "Sv: Notater til høstnummeret"
+    body: "Ja, gjør det. Kan du sende meg den nye layouten innen torsdag? På fredag sitter jeg på et fly."
+  news:
+    subject: "Januar på biblioteket"
+    button: "Alle arrangementer"
+    body: "Lange kvelder er som skapt for lesing. Her er det vi har planlagt for det nye året.\n\nFyrvokterens loggbok\nTomas Lind leser fra boken og svarer på spørsmål. 16. januar kl. 19:00, storsalen.\n\nKart for hånd\nEt verksted for alle som noen gang har gått seg vill med glede. 21. januar kl. 18:00, tredje etasje.\n\nNatt på biblioteket\nPledd, te og spøkelseshistorier til morgengry. 30. januar, ta med egen lommelykt."
+  library:
+    subject: "Boken din er klar til henting"
+    body: "«Fyrvokterens loggbok» ligger klar til deg i skranken til og med 14. januar."
+  print:
+    subject: "Tilbud 1187"
+    body: "God dag!\n\n500 eksemplarer på ubestrøket papir, 120 g, koster 1 140 inkludert levering. Prisen gjelder i to uker. Tilbudet er vedlagt.\n\nHarbour Print"
+  tent-1:
+    subject: "Teltet"
+    body: "Har du fortsatt det grønne teltet? Mitt overlevde ikke august."
+  tent-2:
+    subject: "Sv: Teltet"
+    body: "Ja, og alle pluggene også. Jeg tar det med på lørdag."
+  palette-1:
+    subject: "Farger til vinternummeret"
+    body: "Jeg står mellom kald blå med rød aksent og varmt kraftpapir. Hva føles som vinter for deg?"
+  palette-2:
+    subject: "Sv: Farger til vinternummeret"
+    body: "Blått med rødt. Det minner meg om luftpostkonvolutter."
+  lottery:
+    subject: "Du har vunnet, hent premien innen 24 timer"
+    body: "Gratulerer! Adressen din er trukket ut. Send kortopplysningene dine for å få premien."
+  weekly:
+    tools:
+      subject: "Nr. %{number}: verktøy til et lite verksted"
+      body: "Tre høvler sammenlignet, slik holder du et stemjern skarpt i et år, og en arbeidsbenk som kan foldes bort."
+    prints:
+      subject: "Ukens nye trykk, nr. %{number}"
+      body: "Tresnitt fra kysten, et kart over gamle ferger og rammene som ble utsolgt i vår."
+    fonts:
+      subject: "Skriftnotater %{number}"
+      body: "Hvorfor de små bokstavene vokste, en gratis antikva til lange tekster og fem skilt fotografert av leserne."
+    trains:
+      subject: "Helgepriser, uke %{number}"
+      body: "Nattog til havet fra 29. Den langsomme banen langs elven går igjen på søndager."
+    books:
+      subject: "Fra hyllen, nr. %{number}"
+      body: "En roman om et fyr, brødets historie og to bøker leserne våre sendte tilbake."
+    talks:
+      subject: "Kveldsforedrag, sammendrag %{number}"
+      body: "Seks nye opptak: hager på tak, reparasjon av radioer og strikkingens matematikk."

@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Nu"
+  mail: "E-post"
+  messenger: "Chatt"
+  accounts: "Konton"
+place:
+  needs_me: "Väntar på mig"
+  needs_me_short: "Väntar på mig"
+  unclear: "Oklart"
+  later: "Uppskjutet"
+  quiet: "Tystat"
+  spam: "Skräppost"
+thing:
+  notices: "meddelanden från tjänster"
+  newsletters: "nyhetsbrev"
+act:
+  clear: "Läst, allt klart"
+  done: "Klar"
+  later: "Skjut upp"
+  needs_me: "Väntar på mig"
+  stay_visible: "Håll synligt"
+  quiet: "Tysta"
+  spam: "Skräppost"
+  not_spam: "Inte skräppost"
+  archive: "Arkivera"
+  delete: "Ta bort"
+  why: "Varför"
+  undo: "Ångra"
+  open: "Öppna"
+  sort_out: "Red ut"
+now:
+  title:
+    one: "%{count} ärende väntar på dig"
+    other: "%{count} ärenden väntar på dig"
+  nearest_in: "närmast om %{time}"
+  nearest_on: "närmast: %{time}"
+  late:
+    one: "%{count} är försenat"
+    other: "%{count} är försenade"
+  new:
+    one: "Visa %{count} nytt"
+    other: "Visa %{count} nya"
+  no_place:
+    one: "%{count} mejl har ingen plats"
+    other: "%{count} mejl har ingen plats"
+  closed: "avslutat"
+  more_unclear:
+    one: "%{count} till, äldst %{time}"
+    other: "%{count} till, äldst %{time}"
+  people: "Från dem du har skrivit till"
+  people_new:
+    one: "%{count} nytt:"
+    other: "%{count} nya:"
+  people_left:
+    one: "%{count} läst men inte besvarat:"
+    other: "%{count} lästa men inte besvarade:"
+  people_none: "inget nytt"
+  and_more: "och %{count} till"
+  unreadable: "Letter kunde inte läsa sina filer, så den här sidan kan vara inaktuell. Ett nytt försök görs varje minut."
+  later_none: "inget är uppskjutet"
+  later_today:
+    one: "%{count} kommer tillbaka i dag:"
+    other: "%{count} kommer tillbaka i dag:"
+  later_next: "nästa %{date}:"
+  since: "%{count} sedan i går %{time}"
+  need_sign_in:
+    one: "%{count} brevlåda kräver inloggning"
+    other: "%{count} brevlådor kräver inloggning"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: %{count} likadant till"
+    other: "%{who}: %{count} likadana till"
+  old:
+    one: "Visa %{count} äldre ärende utan nyheter"
+    other: "Visa %{count} äldre ärenden utan nyheter"
+  old_open:
+    one: "Dölj %{count} äldre ärende utan nyheter"
+    other: "Dölj %{count} äldre ärenden utan nyheter"
+  more_pressing:
+    one: "%{count} nämner en förlust eller ett datum"
+    other: "%{count} nämner en förlust eller ett datum"
+case:
+  open_panel: "Öppna kundportalen"
+  reply: "Svara"
+  answer_leaving: "ditt svar är på väg"
+  answer_stuck: "ditt svar skickades inte"
+  answer_unclear: "ditt svar har kanske inte kommit fram"
+group:
+  text:
+    one: "%{count} mejl med den här texten, du har inte bestämt än"
+    other: "%{count} mejl med samma text, du har inte bestämt än"
+  first_seen:
+    one: "%{count} ny text, du har inte bestämt än"
+    other: "%{count} olika texter, du har inte bestämt än"
+  unconfirmed:
+    one: "%{count} brådskande mejl, avsändaren är inte bekräftad"
+    other: "%{count} brådskande mejl, avsändarna är inte bekräftade"
+  urgent_bulk:
+    one: "%{count} massutskick som låter brådskande"
+    other: "%{count} massutskick som låter brådskande"
+  bulk:
+    one: "%{count} nyhetsbrev: en uppmaning eller ett annat språk"
+    other: "%{count} nyhetsbrev: uppmaningar eller ett annat språk"
+  people:
+    one: "%{count} ny person har skrivit"
+    other: "%{count} nya personer har skrivit"
+  services:
+    one: "%{count} ny tjänst har skrivit"
+    other: "%{count} nya tjänster har skrivit"
+  unnoticed:
+    one: "%{count} mejl från en avsändare du känner till, inget stack ut"
+    other: "%{count} mejl från avsändare du känner till, inget stack ut"
+  doubted:
+    one: "%{count} mejl från en avsändare du känner till, något i det kan vara viktigt"
+    other: "%{count} mejl från avsändare du känner till, något i dem kan vara viktigt"
+unclear:
+  position: "%{index} av %{total}"
+  why: "Vad som är oklart"
+  to: "till %{account}"
+  next: "Sedan: %{names}"
+  last: "Det här är det sista"
+  whole: "Hela mejlet"
+  links: "Länkarna går till %{domains}"
+  no_text: "Det finns ingen text här. Öppna hela mejlet."
+  nothing: "Inget är oklart."
+  cut: "Hela texten finns i själva mejlet."
+  finish:
+    one: "Läst: %{count}"
+    other: "Lästa: alla %{count}"
+  answer_by: "Mejlet anger senast %{date}"
+  was_due: "Datumet i mejlet har passerat: %{date}"
+  loading: "Hämtas fortfarande: %{count}"
+  sorting: "sorteras fortfarande"
+  older: "Från tiden före startdatumet: %{count}, öppna"
+waiting:
+  until_answer: "Tills de svarar"
+  until_date: "Till ett datum"
+  asked: "Frågat, inget svar"
+  asked_note: "dina frågor som är äldre än 3 arbetsdagar"
+  since: "sedan %{date}"
+  asked_on: "frågat %{date}"
+  today: "i dag"
+  tomorrow: "i morgon"
+  write: "Skriv"
+  nothing: "Inget är uppskjutet."
+  no_mail: "Mejl som inte har hämtats än"
+later:
+  title: "Till när?"
+  date_title: "Vilket datum stämmer?"
+  today: "Senare i dag"
+  tomorrow: "I morgon"
+  monday: "På måndag"
+  working_days: "Om 3 arbetsdagar"
+  before: "2 dagar före datumet"
+  other: "En annan tid"
+  example: "14 feb. 9:00, fre, 18:30"
+  answer: "eller när de svarar"
+  note: "Anteckning till dess"
+  put_away: "Skjut upp"
+  set_date: "Ange datumet"
+  past: "Den tiden har redan passerat."
+  too_late: "Ärendet löper ut %{date}. Välj en tidigare tid."
+  small_words: "kl klockan den på"
+  not_understood: "Skriv en dag, en tid eller båda."
+  late_case: "Ärendets datum är nära eller har passerat. Det bör inte vänta."
+  stated: "Mejlet anger: %{date}"
+  after_date: "efter datumet"
+bar:
+  done_mail: "Klart: bara det här mejlet"
+  done: "Klart"
+  back: "Uppskjutet: tillbaka %{date}"
+  back_or_answer: "Uppskjutet: tillbaka %{date}, eller när de svarar"
+  now_a_case: "Nu ett ärende. Ska sådana här mejl alltid lyftas fram?"
+  always:
+    one: "Lyfts alltid fram: %{count} sådant hittills"
+    other: "Lyfts alltid fram: %{count} sådana hittills"
+  always_not: "Bara det här mejlet: det har ingen text att känna igen andra på"
+  no_case:
+    one: "Inget ärende: %{count} sådant"
+    other: "Inget ärende: %{count} sådana"
+  no_case_one: "Inget ärende: bara det här mejlet"
+  visible:
+    one: "Hålls synligt: %{count} sådant"
+    other: "Hålls synliga: %{count} sådana"
+  visible_sender: "Hålls synligt: allt från %{who}"
+  visible_one: "Hålls synligt: bara det här mejlet"
+  spam_sender: "Skräppost: allt från %{who}"
+  spam_domain: "Skräppost: allt från @%{who}"
+  spam_text: "Skräppost: bara den här texten. %{who} hålls synlig"
+  spam_text_only: "Skräppost: bara den här texten"
+  spam_one: "Skräppost: bara det här mejlet"
+  not_spam: "Inte skräppost"
+  date: "Datumet är satt: %{date}"
+  case_stays: "Ärendet är fortfarande öppet"
+  unclear_stays: "Det står kvar under Oklart"
+  not_a_case: "Inget ärende, det finns inget att avsluta"
+  case_visible: "Ett öppet ärende är alltid synligt. Bara Klar avslutar det"
+  is_a_case: "Det här är redan ett ärende"
+  not_here: "Ärendets mejl finns inte på den här datorn"
+  no_panel: "Du har inte sparat någon adress till deras kundportal"
+  gone: "Det föregående mejlet avklarades någon annanstans"
+  typed: "Det här ser ut som vanlig text, inget ändrades"
+  undone:
+    decision: "Beslutet är ångrat"
+    mail: "Väntar på att du tittar igen"
+    case: "Väntar på dig igen"
+    later: "Inte längre uppskjutet"
+    needs_me: "Inte längre ett ärende"
+    visible: "Hålls inte längre alltid synligt"
+    spam: "Inte längre skräppost"
+    not_spam: "Skräppost igen"
+    date: "Det tidigare datumet är tillbaka"
+  done_group:
+    one: "Läst: %{count} mejl"
+    other: "Lästa: %{count} mejl"
+offer:
+  remind: "Påminn mig om de inte bekräftar"
+  always: "Ja"
+  close: "Också klar"
+  search: "Sök efter ”%{text}”"
+  save: "Spara"
+keys:
+  then: "sedan"
+  drafts: "Utkast"
+  top: "Överst i listan"
+shelf:
+  total:
+    one: "mejl sedan i går, %{time}"
+    other: "mejl sedan i går, %{time}"
+  none: "Inga mejl har kommit sedan i går, %{time}"
+  now: "nu"
+  needs_me:
+    one: "väntar på mig"
+    other: "väntar på mig"
+  unclear:
+    one: "oklart"
+    other: "oklara"
+  later:
+    one: "uppskjutet"
+    other: "uppskjutna"
+  ordinary:
+    one: "övrigt"
+    other: "övriga"
+  quiet:
+    one: "tystat"
+    other: "tystade"
+  spam:
+    one: "skräppost"
+    other: "skräppost"
+  mails:
+    one: "%{count} mejl"
+    other: "%{count} mejl"
+  shared:
+    one: "1 stapel är %{count} mejl"
+    other: "1 stapel är upp till %{count} mejl"
+  show: "Visa hyllan"
+  fold: "Fäll ihop hyllan"

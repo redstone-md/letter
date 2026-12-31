@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Samtaler vises her, når en person skriver til dig."
+  choose: "Vælg en chat for at læse den"
+  placeholder: "Skriv en besked"
+  you: "Du: %{text}"
+  leaving: "Sendes"
+  not_sent: "Ikke sendt"
+  unclear: "Serveren bekræftede det ikke"
+  retry: "Prøv igen"
+  edit: "Træk tilbage"

@@ -1,0 +1,118 @@
+_version: 1
+quiet:
+  title:
+    like_this: "Dempe slik e-post?"
+    newsletter: "Dempe dette nyhetsbrevet?"
+    every_newsletter: "Dempe alle nyhetsbrev?"
+    impossible: "Slik e-post holdes synlig"
+    agreed: "Dette er allerede dempet"
+    rare:
+      one: "Sett én gang. Dempe akkurat denne teksten fra nå av?"
+      other: "Sett %{count} ganger. Dempe akkurat denne teksten fra nå av?"
+    reading: "Skal det dempes?"
+  last_90_days: "siste 90 dager"
+  based_on:
+    one: "basert på %{count} dag med e-post"
+    other: "basert på %{count} dager med e-post"
+  reading: "Prøver det på e-posten fra de siste 90 dagene…"
+  reading_mail: "Leser e-posten…"
+  no_text: "Det er ingen tekst her."
+  failed: "Forhåndsvisningen kunne ikke lages, ingenting ble endret. %{reason}"
+  gone: "E-posten er ikke her lenger."
+  back: "Tilbake til e-postene"
+  of: "%{some} av %{all}"
+  start: "problemet begynner"
+  end: "problemet slutter"
+  seen_only:
+    one: "sett bare én gang"
+    other: "sett bare %{count} ganger"
+  along:
+    one: "%{count} følger med de avkryssede"
+    other: "%{count} følger med de avkryssede"
+  other_mail: "Annen e-post fra denne avsenderen"
+  sentences: "Må finnes i hver slik e-post"
+  may_differ: "Andre tall, navn og datoer kan stå i stedet for #"
+  missing_in: "manglet i %{some} av %{all}"
+  may_be_missing: "kan mangle"
+  stays:
+    one: "Holdes synlig, %{count} e-post"
+    other: "Holdes synlige, %{count} e-poster"
+  why:
+    you_decided: "du har bestemt noe annet"
+    from_person: "fra en person du har skrevet til"
+    raised: "inneholder et spørsmål, en dato eller et krav"
+    unknown_end: "Letter vet ikke hvilken e-post som avslutter dette. Det holdes synlig til det kommer en"
+    not_confirmed: "avsenderen er ikke bekreftet"
+    unclear_state: "handler om et problem, men det er uklart hvilket"
+    other_subject: "et annet emne"
+    new_sentence: "har en ny setning"
+    missing_sentence: "mangler en setning"
+    new_part: "har en ny fil, en ny lenke eller et nytt bilde"
+    other_name: "et annet avsendernavn"
+    not_ticked:
+      one: "ikke krysset av ovenfor"
+      other: "ikke krysset av ovenfor"
+    needs_you:
+      one: "venter på deg"
+      other: "venter på deg"
+    not_only_to_read:
+      one: "skal ikke bare leses"
+      other: "skal ikke bare leses"
+    invitation:
+      one: "er en invitasjon"
+      other: "er invitasjoner"
+    not_delivered:
+      one: "sier at e-posten din ikke ble levert"
+      other: "sier at e-posten din ikke ble levert"
+    answers_you:
+      one: "svarer på e-posten din"
+      other: "svarer på e-posten din"
+    may_matter:
+      one: "kan angå deg"
+      other: "kan angå deg"
+    rare:
+      one: "kom for sjelden til en sikker vurdering"
+      other: "kom for sjelden til en sikker vurdering"
+    not_read:
+      one: "Letter kunne ikke lese hele e-posten"
+      other: "Letter kunne ikke lese hele innholdet i dem"
+    points_elsewhere:
+      one: "sier bare at noe venter et annet sted"
+      other: "sier bare at noe venter et annet sted"
+    not_loaded: "teksten er ikke hentet ennå. Beslutningen gjelder så snart den er det"
+  already:
+    one: "%{count} e-post fra denne avsenderen er allerede dempet."
+    other: "%{count} e-poster fra denne avsenderen er allerede dempet."
+  forward:
+    title: "Løftes frem av seg selv"
+    trouble: "en ny eller manglende setning, et spørsmål, en dato, en fil, et problem som ikke slutter i tide"
+    notice: "en ny eller manglende setning, et spørsmål, en dato, en fil"
+    newsletter: "et krav eller en dato som angår deg, en avsender som ikke er bekreftet"
+  server: "Server: ingenting endres"
+  cancel: "Avbryt"
+  close: "Lukk"
+  only_try: "Prøv det først i 7 dager"
+  counting: "Teller…"
+  tick_first: "Kryss av en tekst"
+  agree: "Demp %{quiet}, behold %{kept}"
+  agree_all: "Demp %{quiet}"
+  stop: "Slutt å dempe"
+  end_trial: "Avslutt prøveperioden"
+  one_at_a_time: "Du demper én type e-post om gangen. Velg en enkelt"
+  agreed:
+    like_this: "Du dempet slik e-post %{date}."
+    newsletter: "Du dempet dette nyhetsbrevet %{date}."
+    every_newsletter: "Du dempet alle nyhetsbrev %{date}."
+  bar:
+    no_longer: "Ikke lenger dempet: %{who}"
+    quiet_again: "Dempet igjen"
+    agreed: "Nå dempet: slik e-post fra %{who}, også eldre"
+    newsletter: "Dempet: alt fra %{who}"
+    every_newsletter: "Dempet: alle nyhetsbrev"
+    trial: "På prøve til %{date}. Alt holdes synlig"
+    stopped: "Synlig igjen"
+    still_with_all: "Fortsatt dempet, sammen med alle nyhetsbrev"
+    trial_ended: "Prøveperioden er over"
+  trying_on:
+    one: "Prøver det på %{count} e-post fra de siste 90 dagene…"
+    other: "Prøver det på %{count} e-poster fra de siste 90 dagene…"

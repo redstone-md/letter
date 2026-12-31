@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Tilføj en postkasse"
+  settings: "Indstillinger"
+  sync: "Hent nye mails"
+sidebar:
+  fold: "Fold sidepanelet sammen"
+  syncing:
+    one: "Tjekker %{count} konto"
+    other: "Tjekker %{count} konti"
+window:
+  minimize: "Minimer"
+  maximize: "Maksimer"
+  close: "Luk"
+tree:
+  all: "Alle konti"
+  no_sign_in: "ikke logget på"
+  not_read: "læses ikke"
+safety:
+  more_cases:
+    one: "og %{count} sag mere"
+    other: "og %{count} sager mere"
+  not_read_since: "%{account} er ikke læst siden %{since}"
+  never_read: "%{account} er ikke læst endnu"
+  never_read_because: "%{account} læses ikke: %{reason}"
+  none_read: "Ingen konti læses: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} konto læses ikke"
+    other: "%{count} konti læses ikke"
+status:
+  no_accounts: "Ingen konti endnu"
+  all_read:
+    one: "%{count} konto læst"
+    other: "%{count} konti læst"
+  some_read: "%{read} af %{total} læst"
+  few_read: "%{read} af %{total} konti læst"
+  of_mailboxes:
+    one: "%{count} konto"
+    other: "%{count} konti"
+  ago: "for %{time} siden"
+  just_now: "lige nu"
+  oldest: "ældste tjek: for %{time} siden"
+  reading_old: "Henter ældre mails"
+  judging: "Opdaterer placeringerne"
+  oldest_short: "tjekket for %{time} siden"
+  missing:
+    one: "%{count} mail tilbage"
+    other: "%{count} mails tilbage"
+due:
+  none: "ingen dato"
+  unsure: "usikker dato"
+  this_day: "i dag"
+  passed: "%{time} over tiden"
+  minutes:
+    one: "%{count} min."
+    other: "%{count} min."
+  hours:
+    one: "%{count} t."
+    other: "%{count} t."
+  days:
+    one: "%{count} dag"
+    other: "%{count} dage"
+  today: "I dag, %{date}"
+  yesterday: "I går, %{date}"
+  at_today: "kl. %{time}"
+  at_tomorrow: "i morgen, %{time}"
+  said: "for %{time} siden"
+  year: "%{year}"
+moved:
+  inbox: "Flyttet til indbakken"
+  archive: "Arkiveret"
+  spam: "Flyttet til spam"
+  trash: "Flyttet til papirkurven"

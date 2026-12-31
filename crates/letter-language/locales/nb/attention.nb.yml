@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Nå"
+  mail: "E-post"
+  messenger: "Chat"
+  accounts: "Kontoer"
+place:
+  needs_me: "Venter på meg"
+  needs_me_short: "Venter på meg"
+  unclear: "Uavklart"
+  later: "Utsatt"
+  quiet: "Dempet"
+  spam: "Søppelpost"
+thing:
+  notices: "meldinger fra tjenester"
+  newsletters: "nyhetsbrev"
+act:
+  clear: "Lest, alt i orden"
+  done: "Ferdig"
+  later: "Utsett"
+  needs_me: "Venter på meg"
+  stay_visible: "Hold synlig"
+  quiet: "Demp"
+  spam: "Søppelpost"
+  not_spam: "Ikke søppelpost"
+  archive: "Arkiver"
+  delete: "Slett"
+  why: "Hvorfor"
+  undo: "Angre"
+  open: "Åpne"
+  sort_out: "Avklar"
+now:
+  title:
+    one: "%{count} sak venter på deg"
+    other: "%{count} saker venter på deg"
+  nearest_in: "nærmest om %{time}"
+  nearest_on: "nærmest: %{time}"
+  late:
+    one: "%{count} er over fristen"
+    other: "%{count} er over fristen"
+  new:
+    one: "Vis %{count} ny"
+    other: "Vis %{count} nye"
+  no_place:
+    one: "%{count} e-post har ingen plassering"
+    other: "%{count} e-poster har ingen plassering"
+  closed: "avsluttet"
+  more_unclear:
+    one: "%{count} til, eldste %{time}"
+    other: "%{count} til, eldste %{time}"
+  people: "Fra dem du har skrevet til"
+  people_new:
+    one: "%{count} ny:"
+    other: "%{count} nye:"
+  people_left:
+    one: "%{count} lest, ikke besvart:"
+    other: "%{count} lest, ikke besvart:"
+  people_none: "ingenting nytt"
+  and_more: "og %{count} til"
+  unreadable: "Letter kunne ikke lese filene sine, så denne siden kan være utdatert. Letter prøver igjen hvert minutt."
+  later_none: "ingenting er utsatt"
+  later_today:
+    one: "%{count} kommer tilbake i dag:"
+    other: "%{count} kommer tilbake i dag:"
+  later_next: "neste %{date}:"
+  since: "%{count} siden i går %{time}"
+  need_sign_in:
+    one: "%{count} postkasse krever innlogging"
+    other: "%{count} postkasser krever innlogging"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: %{count} til som denne"
+    other: "%{who}: %{count} til som denne"
+  old:
+    one: "Vis %{count} eldre sak uten nytt"
+    other: "Vis %{count} eldre saker uten nytt"
+  old_open:
+    one: "Skjul %{count} eldre sak uten nytt"
+    other: "Skjul %{count} eldre saker uten nytt"
+  more_pressing:
+    one: "%{count} nevner et tap eller en dato"
+    other: "%{count} nevner et tap eller en dato"
+case:
+  open_panel: "Åpne kundeportalen"
+  reply: "Svar"
+  answer_leaving: "svaret ditt er på vei"
+  answer_stuck: "svaret ditt ble ikke sendt"
+  answer_unclear: "svaret ditt har kanskje ikke kommet frem"
+group:
+  text:
+    one: "%{count} e-post med denne teksten, ikke bestemt ennå"
+    other: "%{count} e-poster med samme tekst, ikke bestemt ennå"
+  first_seen:
+    one: "%{count} ny tekst, ikke bestemt ennå"
+    other: "%{count} ulike tekster, ikke bestemt ennå"
+  unconfirmed:
+    one: "%{count} e-post som haster, avsenderen er ikke bekreftet"
+    other: "%{count} e-poster som haster, avsenderne er ikke bekreftet"
+  urgent_bulk:
+    one: "%{count} masseutsendelse som gir inntrykk av å haste"
+    other: "%{count} masseutsendelser som gir inntrykk av å haste"
+  bulk:
+    one: "%{count} nyhetsbrev: en oppfordring eller et annet språk"
+    other: "%{count} nyhetsbrev: oppfordringer eller et annet språk"
+  people:
+    one: "%{count} ny person har skrevet"
+    other: "%{count} nye personer har skrevet"
+  services:
+    one: "%{count} ny tjeneste har skrevet"
+    other: "%{count} nye tjenester har skrevet"
+  unnoticed:
+    one: "%{count} e-post fra en avsender du kjenner, ingenting skilte seg ut"
+    other: "%{count} e-poster fra avsendere du kjenner, ingenting skilte seg ut"
+  doubted:
+    one: "%{count} e-post fra en avsender du kjenner, noe i den kan være viktig"
+    other: "%{count} e-poster fra avsendere du kjenner, noe i dem kan være viktig"
+unclear:
+  position: "%{index} av %{total}"
+  why: "Hva som er uklart"
+  to: "til %{account}"
+  next: "Neste: %{names}"
+  last: "Dette er den siste"
+  whole: "Hele e-posten"
+  links: "Lenkene går til %{domains}"
+  no_text: "Det er ingen tekst her. Åpne hele e-posten."
+  nothing: "Ingenting er uavklart."
+  cut: "Hele teksten står i selve e-posten."
+  finish:
+    one: "Lest: %{count}"
+    other: "Lest: alle %{count}"
+  answer_by: "E-posten sier innen %{date}"
+  was_due: "Datoen i e-posten er passert: %{date}"
+  loading: "Hentes fortsatt: %{count}"
+  sorting: "sorteres fortsatt"
+  older: "Fra før startdatoen: %{count}, åpne"
+waiting:
+  until_answer: "Til de svarer"
+  until_date: "Til en dato"
+  asked: "Spurt, ikke noe svar"
+  asked_note: "spørsmålene dine som er eldre enn 3 arbeidsdager"
+  since: "siden %{date}"
+  asked_on: "spurt %{date}"
+  today: "i dag"
+  tomorrow: "i morgen"
+  write: "Skriv"
+  nothing: "Ingenting er utsatt."
+  no_mail: "E-post som ikke er hentet ennå"
+later:
+  title: "Til når?"
+  date_title: "Hvilken dato er riktig?"
+  today: "Senere i dag"
+  tomorrow: "I morgen"
+  monday: "På mandag"
+  working_days: "Om 3 arbeidsdager"
+  before: "2 dager før datoen"
+  other: "Et annet tidspunkt"
+  example: "14. feb. 9:00, fre., 18:30"
+  answer: "eller når de svarer"
+  note: "Notat til da"
+  put_away: "Utsett"
+  set_date: "Angi datoen"
+  past: "Dette tidspunktet er allerede passert."
+  too_late: "Saken utløper %{date}. Velg et tidligere tidspunkt."
+  small_words: "kl klokken klokka den på"
+  not_understood: "Skriv en dag, et klokkeslett eller begge deler."
+  late_case: "Datoen for saken er nær eller passert. Den bør ikke vente."
+  stated: "E-posten sier: %{date}"
+  after_date: "etter datoen"
+bar:
+  done_mail: "I orden: bare denne e-posten"
+  done: "Ferdig"
+  back: "Utsatt: tilbake %{date}"
+  back_or_answer: "Utsatt: tilbake %{date}, eller når de svarer"
+  now_a_case: "Nå en sak. Skal slik e-post alltid løftes frem?"
+  always:
+    one: "Løftes alltid frem: %{count} slik hittil"
+    other: "Løftes alltid frem: %{count} slike hittil"
+  always_not: "Bare denne e-posten: den har ingen tekst å kjenne igjen andre på"
+  no_case:
+    one: "Ikke en sak: %{count} slik"
+    other: "Ikke en sak: %{count} slike"
+  no_case_one: "Ikke en sak: bare denne e-posten"
+  visible:
+    one: "Holdes synlig: %{count} slik"
+    other: "Holdes synlig: %{count} slike"
+  visible_sender: "Holdes synlig: alt fra %{who}"
+  visible_one: "Holdes synlig: bare denne e-posten"
+  spam_sender: "Søppelpost: alt fra %{who}"
+  spam_domain: "Søppelpost: alt fra @%{who}"
+  spam_text: "Søppelpost: bare denne teksten. %{who} holdes synlig"
+  spam_text_only: "Søppelpost: bare denne teksten"
+  spam_one: "Søppelpost: bare denne e-posten"
+  not_spam: "Ikke søppelpost"
+  date: "Datoen er angitt: %{date}"
+  case_stays: "Saken er fortsatt åpen"
+  unclear_stays: "Den står fortsatt under Uavklart"
+  not_a_case: "Ikke en sak, det er ingenting å avslutte"
+  case_visible: "En åpen sak er alltid synlig. Bare Ferdig avslutter den"
+  is_a_case: "Dette er allerede en sak"
+  not_here: "E-posten i denne saken er ikke på denne datamaskinen"
+  no_panel: "Du har ikke lagret noen adresse til kundeportalen deres"
+  gone: "Den forrige e-posten ble ordnet et annet sted"
+  typed: "Dette ligner vanlig tekst, ingenting ble endret"
+  undone:
+    decision: "Beslutningen er angret"
+    mail: "Venter på at du ser på den igjen"
+    case: "Venter på deg igjen"
+    later: "Ikke lenger utsatt"
+    needs_me: "Ikke lenger en sak"
+    visible: "Holdes ikke lenger alltid synlig"
+    spam: "Ikke lenger søppelpost"
+    not_spam: "Søppelpost igjen"
+    date: "Den tidligere datoen er tilbake"
+  done_group:
+    one: "Lest: %{count} e-post"
+    other: "Lest: %{count} e-poster"
+offer:
+  remind: "Minn meg på det hvis de ikke bekrefter"
+  always: "Ja"
+  close: "Også ferdig"
+  search: "Søk etter «%{text}»"
+  save: "Lagre"
+keys:
+  then: "deretter"
+  drafts: "Utkast"
+  top: "Øverst i listen"
+shelf:
+  total:
+    one: "e-post siden i går, %{time}"
+    other: "e-poster siden i går, %{time}"
+  none: "Det har ikke kommet e-post siden i går, %{time}"
+  now: "nå"
+  needs_me:
+    one: "venter på meg"
+    other: "venter på meg"
+  unclear:
+    one: "uavklart"
+    other: "uavklarte"
+  later:
+    one: "utsatt"
+    other: "utsatte"
+  ordinary:
+    one: "annen"
+    other: "andre"
+  quiet:
+    one: "dempet"
+    other: "dempede"
+  spam:
+    one: "søppelpost"
+    other: "søppelpost"
+  mails:
+    one: "%{count} e-post"
+    other: "%{count} e-poster"
+  shared:
+    one: "1 søyle er %{count} e-post"
+    other: "1 søyle er opptil %{count} e-poster"
+  show: "Vis hyllen"
+  fold: "Skjul hyllen"
