@@ -1,5 +1,5 @@
 use chrono::TimeDelta;
-use letter_updates::{Answer, SourceError, UpdateError, Updates};
+use letter_updates::{Answer, Installation, SourceError, UpdateError, Updates};
 
 use crate::{
     server::Reply,
@@ -71,7 +71,9 @@ async fn a_question_tells_nothing_about_the_user() {
 /// The list as GitHub gave it on 30 December 2026, with one prerelease.
 #[tokio::test]
 async fn reads_the_real_list_of_github() {
-    let world = World::new().await;
+    // Only for the Mac it has a file for each processor that runs the tests.
+    let mut world = World::new().await;
+    world.installation = Installation::MacApp;
     let list = include_bytes!("releases.json").to_vec();
     world.server.put(LISTING, Reply::Content(list));
     let sums = include_bytes!("releases.sha256").to_vec();
