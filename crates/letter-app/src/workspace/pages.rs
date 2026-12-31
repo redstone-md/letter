@@ -9,6 +9,7 @@ use crate::{
         palette::Palette,
         ui::{dp, float_shadow},
     },
+    welcome::tour::{Target, target},
 };
 
 const BEGINNING: usize = 9;
@@ -175,6 +176,7 @@ impl Workspace {
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.update(cx, Session::show_home);
                 }))
+                .children(target(Target::Cover, cx))
                 .child(
                     div()
                         .id("compose-sheet")

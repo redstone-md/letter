@@ -238,7 +238,7 @@ welcome:
       do: "Bring the case back"
     unclear:
       title: "Letter does not guess"
-      text: "What it did not understand stays under Unclear until you decide. Leo asks you to bring the thermos: better not to forget it."
+      text: "What it did not understand stays under Unclear until you decide. Harbour Print holds its price for two weeks: better not to forget it."
       do: "Make it a case"
     search:
       title: "One field for everything"

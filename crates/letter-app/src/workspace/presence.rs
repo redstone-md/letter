@@ -11,7 +11,10 @@ use crate::{
         plural::plural,
         ui::{Button, FaultLine, IconName, TypeScale, dp, float_shadow, icon},
     },
-    welcome::{place_of, step_name},
+    welcome::{
+        place_of, step_name,
+        tour::{Target, target},
+    },
 };
 
 impl Workspace {
@@ -227,6 +230,7 @@ fn closing_sheet<const BUTTONS: usize>(
         .justify_center()
         .bg(palette.scrim)
         .on_click(cx.listener(move |this, _, _, cx| this.update(cx, stay)))
+        .children(target(Target::Cover, cx))
         .child(sheet)
         .into_any_element()
 }

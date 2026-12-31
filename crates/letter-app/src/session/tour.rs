@@ -12,8 +12,8 @@ use rust_i18n::t;
 use super::{Page, Session, attention_state::UnclearRow};
 use crate::{app::presence::autostart::program, shared::keys::shortcut};
 
-/// Who writes the mail that Letter does not understand.
-const FRIEND: &str = "leo.marsh@letterbox.example";
+/// Whose mail Letter does not understand.
+const STRANGER: &str = "orders@harbourprint.example";
 /// So many letters of a name make a search.
 const TYPED: usize = 3;
 
@@ -92,7 +92,15 @@ impl Session {
             stop: Some(TourStop::Row),
             ..TourState::default()
         };
+        self.show_first_case(cx);
+    }
+
+    /// Enter opens the case that has the cursor.
+    fn show_first_case(&mut self, cx: &mut Context<Self>) {
         self.go_to(Page::Now, cx);
+        if let Some(first) = self.attention.board.needs_me.first() {
+            self.focus_item(ReturnItem::Case(first.id), cx);
+        }
     }
 
     pub fn end_tour(&mut self, cx: &mut Context<Self>) {
@@ -107,7 +115,8 @@ impl Session {
                 Some(case) => self.open_item(ReturnItem::Case(case), cx),
                 None => self.go_to(Page::Now, cx),
             },
-            Some(TourStop::Unclear) => self.show_friend(cx),
+            Some(TourStop::Unclear) => self.show_unclear_mail(cx),
+            Some(TourStop::Row) => self.show_first_case(cx),
             _ => self.go_to(Page::Now, cx),
         }
     }
@@ -124,12 +133,19 @@ impl Session {
                 }
                 _ => return,
             },
+            // The board was judged anew, and the cursor stood on what it was.
+            Some(TourStop::Row) if self.page == Page::Now && attention.cursor.is_none() => {
+                if !attention.board.needs_me.is_empty() {
+                    self.show_first_case(cx);
+                }
+                return;
+            }
             Some(TourStop::Done) if self.tour.case.is_some_and(|it| !is_open(it)) => {
                 self.go_to(Page::Now, cx);
                 TourStop::Undo
             }
             Some(TourStop::Undo) if self.tour.case.is_some_and(is_open) => {
-                self.show_friend(cx);
+                self.show_unclear_mail(cx);
                 if self.tour.mail.is_none() {
                     TourStop::Search
                 } else {
@@ -160,12 +176,12 @@ impl Session {
     }
 
     /// Opens the mail that waits for a decision of the user.
-    fn show_friend(&mut self, cx: &mut Context<Self>) {
+    fn show_unclear_mail(&mut self, cx: &mut Context<Self>) {
         self.go_to(Page::Unclear, cx);
         let unclear = &self.attention.board.unclear;
         let mut rows = unclear.entries.iter().flat_map(|entry| &entry.rows);
-        let is_friend = |row: &&UnclearRow| row.address == FRIEND;
-        self.tour.mail = rows.find(is_friend).map(|row| row.key.clone());
+        let is_meant = |row: &&UnclearRow| row.address == STRANGER;
+        self.tour.mail = rows.find(is_meant).map(|row| row.key.clone());
         if let Some(mail) = self.tour.mail.clone() {
             self.focus_item(ReturnItem::Mail(mail), cx);
         }

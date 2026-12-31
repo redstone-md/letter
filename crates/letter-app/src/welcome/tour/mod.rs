@@ -91,8 +91,12 @@ impl Render for Tour {
             self.places.clear();
             return layer;
         };
+        // A dialog that the user opened is not part of the tour.
+        let is_covered = self.place(Target::Cover).is_some() && self.place(Target::Field).is_none();
         layer
-            .children(self.card(stop, window, cx))
+            .when(!is_covered, |layer| {
+                layer.children(self.card(stop, window, cx))
+            })
             .child(Self::watch(cx))
     }
 }

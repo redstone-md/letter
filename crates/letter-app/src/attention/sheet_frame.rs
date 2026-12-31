@@ -9,6 +9,7 @@ use crate::{
         palette::Palette,
         ui::{dp, float_shadow},
     },
+    welcome::tour::{Target, target},
     workspace::sidebar_width,
 };
 
@@ -86,6 +87,7 @@ pub fn dialog_of(
         .justify_center()
         .bg(palette.scrim)
         .on_click(move |_, window, cx| close(window, cx))
+        .children(target(Target::Cover, cx))
         .child(sheet)
         .with_spring("dim", quick(is_open, window).from(false), |scrim, phase| {
             scrim.opacity(phase.interpolate_clamped(0., 1.))

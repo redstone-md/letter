@@ -17,6 +17,8 @@ pub enum Target {
     Search,
     /// The open command field.
     Field,
+    /// The ground of any open dialog.
+    Cover,
     /// The card itself, whose height follows its words.
     Card,
 }

@@ -13,7 +13,7 @@ use crate::{
     shared::{
         keys::shortcut,
         palette::Palette,
-        ui::{Button, TypeScale, dp, float_shadow, focus_ring, inner_ring},
+        ui::{Button, TypeScale, dp, float_shadow, inner_ring},
     },
 };
 
@@ -96,15 +96,15 @@ impl Tour {
         let ring = meant.filter(|_| !is_typing).map(|meant| {
             let is_on_desk = matches!(stop, TourStop::Search | TourStop::Undo);
             // A row reaches to the edges of its sheet.
-            let away = px(if stop == TourStop::Row { -3. } else { 3. } * unit);
-            let shadow = if is_on_desk {
-                focus_ring(palette.desk_focus, palette.desk)
+            let away = px(if stop == TourStop::Row { 0. } else { 6. } * unit);
+            let lines = if is_on_desk {
+                [palette.desk, palette.desk_focus]
             } else if stop == TourStop::Row {
-                inner_ring(palette.accent)
+                [palette.accent, gpui::transparent_black()]
             } else {
-                focus_ring(palette.accent, palette.surface)
+                [palette.surface, palette.accent]
             };
-            ring(meant.dilate(away), shadow).into_any_element()
+            ring(meant.dilate(away), lines).into_any_element()
         });
         ring.into_iter().chain([card]).collect()
     }
