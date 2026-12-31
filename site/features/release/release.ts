@@ -1,7 +1,7 @@
 import { REPOSITORY } from "@/features/site/site";
 
 /** The only place that names the version of the downloads. */
-export const VERSION = "0.0.2";
+export const VERSION = "0.0.3";
 
 const FOLDER = `${REPOSITORY}/releases/download/v${VERSION}`;
 const file = (ending: string) => `${FOLDER}/letter-${VERSION}-${ending}`;
