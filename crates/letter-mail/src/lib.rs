@@ -9,6 +9,7 @@ pub use application::{
     documents::Documents,
     downloads::Downloads,
     drafts::Drafts,
+    first_login::{Admitted, FirstLogin},
     intake::{Intake, NoIntake},
     invitations::Invitations,
     jobs::Jobs,

@@ -1,4 +1,4 @@
-use std::{future::Future, sync::Arc};
+use std::{collections::HashMap, future::Future, sync::Arc};
 
 use gpui::{Context, FocusHandle, Task};
 use letter_accounts::{Account, AccountId, complete_stamps};
@@ -83,6 +83,9 @@ pub struct Session {
     pub module_output: Option<ModuleOutput>,
     pub notice: Option<Notice>,
     pub(super) actions: Actions,
+    /// Mailboxes that are read but could not send when they were connected,
+    /// with the reason in words.
+    pub cannot_send: HashMap<AccountId, String>,
     /// The account whose password the form shall ask for again.
     pub repairing: Option<Account>,
     /// The window is too narrow for a full sidebar and for a mail beside its
@@ -128,6 +131,7 @@ impl Session {
             module_output: None,
             notice: None,
             actions: Actions::default(),
+            cannot_send: HashMap::new(),
             repairing: None,
             is_cramped: false,
             writing: WritingState::default(),

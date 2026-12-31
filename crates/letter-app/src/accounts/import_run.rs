@@ -1,7 +1,7 @@
 //! Connecting the chosen mailboxes of other programs.
 
 use gpui::Context;
-use letter_accounts::{Account, AccountId, SignIn};
+use letter_accounts::{Account, AccountId, MailProvider, SignIn, typed_password};
 use secrecy::SecretString;
 
 use super::import_list::{Candidate, ImportList, usual_service};
@@ -22,8 +22,8 @@ impl ImportList {
     fn filled(&self, cx: &Context<Self>) -> Vec<(AccountId, SecretString)> {
         let fields = self.open(cx).filter_map(|it| {
             let text = it.password.as_ref()?.read(cx).text();
-            let id = it.account.id.clone();
-            (!text.is_empty()).then(|| (id, SecretString::from(text.to_owned())))
+            let password = typed_password(text, MailProvider::of_account(&it.account));
+            (!text.trim().is_empty()).then(|| (it.account.id.clone(), password))
         });
         fields.collect()
     }
@@ -117,6 +117,7 @@ impl ImportList {
                 field.update(cx, |field, cx| field.set_text("", cx));
             }
             known.fault = outcome.err();
+            known.shows_answer = false;
         }
         self.arrange(cx);
         cx.notify();

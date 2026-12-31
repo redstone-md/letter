@@ -33,6 +33,7 @@ pub(super) struct Candidate {
     pub is_checking: bool,
     /// Why the last try did not succeed.
     pub fault: Option<Refusal>,
+    pub shows_answer: bool,
     /// Only for those that take one.
     pub password: Option<Entity<TextField>>,
 }
@@ -138,6 +139,7 @@ impl ImportList {
             is_chosen: true,
             is_checking: false,
             fault: None,
+            shows_answer: false,
             password,
             service,
             account,

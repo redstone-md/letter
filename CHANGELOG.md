@@ -4,6 +4,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- User names for the incoming and the outgoing server can be changed under "Servers".
+- A refused sign-in says next to the password what to check for this service, step by step, with
+  its help page and the words of the server behind "Details".
+- For an own domain at iCloud the form asks for the `@icloud.com` address, the only one that
+  iCloud lets in.
+- Connecting a mailbox also tries the server for sending, and says so when mail can be read but
+  not sent.
+
+### Fixed
+
+- iCloud accepted no app password, because Letter always gave the whole address as the user name.
+  Now it gives the part before the @ first, as Apple asks, and the address when that is refused.
+- Spaces, line ends and invisible characters copied along with a password no longer spoil it.
+
 ## [0.0.1] - 2026-12-30
 
 The first release: an early version for people who want to try Letter. The programs have no

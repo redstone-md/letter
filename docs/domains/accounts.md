@@ -6,6 +6,9 @@ address in lowercase, so adding the same address again replaces it.
 ## Rules
 
 - An account is saved only after its IMAP server accepted the password or token.
+- The SMTP server is asked as well, within 10 seconds each for the connection and the login.
+  If it refuses, the mailbox is connected all the same, and the Accounts page says that it
+  cannot send. Microsoft accounts are not asked.
 - A password never travels unencrypted, except to a server on this computer.
 - `accounts.toml` holds no secrets. They live in Keychain on macOS, Credential
   Manager on Windows and the Secret Service on Linux.
@@ -35,6 +38,48 @@ MX record, for which Letter asks the DNS server of the computer.
 - Sreality itself has no mailboxes for its users: they sign in there with another address.
 
 The list is in `crates/letter-accounts/src/domain/provider/known.rs`.
+
+### User names
+
+Most services take the whole address as the user name. The provider table holds the forms
+that a service takes, the likeliest first:
+
+| Service | IMAP | SMTP |
+|---|---|---|
+| iCloud ([Apple](https://support.apple.com/102525)) | the part before the @, then the address | the address |
+| Yandex | the address, then the part before the @ | the same |
+| All others | the address | the address |
+
+- A name that the user typed, that another program brought along or that worked before goes first.
+- The next name is tried only after the server refused the login, never after a broken
+  connection, and never more than two names: services lock accounts. A server that asks for an
+  app password gets no second try.
+- The name that worked is saved. Both names can be changed under "Servers".
+- iCloud lets users of an own domain in only with their address at `@icloud.com`. The form asks
+  for it. The part before the @ of the own domain is never tried, because it may be the name of
+  somebody else.
+
+### Passwords
+
+White space, line ends and invisible characters around a password are dropped. Spaces inside
+are dropped only for Google, which shows its app passwords in groups.
+
+### When a login is refused
+
+The form shows under the password what to check for this service, in order, with its help page.
+The words of the server stand behind "Details"; the password is removed from them, should the
+server repeat it.
+
+`MailProvider::guide` holds these checks and the steps to an app password, as keys of the texts
+in `locales/<language>/services.<language>.yml`:
+
+```rust
+if let Some(guide) = MailProvider::of_address(address).and_then(|service| service.guide) {
+    for step in guide.steps {
+        show(t!(step.text), step.link);
+    }
+}
+```
 
 ## Sign-in in the browser
 

@@ -42,7 +42,9 @@ also behind a company domain, and shows how it signs in.
 - Other providers: servers are guessed as `imap.<domain>` and
   `smtp.<domain>`. Press **Servers** to enter `host` or `host:port`. Ports 143
   and 587 use STARTTLS, others TLS. A server on `localhost` is used without
-  encryption.
+  encryption. The user names are there too, for servers that do not take the address.
+- An own domain at iCloud: the form also asks for your `@icloud.com` address.
+- If the service refuses the password, the form lists what to check.
 
 ## First look
 
