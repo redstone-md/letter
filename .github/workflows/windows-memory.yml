@@ -1,0 +1,84 @@
+# Only for the branch chore/windows-memory: what Letter needs on Windows.
+name: Windows memory
+
+on:
+  push:
+    branches: [chore/windows-memory]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-memory
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: pwsh
+
+env:
+  RUSTUP_TOOLCHAIN: "1.100.1"
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build
+        run: |
+          cargo build --release --locked -p letter-app
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory dist/system, dist/segment, dist/mimalloc
+          Copy-Item target/release/*.exe dist/system
+          Copy-Item target/release/*.exe dist/segment
+          cargo build --release --locked -p letter-app --features trial-mimalloc
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item target/release/*.exe dist/mimalloc
+      - name: Ask for the segment heap in the manifest
+        run: |
+          $mt = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\mt.exe' | Select-Object -Last 1
+          $program = "$PWD\dist\segment\letter.exe"
+          & $mt -nologo "-inputresource:$program;#1" -manifest "$PWD\packaging\memory\segment.manifest" "-outputresource:$program;#1"
+          & $mt -nologo "-inputresource:$program;#1" -out:merged.manifest
+          Get-Content merged.manifest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: programs
+          path: dist
+          retention-days: 3
+
+  measure:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - { variant: as-it-is, build: system, trial: "" }
+          - { variant: mimalloc, build: mimalloc, trial: "" }
+          - { variant: segment-heap, build: segment, trial: "" }
+          - { variant: detach, build: system, trial: detach }
+          - { variant: compact, build: system, trial: "detach,compact" }
+          - { variant: all, build: segment, trial: "detach,compact,trim" }
+    runs-on: windows-2025
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: programs
+          path: dist
+      - run: packaging/memory/measure.ps1 (Resolve-Path dist/${{ matrix.build }}/letter.exe) ${{ matrix.variant }} "${{ matrix.trial }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: result-${{ matrix.variant }}
+          path: result
+          retention-days: 7
