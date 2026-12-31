@@ -42,13 +42,29 @@ fn quoted(text: &str) -> Vec<(Range<usize>, HighlightStyle)> {
     let mut parts = Vec::new();
     let mut open = None;
     for (at, sign) in text.char_indices() {
-        match sign {
-            '«' | '“' if open.is_none() => open = Some(at + sign.len_utf8()),
-            '»' | '”' => parts.extend(open.take().map(|from| (from..at, bold))),
+        let next = at + sign.len_utf8();
+        match open {
+            Some((from, mark)) if closes(mark, sign, &text[next..]) => {
+                parts.push((from..at, bold));
+                open = None;
+            }
+            None if matches!(sign, '«' | '“' | '„' | '”' | '‘') => {
+                open = Some((next, sign))
+            }
             _ => {}
         }
     }
     parts
+}
+
+/// Languages pair their quotation marks differently, and ’ is also an apostrophe.
+fn closes(open: char, sign: char, rest: &str) -> bool {
+    match open {
+        '«' => sign == '»',
+        '„' => matches!(sign, '“' | '”'),
+        '‘' => sign == '’' && !rest.starts_with(char::is_alphanumeric),
+        _ => sign == '”',
+    }
 }
 
 /// A text of a service with the names of its buttons set apart.
@@ -256,6 +272,13 @@ mod tests {
         };
         assert_eq!(words("Откройте «Пароли» и «Вход»."), ["Пароли", "Вход"]);
         assert_eq!(words("Open “App passwords”."), ["App passwords"]);
+        assert_eq!(
+            words("„Sicherheit“ und „Weiter“."),
+            ["Sicherheit", "Weiter"]
+        );
+        assert_eq!(words("Kliknij „Hasła”."), ["Hasła"]);
+        assert_eq!(words("Valitse ”Tuo” ja ”Avaa”."), ["Tuo", "Avaa"]);
+        assert_eq!(words("Kies ‘Foto’s’ in Google’s menu."), ["Foto’s"]);
         assert!(words("Nothing “open").is_empty());
     }
 }
