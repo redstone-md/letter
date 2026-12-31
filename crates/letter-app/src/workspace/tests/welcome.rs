@@ -77,6 +77,21 @@ fn the_step_survives_a_closed_window(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn the_tour_is_offered_after_a_quick_setting_up(cx: &mut TestAppContext) {
+    let home = tempfile::tempdir().expect("a folder");
+    let session = begin(home.path(), cx);
+    session.update(cx, |session, cx| {
+        session.note_intro(cx);
+        session.enter_setup(SetupStep::Watch, cx);
+        assert!(!session.wants_word_on_tour());
+        session.end_setup(cx);
+        assert!(session.wants_word_on_tour());
+        session.note_tour(cx);
+        assert!(!session.wants_word_on_tour());
+    });
+}
+
+#[gpui::test]
 fn any_key_ends_the_intro(cx: &mut TestAppContext) {
     for key in ["x", "escape", "tab", "down"] {
         let home = tempfile::tempdir().expect("a folder");
