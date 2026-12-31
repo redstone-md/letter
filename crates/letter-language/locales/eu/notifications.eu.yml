@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Ezinezkoa da Letter eramangarri batentzat, datuak LETTER_HOME karpetan gordetzen baititu."
   autostart_failed: "Sistemak ez du esaten Letter harekin batera abiarazten den."
   organisations: "Erakundeak"
+  organisations_find: "Bilatu izenaren edo domeinuaren arabera"
   organisations_hint: "Garrantzitsuak, eta zerbitzariei eta domeinuei buruz idazten dutenak. Egunean bertan galera edo data bat badago, beti joko du."
   organisations_none: "Oraindik bat ere ez. Horrelako posta iristen denean agertuko dira hemen."
   alert: "Jakinarazpena"

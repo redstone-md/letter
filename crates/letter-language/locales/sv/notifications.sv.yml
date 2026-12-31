@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Går inte för ett portabelt Letter, som har sina data i LETTER_HOME."
   autostart_failed: "Systemet talar inte om ifall Letter startar med det."
   organisations: "Organisationer"
+  organisations_find: "Sök på namn eller domän"
   organisations_hint: "Viktiga organisationer och de som skriver om servrar och domäner. En förlust eller ett datum inom ett dygn aviseras alltid."
   organisations_none: "Inga än. De visas här när sådana mejl har kommit."
   alert: "Avisera direkt"

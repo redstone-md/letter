@@ -126,6 +126,7 @@ notifications:
   autostart_portable: "Nav iespējams pārnēsājamai Letter, kas glabā datus mapē LETTER_HOME."
   autostart_failed: "Sistēma nepasaka, vai Letter sāk darbu kopā ar to."
   organisations: "Organizācijas"
+  organisations_find: "Meklēt pēc nosaukuma vai domēna"
   organisations_hint: "Svarīgās un tās, kas raksta par serveriem un domēniem. Par zaudējumu vai termiņu tuvākās dienas laikā Letter paziņo vienmēr."
   organisations_none: "Vēl nav. Tās parādīsies šeit, kad pienāks šādas vēstules."
   alert: "Paziņojums"

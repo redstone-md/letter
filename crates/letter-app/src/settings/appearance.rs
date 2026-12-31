@@ -35,7 +35,7 @@ impl SettingsPage {
             .iter()
             .position(|size| *size >= appearance.font_size)
             .unwrap_or(FONT_SIZES.len() - 1);
-        let (for_layout, for_motion) = (self.session.clone(), self.session.clone());
+        let for_motion = self.session.clone();
         let (for_density, for_size) = (self.session.clone(), self.session.clone());
         div()
             .child(section_title(t!("settings.appearance").into_owned(), cx))
@@ -60,27 +60,6 @@ impl SettingsPage {
                                 };
                             });
                         });
-                    },
-                ),
-                cx,
-            ))
-            .child(row(
-                t!("settings.layout").into_owned(),
-                None,
-                Segmented::new(
-                    "layout",
-                    vec![
-                        t!("settings.layout_list").into_owned().into(),
-                        t!("settings.layout_split").into_owned().into(),
-                    ],
-                    usize::from(appearance.layout == Layout::Split),
-                    move |index, _, cx| {
-                        let layout = if index == 0 {
-                            Layout::List
-                        } else {
-                            Layout::Split
-                        };
-                        for_layout.update(cx, |session, cx| session.set_layout(layout, cx));
                     },
                 ),
                 cx,
@@ -115,7 +94,33 @@ impl SettingsPage {
                 ),
                 cx,
             ))
-            .child(self.language(cx))
+    }
+
+    /// Whether a mail opens over its list or beside it.
+    pub(super) fn layout(&self, cx: &Context<Self>) -> Div {
+        let appearance = &self.session.read(cx).settings.appearance;
+        let for_layout = self.session.clone();
+        row(
+            t!("settings.layout").into_owned(),
+            None,
+            Segmented::new(
+                "layout",
+                vec![
+                    t!("settings.layout_list").into_owned().into(),
+                    t!("settings.layout_split").into_owned().into(),
+                ],
+                usize::from(appearance.layout == Layout::Split),
+                move |index, _, cx| {
+                    let layout = if index == 0 {
+                        Layout::List
+                    } else {
+                        Layout::Split
+                    };
+                    for_layout.update(cx, |session, cx| session.set_layout(layout, cx));
+                },
+            ),
+            cx,
+        )
     }
 
     /// A miniature of the window in the theme's own colours.

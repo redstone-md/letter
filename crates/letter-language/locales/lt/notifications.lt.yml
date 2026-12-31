@@ -126,6 +126,7 @@ notifications:
   autostart_portable: "Neįmanoma nešiojamajai „Letter“, kuri duomenis laiko LETTER_HOME."
   autostart_failed: "Sistema nepasako, ar „Letter“ paleidžiama kartu su ja."
   organisations: "Organizacijos"
+  organisations_find: "Ieškoti pagal pavadinimą ar domeną"
   organisations_hint: "Svarbios ir tos, kurios rašo apie serverius ir domenus. Apie nuostolį ar terminą per artimiausią parą pranešama visada."
   organisations_none: "Dar nėra. Jos atsiras čia, kai ateis tokių laiškų."
   alert: "Pranešti"

@@ -12,12 +12,13 @@ use crate::{
     shared::{
         palette::Palette,
         phrase::colon,
-        ui::{Segmented, Toggle, TypeScale, dp},
+        ui::{Segmented, TextField, Toggle, TypeScale, dp, section_title},
     },
 };
 
 pub struct OrganisationList {
     session: Entity<Session>,
+    finder: Entity<TextField>,
     /// Those whose mail rings before the digest, by name.
     known: Vec<Organisation>,
     /// What the list was read for: the page, and how far the mail was read.
@@ -38,8 +39,11 @@ impl OrganisationList {
             cx.notify();
         })
         .detach();
+        let finder = cx.new(|cx| TextField::new("notifications.organisations_find", cx));
+        cx.observe(&finder, |_, _, cx| cx.notify()).detach();
         Self {
             session,
+            finder,
             known: Vec::new(),
             read_at: (false, 0),
         }
@@ -108,6 +112,15 @@ impl OrganisationList {
         cx.notify();
     }
 
+    /// The places of those whose name or domain holds what was typed.
+    fn found(&self, cx: &Context<Self>) -> Vec<usize> {
+        let typed = self.finder.read(cx).text().trim().to_lowercase();
+        let holds = |text: &String| text.to_lowercase().contains(&typed);
+        let known = self.known.iter().enumerate();
+        let found = known.filter(|(_, it)| holds(&it.name) || it.domains.iter().any(holds));
+        found.map(|(index, _)| index).collect()
+    }
+
     fn line(&self, index: usize, organisation: &Organisation, cx: &Context<Self>) -> Div {
         let palette = Palette::of(cx);
         let id = organisation.id.as_str().to_owned();
@@ -169,21 +182,13 @@ impl OrganisationList {
                     ),
             )
             .child(sort)
-            .child(
-                div()
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .gap(dp(8.))
-                    .child(
-                        div()
-                            .type_note()
-                            .text_color(palette.muted)
-                            .child(t!("notifications.may_wake").into_owned()),
-                    )
-                    .child(wake),
-            )
+            .child(waking().child(wake))
     }
+}
+
+/// The column of those that may wake the user.
+fn waking() -> Div {
+    div().w(dp(96.)).flex().flex_none().justify_end()
 }
 
 impl Render for OrganisationList {
@@ -194,27 +199,39 @@ impl Render for OrganisationList {
                 .text_color(Palette::of(cx).muted)
                 .child(t!(key).into_owned())
         };
-        let lines: Vec<_> = self
-            .known
-            .iter()
-            .enumerate()
-            .map(|(index, organisation)| self.line(index, organisation, cx))
-            .collect();
-        let is_empty = lines.is_empty();
+        let is_empty = self.known.is_empty();
+        let found = self.found(cx);
+        let nothing = if is_empty {
+            Some("notifications.organisations_none")
+        } else {
+            found.is_empty().then_some("list.nothing_found")
+        };
+        // Named once above the switches and not in every line.
+        let head = nothing.is_none().then(|| {
+            div()
+                .pt(dp(12.))
+                .flex()
+                .justify_end()
+                .child(waking().text_right().child(hint("notifications.may_wake")))
+        });
+        let lines = found.into_iter();
+        let lines = lines.map(|index| self.line(index, &self.known[index], cx));
         div()
-            .pt(dp(16.))
-            .child(t!("notifications.organisations").into_owned())
-            .child(hint("notifications.organisations_hint"))
+            .child(section_title(
+                t!("notifications.organisations").into_owned(),
+                cx,
+            ))
+            .child(
+                div()
+                    .py(dp(8.))
+                    .child(hint("notifications.organisations_hint")),
+            )
             .when(!is_empty, |this| {
                 this.child(hint("notifications.may_wake_hint"))
+                    .child(div().pt(dp(16.)).child(self.finder.clone()))
             })
+            .children(head)
             .children(lines)
-            .when(is_empty, |this| {
-                this.child(
-                    div()
-                        .pt(dp(8.))
-                        .child(hint("notifications.organisations_none")),
-                )
-            })
+            .children(nothing.map(|key| div().pt(dp(16.)).child(hint(key))))
     }
 }

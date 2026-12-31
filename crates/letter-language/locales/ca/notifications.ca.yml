@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "No és possible amb un Letter portàtil, que desa les dades a LETTER_HOME."
   autostart_failed: "El sistema no diu si Letter s’inicia amb ell."
   organisations: "Organitzacions"
+  organisations_find: "Cerca per nom o domini"
   organisations_hint: "Les importants i les que escriuen sobre servidors i dominis. Una pèrdua o una data dins del mateix dia sempre sona."
   organisations_none: "Encara no n’hi ha cap. Sortiran aquí quan arribin correus d’aquests."
   alert: "Alerta"

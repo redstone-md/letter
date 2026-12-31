@@ -26,6 +26,7 @@ use crate::{
     areas::{Area, bind_letters},
     command::{Command, commands},
     session::Session,
+    settings::Category,
     workspace::Workspace,
 };
 
@@ -42,10 +43,10 @@ impl Area for TranslationArea {
         Workspace::on::<TranslateMail>(root, Session::translate_current, cx)
     }
 
-    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
+    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<(Category, AnyView)> {
         session.read(cx).services.translation.as_ref()?;
         let section = cx.new(|cx| TranslationSection::new(session.clone(), cx));
-        Some(section.into())
+        Some((Category::Reading, section.into()))
     }
 
     fn commands(&self) -> &'static [Command] {

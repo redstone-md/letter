@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Ikke muligt for en portabel Letter, som har sine data i LETTER_HOME."
   autostart_failed: "Systemet oplyser ikke, om Letter starter sammen med det."
   organisations: "Organisationer"
+  organisations_find: "Find efter navn eller domæne"
   organisations_hint: "Vigtige organisationer og dem, der skriver om servere og domæner. Et tab eller en dato inden for et døgn giver altid besked."
   organisations_none: "Ingen endnu. De vises her, når der er kommet sådanne mails."
   alert: "Besked straks"

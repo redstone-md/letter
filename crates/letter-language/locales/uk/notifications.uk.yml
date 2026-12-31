@@ -126,6 +126,7 @@ notifications:
   autostart_portable: "Неможливо для портативного Letter, який зберігає дані в LETTER_HOME."
   autostart_failed: "Система не повідомляє, чи запускається Letter разом із нею."
   organisations: "Організації"
+  organisations_find: "Знайти за назвою або доменом"
   organisations_hint: "Важливі й ті, що пишуть про сервери та домени. Про втрату або термін у межах доби Letter сповіщає завжди."
   organisations_none: "Поки що немає. Вони з’являться тут, коли надійдуть такі листи."
   alert: "Одразу"

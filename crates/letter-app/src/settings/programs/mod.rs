@@ -8,6 +8,7 @@ use gpui::{AnyView, App, Entity, prelude::*};
 use crate::{
     areas::{Area, AreaPage, AreaView},
     session::Session,
+    settings::Category,
 };
 use access_page::AccessPage;
 use section::ProgramsSection;
@@ -18,9 +19,9 @@ pub const ACCESS_LOG: AreaPage = AreaPage("access-log");
 pub struct ProgramsArea;
 
 impl Area for ProgramsArea {
-    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
+    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<(Category, AnyView)> {
         let section = cx.new(|cx| ProgramsSection::new(session.clone(), cx));
-        Some(section.into())
+        Some((Category::Modules, section.into()))
     }
 
     fn pages(&self) -> &'static [AreaPage] {

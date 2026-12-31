@@ -162,6 +162,7 @@ notifications:
   autostart_portable: "Ddim yn bosibl ar gyfer Letter cludadwy, sy’n cadw ei ddata yn LETTER_HOME."
   autostart_failed: "Dyw’r system ddim yn dweud a yw Letter yn cychwyn gyda hi."
   organisations: "Sefydliadau"
+  organisations_find: "Chwilio yn ôl enw neu barth"
   organisations_hint: "Rhai pwysig a’r rhai sy’n ysgrifennu am weinyddion a pharthau. Mae colled neu ddyddiad o fewn y diwrnod yn canu bob tro."
   organisations_none: "Dim un eto. Byddan nhw’n ymddangos yma pan ddaw negeseuon o’r fath."
   alert: "Rhybudd"

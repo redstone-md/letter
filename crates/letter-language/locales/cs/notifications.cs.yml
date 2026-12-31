@@ -126,6 +126,7 @@ notifications:
   autostart_portable: "Nejde to, když je Letter v přenosné verzi a ukládá data do LETTER_HOME."
   autostart_failed: "Systém neuvádí, zda se s ním Letter spouští."
   organisations: "Organizace"
+  organisations_find: "Hledat podle názvu nebo domény"
   organisations_hint: "Důležité a ty, které píšou o serverech a doménách. Na hrozící ztrátu nebo termín do jednoho dne Letter upozorní vždy."
   organisations_none: "Zatím žádné. Objeví se tu, až taková pošta přijde."
   alert: "Upozornění"

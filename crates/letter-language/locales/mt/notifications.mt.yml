@@ -150,6 +150,7 @@ notifications:
   autostart_portable: "Mhux possibbli għal Letter portabbli, li jżomm id-data tiegħu f’LETTER_HOME."
   autostart_failed: "Is-sistema ma tgħidx jekk Letter jinfetaħx magħha."
   organisations: "Organizzazzjonijiet"
+  organisations_find: "Fittex bl-isem jew id-dominju"
   organisations_hint: "Dawk importanti u dawk li jiktbu dwar servers u dominji. Telf jew data fl-istess jum dejjem idoqq."
   organisations_none: "Għad m’hemmx. Jidhru hawn meta tasal posta bħal din."
   alert: "Notifika"

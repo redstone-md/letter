@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Nuk bëhet për një Letter portativ, që i mban të dhënat te LETTER_HOME."
   autostart_failed: "Sistemi nuk tregon nëse Letter niset bashkë me të."
   organisations: "Organizatat"
+  organisations_find: "Kërko sipas emrit ose domenit"
   organisations_hint: "Të rëndësishmet dhe ato që shkruajnë për serverë dhe domene. Për një humbje ose një datë brenda ditës ka gjithmonë tingull."
   organisations_none: "Ende asnjë. Shfaqen këtu sapo të vijë postë e tillë."
   alert: "Njoftim"

@@ -13,13 +13,14 @@ use gpui::{AnyView, App, Entity, FocusHandle, Window, prelude::*};
 
 pub use self::words::fault_words;
 use self::{section::DataSection, sheet::DataSheet};
-use crate::{areas::Area, session::Session};
+use crate::{areas::Area, session::Session, settings::Category};
 
 pub struct DataArea;
 
 impl Area for DataArea {
-    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
-        Some(cx.new(|cx| DataSection::new(session.clone(), cx)).into())
+    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<(Category, AnyView)> {
+        let section = cx.new(|cx| DataSection::new(session.clone(), cx));
+        Some((Category::Data, section.into()))
     }
 
     fn overlay(

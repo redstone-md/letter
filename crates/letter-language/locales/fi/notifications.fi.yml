@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Ei mahdollista siirrettävässä Letterissä, joka säilyttää tietonsa kansiossa LETTER_HOME."
   autostart_failed: "Järjestelmä ei kerro, käynnistyykö Letter sen mukana."
   organisations: "Organisaatiot"
+  organisations_find: "Hae nimellä tai verkkotunnuksella"
   organisations_hint: "Tärkeät organisaatiot ja ne, jotka kirjoittavat palvelimista ja verkkotunnuksista. Menetyksestä tai saman päivän määräajasta ilmoitetaan aina."
   organisations_none: "Ei vielä yhtään. Ne näkyvät täällä, kun sellaisia viestejä on tullut."
   alert: "Ilmoitus"

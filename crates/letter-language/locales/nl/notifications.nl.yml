@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Niet mogelijk voor een portable versie van Letter, die haar gegevens in LETTER_HOME bewaart."
   autostart_failed: "Het systeem laat niet weten of Letter meestart."
   organisations: "Organisaties"
+  organisations_find: "Zoeken op naam of domein"
   organisations_hint: "Belangrijke, en die over servers en domeinen schrijven. Een verlies of een datum binnen een dag geeft altijd een melding."
   organisations_none: "Nog geen. Ze verschijnen hier zodra er zulke mail is binnengekomen."
   alert: "Melding"

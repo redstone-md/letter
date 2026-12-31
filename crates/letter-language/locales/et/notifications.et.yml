@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Pole võimalik kaasaskantava Letteri puhul, mis hoiab andmeid kaustas LETTER_HOME."
   autostart_failed: "Süsteem ei ütle, kas Letter käivitub koos sellega."
   organisations: "Asutused ja ettevõtted"
+  organisations_find: "Otsi nime või domeeni järgi"
   organisations_hint: "Tähtsad ja need, kes kirjutavad serveritest ja domeenidest. Kaotusest või sama päeva tähtajast teatatakse alati."
   organisations_none: "Veel pole ühtegi. Need ilmuvad siia, kui selliseid kirju on tulnud."
   alert: "Teavitus"

@@ -17,7 +17,8 @@ use crate::{
     command::{self, Command},
     journal, mail,
     session::{Page, Session},
-    settings, translation, updates, welcome,
+    settings::{self, Category},
+    translation, updates, welcome,
     workspace::Workspace,
 };
 
@@ -62,8 +63,8 @@ pub trait Area: Sync {
         None
     }
 
-    /// Its part of the settings page.
-    fn settings(&self, _session: &Entity<Session>, _cx: &mut App) -> Option<AnyView> {
+    /// Its part of the settings page, and where that belongs.
+    fn settings(&self, _session: &Entity<Session>, _cx: &mut App) -> Option<(Category, AnyView)> {
         None
     }
 

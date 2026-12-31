@@ -126,6 +126,7 @@ notifications:
   autostart_portable: "Nije moguće za prenosivi Letter, koji podatke čuva u LETTER_HOME."
   autostart_failed: "Sistem ne javlja pokreće li se Letter s njim."
   organisations: "Organizacije"
+  organisations_find: "Traži po imenu ili domeni"
   organisations_hint: "Važne organizacije i one koje pišu o serverima i domenama. Gubitak ili rok u toku dana se uvijek javlja."
   organisations_none: "Još nema nijedne. Pojavljuju se ovdje kad takva pošta stigne."
   alert: "Odmah"

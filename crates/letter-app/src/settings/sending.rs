@@ -4,7 +4,7 @@ use gpui::{AnyView, App, Context, Entity, Window, div, prelude::*};
 use letter_settings::{SendingSettings, WritingSettings};
 use rust_i18n::t;
 
-use super::{replies::RepliesSection, row::row};
+use super::{Category, replies::RepliesSection, row::row};
 use crate::{
     areas::Area,
     session::Session,
@@ -14,8 +14,9 @@ use crate::{
 pub struct SendingArea;
 
 impl Area for SendingArea {
-    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
-        Some(cx.new(|cx| SendingSection::new(session.clone(), cx)).into())
+    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<(Category, AnyView)> {
+        let section = cx.new(|cx| SendingSection::new(session.clone(), cx));
+        Some((Category::Writing, section.into()))
     }
 }
 

@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Not possible for a portable Letter, which keeps its data in LETTER_HOME."
   autostart_failed: "The system does not say whether Letter starts with it."
   organisations: "Organisations"
+  organisations_find: "Find by name or domain"
   organisations_hint: "Important ones and those that write about servers and domains. A loss or a date within the day always rings."
   organisations_none: "None yet. They appear here once such mail has come."
   alert: "Alert"

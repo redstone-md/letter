@@ -6,7 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.0.4] - 2026-12-31
 
-More one-time codes are found, and fewer other numbers are taken for one.
+Settings in categories, a sidebar that unfolds again, and more one-time codes.
+
+### Changed
+
+- The settings are sorted into ten categories, listed at the left: General, Appearance, Reading,
+  Sending, Notifications, Organisations, Sorting mail, Modules, Your data and About. The list of
+  organisations has a page of its own and a field to find one.
 
 ### Fixed
 

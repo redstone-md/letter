@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Verilerini LETTER_HOME içinde tutan taşınabilir Letter'da mümkün değil."
   autostart_failed: "Sistem, Letter'ın onunla birlikte başlayıp başlamadığını bildirmiyor."
   organisations: "Kuruluşlar"
+  organisations_find: "Ada veya alan adına göre ara"
   organisations_hint: "Önemli olanlar ve sunucular ile alan adları hakkında yazanlar. Bir kayıp ya da gün içindeki bir tarih her zaman sesli bildirilir."
   organisations_none: "Henüz yok. Böyle bir ileti geldiğinde burada görünürler."
   alert: "Bildirim"

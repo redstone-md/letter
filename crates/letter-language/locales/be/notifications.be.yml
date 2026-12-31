@@ -126,6 +126,7 @@ notifications:
   autostart_portable: "Немагчыма для партатыўнага Letter, які захоўвае даныя ў LETTER_HOME."
   autostart_failed: "Сістэма не паведамляе, ці запускаецца Letter разам з ёй."
   organisations: "Арганізацыі"
+  organisations_find: "Знайсці па назве або дамене"
   organisations_hint: "Важныя і тыя, што пішуць пра серверы і дамены. Пра страту або тэрмін у межах сутак Letter апавяшчае заўсёды."
   organisations_none: "Пакуль няма. Яны з’явяцца тут, калі прыйдуць такія лісты."
   alert: "Адразу"

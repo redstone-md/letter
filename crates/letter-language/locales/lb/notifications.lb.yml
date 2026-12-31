@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Net méiglech bei enger portabeler Versioun vu Letter, déi hir Donnéeën a LETTER_HOME hält."
   autostart_failed: "De System seet net, ob Letter mat him start."
   organisations: "Organisatiounen"
+  organisations_find: "No Numm oder Domain sichen"
   organisations_hint: "Wichteger an déi, déi iwwer Serveren an Domaine schreiwen. E Verloscht oder en Datum nach de selwechten Dag gëtt ëmmer gemellt."
   organisations_none: "Nach keng. Si erschéngen hei, soubal esou Noriichten ukomm sinn."
   alert: "Hiweis"

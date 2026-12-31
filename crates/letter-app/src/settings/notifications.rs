@@ -1,28 +1,26 @@
-//! Alerts, digests, quiet hours, and Letter without its window.
+//! Alerts, digests and quiet hours.
 
 use gpui::{Context, Div, Entity, Window, div, prelude::*};
 use letter_settings::NotificationSettings;
 use rust_i18n::t;
 
 use super::{
-    organisations::OrganisationList,
-    row::row,
+    row::{row, switch},
     times::{TimeField, write_digest},
 };
 use crate::{
-    app::presence::{Way, autostart::Autostart},
+    app::presence::Way,
     session::Session,
-    shared::ui::{Button, Toggle, section_title},
+    shared::ui::{Button, section_title},
 };
 
-/// The part of the settings page about everything outside the window.
+/// The part of the settings page about what Letter tells without being asked.
 pub struct NotificationSection {
     pub(super) session: Entity<Session>,
     pub(super) digest: TimeField,
     pub(super) quiet_from: TimeField,
     pub(super) quiet_to: TimeField,
     pub(super) end_of_work: TimeField,
-    organisations: Entity<OrganisationList>,
 }
 
 impl NotificationSection {
@@ -65,7 +63,6 @@ impl NotificationSection {
                 },
                 cx,
             ),
-            organisations: cx.new(|cx| OrganisationList::new(session.clone(), cx)),
             session,
         }
     }
@@ -89,23 +86,7 @@ impl NotificationSection {
     ) -> Div {
         let title = t!(format!("notifications.{id}")).into_owned();
         let hint = t!(format!("notifications.{id}_hint")).into_owned();
-        self.toggle_row(id, title, hint, on, change, cx)
-    }
-
-    fn toggle_row(
-        &self,
-        id: &'static str,
-        title: String,
-        hint: String,
-        on: bool,
-        change: fn(&mut Session, bool, &mut Context<Session>),
-        cx: &Context<Self>,
-    ) -> Div {
-        let session = self.session.clone();
-        let toggle = Toggle::new(id, title.clone(), on, move |on, _, cx| {
-            session.update(cx, |session, cx| change(session, on, cx));
-        });
-        row(title, Some(hint.into()), toggle, cx)
+        switch(&self.session, id, title, hint, on, change, cx)
     }
 
     /// How the last notification went, and a try.
@@ -136,48 +117,6 @@ impl NotificationSection {
             cx,
         )
     }
-
-    /// The two switches of a Letter without a window.
-    fn background(&self, cx: &Context<Self>) -> Div {
-        let session = self.session.read(cx);
-        let is_watching = session.is_watching_on();
-        let watching_hint = if !is_watching {
-            t!("presence.only_open").into_owned()
-        } else if cfg!(target_os = "linux") {
-            format!(
-                "{} {}",
-                t!("notifications.keep_watching_hint"),
-                t!("notifications.no_tray")
-            )
-        } else {
-            t!("notifications.keep_watching_hint").into_owned()
-        };
-        let autostart = session.presence.autostart;
-        let start_hint = t!(match autostart {
-            Autostart::SwitchedOff => "notifications.autostart_switched_off",
-            Autostart::Portable => "notifications.autostart_portable",
-            Autostart::Failed => "notifications.autostart_failed",
-            Autostart::Unknown | Autostart::On | Autostart::Off => "notifications.autostart_hint",
-        });
-        let title = t!("notifications.autostart").into_owned();
-        let start = if autostart == Autostart::Portable {
-            row(title, Some(start_hint.into_owned().into()), div(), cx)
-        } else {
-            let is_on = autostart == Autostart::On;
-            let hint = start_hint.into_owned();
-            self.toggle_row("autostart", title, hint, is_on, Session::set_autostart, cx)
-        };
-        div()
-            .child(self.toggle_row(
-                "keep-watching",
-                t!("notifications.keep_watching").into_owned(),
-                watching_hint,
-                is_watching,
-                Session::set_keep_watching,
-                cx,
-            ))
-            .child(start)
-    }
 }
 
 impl Render for NotificationSection {
@@ -185,7 +124,6 @@ impl Render for NotificationSection {
         let session = self.session.read(cx);
         let hides = session.settings.notifications.hide_content;
         let guesses = session.settings.notifications.tells_guesses;
-        let is_demo = session.presence.wishes.is_none();
         div()
             .child(section_title(t!("notifications.title").into_owned(), cx))
             .child(self.state(cx))
@@ -210,8 +148,5 @@ impl Render for NotificationSection {
                 cx,
             ))
             .child(self.times(cx))
-            // The demo ends with its window.
-            .when(!is_demo, |this| this.child(self.background(cx)))
-            .child(self.organisations.clone())
     }
 }

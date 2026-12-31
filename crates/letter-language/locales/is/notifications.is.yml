@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Ekki hægt fyrir færanlegt Letter sem geymir gögnin sín í LETTER_HOME."
   autostart_failed: "Kerfið segir ekki til um hvort Letter ræsist með því."
   organisations: "Aðilar"
+  organisations_find: "Leita eftir nafni eða léni"
   organisations_hint: "Mikilvægir aðilar og þeir sem skrifa um þjóna og lén. Tjón eða dagsetning innan dagsins hringir alltaf."
   organisations_none: "Engir enn. Þeir birtast hér þegar slíkur póstur hefur borist."
   alert: "Tilkynning"

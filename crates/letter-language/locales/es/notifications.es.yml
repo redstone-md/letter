@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "No es posible con un Letter portátil, que guarda sus datos en LETTER_HOME."
   autostart_failed: "El sistema no indica si Letter se inicia con él."
   organisations: "Organizaciones"
+  organisations_find: "Buscar por nombre o dominio"
   organisations_hint: "Las importantes y las que escriben sobre servidores y dominios. Una pérdida o un plazo que vence en el día siempre suena."
   organisations_none: "Aún no hay ninguna. Aparecerán aquí cuando llegue ese tipo de correo."
   alert: "Notificación"

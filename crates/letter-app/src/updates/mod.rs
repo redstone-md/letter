@@ -12,7 +12,7 @@ use gpui::{AnyView, App, Entity, FocusHandle, Window, prelude::*};
 
 pub use self::{line::update_line, notes::Notes};
 use self::{section::UpdateSection, sheet::NewsSheet};
-use crate::{areas::Area, session::Session};
+use crate::{areas::Area, session::Session, settings::Category};
 
 pub struct UpdatesArea;
 
@@ -29,8 +29,9 @@ impl Area for UpdatesArea {
     }
 
     /// Nothing speaks of updates while there is nobody to ask.
-    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
+    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<(Category, AnyView)> {
         session.read(cx).update_host()?;
-        Some(cx.new(|cx| UpdateSection::new(session.clone(), cx)).into())
+        let section = cx.new(|cx| UpdateSection::new(session.clone(), cx));
+        Some((Category::General, section.into()))
     }
 }

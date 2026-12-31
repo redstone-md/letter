@@ -17,6 +17,7 @@ use crate::{
     areas::{Area, AreaPage, AreaView, bind_letters},
     command::{Command, Group, always},
     session::{Page, Session},
+    settings::Category,
     shared::ui::IconName,
     workspace::Workspace,
 };
@@ -45,9 +46,9 @@ impl Area for JournalArea {
         Some(AreaView::new(page))
     }
 
-    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<AnyView> {
+    fn settings(&self, session: &Entity<Session>, cx: &mut App) -> Option<(Category, AnyView)> {
         let section = cx.new(|cx| JournalSection::new(session.clone(), cx));
-        Some(section.into())
+        Some((Category::Sorting, section.into()))
     }
 
     fn commands(&self) -> &'static [Command] {

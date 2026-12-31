@@ -150,6 +150,7 @@ notifications:
   autostart_portable: "Ní féidir é seo le Letter iniompartha, a choinníonn a chuid sonraí i LETTER_HOME."
   autostart_failed: "Ní deir an córas an dtosaíonn Letter leis."
   organisations: "Eagraíochtaí"
+  organisations_find: "Cuardaigh de réir ainm nó fearainn"
   organisations_hint: "Na cinn thábhachtacha agus iad siúd a scríobhann faoi fhreastalaithe agus fearainn. Buaileann foláireamh i gcónaí má bhíonn caillteanas nó dáta i gceist laistigh den lá."
   organisations_none: "Níl aon cheann ann fós. Feicfidh tú anseo iad nuair a thiocfaidh post dá leithéid."
   alert: "Foláireamh"

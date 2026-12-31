@@ -114,6 +114,7 @@ notifications:
   autostart_portable: "Hordozható Letterrel nem lehetséges, mert az a LETTER_HOME mappában tartja az adatait."
   autostart_failed: "A rendszer nem árulja el, hogy a Letter vele együtt indul-e."
   organisations: "Szervezetek"
+  organisations_find: "Keresés név vagy domain szerint"
   organisations_hint: "A fontosak és azok, amelyek kiszolgálókról és domainekről írnak. Fenyegető veszteségnél vagy egy napon belüli határidőnél a Letter mindig szól."
   organisations_none: "Még nincs. Itt jelennek meg, ha érkezik ilyen levél."
   alert: "Értesítés"
