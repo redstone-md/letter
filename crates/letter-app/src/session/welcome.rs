@@ -3,7 +3,7 @@
 
 use gpui::{Context, WindowAppearance};
 use letter_accounts::AccountId;
-use letter_mail::{AccountState, FailureKind};
+use letter_mail::FailureKind;
 use letter_settings::SetupStep;
 
 use super::{Page, Session};
@@ -158,17 +158,15 @@ impl Session {
         steps
     }
 
-    /// Kept from another program, but nobody has given its password yet.
+    /// Kept from another program, but nobody has given its password yet. The
+    /// key store may have had it: then the inbox has answered already.
     pub fn lacks_sign_in(&self, id: &AccountId) -> bool {
         let mailbox = self.health.mailbox(id);
-        self.unsigned.contains(id)
-            || mailbox.is_some_and(|it| {
-                let why = match &it.state {
-                    AccountState::NotRead { reason, .. } => Some(reason),
-                    _ => None,
-                };
-                why == Some(&FailureKind::NotSignedIn)
-            })
+        if mailbox.is_some_and(|it| it.reason() == Some(FailureKind::NotSignedIn)) {
+            return true;
+        }
+        let has_answered = mailbox.is_some_and(|it| it.last_read().is_some());
+        self.unsigned.contains(id) && !has_answered
     }
 
     /// Whether some mailbox is read, or is about to be.
