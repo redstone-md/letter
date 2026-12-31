@@ -88,13 +88,16 @@ pub(super) fn is_of_a_user(text: &Text<'_>, at: &Range<usize>) -> bool {
     let near = text.part(from..next.end());
     let renews = || {
         let subject = text.part(0..end_of_subject(whole));
-        [subject, near].into_iter().any(|part| {
-            let speakers = Speakers::asking(part);
-            speakers.name(List::Password, part) && speakers.name(List::Renew, part)
-        })
+        [subject, near]
+            .into_iter()
+            .any(|part| says(List::Password, part) && says(List::Renew, part))
     };
-    ((is_long && !renews()) || asks_for_a_password(Speakers::asking(next), next))
+    ((is_long && !renews()) || (says(List::Password, next) && !says(List::Renew, next)))
         && !life::ends_within_the_hour(text, at.clone())
+}
+
+fn says(list: List, part: Part<'_>) -> bool {
+    part.words_of(list, EVERY_LANGUAGE).next().is_some()
 }
 
 /// The sentence that begins behind a place, up to so many bytes.

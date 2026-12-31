@@ -163,5 +163,5 @@ record = [
 ]
 renew = [
   "berri*", "berrezar*", "aldatu*", "aldatze*", "aukeratze*", "sortu*", "sortze*", "ahaztu*",
-  "berreskura*", "ezarri*", "gabe",
+  "berreskura*", "ezarri*", "gabe", "alda",
 ]
