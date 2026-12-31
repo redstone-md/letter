@@ -28,18 +28,45 @@ fn mailbox() -> Mailbox {
 
 const LOG: &str = "Some jobs were not successful.\n\n* build failed in 3 minutes and 12 seconds";
 
+/// Two days and a half: the user hears of it on each of them, and not of each run.
 #[test]
-fn twelve_failures_of_one_work_are_one_case_and_one_alert() {
+fn twelve_failures_of_one_work_are_one_case_and_one_alert_a_day() {
     let mailbox = mailbox();
-    let runs = (0..12).map(|at| mailbox.deliver(&run(at * 3, BACKUP, LOG)));
-    let alerts: Vec<_> = runs.filter_map(|placement| placement.alert).collect();
+    let runs: Vec<_> = (0..12)
+        .map(|at| mailbox.deliver(&run(at * 5, BACKUP, LOG)))
+        .collect();
+    let alerts: Vec<_> = runs.into_iter().filter_map(|it| it.alert).collect();
 
     let cases = mailbox.open_cases();
     assert_eq!(cases.len(), 1, "{cases:#?}");
     assert_eq!(cases[0].messages.len(), 12);
     assert_eq!(cases[0].content.due, None);
-    assert_eq!(alerts.len(), 1);
-    assert_eq!(alerts[0].sort, AlertSort::AtOnce);
+    assert_eq!(alerts.len(), 3);
+    assert!(alerts.iter().all(|alert| alert.sort == AlertSort::AtOnce));
+}
+
+/// "Backup failed" does not say which one, so its text has to.
+#[test]
+fn a_title_that_names_no_work_is_compared_with_its_text() {
+    for (first, second, cases) in [
+        (
+            "Backup of db-1 failed after 3 minutes.",
+            "Backup of db-1 failed after 14 minutes.",
+            1,
+        ),
+        ("Backup of db-1 failed.", "Backup of db-2 failed.", 2),
+        ("Backup failed.", "Backup failed, all data is gone.", 2),
+        (
+            "Backup failed.",
+            "Backup failed. Please replace the disk.",
+            2,
+        ),
+    ] {
+        let mailbox = mailbox();
+        mailbox.deliver(&run(0, "Backup failed", first));
+        mailbox.deliver(&run(3, "Backup failed", second));
+        assert_eq!(mailbox.open_cases().len(), cases, "{second}");
+    }
 }
 
 #[test]

@@ -14,7 +14,8 @@ use draft::replied_title;
 pub(crate) use draft::{draft, repeats_title, title};
 pub(crate) use outgrown::is_outgrown;
 use reminded::reminded_of;
-use repeated::failed_again;
+pub(crate) use repeated::is_known_failure;
+use repeated::{failed_again, failed_work};
 pub(crate) use update::update;
 
 use crate::{
@@ -141,6 +142,11 @@ impl Joined {
     pub fn is_known_news(&self) -> bool {
         matches!(self.tie, Tie::Member | Tie::Copy)
     }
+}
+
+/// What a later mail must be about to belong to the case of this one.
+fn matter(evidence: &Evidence, facts: &Facts) -> Option<String> {
+    matter::matter(evidence, facts).or_else(|| failed_work(evidence, facts))
 }
 
 /// The case numbers of the new text.

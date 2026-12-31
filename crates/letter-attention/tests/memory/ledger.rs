@@ -71,6 +71,17 @@ impl Ledger for Book {
         }))
     }
 
+    fn open_about(&self, party: &Party, matter: &str) -> Result<Vec<Case>, PortError> {
+        let mut cases = self.cases(CaseState::NeedsMe, DateTime::<Utc>::MAX_UTC)?;
+        cases.retain(|case| {
+            case.content.party == *party
+                && case.content.case_number.is_none()
+                && case.content.matter.as_deref() == Some(matter)
+        });
+        cases.sort_by_key(|case| case.id.0);
+        Ok(cases)
+    }
+
     fn case_of_invitation(&self, uid: &str) -> Result<Option<Case>, PortError> {
         Ok(self.find(|case| case.content.invitation.as_deref() == Some(uid)))
     }

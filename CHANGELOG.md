@@ -9,27 +9,31 @@ after the first start, which takes a few minutes in a large mailbox.
 
 ### Fixed
 
-- "Failed in 3 minutes" says how long the work took and is no deadline. Such builds stood on Now as
-  overdue.
+- "Failed in 3 minutes" says how long the work took and is no deadline, in 20 languages. Such builds
+  stood on Now as overdue. Nor is the day a deadline on which something was issued: "renewed today
+  and valid until 1 March".
 - The line at the foot of a mail that names the owner of its text ("Copyright © 2026 ...") is no
   complaint about rights, in all 39 languages. A real complaint, a lock and a date still count, also
-  right beside it.
-- The same work that fails again joins its open case and does not ring again: twelve failed runs of
-  one workflow on one branch are one case with twelve mails. A mail that says more than the failure
-  (a payment, a lock, a deletion, a date) has a case of its own.
+  right beside it, and so does a mail that begins with such a line.
+- The same work that fails again joins its open case and rings once a day: twelve failed runs of
+  one workflow on one branch are one case with twelve mails. Where the title does not name the work
+  ("Backup failed"), the text has to be the same but for times, commits and run numbers. A mail that
+  says more than the failure (a request, a payment, a lock, a deletion, a date) has a case of its own.
 - Later reminders about the same domains, project or invoice join the open case and still ring. The
   newest title and text show, with the nearest date that still lay ahead. One domain more or less, another
-  project and another trouble (a certificate, a lock) have a case of their own. The three cases that
+  project, another product (a certificate, a mail plan) and another trouble have a case of their own,
+  and so has a reminder with a nearer date than the one you set. The three cases that
   0.0.4 made of three warnings become one, unless you touched them.
-- New terms of a service are no case for the day they take effect. With a loss, a demand, a price or a
-  date to answer by they are one, as before. The mail stands in Unclear, with its day.
+- New terms of a service that you are only asked to review are no case for the day they take effect.
+  With a loss, a price, or anything to sign, send or move by then they are one, as before. The mail stands in Unclear, with its day.
 - "You have at least 30 days after this notice" counts from the mail. The day of the change itself
   stood there, so the case looked overdue the next morning.
 - "New sign-in. If this was not you, reset your password immediately" is no overdue case and stands in
-  Unclear. A sign-in that is called suspicious or of somebody else, a changed address and a locked
-  account still open one.
+  Unclear. A sign-in that is called suspicious or of somebody else, from an unknown device, or with a
+  payment, a changed address or a locked account still opens one. A new app password or key does too,
+  but without an hour that has passed on arrival, in 17 languages.
 - A comment of a program on a pull request ("reviewer[bot]") opens no case for the losses and dates in
-  its review, and code in such notices counts for nobody. A failed deployment and a request for your
+  its review, and code in such notices counts for nobody. A notice that a person pastes there counts. A failed deployment and a request for your
   review stay in sight.
 - Quotes show the words of a mail without its markup: "B's cart" and not `B&apos;s <code>cart</code>`.
 - "Your project birch-shop will be paused" is a case. The word "shop" in the name was taken for a
@@ -41,6 +45,7 @@ after the first start, which takes a few minutes in a large mailbox.
 - Cases that only the old rules opened leave Now once, with the first start: the mail of the last 90
   days is judged again. A case that you touched, that holds several mails or whose mail still warns
   of a loss or names a date stays.
+- A case that you closed and took back, or decided about once, does not leave Now by itself.
 - A date that you gave to a case during the first reading of a mailbox could be lost with the case.
 - A designed mail of up to 128 kB is read whole at the first look. The limit was 16 kB, which its
   styles often fill, so a warning in the text could be missed until the mail was read again.

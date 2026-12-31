@@ -86,8 +86,8 @@ update, 90 days back.
 - A provider that keeps an account of yours is heard also when it writes to all: a deadline or a
   legal claim about your own domain, address or customer number opens a case.
 - The imprint at the foot of a mail gives no reason, and neither does a subject that its
-  sender repeats. After "©" and a year only words about rights and courts are left out there: a
-  lock, a debt or a date counts wherever it stands.
+  sender repeats. After "©" and a year, words about rights and courts are left out up to the end
+  of that line, if there is text above it. A lock, a debt or a date counts wherever it stands.
 - Nor does it start a trouble whose end Letter waits for, unless it names something of yours or
   its sender reports ends of such troubles, as a monitor does.
 - A loss without a date presses like the end of this day and says "no date": "today" would be a
@@ -137,12 +137,16 @@ If a server checks nobody, the route of earlier mail has to do, or
   beginning.
 - With two readings, such as 03/04, the earlier one counts. The sentence always stands beside
   the date, and a click on the date corrects it.
-- How long something took is no date: "failed in 3 minutes".
+- How long something took is no date: "failed in 3 minutes". Neither is today in "issued today and
+  valid until 1 March".
 - The day on which new terms take effect is no date to do anything by, unless the mail speaks of a
-  loss, a demand or a price. Days that a mail grants ("you have at least 30 days") count from its
+  loss, of money, or asks for more than a look at them ("sign", "move your files"). Days that a mail grants ("you have at least 30 days") count from its
   arrival, and not the day on which the sender changes something. The notice of an ordinary new
-  sign-in sets no date with "if this was not you, reset your password immediately". These three rules
-  read English only; other languages keep the case.
+  sign-in sets no date with "if this was not you, reset your password immediately", unless it speaks of
+  more: an unknown device, money, a changed address. These three rules read English only; other
+  languages keep the case.
+- "If you did not create this password, revoke it immediately" is as urgent as any "immediately", but
+  names no moment: nobody knows yet whether it was you.
 - A date is never made up. A loss without one says "no date" and stands with the cases of today.
 - The row of a case offers **Reply** only where the other side is known to read answers: a person, or
   a mail or an organisation that says so. Otherwise it opens the mail, where the reply stands too.
@@ -161,7 +165,8 @@ If a server checks nobody, the route of earlier mail has to do, or
 ### Notices of a code forge
 
 A notice about a talk is known by the copy that names its reason (`author@noreply.<forge>`). Code in it
-(fences, back quotes, `<code>`) gives no loss, date or request. When a program wrote the comment (its
+(closed fences, back quotes, `<code>`) gives no loss, date or request. A sentence there may be a pasted
+notice: with a day it counts when a person wrote the comment, otherwise it keeps the mail in sight. When a program wrote the comment (its
 name ends with `[bot]`), the losses in its text only keep the mail in sight, and its dates do not
 count. A failed run or deployment that it reports is a loss as ever. Notices about runs
 (`ci_activity`) and about weak spots (`security_alert`) are read like any other mail.
@@ -178,14 +183,19 @@ count. A failed run or deployment that it reports is a loss as ever. Notices abo
 - **A new mail** in the thread or with the number brings a finished or put-away case back.
 - **A reply without a thread**, "Re: Checkout is down" from the person of the open case with
   this title, joins that case. Some programs do not name the mail they answer.
-- **The same failure again** joins the oldest open case of its sender with the same title, and the
-  commit in brackets at its end does not count: "Run failed: CI - main (abc1234)". The sender must be
-  confirmed, and the mail may say nothing but the failure: no other loss, date, number of a case or
-  thing of yours. It does not ring again; the case keeps its reminders.
+- **The same failure again** joins the oldest open case of its sender in the same account about the
+  same work. A title such as "[mira/shop] Run failed: CI - main (abc1234)" names the work, without the
+  commit. Any other title ("Backup failed") is compared together with the text, without links,
+  commits, "#772", times, days and how long it took: "db-1" and "db-2" are two. The sender must be
+  confirmed, and the mail may say nothing but the failure: no other loss, date, request, number of a
+  case or thing of yours. Such a case rings at the first failure of each day. That the work succeeded
+  in between is not seen.
 - **The next reminder** joins the open case about exactly the same things: the domains, projects and
   invoice numbers that the newest text names, without those of the sender. One thing more or less is
   another case, and so are another trouble (it expires, a payment, a lock with other words in its
-  title) and another product (a certificate, hosting, a mailbox, a server, a transfer). The sender must
+  title) and another product (a certificate, hosting, a mailbox, a server, a transfer, a backup, or the words right
+  before the domain: "the mail plan for"). A mail with a nearer date than the one you set yourself, or
+  after that one has passed, opens a case of its own. The sender must
   be confirmed, the text read whole, and the mail may speak of no abuse, court or failure. Each reminder
   rings. The case takes the title of the newest one, unless you named it, and the nearest date that
   lay ahead when the newest one came, in whatever order they are read. A plain word as the name of a

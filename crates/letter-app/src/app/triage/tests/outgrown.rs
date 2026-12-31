@@ -68,7 +68,7 @@ impl Bench {
 }
 
 #[test]
-fn twelve_old_cases_of_one_failing_work_become_one_without_a_sound() {
+fn twelve_old_cases_of_one_failing_work_become_one() {
     let bench = Bench::new();
     let before = bench.alerts();
     let runs = (0..12).map(|run| {
@@ -82,7 +82,8 @@ fn twelve_old_cases_of_one_failing_work_become_one_without_a_sound() {
     let cases = bench.cases(CaseState::NeedsMe);
     assert_eq!(cases.len(), 1, "{cases:#?}");
     assert_eq!(cases[0].messages.len(), 12);
-    assert!(bench.alerts() <= before + 1, "at most the case itself");
+    // Eleven hours touch two days at most.
+    assert!(bench.alerts() <= before + 2, "at most one a day");
 }
 
 /// The older reminders join the newest or the oldest, whichever is read first.

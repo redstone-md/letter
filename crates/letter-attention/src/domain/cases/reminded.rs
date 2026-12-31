@@ -1,17 +1,17 @@
 //! The next reminder of the same matter: a domain that expires in thirty days,
 //! in seven and tomorrow is one trouble.
 
-use chrono::{DateTime, Utc};
 use letter_core::PortError;
 
 use super::{Joined, Tie, draft::due, matter::matter, title};
 use crate::{
     domain::place::{context::Context, is_said_here},
     model::{
-        case::{Case, CaseState, CaseUpdate},
+        case::{Case, CaseUpdate},
         deadline::{Deadline, DeadlineBasis},
         evidence::Evidence,
         facts::Facts,
+        finding::What,
     },
     ports::ledger::Ledger,
 };
@@ -30,14 +30,29 @@ pub(super) fn reminded_of(
     let Some(matter) = matter(evidence, facts) else {
         return Ok(None);
     };
-    let open = ledger.cases(CaseState::NeedsMe, DateTime::<Utc>::MAX_UTC)?;
-    let same = open.into_iter().filter(|case| {
-        !case.messages.contains(&evidence.key)
-            && case.content.party == facts.sender.party
-            && case.content.case_number.is_none()
-            && case.content.matter.as_ref() == Some(&matter)
+    let open = ledger.open_about(&facts.sender.party, &matter)?;
+    let mut same = open.into_iter().filter(|case| {
+        !case.messages.contains(&evidence.key) && !hides_behind_user(evidence, facts, case)
     });
-    Ok(same.min_by_key(|case| case.id.0))
+    Ok(same.next())
+}
+
+/// The user chose a later day for the case, or one that has passed. The nearer
+/// date of a new reminder would not show there.
+fn hides_behind_user(evidence: &Evidence, facts: &Facts, case: &Case) -> bool {
+    let due = case.content.due.as_ref();
+    let Some(chosen) = due
+        .filter(|due| due.basis == DeadlineBasis::SetByUser)
+        .and_then(|due| due.at)
+    else {
+        return false;
+    };
+    let is_over = evidence.arrival.at.is_some_and(|at| chosen <= at);
+    let mut counted = facts.text.findings.iter().filter(|found| found.counts);
+    is_over
+        || counted.any(|found| {
+            matches!(&found.what, What::Deadline(due) if due.at.is_some_and(|at| at < chosen))
+        })
 }
 
 /// The newest reminder names the case, and the nearest date that lay ahead when
@@ -52,7 +67,7 @@ pub(super) fn keep_nearest(context: &Context, joined: &Joined, update: &mut Case
         return;
     }
     let is_newest = context.at >= case.last_news_at;
-    if joined.tie == Tie::Reminder && is_newest {
+    if matches!(joined.tie, Tie::Reminder | Tie::Member) && is_newest {
         update.title = Some(title(&context.evidence.content));
     }
     let Some(standing) = &case.content.due else {

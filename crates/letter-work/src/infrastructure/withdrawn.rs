@@ -2,11 +2,15 @@
 
 use letter_attention::{
     AlertState, Case, CaseId, CaseState, DeadlineBasis, MessageKey, PortError, ReasonValue,
-    ReturnItem,
+    ReturnItem, Target,
 };
 use rusqlite::{Connection, OptionalExtension, params};
 
-use super::{cases::Cases, columns::Word, returns::item_name};
+use super::{
+    cases::Cases,
+    columns::{Json, Word},
+    returns::item_name,
+};
 use crate::{error::WorkError, store::WorkStore};
 
 impl WorkStore {
@@ -46,6 +50,16 @@ impl WorkStore {
             Ok(true)
         })
     }
+
+    /// Removes open cases without any mail and returns how many there were.
+    pub fn drop_empty_cases(&self) -> Result<usize, PortError> {
+        self.write(|work| {
+            let cases = Cases(work);
+            let empty = empty(work)?;
+            empty.iter().try_for_each(|id| cases.drop_empty(*id))?;
+            Ok(empty.len())
+        })
+    }
 }
 
 /// One mail that waits, without a choice or a date of the user.
@@ -59,21 +73,37 @@ fn is_left_alone(case: &Case) -> bool {
         && due.is_none_or(|due| due.basis != DeadlineBasis::SetByUser)
 }
 
-/// It has a name of the user, came back from Later, or an answer or a trouble
-/// belongs to it.
+/// It has a name of the user, came back from Later or from Done, was decided
+/// about once, or an answer or a trouble belongs to it.
 fn is_referred_to(work: &Connection, case: CaseId) -> Result<bool, WorkError> {
     let found = work
         .prepare_cached(
-            "SELECT 1 FROM cases WHERE id = ?1 AND is_renamed = 1
+            "SELECT 1 FROM cases WHERE id = ?1 AND (is_renamed = 1 OR state_since <> opened_at)
+             UNION ALL SELECT 1 FROM decisions WHERE target = ?3
              UNION ALL SELECT 1 FROM returns WHERE item = ?2
              UNION ALL SELECT 1 FROM incidents WHERE case_id = ?1
              UNION ALL SELECT 1 FROM outbox WHERE answers_case = ?1 LIMIT 1",
         )?
-        .query_row(params![case.0, item_name(&ReturnItem::Case(case))], |_| {
-            Ok(())
-        })
+        .query_row(
+            params![
+                case.0,
+                item_name(&ReturnItem::Case(case)),
+                Json(&Target::Case(case))
+            ],
+            |_| Ok(()),
+        )
         .optional()?;
     Ok(found.is_some())
+}
+
+/// Open cases that hold no mail. Nobody could open one.
+fn empty(work: &Connection) -> Result<Vec<CaseId>, WorkError> {
+    let mut statement = work.prepare_cached(
+        "SELECT id FROM cases WHERE state = ?1
+         AND NOT EXISTS (SELECT 1 FROM case_messages WHERE case_id = cases.id)",
+    )?;
+    let ids = statement.query_map([Word(CaseState::NeedsMe)], |row| row.get(0).map(CaseId))?;
+    Ok(ids.collect::<Result<_, _>>()?)
 }
 
 fn was_told(work: &Connection, case: CaseId) -> Result<bool, WorkError> {

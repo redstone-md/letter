@@ -2,8 +2,8 @@
 
 use crate::support::*;
 use letter_attention::{
-    AlertBook, AlertRequest, CaseChange, CaseUpdate, DeadlineBasis, Ledger, NewReturn, ReturnItem,
-    Returns,
+    AlertBook, AlertRequest, CaseChange, CaseState, CaseUpdate, ClosedBy, DeadlineBasis, Ledger,
+    NewReturn, ReturnItem, Returns,
 };
 
 #[test]
@@ -78,10 +78,15 @@ fn a_case_that_the_user_used_is_not_taken_out() {
     };
     let later = store.put_away(hour(1), &later).expect("put away");
     store.brought_back(later, hour(2)).expect("back");
+    let undone = open_for(5);
+    for (state, at) in [(CaseState::Done, 3), (CaseState::NeedsMe, 4)] {
+        let set = store.set_state(undone, state, ClosedBy::You, hour(at));
+        set.expect("set");
+    }
 
     assert!(!store.withdraw_case(&key(2)).expect("write"));
-    let taken = [1, 2, 3, 4, 9].map(|number| store.take_out(&key(number)).expect("write"));
-    assert_eq!(taken, [true, false, false, false, false]);
+    let taken = [1, 2, 3, 4, 5, 9].map(|number| store.take_out(&key(number)).expect("write"));
+    assert_eq!(taken, [true, false, false, false, false, false]);
     assert!(store.case(told).expect("read").is_none());
     assert!(store.case_of(&key(1)).expect("read").is_none());
 }

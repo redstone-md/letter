@@ -16,10 +16,13 @@ fn a_reminder_names_the_case_until_the_user_does() {
     let store = store();
     let mut draft = ticket();
     draft.matter = Some("expiry; domain birch-lane.example".into());
+    draft.case_number = None;
     let id = store.apply(&key(1), hour(0), &open(draft.clone()));
     let id = id.expect("applied").expect("a case");
     let content = || store.case(id).expect("read").expect("the case").content;
     assert_eq!(content().matter, draft.matter);
+    let about = |matter| store.open_about(&draft.party, matter).expect("read").len();
+    assert_eq!(about("expiry; domain fern-hill.example"), 0);
 
     let apply = |number, at, news| {
         let change = update(id, news);
@@ -45,6 +48,7 @@ fn a_reminder_names_the_case_until_the_user_does() {
         ..reminder("Expired", 0, false)
     };
     apply(5, 9, undated);
+    assert_eq!(about("expiry; domain birch-lane.example"), 1);
     assert_eq!(content().title, "Renew the domains");
     assert_eq!(content().due, Some(due(hour(90), DeadlineBasis::SetByUser)));
 }

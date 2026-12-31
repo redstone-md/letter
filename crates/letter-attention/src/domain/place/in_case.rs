@@ -95,7 +95,8 @@ fn news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
         // case, and was never announced.
         let is_threat = is_older
             && hits.is_urgent()
-            && !matches!(joined.tie, Tie::Repeat | Tie::Reminder)
+            && joined.tie != Tie::Repeat
+            && (joined.tie != Tie::Reminder || update.is_nearer)
             && joined.case.state == CaseState::NeedsMe;
         return Decided {
             case: joined.change(update),
@@ -138,8 +139,8 @@ fn news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
     update.reasons.clone_from(&reasons);
     Decided {
         case: joined.change(update),
-        // The first failure rang, and the case is open since.
-        alert: (joined.tie != Tie::Repeat)
+        // Work that keeps failing rings once a day.
+        alert: (joined.tie != Tie::Repeat || alert::is_first_today(context, &joined.case))
             .then(|| alert::for_case(context, hits, is_answer(context, joined))),
         ..Decided::plain(Place::NeedsMe, reasons)
     }
@@ -191,8 +192,9 @@ fn known_news(context: &Context, joined: &Joined, hits: &Hits) -> Decided {
         joined.change(cases::update(context, joined, hits))
     };
     // A case the user made by hand needs no announcement.
-    let was_news =
-        hits.needs_me() || (!opened_it && !is_silent_receipt(context, hits, &joined.case));
+    let was_news = (hits.needs_me()
+        || (!opened_it && !is_silent_receipt(context, hits, &joined.case)))
+        && (joined.tie == Tie::Copy || !cases::is_known_failure(context.evidence, &joined.case));
     Decided {
         case,
         // The mark is the same as the first time, so this repeats nothing; it

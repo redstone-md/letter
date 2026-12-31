@@ -36,7 +36,7 @@ impl LanguageRules for NoWords {
 pub struct Mailbox {
     triage: Triage,
     history: Arc<Remembered>,
-    book: Arc<Book>,
+    pub book: Arc<Book>,
 }
 
 impl Mailbox {

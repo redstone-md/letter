@@ -27,6 +27,11 @@ pub trait Ledger: Send + Sync {
     /// The newest case of the party with this number, in any state.
     fn case_numbered(&self, party: &Party, number: &str) -> Result<Option<Case>, PortError>;
 
+    /// The cases of the party that need the user, have no number and stand for
+    /// this matter, oldest first. Like `case_of_copy` it is asked for every mail
+    /// that would open a case.
+    fn open_about(&self, party: &Party, matter: &str) -> Result<Vec<Case>, PortError>;
+
     /// The case of an invitation, in any state.
     fn case_of_invitation(&self, uid: &str) -> Result<Option<Case>, PortError>;
 

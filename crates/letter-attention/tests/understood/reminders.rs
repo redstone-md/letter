@@ -1,7 +1,7 @@
 //! Three warnings about the same domains are one trouble with one date.
 
 use chrono::{DateTime, Utc};
-use letter_attention::{AlertSort, Case};
+use letter_attention::{AlertSort, Case, DeadlineBasis};
 
 use crate::{
     TODAY, knows,
@@ -161,6 +161,16 @@ fn another_thing_trouble_or_sender_has_its_own_case() {
         ),
         mail(
             1,
+            "Your domain",
+            "The mail plan for birch-lane.example expires on 1 March 2027.",
+        ),
+        mail(
+            1,
+            "Your domain",
+            "L'hébergement de birch-lane.example expire le 1 mars 2027.",
+        ),
+        mail(
+            1,
             "Your address",
             "Confirm it, or birch-lane.example will be suspended in 5 days.",
         ),
@@ -196,4 +206,23 @@ fn a_reminder_after_the_case_was_settled_opens_a_new_one() {
     mailbox.settle(&first);
     assert!(mailbox.deliver(&second).alert.is_some());
     assert_eq!(mailbox.open_cases().len(), 1);
+}
+
+/// The nearer day of a new reminder would not show behind the day that the user
+/// chose.
+#[test]
+fn a_nearer_date_than_the_one_of_the_user_has_its_own_case() {
+    for (chosen, cases) in [(30, 2), (2, 1), (-1, 2)] {
+        let mailbox = Mailbox::new(true);
+        knows(&mailbox, REGISTRAR);
+        let [first, second, _] = stages();
+        mailbox.deliver(&first);
+        {
+            let mut cases = mailbox.book.cases.lock().expect("no other thread");
+            let due = cases[0].content.due.as_mut().expect("a date");
+            (due.at, due.basis) = (Some(day(10 + chosen)), DeadlineBasis::SetByUser);
+        }
+        mailbox.deliver(&second);
+        assert_eq!(mailbox.open_cases().len(), cases, "{chosen}");
+    }
 }

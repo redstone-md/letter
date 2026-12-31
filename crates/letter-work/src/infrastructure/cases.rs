@@ -3,7 +3,7 @@
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
     AccountId, AlertState, Case, CaseDraft, CaseId, CaseState, ClosedBy, MessageKey, OwnObject,
-    Party, PortError, ReturnItem,
+    Party, ReturnItem,
 };
 use rusqlite::{Connection, OptionalExtension, Params, Row, params};
 
@@ -13,7 +13,7 @@ use super::{
     organisations::read_object,
     returns::item_name,
 };
-use crate::{error::WorkError, store::WorkStore};
+use crate::error::WorkError;
 
 const SELECT: &str = "SELECT id, party, who, title, account, due, has_countdown, consequence,
     answer_way, case_number, matter, invitation, reasons, state, opened_at, closed_at, closed_by,
@@ -93,6 +93,19 @@ impl Cases<'_> {
         )
     }
 
+    /// See `Ledger::open_about`.
+    pub fn open_about(&self, party: &Party, matter: &str) -> Result<Vec<Case>, WorkError> {
+        self.all(
+            "matter = ?1 AND state = ?2 AND case_number IS NULL
+             AND party IN (SELECT value FROM json_each(?3)) ORDER BY id",
+            params![
+                matter,
+                Word(CaseState::NeedsMe),
+                Names(self.0).all_of(party)?
+            ],
+        )
+    }
+
     pub fn of_invitation(&self, uid: &str) -> Result<Option<Case>, WorkError> {
         self.one(
             "invitation = ?1 ORDER BY opened_at DESC, id DESC LIMIT 1",
@@ -105,12 +118,10 @@ impl Cases<'_> {
         state: CaseState,
         closed_since: DateTime<Utc>,
     ) -> Result<Vec<Case>, WorkError> {
-        let mut statement = self.0.prepare_cached(&format!(
-            "{SELECT} WHERE state = ?1 AND (closed_at IS NULL OR closed_at >= ?2)
-             ORDER BY opened_at, id"
-        ))?;
-        let cases = statement.query_map(params![Word(state), Time(closed_since)], read)?;
-        cases.map(|case| self.complete(case?)).collect()
+        self.all(
+            "state = ?1 AND (closed_at IS NULL OR closed_at >= ?2) ORDER BY opened_at, id",
+            params![Word(state), Time(closed_since)],
+        )
     }
 
     pub fn set_state(
@@ -163,17 +174,7 @@ impl Cases<'_> {
         self.drop_empty(id)
     }
 
-    /// Open cases that hold no mail. Nobody could open one.
-    fn empty(&self) -> Result<Vec<CaseId>, WorkError> {
-        let mut statement = self.0.prepare_cached(
-            "SELECT id FROM cases WHERE state = ?1
-             AND NOT EXISTS (SELECT 1 FROM case_messages WHERE case_id = cases.id)",
-        )?;
-        let ids = statement.query_map([Word(CaseState::NeedsMe)], |row| row.get(0).map(CaseId))?;
-        Ok(ids.collect::<Result<_, _>>()?)
-    }
-
-    fn drop_empty(&self, id: CaseId) -> Result<(), WorkError> {
+    pub fn drop_empty(&self, id: CaseId) -> Result<(), WorkError> {
         let gone = self.0.execute(
             "DELETE FROM cases WHERE id = ?1
              AND NOT EXISTS (SELECT 1 FROM case_messages WHERE case_id = ?1)",
@@ -216,6 +217,13 @@ impl Cases<'_> {
             .transpose()
     }
 
+    fn all(&self, condition: &str, values: impl Params) -> Result<Vec<Case>, WorkError> {
+        let sql = format!("{SELECT} WHERE {condition}");
+        let mut statement = self.0.prepare_cached(&sql)?;
+        let cases = statement.query_map(values, read)?;
+        cases.map(|case| self.complete(case?)).collect()
+    }
+
     /// Adds what stands in other tables.
     fn complete(&self, mut case: Case) -> Result<Case, WorkError> {
         let mut statement = self.0.prepare_cached(
@@ -235,18 +243,6 @@ impl Cases<'_> {
         let objects = statement.query_map([case.id.0], read_object)?;
         case.content.objects = objects.collect::<Result<Vec<OwnObject>, _>>()?;
         Ok(case)
-    }
-}
-
-impl WorkStore {
-    /// Removes open cases without any mail and returns how many there were.
-    pub fn drop_empty_cases(&self) -> Result<usize, PortError> {
-        self.write(|work| {
-            let cases = Cases(work);
-            let empty = cases.empty()?;
-            empty.iter().try_for_each(|id| cases.drop_empty(*id))?;
-            Ok(empty.len())
-        })
     }
 }
 
