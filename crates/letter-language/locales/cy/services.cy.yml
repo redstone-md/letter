@@ -41,7 +41,7 @@ service:
   mail_ru:
     step:
       phone: "Cysylltwch rif ffôn â’r blwch post, os nad oes un. Hebddo dyw Mail.ru ddim yn rhoi cyfrineiriau ap."
-      open: "Yn y gosodiadau diogelwch, agorwch y cyfrineiriau ar gyfer apiau allanol (“Пароли для внешних приложений”)."
+      open: "Yn y gosodiadau diogelwch, agorwch “Passwords for external apps”."
       create: "Crëwch gyfrinair a’i enwi’n Letter, er enghraifft."
       access: "Dewiswch fynediad llawn i’r post, er mwyn i Letter allu darllen ac anfon."
       paste: "Copïwch y cyfrinair a’i gludo yma."

@@ -48,7 +48,7 @@ demo:
     body: "Čestitamo! Vaša adresa je izvučena. Pošaljite podatke s kartice da primite nagradu."
   sign_in:
     subject: "Vaš kod za prijavu"
-    body: "Unesite ovaj kod da se prijavite na svoju člansku kartu biblioteke:\n\n482 913\n\nVaži 20 minuta. Ako ga niste tražili, ne morate ništa uraditi."
+    body: "Unesite ovaj kod da biste se prijavili na svoju člansku kartu biblioteke:\n\n482 913\n\nVaži 20 minuta. Ako ga niste tražili, ne morate ništa uraditi."
   confirm:
     subject: "Još jedan korak do vaše klupske kartice"
     body: "Dobro došli u Klub trajekata. Potvrdite da je ova adresa vaša i kartica je spremna."

@@ -23,7 +23,7 @@ welcome:
         flag: "fre."
         who: "Irene Lerke"
         what: "Kan du bekrefte datoen?"
-      rest: "%{count} til har ingen hast"
+      rest: "%{count} til haster ikke"
   setup:
     step:
       mail: "E-post"
@@ -43,22 +43,22 @@ welcome:
     title:
       one: "Fant %{count} postkasse"
       other: "Fant %{count} postkasser"
-    hint: "Letter overtar adresser, servere og passord fra %{program}. Ingenting endres i selve %{program}."
-    hint_without: "Letter overtar adresser og servere fra %{program} og spør deg om passordene. Ingenting endres i selve %{program}."
+    hint: "Letter importerer adresser, servere og passord fra %{program}. Ingenting endres i selve %{program}."
+    hint_without: "Letter importerer adresser og servere fra %{program} og spør deg om passordene. Ingenting endres i selve %{program}."
     hint_browser: "Letter henter adressene fra %{programs}. Du logger inn på siden til tjenesten, én postkasse om gangen. Ingenting endres i det andre programmet."
-    hint_several: "Letter overtar adresser og servere fra %{programs}, og passordene der det går. Ingenting endres i disse programmene."
+    hint_several: "Letter importerer adresser og servere fra %{programs}, og passordene der det går. Ingenting endres i disse programmene."
     with_password: "med passord"
     needs_sign_in: "vi spør om passordet"
     with_service: "logg inn med %{service}"
     already: "allerede i Letter"
-    keychain: "Letter leser passordene først når du klikker på «Overta», og lagrer dem i nøkkelringen på denne datamaskinen."
+    keychain: "Letter leser passordene først når du klikker på «Importer», og lagrer dem i nøkkelringen på denne datamaskinen."
     move:
-      one: "Overta %{count} postkasse"
-      other: "Overta %{count} postkasser"
+      one: "Importer %{count} postkasse"
+      other: "Importer %{count} postkasser"
     other: "Koble til en annen postkasse"
     offer: "Postkasser fra %{program}"
   moving:
-    title: "Overtar postkassene"
+    title: "Importerer postkassene"
     hint: "Letter logger inn på hver av dem og kontrollerer at e-posten kan åpnes."
     reading: "Leser passordene…"
     checking: "kontrollerer…"
@@ -83,7 +83,7 @@ welcome:
     title_all:
       one: "Postkassen er tilkoblet"
       other: "Alle %{count} postkassene er tilkoblet"
-    hint_all: "De første e-postene kommer allerede inn."
+    hint_all: "De første e-postene er allerede på vei inn."
     enter: "Skriv inn passord"
     retry: "Prøv igjen"
   where:
@@ -157,7 +157,7 @@ welcome:
   joined:
     title: "%{service} er tilkoblet"
     title_plain: "Postkassen er tilkoblet"
-    hint: "De første e-postene kommer allerede inn. Letter endrer ingenting på serveren."
+    hint: "De første e-postene er allerede på vei inn. Letter endrer ingenting på serveren."
     more: "Legg til en postkasse til"
   start:
     title: "Hva med gammel, ulest e-post?"
@@ -252,7 +252,7 @@ welcome:
       do: "Hent saken tilbake"
     unclear:
       title: "Letter gjetter ikke"
-      text: "Det Letter ikke forsto, blir liggende under Uavklart til du bestemmer deg. Harbour Print holder prisen i to uker: det er best å ikke glemme."
+      text: "Det Letter ikke forsto, blir liggende under Uavklart til du bestemmer deg. Harbour Print holder prisen i to uker: det er best å ikke glemme det."
       do: "Gjør den til en sak"
     search:
       title: "Ett felt for alt"

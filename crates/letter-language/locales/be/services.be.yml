@@ -9,7 +9,7 @@ service:
     check:
       app_password: "Гэта пароль праграмы, а не пароль уліковага запісу Apple. Змена пароля Apple скасоўвае ўсе паролі праграм, таму пасля яе трэба стварыць новы."
       two_factor: "У вашым уліковым запісе Apple ўключана двухфактарная аўтэнтыфікацыя."
-      mailbox: "У вас ёсць адрас пошты iCloud. Ва ўліковага запісу Apple на адрас Gmail, напрыклад, яго можа не быць. На iPhone: налады (Settings), ваша імя, iCloud, iCloud Mail."
+      mailbox: "У вас ёсць адрас пошты iCloud. Уліковы запіс Apple, створаны, напрыклад, на адрас Gmail, можа яго не мець. На iPhone: налады (Settings), ваша імя, iCloud, iCloud Mail."
       address: "Адрас уверсе заканчваецца на @icloud.com, @me.com або @mac.com, і ў ім няма памылкі."
   gmail:
     browser:

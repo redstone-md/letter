@@ -3,7 +3,7 @@ service:
   icloud:
     step:
       account: "Åpne siden for Apple-kontoen din og logg inn."
-      open: "Åpne «Appspesifikke passord» under «Pålogging og sikkerhet». Det finnes der bare når tofaktorautentisering er slått på."
+      open: "Åpne «Appspesifikke passord» under «Pålogging og sikkerhet». Valget finnes bare når tofaktorautentisering er slått på."
       create: "Opprett et passord og kall det for eksempel Letter."
       paste: "Kopier passordet og lim det inn her med bindestrekene."
     check:
@@ -26,7 +26,7 @@ service:
     check:
       app_password: "Dette er et app-passord på 16 bokstaver, ikke passordet til Google-kontoen din."
       two_factor: "Totrinnsbekreftelse er slått på. Uten den finnes det ingen app-passord."
-      changed: "Du har ikke endret Google-passordet siden: da slutter app-passordene å gjelde."
+      changed: "Du har ikke endret Google-passordet siden: et bytte gjør app-passordene ugyldige."
       work: "På en jobb- eller skolekonto kan administratoren ha slått av IMAP eller app-passord. På en privat konto er IMAP alltid på."
   yandex:
     step:
@@ -35,7 +35,7 @@ service:
       create: "Velg «Mail», skriv inn et navn og opprett passordet. Det vises bare én gang."
       paste: "Lim det inn her. Hos Yandex kan det ta 2 til 3 timer før det virker."
     check:
-      imap: "IMAP er tillatt: Yandex Mail, «Settings», «Email clients». Begge bryterne der er på, IMAP og app-passord."
+      imap: "IMAP er tillatt: Yandex Mail, «Settings», «Email clients». Begge bryterne er slått på der, både IMAP og app-passord."
       app_password: "Dette er et app-passord av typen «Mail», ikke passordet til Yandex ID."
       wait: "Et nytt app-passord virker kanskje først etter 2 til 3 timer."
   mail_ru:

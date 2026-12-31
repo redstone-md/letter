@@ -24,7 +24,7 @@ updates:
     package: "Otvorite paket i instalirajte ga, pa ponovo pokrenite Letter."
     folder: "Zatvorite Letter i raspakujte datoteku umjesto starog foldera."
   opened:
-    image: "Slika diska je otvorena. Zatvorite Letter i prevucite novi u folder „Applications”."
+    image: "Slika diska je otvorena. Zatvorite Letter i prevucite novu verziju u folder „Applications”."
     package: "Paket je otvoren. Kad ga instalirate, ponovo pokrenite Letter."
   first:
     letter: "Upravo se šalje poruka. Ažurirajte kad bude poslana."

@@ -16,7 +16,7 @@ translation:
   unknown: "Á hvaða tungumáli er þessi póstur?"
   same: "Þessi póstur er þegar %{language}."
   no_way: "Letter getur ekki enn þýtt %{from} %{into}."
-  missing: "Letter þýðir á þessari tölvu, pósturinn þinn er hvergi sendur. Tungumálið er sótt einu sinni: %{size} frá %{host}."
+  missing: "Letter þýðir á þessari tölvu, svo pósturinn þinn er hvergi sendur. Tungumálið er sótt einu sinni: %{size} frá %{host}."
   download: "Sækja og þýða"
   loading: "Sæki tungumálið: %{received} af %{size}"
   stop: "Stöðva"

@@ -104,7 +104,7 @@ welcome:
   where:
     title: "Fejn hi l-posta tiegħek?"
     hint: "Ikteb l-indirizz tiegħek u Letter isib is-servizz."
-    none: "Ma nstabu l-ebda programmi oħra tal-posta fuq dan il-kompjuter."
+    none: "Ma nstab l-ebda programm ieħor tal-posta fuq dan il-kompjuter."
     address: "Indirizz tal-email"
     no_address: "Dan għadu mhux indirizz tal-email: irid ikun xi ħaġa bħal name@example.com."
     go: "Kompli"
@@ -152,7 +152,7 @@ welcome:
     keeper: "Il-posta ta’ dan id-dominju jżommha %{service}"
   refused:
     title: "%{service} irrifjuta l-password"
-    lead: "Il-posta tiegħek hija żgura u ma tkisser xejn. Iċċekkja b’din l-ordni:"
+    lead: "Il-posta tiegħek hija żgura u ma tkisser xejn. Iċċekkja f’din l-ordni:"
     new: "Oħloq password ġdida"
     steps: "Uri l-passi"
     again: "Erġa’ ċċekkja"
@@ -160,7 +160,7 @@ welcome:
     help: "Paġna tal-għajnuna ta’ %{service}"
   offline:
     title: "M’hemmx konnessjoni tal-internet"
-    lead: "Dak li ktibt għadu fl-oqsma. Qabbad man-network u agħfas “Erġa’ ċċekkja”."
+    lead: "Dak li ktibt għadu fl-oqsma. Qabbad il-kompjuter man-network u agħfas “Erġa’ ċċekkja”."
   silent:
     title: "Is-server ma jwieġebx"
     lead: "Dak li ktibt għadu fl-oqsma. Stenna minuta u agħfas “Erġa’ ċċekkja”."
@@ -214,7 +214,7 @@ welcome:
     no_more: "Letter jieqaf meta tagħlqu."
   reading:
     title: "Letter qed jaqra l-posta tiegħek"
-    count: "Waslu %{read} minn %{total} messaġġi mhux moqrija"
+    count: "Messaġġi mhux moqrija li waslu: %{read} minn %{total}"
     now: "X’qed jiġri"
     new_first: "Il-posta l-ġdida tiġi l-ewwel, imbagħad il-qadima."
     appears: "Dak li jistenna lilek jidher hawn waħdu."
@@ -234,7 +234,7 @@ welcome:
     hint: "Qabbad kaxxa tal-posta u Letter juri x’fiha jistenna lilek."
     start: "Qabbad il-posta tiegħi"
   unfinished:
-    title: "Is-settjar għadu ma tlestiex"
+    title: "L-issettjar għadu ma tlestiex"
     where: "Pass %{step} minn %{steps}: %{name}"
     go: "Kompli"
   again:
@@ -262,7 +262,7 @@ welcome:
       text: "Id-data, x’hemm f’riskju, fejn twieġeb. Il-kliem li minnu ħa dan huwa sottolinjat fil-messaġġ."
       do: "Ejja ngħidu li weġibt. Agħlaq il-każ"
     undo:
-      title: "Kull azzjoni tista’ terġa’ lura"
+      title: "Kull azzjoni tista’ titreġġa’ lura"
       text: "Il-każ ingħalaq, il-messaġġ innifsu baqa’ fejn kien."
       do: "Ġib lura l-każ"
     unclear:

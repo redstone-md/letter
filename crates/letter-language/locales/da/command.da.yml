@@ -226,7 +226,7 @@ command:
     accounts: "postkasser"
     settings: "præferencer tema sprog"
     first_look: "sortér gamle mails begynd fra i dag dato"
-    tour: "eksempel hjælp lær vis"
+    tour: "rundvisning eksempel hjælp lær vis"
     setup: "guide opsætning begynd forfra velkommen"
   copied: "Kopieret: %{text}"
   nothing_to_copy: "Denne mail nævner ingen kode, intet beløb og intet nummer."

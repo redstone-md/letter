@@ -237,7 +237,7 @@ command:
     accounts: "računi nalozi sandučić"
     settings: "opcije tema jezik"
     first_look: "sredi staru poštu počni od danas datum"
-    tour: "primjer pomoć učenje pokaži vodič"
+    tour: "obilazak primjer pomoć učenje pokaži vodič"
     setup: "podešavanje čarobnjak početak ispočetka dobrodošlica"
   copied: "Kopirano: %{text}"
   nothing_to_copy: "U ovoj poruci nema koda, iznosa ni broja."

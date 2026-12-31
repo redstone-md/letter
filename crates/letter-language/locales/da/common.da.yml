@@ -47,7 +47,7 @@ error:
   timeout: "%{host} svarede ikke i tide"
   unencrypted: "%{host} ville modtage adgangskoden uden kryptering"
   no_mail_access: "Letter fik ikke lov til at læse mails. Log på igen, og sæt flueben ved adgang til Gmail."
-  sign_in_declined: "Google lukkede ingen ind. Hvis du klikkede på “Annuller” på Googles side, så log på en gang til. Ellers lukker Google endnu ikke din adresse ind, fordi Letter stadig er under test der: bed udvikleren af Letter om at tilføje den. Sjældnere er grænsen på 100 personer nået, som gælder, indtil Google har bekræftet programmet."
+  sign_in_declined: "Google lukkede ingen ind. Hvis du klikkede på “Annuller” på Googles side, så log på en gang til. Ellers lukker Google endnu ikke din adresse ind, fordi Letter stadig er under test der: bed udvikleren af Letter om at tilføje den. Sjældnere skyldes det grænsen på 100 personer, som gælder, indtil Google har bekræftet programmet."
   unknown_program: "Google genkender ikke denne kopi af Letter: klient-id’et eller klienthemmeligheden er forkert. Installér den nyeste version. Hvis du selv har angivet dem, så kontrollér dem."
   administrator: "Administratoren af denne arbejds- eller skolekonto tillader ikke Letter. Bed om at få det tilladt i Googles administrationskonsol."
   mail_after_sign_in: "Du blev logget på, men mailserveren afviste forbindelsen. På en arbejds- eller skolekonto kan administratoren have slået IMAP fra."

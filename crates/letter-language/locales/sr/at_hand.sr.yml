@@ -2,7 +2,7 @@ _version: 1
 at_hand:
   copy: "Копирај"
   copy_code: "Копирај %{code}"
-  code_until: "Једнократни код, шаље %{domain}, важи до %{time}"
+  code_until: "Једнократни код од %{domain}, важи до %{time}"
   copied: "Копирано: %{code}. За 3 минута нестаје из клипборда."
   copied_here: "Копирано: %{code}. Вратите се у Letter после 3 минута и код ће нестати из клипборда."
   copied_late: "Копирано: %{code}. Можда више не важи."

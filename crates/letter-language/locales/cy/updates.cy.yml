@@ -44,7 +44,7 @@ updates:
     close: "Cau"
     fine: "Iawn"
   fault:
-    not_a_release: "Dyw’r ffeil ddim yr hyn mae’r fersiwn yn ei nodi. Cafodd ei thaflu, a does dim wedi newid."
+    not_a_release: "Dyw’r ffeil ddim yn cyfateb i’r hyn mae’r fersiwn yn ei nodi. Cafodd ei dileu, a does dim wedi newid."
     older: "Mae GitHub yn cynnig fersiwn hŷn nag o’r blaen. Dyw Letter ddim yn ei gymryd."
     no_file: "Mae Letter %{version} ar gael, ond dyw’r ffeil ar gyfer y cyfrifiadur hwn ddim yno eto."
     incomplete: "Torrwyd y llwytho i lawr. Does dim wedi newid."

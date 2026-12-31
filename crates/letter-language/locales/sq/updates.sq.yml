@@ -24,7 +24,7 @@ updates:
     package: "Hapeni paketën dhe instalojeni, pastaj niseni përsëri Letter."
     folder: "Mbylleni Letter dhe shpaketojeni skedarin në vend të dosjes së vjetër."
   opened:
-    image: "Imazhi i diskut është hapur. Mbylleni Letter dhe tërhiqeni të riun te dosja “Applications”."
+    image: "Imazhi i diskut është hapur. Mbylleni Letter dhe tërhiqeni versionin e ri te dosja “Applications”."
     package: "Paketa është hapur. Pasi ta instaloni, niseni përsëri Letter."
   first:
     letter: "Një mesazh po dërgohet pikërisht tani. Përditësojeni kur të jetë dërguar."
@@ -53,5 +53,5 @@ updates:
     not_started: "Sistemi nuk e lejoi nisjen e programit të instalimit. Asgjë nuk ka ndryshuar."
     gone: "Skedari mungon ose është ndryshuar, prandaj duhet shkarkuar përsëri."
     server: "GitHub nuk u përgjigj siç pritej. Provoni përsëri më vonë."
-    busy: "GitHub nuk pranon tani më shumë pyetje nga ky rrjet. Provoni përsëri pas një ore."
+    busy: "GitHub nuk pranon tani më shumë kërkesa nga ky rrjet. Provoni përsëri pas një ore."
     unreachable: "GitHub nuk arrihet. Kontrolloni lidhjen me internetin."

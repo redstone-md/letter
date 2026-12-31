@@ -3,7 +3,7 @@ service:
   icloud:
     step:
       account: "Öppna sidan för ditt Apple-konto och logga in."
-      open: "Öppna ”App-specifika lösenord” under ”Inloggning och säkerhet”. Det finns bara där när tvåfaktorsautentisering är på."
+      open: "Öppna ”App-specifika lösenord” under ”Inloggning och säkerhet”. Alternativet finns bara när tvåfaktorsautentisering är på."
       create: "Skapa ett lösenord och kalla det till exempel Letter."
       paste: "Kopiera lösenordet och klistra in det här med bindestrecken."
     check:
@@ -26,7 +26,7 @@ service:
     check:
       app_password: "Det är ett applösenord på 16 bokstäver, inte lösenordet till ditt Google-konto."
       two_factor: "Tvåstegsverifiering är på. Utan den finns inga applösenord."
-      changed: "Du har inte bytt Google-lösenord sedan dess: då slutar applösenorden att gälla."
+      changed: "Du har inte bytt Google-lösenord sedan dess: ett byte gör applösenorden ogiltiga."
       work: "På ett jobb- eller skolkonto kan administratören ha stängt av IMAP eller applösenord. På ett privat konto är IMAP alltid på."
   yandex:
     step:

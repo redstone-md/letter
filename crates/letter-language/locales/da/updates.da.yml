@@ -22,7 +22,7 @@ updates:
   ready:
     restart: "Letter genstarter, og dine kladder bliver bevaret."
     package: "Åbn pakken, og installér den. Start derefter Letter igen."
-    folder: "Luk Letter, og pak filen ud i stedet for den gamle mappe."
+    folder: "Luk Letter, og pak filen ud, så den erstatter den gamle mappe."
   opened:
     image: "Diskbilledet er åbent. Afslut Letter, og træk den nye version til mappen “Apps”."
     package: "Pakken er åben. Start Letter igen, når du har installeret den."
@@ -49,7 +49,7 @@ updates:
     no_file: "Letter %{version} er udkommet, men filen til denne computer er der ikke endnu."
     incomplete: "Overførslen blev afbrudt. Intet er ændret."
     disk: "Der kunne ikke skrives til %{path}. Intet er ændret."
-    not_installed: "Den nye version kunne ikke installeres. Den gamle bliver."
+    not_installed: "Den nye version kunne ikke installeres. Den gamle er der stadig."
     not_started: "Systemet tillod ikke installationsprogrammet at starte. Intet er ændret."
     gone: "Filen er væk eller blev ændret, så den skal hentes igen."
     server: "GitHub svarede ikke som forventet. Prøv igen senere."

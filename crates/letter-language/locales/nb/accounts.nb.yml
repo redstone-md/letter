@@ -36,8 +36,8 @@ sending_check:
   unknown: "%{account}: E-posten leses, men serveren for utgående e-post, %{host}, krever et eget passord. Skriv det inn under Kontoer med «Logg inn på nytt», under «Servere»."
   unknown_short: "kan ikke sende: %{host} krever et eget passord"
 import:
-  hint: "Letter overtar adresser og servere. Signaturer kan ikke overtas: disse programmene holder dem for seg selv."
-  passwords_hint: "Letter kan overta passordene som det andre programmet har lagret, og legger dem bare i nøkkelringen på denne datamaskinen. De som ikke kan leses, skriver du inn her."
+  hint: "Letter importerer adresser og servere. Signaturer kan ikke importeres: de andre programmene holder dem for seg selv."
+  passwords_hint: "Letter kan hente passordene som det andre programmet har lagret, og legger dem bare i nøkkelringen på denne datamaskinen. De som ikke kan leses, skriver du inn her."
   with_passwords: "Importer med passord"
   reading: "Leser de lagrede passordene…"
   passwords_unreadable: "Kunne ikke lese de lagrede passordene fra %{source}. Skriv dem inn her."
@@ -58,7 +58,7 @@ import:
   scan: "Let etter kontoer"
   primary: "Hovedpassord"
   primary_label: "Hovedpassord for %{source}"
-  primary_hint: "Det åpner passordene som er lagret der, og blir ikke tatt vare på. La feltet stå tomt hvis du vil skrive inn passordene til postkassene selv."
+  primary_hint: "Det åpner passordene som er lagret der, og lagres ikke i Letter. La feltet stå tomt hvis du vil skrive inn passordene til postkassene selv."
   primary_wrong: "%{source} kan ikke åpnes med dette passordet. Skriv et annet, eller la feltet stå tomt."
   skip:
     unencrypted: "serveren mangler kryptering, koble den til manuelt"
@@ -87,7 +87,7 @@ sign_in:
   wrong_id: "Dette er ikke en klient-ID fra Google. Den slutter på .apps.googleusercontent.com; kopier den på nytt fra Google-konsollen."
   fault:
     ask: "Viser Google en feil?"
-    denied: "«access_denied»: Google slipper ikke inn denne adressen ennå, fordi Letter fortsatt er under testing der. Be utvikleren av Letter om å legge til adressen din. Sjeldnere er grensen på 100 personer nådd, som gjelder til Google har bekreftet programmet."
+    denied: "«access_denied»: Google slipper ikke inn denne adressen ennå, fordi Letter fortsatt er under testing der. Be utvikleren av Letter om å legge til adressen din. Sjeldnere skyldes det grensen på 100 personer, som gjelder til Google har bekreftet programmet."
     client: "«invalid_client»: Google kjenner ikke igjen denne kopien av Letter. Installer den nyeste versjonen. Hvis du har skrevet inn klient-ID-en selv, bør du kontrollere den."
     policy: "«admin_policy_enforced»: Administratoren for jobb- eller skolekontoen tillater ikke Letter. Be om å få det tillatt."
   client_secret: "Klienthemmelighet"

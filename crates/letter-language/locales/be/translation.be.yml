@@ -6,7 +6,7 @@ translation:
   translate: "Перакласці %{language}"
   offer: "Гэты ліст %{language}."
   offer_guess: "Здаецца, гэты ліст %{language}."
-  never: "Ніколі %{language}"
+  never: "Не прапаноўваць %{language}"
   never_done: "Letter больш не будзе прапаноўваць пераклад %{language}. Змяніць гэта можна ў наладах."
   other: "Іншая мова"
   wrong: "Не тая мова?"

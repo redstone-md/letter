@@ -41,7 +41,7 @@ service:
   mail_ru:
     step:
       phone: "Ceangail uimhir theileafóin leis an mbosca poist, mura bhfuil ceann ann. Gan í ní thugann Mail.ru aon phasfhocail aipe."
-      open: "Sna socruithe slándála, oscail na pasfhocail d’aipeanna seachtracha (“Пароли для внешних приложений”)."
+      open: "Sna socruithe slándála, oscail “Passwords for external apps”."
       create: "Cruthaigh pasfhocal agus tabhair Letter air, mar shampla."
       access: "Roghnaigh rochtain iomlán ar an bpost, ionas gur féidir le Letter léamh agus seoladh."
       paste: "Cóipeáil an pasfhocal agus greamaigh anseo é."

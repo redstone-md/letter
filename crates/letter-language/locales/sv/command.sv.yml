@@ -226,7 +226,7 @@ command:
     accounts: "brevlådor"
     settings: "alternativ tema språk"
     first_look: "sortera gamla mejl börja från i dag datum"
-    tour: "exempel hjälp lär visa"
+    tour: "rundtur exempel hjälp lär visa"
     setup: "guide konfigurera börja om välkommen"
   copied: "Kopierat: %{text}"
   nothing_to_copy: "Mejlet nämner ingen kod, inget belopp och inget nummer."

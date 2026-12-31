@@ -33,7 +33,7 @@ translation:
     refused: "Server nije dao pravu datoteku. Ništa nije instalirano."
   settings:
     title: "Prevođenje"
-    to: "Prevedi poštu na"
+    to: "Prevodi poštu na"
     to_hint: "Pošta se prevodi na ovom računaru"
     reads: "Jezici koje čitam"
     reads_hint: "Letter za njih ne nudi prijevod"

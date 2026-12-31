@@ -227,7 +227,7 @@ welcome:
     how_more: "Cén fáth a gcuirtear teachtaireacht faoi “Ag fanacht liom” nó “Éiginnte”."
     how_go: "Léigh"
     box: "Bosca poist amháin eile"
-    box_more: "Dá mhéad acu atá anseo, is ea is lú na háiteanna a chaithfidh tú a sheiceáil."
+    box_more: "Dá mhéad acu atá anseo, is ea is lú áit a chaithfidh tú a sheiceáil."
     box_go: "Cuir leis"
   empty:
     title: "Níl aon phost anseo fós"

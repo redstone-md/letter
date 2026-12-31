@@ -160,7 +160,7 @@ welcome:
     hint: "Déi éischt Noriichte komme schonn eran. Letter ännert näischt um Server."
     more: "Nach eng Postkëscht dobäisetzen"
   start:
-    title: "Wat ass mat alen, ongeliesene Noriichten?"
+    title: "Wat ass mat alen, ongeliesenen Noriichten?"
     hint: "Bis elo %{count} fonnt, a Letter liest nach."
     hint_all: "Et sinn der %{count}."
     hint_none: "Letter zielt se nach."
@@ -199,7 +199,7 @@ welcome:
     no_more: "Letter hält op, wann Dir et zoumaacht."
   reading:
     title: "Letter liest Är Noriichten"
-    count: "%{read} vun %{total} ongeliesene Noriichte sinn hei"
+    count: "%{read} vun %{total} ongeliesenen Noriichte sinn hei"
     now: "Wat grad geschitt"
     new_first: "Nei Noriichte kommen als éischt, déi méi al kommen no."
     appears: "Wat op Iech waart, erschéngt hei vum selwen."
@@ -233,7 +233,7 @@ welcome:
     take: "Tour starten"
     offer: "Loscht op eng kuerz Tour? Zwou Minutte mat erfonntenen Noriichten."
     step: "%{step} vun %{steps}"
-    leave: "Tour ophalen"
+    leave: "Tour verloossen"
     back: "Zeréck op d’Tour"
     opening: "D’Beispill geet an engem eegene Fënster op"
     failed: "D’Beispill start net. Probéiert nach eng Kéier iwwer %{keys}."

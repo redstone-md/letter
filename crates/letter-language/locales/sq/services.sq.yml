@@ -37,7 +37,7 @@ service:
     check:
       imap: "IMAP është i lejuar: Yandex Mail, cilësimet, “Email clients”. Atje janë aktive të dyja, IMAP dhe fjalëkalimet e aplikacioneve."
       app_password: "Ky është fjalëkalim aplikacioni i llojit “Mail”, jo fjalëkalimi i Yandex ID."
-      wait: "Një fjalëkalim i ri aplikacioni mund të funksionojë vetëm pas 2 deri në 3 orësh."
+      wait: "Një fjalëkalim i ri aplikacioni mund të fillojë të funksionojë vetëm pas 2 deri në 3 orësh."
   mail_ru:
     step:
       phone: "Lidhni një numër telefoni me kutinë postare, nëse nuk ka. Pa të Mail.ru nuk jep fjalëkalime aplikacionesh."
@@ -53,7 +53,7 @@ service:
     step:
       need: "Nëse verifikimi me dy faktorë nuk është aktiv, shkruani fjalëkalimin e zakonshëm dhe kapërceni hapat e tjerë."
       open: "Nëse është aktiv, hyni në llogarinë tuaj Seznam dhe hapni pjesën për sigurinë e llogarisë."
-      set: "Te verifikimi me dy faktorë (“Dvoufázové ověření”) gjeni “Heslo pro aplikace” dhe caktoni një fjalëkalim. Duhet të jetë ndryshe nga i zakonshmi."
+      set: "Te verifikimi me dy faktorë (“Dvoufázové ověření”) gjeni “Heslo pro aplikace” dhe caktoni një fjalëkalim. Duhet të jetë i ndryshëm nga i zakonshmi."
       paste: "Shkruani të njëjtin fjalëkalim këtu."
     check:
       two_factor: "Kur verifikimi me dy faktorë është aktiv, këtu vlen vetëm fjalëkalimi i aplikacioneve, jo i zakonshmi."

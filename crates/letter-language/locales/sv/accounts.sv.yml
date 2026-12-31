@@ -36,8 +36,8 @@ sending_check:
   unknown: "%{account}: E-posten läses, men servern för utgående e-post, %{host}, kräver ett eget lösenord. Ange det under Konton med ”Logga in igen”, under ”Servrar”."
   unknown_short: "kan inte skicka: %{host} kräver ett eget lösenord"
 import:
-  hint: "Letter tar över adresser och servrar. Signaturer går inte att ta över: de programmen behåller dem för sig själva."
-  passwords_hint: "Letter kan ta över lösenorden som det andra programmet har sparat och lägger dem bara i den här datorns nyckelring. De som inte går att läsa skriver du här."
+  hint: "Letter importerar adresser och servrar. Signaturer går inte att importera: de andra programmen behåller dem för sig själva."
+  passwords_hint: "Letter kan hämta lösenorden som det andra programmet har sparat och lägger dem bara i den här datorns nyckelring. De som inte går att läsa skriver du här."
   with_passwords: "Importera med lösenord"
   reading: "Läser de sparade lösenorden…"
   passwords_unreadable: "Det gick inte att läsa de sparade lösenorden från %{source}. Skriv dem här."
@@ -63,7 +63,7 @@ import:
   skip:
     unencrypted: "servern saknar kryptering, anslut den för hand"
     pop3: "den använder POP3, och Letter behöver IMAP"
-    unusable: "Letter kan inte läsa den här posten, anslut den för hand"
+    unusable: "Letter kan inte läsa uppgifterna, anslut den för hand"
   title: "Importera från ett annat e-postprogram"
 sign_in:
   accepted: "Letter har fått svaret. Stäng den här sidan och gå tillbaka till Letter."
@@ -87,9 +87,9 @@ sign_in:
   wrong_id: "Det här är inget klient-id från Google. Det slutar på .apps.googleusercontent.com; kopiera det igen från Google-konsolen."
   fault:
     ask: "Visar Google ett fel?"
-    denied: "”access_denied”: Google släpper inte in den här adressen än, eftersom Letter fortfarande testas där. Be utvecklaren av Letter att lägga till din adress. Mer sällan är gränsen på 100 personer nådd, som gäller tills Google har verifierat programmet."
+    denied: "”access_denied”: Google släpper inte in den här adressen än, eftersom Letter fortfarande testas där. Be utvecklaren av Letter att lägga till din adress. Mer sällan beror det på gränsen på 100 personer, som gäller tills Google har verifierat programmet."
     client: "”invalid_client”: Google känner inte igen den här kopian av Letter. Installera den senaste versionen. Om du själv har angett klient-id:t, kontrollera det."
-    policy: "”admin_policy_enforced”: Administratören för jobb- eller skolkontot tillåter inte Letter. Be att få det tillåtet."
+    policy: "”admin_policy_enforced”: Administratören för jobb- eller skolkontot tillåter inte Letter. Be om att programmet tillåts."
   client_secret: "Klienthemlighet"
   with: "Logga in med %{service}"
   title: "Logga in på brevlådan"

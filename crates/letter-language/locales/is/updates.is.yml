@@ -22,7 +22,7 @@ updates:
   ready:
     restart: "Letter endurræsist og drögin þín haldast."
     package: "Opnaðu pakkann og settu hann upp. Ræstu svo Letter aftur."
-    folder: "Lokaðu Letter og afþjappaðu skrána í stað gömlu möppunnar."
+    folder: "Lokaðu Letter og afþjappaðu skrána þannig að hún komi í stað gömlu möppunnar."
   opened:
     image: "Diskmyndin er opin. Lokaðu Letter og dragðu nýju útgáfuna í möppuna „Applications“."
     package: "Pakkinn er opinn. Ræstu Letter aftur þegar uppsetningu er lokið."
@@ -49,7 +49,7 @@ updates:
     no_file: "Letter %{version} er komið út en skráin fyrir þessa tölvu er ekki komin enn."
     incomplete: "Niðurhalið rofnaði. Ekkert breyttist."
     disk: "Ekki tókst að skrifa %{path}. Ekkert breyttist."
-    not_installed: "Ekki tókst að setja nýju útgáfuna upp. Sú gamla er áfram."
+    not_installed: "Ekki tókst að setja nýju útgáfuna upp. Sú gamla er áfram í notkun."
     not_started: "Kerfið leyfði uppsetningarforritinu ekki að ræsast. Ekkert breyttist."
     gone: "Skráin er horfin eða breytt og þarf að sækja hana aftur."
     server: "GitHub svaraði ekki eins og búist var við. Reyndu aftur síðar."

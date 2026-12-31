@@ -15,7 +15,7 @@ service:
     browser:
       open: "Smelltu á „Skrá inn með Google“. Síða Google opnast í vafranum."
       choose: "Veldu reikning þessa pósthólfs."
-      unverified: "Google varar við að forritið sé óstaðfest: Google á enn eftir að yfirfara Letter. Smelltu á „Ítarlegt“ (Advanced), svo á tengilinn í Letter (Go to Letter)."
+      unverified: "Google varar við að forritið sé óstaðfest: Google á enn eftir að yfirfara Letter. Smelltu á „Ítarlegt“ (Advanced), svo á tengilinn sem opnar Letter (Go to Letter)."
       access: "Hakaðu við aðgang að Gmail og haltu áfram. Án hans getur Letter hvorki lesið né sent póst."
       back: "Farðu aftur í Letter. Pósthólfið tengist af sjálfu sér."
     step:
@@ -26,7 +26,7 @@ service:
     check:
       app_password: "Þetta er forritslykilorð með 16 bókstöfum, ekki lykilorð Google-reikningsins."
       two_factor: "Tveggja þrepa innskráning er virk. Án hennar eru engin forritslykilorð."
-      changed: "Þú hefur ekki breytt Google-lykilorðinu síðan: þá falla forritslykilorð úr gildi."
+      changed: "Þú hefur ekki breytt Google-lykilorðinu síðan: við breytingu falla forritslykilorð úr gildi."
       work: "Á vinnu- eða skólareikningi gæti kerfisstjórinn hafa slökkt á IMAP eða forritslykilorðum. Á einkareikningi er IMAP alltaf virkt."
   yandex:
     step:
@@ -79,5 +79,5 @@ service:
   other:
     check:
       password: "Lykilorðið er lykilorð þessa pósthólfs. Prófaðu það á vef þjónustunnar."
-      app_password: "Sumar þjónustur vilja forritslykilorð, einkum með tveggja þrepa innskráningu, og kveikt þarf að vera á IMAP í stillingum þeirra."
+      app_password: "Sumar þjónustur krefjast forritslykilorðs, einkum með tveggja þrepa innskráningu, og kveikt þarf að vera á IMAP í stillingum þeirra."
       name: "Þjónninn þekkir þig kannski undir öðru nafni en netfanginu. Breyttu því undir „Póstþjónar“."

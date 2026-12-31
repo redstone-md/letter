@@ -23,7 +23,7 @@ welcome:
         flag: "fre"
         who: "Irene Lärk"
         what: "Kan du bekräfta datumet?"
-      rest: "%{count} till har ingen brådska"
+      rest: "%{count} till brådskar inte"
   setup:
     step:
       mail: "E-post"
@@ -43,22 +43,22 @@ welcome:
     title:
       one: "Hittade %{count} brevlåda"
       other: "Hittade %{count} brevlådor"
-    hint: "Letter tar över adresser, servrar och lösenord från %{program}. Inget ändras i själva %{program}."
-    hint_without: "Letter tar över adresser och servrar från %{program} och frågar dig efter lösenorden. Inget ändras i själva %{program}."
+    hint: "Letter importerar adresser, servrar och lösenord från %{program}. Inget ändras i själva %{program}."
+    hint_without: "Letter importerar adresser och servrar från %{program} och frågar dig efter lösenorden. Inget ändras i själva %{program}."
     hint_browser: "Letter hämtar adresserna från %{programs}. Du loggar in på tjänstens sida, en brevlåda i taget. Inget ändras i det andra programmet."
-    hint_several: "Letter tar över adresser och servrar från %{programs}, och lösenorden där det går. Inget ändras i de programmen."
+    hint_several: "Letter importerar adresser och servrar från %{programs}, och lösenorden där det går. Inget ändras i programmen."
     with_password: "med lösenord"
     needs_sign_in: "vi frågar efter lösenordet"
     with_service: "logga in med %{service}"
     already: "redan i Letter"
-    keychain: "Letter läser lösenorden först när du klickar på ”Ta över” och sparar dem i den här datorns nyckelring."
+    keychain: "Letter läser lösenorden först när du klickar på ”Importera” och sparar dem i den här datorns nyckelring."
     move:
-      one: "Ta över %{count} brevlåda"
-      other: "Ta över %{count} brevlådor"
+      one: "Importera %{count} brevlåda"
+      other: "Importera %{count} brevlådor"
     other: "Anslut en annan brevlåda"
     offer: "Brevlådor från %{program}"
   moving:
-    title: "Tar över brevlådorna"
+    title: "Importerar brevlådorna"
     hint: "Letter loggar in på var och en och kontrollerar att mejlen går att öppna."
     reading: "Läser lösenorden…"
     checking: "kontrollerar…"
@@ -83,7 +83,7 @@ welcome:
     title_all:
       one: "Brevlådan är ansluten"
       other: "Alla %{count} brevlådor är anslutna"
-    hint_all: "De första mejlen kommer redan in."
+    hint_all: "De första mejlen är redan på väg in."
     enter: "Ange lösenord"
     retry: "Försök igen"
   where:
@@ -131,7 +131,7 @@ welcome:
     why: "Letter frågar din domän var e-posten finns och hittar servrarna."
     address: "Skriv adressen. Om e-posten finns hos Google, iCloud eller Yandex visas stegen för dem här."
     password: "Ange lösenordet till brevlådan, det som du öppnar din e-post med i webbläsaren."
-    stuck: "Kan du det inte? Det ställs in i kontrollpanelen hos ditt webbhotell, eller så har din administratör det."
+    stuck: "Vet du inte vilket det är? Det ställs in i kontrollpanelen hos ditt webbhotell, eller så har din administratör det."
     server: "Letter frågar servern %{host}"
     servers: "Letter frågar servrarna %{imap} och %{smtp}"
     keeper: "E-posten för den här domänen finns hos %{service}"
@@ -157,7 +157,7 @@ welcome:
   joined:
     title: "%{service} är anslutet"
     title_plain: "Brevlådan är ansluten"
-    hint: "De första mejlen kommer redan in. Letter ändrar inget på servern."
+    hint: "De första mejlen är redan på väg in. Letter ändrar inget på servern."
     more: "Lägg till en brevlåda till"
   start:
     title: "Vad gör vi med gamla olästa mejl?"
@@ -189,7 +189,7 @@ welcome:
     no: "Nej, hjälp mig"
   watch:
     title: "Fortsätta bevaka när fönstret är stängt?"
-    hint: "Letter arbetar bara på den här datorn. När det inte är igång kan ingen varna dig för ett datum."
+    hint: "Letter arbetar bara på den här datorn. När det inte är igång kan ingen varna dig när ett datum närmar sig."
     yes: "Ja, fortsätt bevaka"
     yes_more: "Letter finns kvar som en ikon bredvid klockan."
     yes_unseen: "Letter fortsätter utan fönster."
@@ -219,7 +219,7 @@ welcome:
     hint: "Anslut en brevlåda, så visar Letter vad i den som väntar på dig."
     start: "Anslut min e-post"
   unfinished:
-    title: "Inställningen är inte klar"
+    title: "Konfigureringen är inte klar"
     where: "Steg %{step} av %{steps}: %{name}"
     go: "Fortsätt"
   again:

@@ -14,7 +14,7 @@ welcome:
       school:
         flag: "3 orë"
         who: "Shkolla “Kodra”"
-        what: "Nënshkruani miratimin për ekskursionin"
+        what: "Nënshkruani pëlqimin për ekskursionin"
       bank:
         flag: "nesër"
         who: "Banka juaj"
@@ -180,7 +180,7 @@ welcome:
     hide_toast: "1 çështje pret nga ju"
     full: "Dërguesi dhe subjekti"
     full_more: "E shihni menjëherë për çfarë bëhet fjalë."
-    full_toast: "Nënshkruani miratimin: mbeten 3 orë"
+    full_toast: "Nënshkruani pëlqimin: mbeten 3 orë"
     quiet: "Mos shqetëso nga %{from} deri në %{to}"
     quiet_more: "Përveç çështjeve që u mbaron afati para mëngjesit."
     test: "Shfaq një shembull"
@@ -189,7 +189,7 @@ welcome:
     "no": "Jo, ndihmë"
   watch:
     title: "Ta ndjekë Letter postën edhe me dritaren e mbyllur?"
-    hint: "Letter punon vetëm në këtë kompjuter. Kur nuk është i hapur, askush nuk ju paralajmëron për një datë."
+    hint: "Letter punon vetëm në këtë kompjuter. Kur nuk është i hapur, askush nuk ju paralajmëron për një afat."
     "yes": "Po, vazhdo ta ndjekësh"
     yes_more: "Letter mbetet si ikonë pranë orës."
     yes_unseen: "Letter vazhdon pa dritare."

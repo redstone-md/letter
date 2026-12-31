@@ -19,7 +19,7 @@ account:
   imap_name: "Brugernavn (IMAP)"
   smtp_name: "Brugernavn (SMTP)"
   sending_password: "Adgangskode til serveren for udgående mail"
-  sending_password_hint: "Kun hvis den er en anden. Ellers lad feltet være tomt."
+  sending_password_hint: "Kun hvis det er en anden. Lad ellers feltet være tomt."
   login: "Din iCloud Mail-adresse (@icloud.com)"
   login_hint: "Mails til dette domæne ligger i iCloud, og der kan du kun logge på med din adresse på @icloud.com. På din iPhone finder du den under “Indstillinger”, dit navn, “iCloud”, “iCloud Mail”."
   login_missing: "Angiv din adresse på @icloud.com: iCloud accepterer ikke en adresse på dit eget domæne som brugernavn."
@@ -36,7 +36,7 @@ sending_check:
   unknown: "%{account}: Mails læses, men serveren til udgående mail, %{host}, kræver sin egen adgangskode. Angiv den under Konti med “Log på igen”, under “Servere”."
   unknown_short: "kan ikke sende: %{host} kræver sin egen adgangskode"
 import:
-  hint: "Letter overtager adresser og servere. Signaturer kan ikke overtages: de programmer beholder dem for sig selv."
+  hint: "Letter overfører adresser og servere. Signaturer kan ikke overføres: de andre programmer beholder dem for sig selv."
   passwords_hint: "Letter kan hente de adgangskoder, som det andet program har gemt, og lægger dem kun i denne computers nøglering. Dem, der ikke kan læses, skriver du her."
   with_passwords: "Importér med adgangskoder"
   reading: "Læser de gemte adgangskoder…"
@@ -63,7 +63,7 @@ import:
   skip:
     unencrypted: "serveren bruger ikke kryptering, tilslut den manuelt"
     pop3: "den bruger POP3, og Letter kræver IMAP"
-    unusable: "Letter kan ikke læse denne post, tilslut den manuelt"
+    unusable: "Letter kan ikke læse oplysningerne, tilslut den manuelt"
   title: "Importér fra et andet mailprogram"
 sign_in:
   accepted: "Letter har fået svaret. Luk denne side, og gå tilbage til Letter."
@@ -83,11 +83,11 @@ sign_in:
   open_again: "Åbn siden igen"
   copy_link: "Kopiér linket"
   copied: "Linket er kopieret. Sæt det ind i browserens adresselinje."
-  google_notes: "Google advarer om, at programmet ikke er bekræftet: Googles kontrol af Letter er endnu ikke sket. Klik på “Avanceret” (Advanced) og derefter på linket til Letter (Go to Letter), og sæt flueben ved adgang til Gmail."
+  google_notes: "Google advarer om, at programmet ikke er bekræftet: Googles kontrol af Letter mangler endnu. Klik på “Avanceret” (Advanced) og derefter på linket til Letter (Go to Letter), og sæt flueben ved adgang til Gmail."
   wrong_id: "Det er ikke et klient-id fra Google. Det ender på .apps.googleusercontent.com; kopiér det igen fra Google-konsollen."
   fault:
     ask: "Viser Google en fejl?"
-    denied: "“access_denied”: Google lukker endnu ikke denne adresse ind, fordi Letter stadig er under test der. Bed udvikleren af Letter om at tilføje din adresse. Sjældnere er grænsen på 100 personer nået, som gælder, indtil Google har bekræftet programmet."
+    denied: "“access_denied”: Google lukker endnu ikke denne adresse ind, fordi Letter stadig er under test der. Bed udvikleren af Letter om at tilføje din adresse. Sjældnere skyldes det grænsen på 100 personer, som gælder, indtil Google har bekræftet programmet."
     client: "“invalid_client”: Google genkender ikke denne kopi af Letter. Installér den nyeste version. Hvis du selv har angivet klient-id’et, så kontrollér det."
     policy: "“admin_policy_enforced”: Administratoren af arbejds- eller skolekontoen tillader ikke Letter. Bed om at få det tilladt."
   client_secret: "Klienthemmelighed"

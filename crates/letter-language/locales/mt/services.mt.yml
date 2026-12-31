@@ -41,13 +41,13 @@ service:
   mail_ru:
     step:
       phone: "Orbot numru tat-telefown mal-kaxxa tal-posta, jekk m’hemmx. Mingħajru Mail.ru ma jagħtix passwords tal-apps."
-      open: "Fis-settings tas-sigurtà iftaħ il-passwords għal apps esterni (“Пароли для внешних приложений”)."
+      open: "Fis-settings tas-sigurtà iftaħ “Passwords for external apps”."
       create: "Oħloq password u semmiha, pereżempju, Letter."
       access: "Agħżel aċċess sħiħ għall-posta, biex Letter ikun jista’ jaqra u jibgħat."
       paste: "Ikkopja l-password u waħħalha hawn."
     check:
       app_password: "Din hija password għal apps esterni, mhux il-password tal-kaxxa tal-posta."
-      access: "Il-password inħolqot b’aċċess sħiħ għall-posta. Waħda għall-ibgħit biss ma tistax taqra."
+      access: "Il-password inħolqot b’aċċess sħiħ għall-posta. Waħda li tista’ biss tibgħat ma tistax taqra."
       plan: "Għal xi kaxxi tal-posta Mail.ru jippermetti programmi oħra biss bi pjan bi ħlas. Jgħidlek meta toħloq il-password."
   seznam:
     step:

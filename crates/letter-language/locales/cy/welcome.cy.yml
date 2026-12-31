@@ -151,7 +151,7 @@ welcome:
     why: "Mae Letter yn gofyn i’ch parth pwy sy’n cadw ei bost, ac yn canfod y gweinyddion."
     address: "Teipiwch y cyfeiriad. Os Google, iCloud neu Yandex sy’n cadw’r post, bydd eu camau nhw’n ymddangos yma."
     password: "Rhowch gyfrinair y blwch post, yr un sy’n agor eich post yn y porwr."
-    stuck: "Ddim yn ei wybod? Mae’n cael ei osod ym mhanel eich cwmni lletya, neu mae gan eich gweinyddwr."
+    stuck: "Ddim yn ei wybod? Mae’n cael ei osod ym mhanel eich cwmni lletya, neu mae e gan eich gweinyddwr."
     server: "Bydd Letter yn gofyn i’r gweinydd %{host}"
     servers: "Bydd Letter yn gofyn i’r gweinyddion %{imap} a %{smtp}"
     keeper: "%{service} sy’n cadw post y parth hwn"
@@ -276,7 +276,7 @@ welcome:
       do: "Gwnewch hon yn achos"
     search:
       title: "Un maes i bopeth"
-      text: "Yma mae dod o hyd i negeseuon, pobl, lleoedd a gorchmynion."
+      text: "Yma gallwch chi ddod o hyd i negeseuon, pobl, lleoedd a gorchmynion."
       do: "Agorwch ef"
       type: "Teipiwch “Leo”"
     end:

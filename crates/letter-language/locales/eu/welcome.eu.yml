@@ -249,7 +249,7 @@ welcome:
     undo:
       title: "Edozein ekintza desegin daiteke"
       text: "Kasua amaituta dago, eta mezua bere lekuan geratu da."
-      do: "Ekarri kasua berriro"
+      do: "Berreskuratu kasua"
     unclear:
       title: "Letterrek ez du asmakizunik egiten"
       text: "Ulertu ez duena «Argitzeke» atalean geratzen da zuk erabaki arte. Harbour Printek bi astez eusten dio prezioari: hobe ez ahaztea."

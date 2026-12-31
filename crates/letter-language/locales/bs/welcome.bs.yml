@@ -35,7 +35,7 @@ welcome:
     next: "Dalje"
     later: "Preskoči"
     leave: "Podesi kasnije"
-    finish: "Idi na moju poštu"
+    finish: "Otvori moju poštu"
     connected: "Povezano: %{count}"
   found:
     left_behind: "Ovo se ne prenosi"
@@ -122,13 +122,13 @@ welcome:
     or_password: "Ili lozinkom za aplikaciju:"
     icloud_address: "Završava na @icloud.com, @me.com ili @mac.com"
   why:
-    icloud: "Apple u programima za poštu ne prihvata vašu uobičajenu lozinku. Potrebna je posebna. Pravi se za minutu."
+    icloud: "Apple u programima za poštu ne prihvata vašu običnu lozinku. Potrebna je posebna. Pravi se za minutu."
     gmail: "Google pušta programe za poštu s posebnom lozinkom. Pravi se za minutu."
     google: "Prijavljujete se na Googleovoj stranici. Letter nikad ne vidi vašu lozinku."
     yahoo: "Yahoo pušta programe za poštu samo s posebnom lozinkom."
     yandex: "Za Yandex je potrebno dvoje: dozvola za programe za poštu i posebna lozinka za Letter."
     mail_ru: "Mail.ru pušta programe za poštu samo s posebnom lozinkom."
-    seznam: "Koja je lozinka potrebna ovisi o tome kako se prijavljujete na Seznam."
+    seznam: "Koja je lozinka potrebna zavisi od toga kako se prijavljujete na Seznam."
   own:
     outlook: "Prijava u Outlook u ovoj verziji još nije spremna: Microsoft pušta samo registrovane programe. Sandučići drugih servisa se povezuju kao i obično."
     name: "vlastita domena"
@@ -267,5 +267,5 @@ welcome:
     end:
       title: "To je sve"
       text: "F1 prikazuje tipke koje rade na stranici. Za ponovni obilazak: %{keys}, „obilazak”."
-      go: "Idi na moju poštu"
+      go: "Otvori moju poštu"
       stay: "Ostani u primjeru"

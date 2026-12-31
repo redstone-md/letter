@@ -51,12 +51,12 @@ service:
       plan: "Za neke sandučiće Mail.ru dozvoljava druge programe samo uz plaćenu pretplatu. To ćete vidjeti kad pravite lozinku."
   seznam:
     step:
-      need: "Ako je dvofaktorska provjera isključena, unesite uobičajenu lozinku i preskočite ostale korake."
+      need: "Ako je dvofaktorska provjera isključena, unesite običnu lozinku i preskočite ostale korake."
       open: "Ako je uključena, prijavite se na svoj Seznam račun i otvorite odjeljak o sigurnosti računa."
-      set: "Kod dvofaktorske provjere („Dvoufázové ověření”) pronađite „Heslo pro aplikace” i postavite lozinku. Mora se razlikovati od uobičajene."
+      set: "Kod dvofaktorske provjere („Dvoufázové ověření”) pronađite „Heslo pro aplikace” i postavite lozinku. Mora se razlikovati od obične."
       paste: "Istu lozinku unesite ovdje."
     check:
-      two_factor: "Kad je dvofaktorska provjera uključena, ovdje važi samo lozinka za aplikacije, a ne uobičajena."
+      two_factor: "Kad je dvofaktorska provjera uključena, ovdje važi samo lozinka za aplikacije, a ne obična."
       password: "Bez nje je to lozinka kojom se prijavljujete na seznam.cz. Ako isključite dvofaktorsku provjeru, lozinka za aplikacije prestaje važiti."
       address: "Adresa je potpuna i bez grešaka. IMAP je kod servisa Seznam uvijek uključen."
   yahoo:
@@ -65,7 +65,7 @@ service:
       create: "Odaberite pravljenje lozinke za aplikaciju, unesite naziv i generišite lozinku."
       paste: "Kopirajte lozinku i zalijepite je ovdje."
     check:
-      app_password: "Ovo je lozinka za aplikaciju, a ne uobičajena."
+      app_password: "Ovo je lozinka za aplikaciju, a ne obična."
       missing: "Ako na stranici o sigurnosti nema lozinki za aplikacije, pokušajte iz preglednika u kojem ste prijavljeni već nekoliko dana. Nema ih svaki račun."
   fastmail:
     step:
@@ -74,7 +74,7 @@ service:
       access: "Ostavite pristup „Mail, Contacts & Calendars” i generišite lozinku."
       paste: "Kopirajte lozinku i zalijepite je ovdje."
     check:
-      app_password: "Ovo je lozinka za aplikaciju s pristupom pošti, a ne uobičajena."
+      app_password: "Ovo je lozinka za aplikaciju s pristupom pošti, a ne obična."
       plan: "Vaš paket nije Basic: uz njega drugi programi za poštu nisu dozvoljeni."
   other:
     check:

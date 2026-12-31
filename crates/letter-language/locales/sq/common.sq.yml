@@ -34,7 +34,7 @@ error:
   no_secret: "Nuk ka fjalëkalim të ruajtur. Lidheni përsëri llogarinë për ta shkruar."
   not_on_server: "Serveri nuk e ka këtë mesazh. Kontrolloni postën dhe provoni përsëri."
   other_user: "Hytë si %{user}, por kjo llogari i përket dikujt tjetër. Zgjidhni llogarinë e duhur në shfletues."
-  unexpected_user: "Hytë si %{user}, por deri tani kjo llogari hapej si %{expected}. Hyni përsëri dhe zgjidhni %{expected}. Nëse %{user} është e sakta, zgjidheni edhe një herë dhe Letter e lidh llogarinë."
+  unexpected_user: "Hytë si %{user}, por deri tani kjo llogari hapej si %{expected}. Hyni përsëri dhe zgjidhni %{expected}. Nëse %{user} është adresa e saktë, zgjidheni edhe një herë dhe Letter e lidh llogarinë."
   not_registered: "Letter nuk është regjistruar ende te ky shërbim. Shkruani një ID klienti në faqen e llogarisë."
   refused: "Serveri i postës refuzoi: %{reason}"
   sign_in_again: "Shërbimi kërkon të hyni sërish: Llogaritë, pastaj “Hyr përsëri”"

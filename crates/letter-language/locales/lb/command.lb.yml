@@ -226,7 +226,7 @@ command:
     accounts: "postkëschten"
     settings: "optiounen design sprooch"
     first_look: "al noriichten zortéieren vun haut un startdatum"
-    tour: "beispill hëllef léieren aféierung"
+    tour: "tour beispill hëllef léieren aféierung"
     setup: "assistent ariichten nei ufänken wëllkomm"
   copied: "Kopéiert: %{text}"
   nothing_to_copy: "An dëser Noriicht steet kee Code, kee Betrag a keng Nummer."

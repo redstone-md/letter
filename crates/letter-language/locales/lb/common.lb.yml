@@ -47,7 +47,7 @@ error:
   timeout: "%{host} huet net zäiteg geäntwert"
   unencrypted: "%{host} géif d’Passwuert onverschlësselt kréien"
   no_mail_access: "Letter däerf Är E-Mailen net liesen. Loggt Iech nei an an erlaabt den Zougrëff op Gmail."
-  sign_in_declined: "Google huet keen eragelooss. Wann Dir op der Säit vu Google op „Ofbriechen“ geklickt hutt, loggt Iech nach eng Kéier an. Soss léisst Google Är Adress nach net eran, well Letter do nach am Test ass: frot den Entwéckler vu Letter, se dobäizesetzen. Méi seelen ass d’Limit vun 100 Leit erreecht, déi gëllt, bis Google de Programm iwwerpréift huet."
+  sign_in_declined: "Google huet keen eragelooss. Wann Dir op der Säit vu Google op „Abbrechen“ (Cancel) geklickt hutt, loggt Iech nach eng Kéier an. Soss léisst Google Är Adress nach net eran, well Letter do nach am Test ass: frot den Entwéckler vu Letter, se dobäizesetzen. Méi seelen ass d’Limit vun 100 Leit erreecht, déi gëllt, bis Google de Programm iwwerpréift huet."
   unknown_program: "Google erkennt dës Kopie vu Letter net: d’Client-ID oder de Client-Schlëssel ass falsch. Installéiert déi neist Versioun. Wann Dir se selwer aginn hutt, kontrolléiert se."
   administrator: "Den Administrateur vun dësem Aarbechts- oder Schoulkont erlaabt Letter net. Frot no, ob hien et an der Admin-Konsol vu Google erlaabt."
   mail_after_sign_in: "De Login huet geklappt, mee de Mailserver huet e refuséiert. Bei engem Aarbechts- oder Schoulkont huet den Administrateur IMAP vläicht ausgeschalt."
