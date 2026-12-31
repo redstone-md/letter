@@ -1,0 +1,82 @@
+_version: 1
+rail:
+  add: "Додати скриньку"
+  settings: "Налаштування"
+  sync: "Перевірити пошту"
+sidebar:
+  fold: "Згорнути бічну панель"
+  syncing:
+    one: "Перевірка %{count} скриньки"
+    few: "Перевірка %{count} скриньок"
+    many: "Перевірка %{count} скриньок"
+window:
+  minimize: "Згорнути"
+  maximize: "Розгорнути"
+  close: "Закрити"
+tree:
+  all: "Усі скриньки"
+  no_sign_in: "немає входу"
+  not_read: "не читається"
+safety:
+  more_cases:
+    one: "і ще %{count} справа"
+    few: "і ще %{count} справи"
+    many: "і ще %{count} справ"
+  not_read_since: "%{account} не читається з %{since}"
+  never_read: "%{account} ще не прочитано"
+  never_read_because: "%{account} не читається: %{reason}"
+  none_read: "Жодна скринька не читається: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} скринька не читається"
+    few: "%{count} скриньки не читаються"
+    many: "%{count} скриньок не читаються"
+status:
+  no_accounts: "Скриньок поки що немає"
+  all_read:
+    one: "Перевірено %{count} скриньку"
+    few: "Перевірено %{count} скриньки"
+    many: "Перевірено %{count} скриньок"
+  some_read: "Перевірено %{read}, усього %{total}"
+  few_read: "Перевірено %{read} з %{total}"
+  of_mailboxes:
+    one: "%{count} скринька"
+    few: "%{count} скриньки"
+    many: "%{count} скриньок"
+  ago: "%{time} тому"
+  just_now: "щойно"
+  oldest: "найдавніша перевірка %{time} тому"
+  reading_old: "Завантажуються старі листи"
+  judging: "Розділи оновлюються"
+  oldest_short: "перевірка %{time} тому"
+  missing:
+    one: "залишився %{count} лист"
+    few: "залишилися %{count} листи"
+    many: "залишилося %{count} листів"
+due:
+  none: "без терміну"
+  unsure: "термін неясний"
+  this_day: "сьогодні"
+  passed: "минуло %{time}"
+  minutes:
+    one: "%{count} хв"
+    few: "%{count} хв"
+    many: "%{count} хв"
+  hours:
+    one: "%{count} год"
+    few: "%{count} год"
+    many: "%{count} год"
+  days:
+    one: "%{count} дн."
+    few: "%{count} дн."
+    many: "%{count} дн."
+  today: "Сьогодні, %{date}"
+  yesterday: "Учора, %{date}"
+  at_today: "сьогодні, %{time}"
+  at_tomorrow: "завтра, %{time}"
+  said: "%{time} тому"
+  year: "%{year} року"
+moved:
+  inbox: "Переміщено до вхідних"
+  archive: "Переміщено до архіву"
+  spam: "Переміщено до спаму"
+  trash: "Переміщено до кошика"
