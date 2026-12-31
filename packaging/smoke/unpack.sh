@@ -30,8 +30,9 @@ case $RUNNER_OS in
             imagemagick mesa-vulkan-drivers xauth xdotool xvfb zstd
         tar -xzf dist/*.tar.gz
         "$here/commands.sh" "$version" "letter-$version/letter-cli"
-        "$here/translator.sh" "letter-$version"
         sudo apt-get install -y --no-install-recommends ./dist/*.deb
+        # The window program needs the libraries that came with the package.
+        "$here/translator.sh" "letter-$version"
         desktop-file-validate /usr/share/applications/md.redstone.letter.desktop
         # The one of Ubuntu 22.04 is older than some of the words.
         [ "$ImageOS" = ubuntu22 ] || appstreamcli validate --no-net /usr/share/metainfo/md.redstone.letter.metainfo.xml
