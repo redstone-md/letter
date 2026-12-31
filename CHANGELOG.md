@@ -4,6 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The interface in 37 more languages, 39 altogether: every European language in which Letter reads
+  mail, and Serbian in both alphabets. Letter begins in the language of the system; Settings offers
+  all of them, each by its own name. No native speaker has read the new texts yet: [corrections are
+  welcome](docs/interface-languages.md#correcting-a-text).
+
 ## [0.0.1] - 2026-12-30
 
 The first release: an early version for people who want to try Letter. The programs have no

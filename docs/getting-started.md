@@ -83,7 +83,7 @@ read, time, memory and disk.
 | `--with-text` | Adds subjects and the decisive sentences |
 | `--mailbox <ADDRESS>` | Only this mailbox; may be given several times |
 | `--minutes <MINUTES>` | Stops after so long, 1 to 1440; 120 without it |
-| `--language <en or ru>` | Language of the report; without it that of Letter |
+| `--language <TAG>` | [Language](interface-languages.md) of the report, such as `de`; without it that of Letter |
 | `--no-open` | Does not open the report in the browser |
 
 ### Dry run on Windows
