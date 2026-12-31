@@ -1,0 +1,97 @@
+_version: 1
+journal:
+  title: "Ditari"
+  terms: "historik regjistër zhbëj çfarë ndodhi"
+  hint: "Çfarë u bë, nga kush dhe pse. Për 30 ditë gjithçka mund të zhbëhet dhe për një vit mund të lexohet."
+  open: "Hap ditarin"
+  reading: "Po lexohet ditari…"
+  failed: "Ditari nuk u lexua dot"
+  again: "Lexo përsëri"
+  empty: "Në këtë kohë nuk ndodhi asgjë"
+  cut: "Veprimet më të vjetra të kësaj kohe nuk shfaqen. Zgjidhni një kohë më të shkurtër."
+  period:
+    today: "Sot"
+    week: "7 ditë"
+    month: "30 ditë"
+    year: "Viti"
+  by:
+    all: "Të gjithë"
+    you: "Ju"
+    letter: "Letter"
+    programs: "Programet"
+  received:
+    one: "%{count} i marrë"
+    other: "%{count} të marra"
+  place:
+    needs_me:
+      one: "%{count} pret nga unë"
+      other: "%{count} presin nga unë"
+    unclear:
+      one: "%{count} i paqartë"
+      other: "%{count} të paqarta"
+    later:
+      one: "%{count} i shtyrë"
+      other: "%{count} të shtyra"
+    quiet:
+      one: "%{count} i heshtur"
+      other: "%{count} të heshtura"
+    spam:
+      one: "%{count} në spam"
+      other: "%{count} në spam"
+    ordinary:
+      one: "%{count} tjetër"
+      other: "%{count} të tjera"
+  adds_up: "Shuma del, nuk mungon asnjë mesazh"
+  missing:
+    one: "%{count} mesazh nuk është në vendin e vet"
+    other: "%{count} mesazhe nuk janë në vendin e tyre"
+  made_quiet: "Të heshtura"
+  bulk: "buletine dhe oferta"
+  no_reason: "pa arsye"
+  new_senders: "Buletine të reja"
+  senders:
+    one: "%{count} dërgues"
+    other: "%{count} dërgues"
+  spam: "Të marra për spam"
+  found_in_spam: "Të gjetura te dosja Spam"
+  read: "Të lexuara nga një program"
+  keys_locked: "kasaforta e fjalëkalimeve e këtij kompjuteri ishte e kyçur"
+  not_sent: "Nuk u dërgua"
+  sent_unclear: "U dërgua, pa konfirmim"
+  sent_again: "U dërgua pas një prove të re"
+  acts:
+    one: "%{count} veprim"
+    other: "%{count} veprime"
+  decisions:
+    one: "%{count} vendim"
+    other: "%{count} vendime"
+  every_newsletter: "të gjitha buletinet"
+  gone: "Ky mesazh nuk është më këtu"
+  act:
+    done: "U krye"
+    later: "U shty"
+    needs_me: "Pret nga unë"
+    forward: "Gjithmonë në krye"
+    visible: "U mbajt i dukshëm"
+    quiet: "U hesht"
+    spam: "U shënua si spam"
+    not_spam: "Nuk është spam"
+    no_case: "Nuk është çështje"
+    date: "Data u konfirmua"
+    pin: "U shënua si i rëndësishëm"
+  reach:
+    text: "vlen për të gjitha mesazhet me këtë tekst"
+    sender: "vlen për dërguesin"
+    organisation: "vlen për organizatën"
+    newsletter: "vlen për buletinin"
+  outcome:
+    refused: "serveri refuzoi"
+    refused_because: "serveri refuzoi: %{reason}"
+    elsewhere: "u ndryshua ndërkohë diku tjetër, mbetet ndryshimi më i ri"
+    gone: "nuk është më në server"
+    ambiguous: "nuk u dallua dot nga një mesazh tjetër, prandaj nuk u prek"
+  until: "Mund të zhbëhet deri %{date}"
+  taken_back: "u zhbë"
+  final: "nuk mund të zhbëhet"
+  expired: "më i vjetër se 30 ditë"
+  sent: "U dërgua"

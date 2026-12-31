@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Hiq %{name}"
+  broken: "Kjo nuk është adresë"
+  more_later: "Do të shfaqen më shumë njerëz ndërsa lexohet posta e vjetër."
+  name: "Emri"
+  rename: "Ruaj emrin"
+  renamed: "Emri i ri për %{address}: %{name}"
+  as_before: "Libri i adresave është si më parë"
+  same_as: "I njëjti person me…"
+  merged: "%{name} dhe %{other} janë i njëjti person"
+  separate: "Ndaji"
+  separated: "%{address} është përsëri person më vete"
+  forget: "Mos e sugjero më"
+  forgotten: "%{address} nuk sugjerohet më"
+  take_out: "Hiq nga mesazhi"
+  new: "Nuk keni shkruar kurrë në këtë adresë"

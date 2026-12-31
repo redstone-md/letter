@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Shto llogari"
+  settings: "Cilësimet"
+  sync: "Kontrollo postën"
+sidebar:
+  fold: "Palos shtyllën anësore"
+  syncing:
+    one: "Po kontrollohet %{count} llogari"
+    other: "Po kontrollohen %{count} llogari"
+window:
+  minimize: "Minimizo"
+  maximize: "Maksimizo"
+  close: "Mbyll"
+tree:
+  all: "Të gjitha llogaritë"
+  no_sign_in: "pa hyrje"
+  not_read: "nuk lexohet"
+safety:
+  more_cases:
+    one: "dhe %{count} çështje tjetër"
+    other: "dhe %{count} çështje të tjera"
+  not_read_since: "%{account} nuk lexohet që nga %{since}"
+  never_read: "%{account} nuk është lexuar ende"
+  never_read_because: "%{account} nuk lexohet: %{reason}"
+  none_read: "Asnjë llogari nuk lexohet: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} llogari nuk lexohet"
+    other: "%{count} llogari nuk lexohen"
+status:
+  no_accounts: "Ende pa llogari"
+  all_read:
+    one: "U lexua %{count} llogari"
+    other: "U lexuan %{count} llogari"
+  some_read: "U lexuan %{read} nga %{total}"
+  few_read: "U lexuan %{read} nga %{total} llogari"
+  of_mailboxes:
+    one: "%{count} llogari"
+    other: "%{count} llogari"
+  ago: "para %{time}"
+  just_now: "tani sapo"
+  oldest: "kontrolli më i vjetër: para %{time}"
+  reading_old: "Po ngarkohet posta e vjetër"
+  judging: "Po përditësohen vendet"
+  oldest_short: "kontroll para %{time}"
+  missing:
+    one: "mbetet %{count} mesazh"
+    other: "mbeten %{count} mesazhe"
+due:
+  none: "pa datë"
+  unsure: "datë e paqartë"
+  this_day: "sot"
+  passed: "kaloi para %{time}"
+  minutes:
+    one: "%{count} min."
+    other: "%{count} min."
+  hours:
+    one: "%{count} orë"
+    other: "%{count} orë"
+  days:
+    one: "%{count} ditë"
+    other: "%{count} ditë"
+  today: "Sot, %{date}"
+  yesterday: "Dje, %{date}"
+  at_today: "në orën %{time}"
+  at_tomorrow: "nesër, %{time}"
+  said: "para %{time}"
+  year: "%{year}"
+moved:
+  inbox: "U zhvendos te Të marra"
+  archive: "U arkivua"
+  spam: "U zhvendos te Spam"
+  trash: "U zhvendos në Kosh"

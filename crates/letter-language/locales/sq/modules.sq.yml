@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Adresa e një API-je të përputhshme me OpenAI"
+  description: "Përmbledhje dhe skica përgjigjesh. Përdor një server lokal Ollama, nëse nuk caktoni një tjetër."
+  key: "Çelësi API, nëse e kërkon serveri"
+  model: "Modeli"
+  name: "Asistenti me IA"
+  reply: "Harto një përgjigje"
+  save: "Ruaj"
+  saved: "Cilësimet e IA-së u ruajtën"
+  summarize: "Përmblidh"
+modules:
+  access: "Qasja: %{list}"
+  hint: "Kopjojeni dosjen e një shtojce te dosja e shtojcave dhe ajo shfaqet këtu menjëherë. Një shtojcë është program që punon me të drejtat tuaja të përdoruesit, prandaj aktivizoni vetëm ato që u besoni."
+  open_folder: "Hap dosjen e shtojcave"
+  running: "Po punon…"
+  title: "Shtojcat"
+permission:
+  network: "rrjeti"
+  read_body: "teksti i mesazhit të hapur"
+  read_headers: "dërguesi, subjekti dhe data"
