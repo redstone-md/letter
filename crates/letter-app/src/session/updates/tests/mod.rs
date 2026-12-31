@@ -41,6 +41,8 @@ const PROGRAM: &[u8] = b"the new Letter";
 struct Shelf {
     is_exchanged: AtomicBool,
     is_endless: AtomicBool,
+    /// Somebody waits for the file that never ends.
+    is_awaited: AtomicBool,
     /// The last number of the version.
     patch: AtomicU64,
 }
@@ -94,6 +96,7 @@ impl ReleaseSource for Shelf {
         };
         let is_endless = name != SUMS_FILE && self.is_endless.load(Ordering::Relaxed);
         if is_endless {
+            self.is_awaited.store(true, Ordering::Relaxed);
             return Ok(stream::pending().boxed());
         }
         Ok(stream::iter([Ok(content.into())]).boxed())
@@ -149,9 +152,15 @@ impl Desk<'_> {
         self.session.update(self.cx, act);
     }
 
-    fn bring_the_file(&mut self) {
+    /// The offer may come from the disk while the question is still open, and
+    /// until then nobody can ask again.
+    fn find_the_offer(&mut self) {
         self.act(Session::check_for_update);
-        self.wait_for(|session| session.updates.offer.is_some());
+        self.wait_for(|session| session.updates.offer.is_some() && !session.updates.is_asking);
+    }
+
+    fn bring_the_file(&mut self) {
+        self.find_the_offer();
         self.act(Session::download_update);
         self.wait_for(|session| session.updates.ready.is_some());
     }
@@ -201,8 +210,7 @@ fn an_update_waits_for_the_letter_that_goes_out(cx: &mut TestAppContext) {
 fn a_file_that_was_exchanged_is_refused_and_later_is_quiet(cx: &mut TestAppContext) {
     let mut desk = open(cx);
     desk.shelf.is_exchanged.store(true, Ordering::Relaxed);
-    desk.act(Session::check_for_update);
-    desk.wait_for(|session| session.updates.offer.is_some());
+    desk.find_the_offer();
     desk.act(Session::download_update);
     desk.wait_for(|session| session.updates.fault.is_some());
     desk.session.read_with(desk.cx, |session, _| {
@@ -233,9 +241,11 @@ fn a_file_that_was_exchanged_is_refused_and_later_is_quiet(cx: &mut TestAppConte
 fn a_download_goes_on_with_a_version_that_came_meanwhile(cx: &mut TestAppContext) {
     let mut desk = open(cx);
     desk.shelf.is_endless.store(true, Ordering::Relaxed);
-    desk.act(Session::check_for_update);
-    desk.wait_for(|session| session.updates.offer.is_some());
+    desk.find_the_offer();
     desk.act(Session::download_update);
+    // Otherwise the first download may end before the newer version is there.
+    let shelf = desk.shelf.clone();
+    desk.wait_for(move |_| shelf.is_awaited.load(Ordering::Relaxed));
 
     desk.shelf.is_endless.store(false, Ordering::Relaxed);
     desk.shelf.patch.store(1, Ordering::Relaxed);
