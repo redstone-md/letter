@@ -89,6 +89,9 @@ fn describe_credential(error: &CredentialError) -> Option<String> {
         CredentialError::UnknownProgram => t!("error.unknown_program"),
         CredentialError::BlockedByAdministrator => t!("error.administrator"),
         CredentialError::OtherUser(user) => t!("error.other_user", user = user),
+        CredentialError::UnexpectedUser { user, expected } => {
+            t!("error.unexpected_user", user = user, expected = expected)
+        }
         CredentialError::SignInTimeout => t!("error.sign_in_timeout"),
         CredentialError::Refused(reason) => t!("error.sign_in_refused", reason = reason),
         CredentialError::Unreachable(reason) => {

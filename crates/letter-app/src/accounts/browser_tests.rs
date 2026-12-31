@@ -8,14 +8,14 @@ use std::{
 };
 
 use gpui::{Entity, TestAppContext, prelude::*};
-use letter_accounts::{Account, SignIn};
+use letter_accounts::{Account, MailProvider, SignIn};
 use letter_import::ImportedAccounts;
+use letter_mail::FailureKind;
 use letter_settings::Settings;
 use url::Url;
 
 use super::{
-    AccountForm, Move, ProviderChoice, import_list::ImportList, import_tests::wait,
-    provider_choice::ELSEWHERE,
+    AccountForm, Move, ProviderChoice, import_list::ImportList, import_tests::wait, reason_words,
 };
 use crate::{
     app::{registrations::stand_in::StandIn, services::Services},
@@ -25,6 +25,13 @@ use crate::{
 const ID: &str = "1-invented.apps.googleusercontent.com";
 
 fn session(cx: &mut TestAppContext) -> (tempfile::TempDir, Entity<Session>) {
+    session_with(Settings::default(), cx)
+}
+
+fn session_with(
+    settings: Settings,
+    cx: &mut TestAppContext,
+) -> (tempfile::TempDir, Entity<Session>) {
     cx.executor().allow_parking();
     let home = tempfile::tempdir().expect("a folder");
     let services = Services::in_home(home.path()).expect("services");
@@ -32,12 +39,38 @@ fn session(cx: &mut TestAppContext) -> (tempfile::TempDir, Entity<Session>) {
         .accounts
         .save(account("eva@host.example"))
         .expect("saved");
-    let session = cx.new(|cx| Session::new(Arc::new(services), Settings::default(), cx));
+    let session = cx.new(|cx| Session::new(Arc::new(services), settings, cx));
     (home, session)
 }
 
 fn account(address: &str) -> Account {
     Account::from_address("Mira", address).expect("an account")
+}
+
+/// A mailbox on a company's domain that Google keeps.
+fn at_work(address: &str, username: &str) -> Account {
+    let google = MailProvider::of_address("x@gmail.com").expect("Gmail");
+    let (imap, smtp) = google.endpoints(username);
+    Account::new("Mira", address, imap, smtp).expect("an account")
+}
+
+fn list_of(
+    accounts: Vec<Account>,
+    session: Entity<Session>,
+    cx: &mut TestAppContext,
+) -> Entity<ImportList> {
+    let list = cx.new(|cx| ImportList::new(session, cx));
+    list.update(cx, |list, cx| {
+        let found = ImportedAccounts {
+            source: "Other",
+            with_password: accounts.iter().map(|it| it.id.clone()).collect(),
+            accounts,
+            ..ImportedAccounts::default()
+        };
+        list.take_in(vec![Ok(found)], cx);
+        list.bring_over(cx);
+    });
+    list
 }
 
 /// What the page that was opened last was asked.
@@ -90,12 +123,27 @@ fn gmail_has_one_way_that_opens_the_page_of_google(cx: &mut TestAppContext) {
         assert!(!form.is_checking && !form.wants_password);
     });
 
-    // Servers of any kind can still be entered by hand.
+    // Google asks in the name that opened the mailbox until now.
+    let work = at_work("info@firm.example", "ann@firm.example");
+    let words = reason_words(FailureKind::AppPasswordNeeded, [&work]);
+    assert!(words.contains("Google"), "{words}");
     form.update(cx, |form, cx| {
-        form.begin(ELSEWHERE, "", cx);
-        form.shows_servers = true;
-        form.address
-            .update(cx, |field, cx| field.set_text("ann@gmail.com", cx));
+        form.session.clone().update(cx, |session, cx| {
+            session.keep_accounts(vec![work.clone()], cx);
+        })
+    });
+    form.update(cx, |form, cx| {
+        form.renew(work, cx);
+        assert_eq!(form.service(cx), SignIn::Google);
+        form.connect(cx);
+    });
+    assert_eq!(asked(cx)["login_hint"], "ann@firm.example");
+
+    // Google may receive the mail of a domain that is kept elsewhere.
+    form.update(cx, |form, cx| {
+        let mut own = at_work("ann@firm.example", "ann@firm.example");
+        own.imap.host = "imap.firm.example".into();
+        form.renew(own, cx);
         assert_eq!(form.service(cx), SignIn::Password);
     });
 }
@@ -131,19 +179,11 @@ fn an_unusable_registration_is_told_on_the_form(cx: &mut TestAppContext) {
 fn one_press_leads_through_every_gmail_mailbox(cx: &mut TestAppContext) {
     let _built_in = StandIn::new(ID);
     let (_home, session) = session(cx);
-    let list = cx.new(|cx| ImportList::new(session, cx));
+    let accounts = ["ann@gmail.com", "bob@gmail.com"].map(account).to_vec();
+    let list = list_of(accounts, session, cx);
     list.update(cx, |list, cx| {
-        let accounts = ["ann@gmail.com", "bob@gmail.com"].map(account).to_vec();
-        let found = ImportedAccounts {
-            source: "Other",
-            with_password: accounts.iter().map(|it| it.id.clone()).collect(),
-            accounts,
-            ..ImportedAccounts::default()
-        };
-        list.take_in(vec![Ok(found)], cx);
         // Saved passwords of Gmail are not even read.
         assert!(!list.brings_passwords());
-        list.bring_over(cx);
         assert!(
             list.found(cx)
                 .iter()
@@ -169,4 +209,57 @@ fn one_press_leads_through_every_gmail_mailbox(cx: &mut TestAppContext) {
                 .all(|it| it.state == Move::NeedsBrowser)
         })
     });
+}
+
+#[gpui::test]
+fn a_mailbox_that_nobody_signs_in_to_holds_up_no_other(cx: &mut TestAppContext) {
+    let _built_in = StandIn::new(ID);
+    let (_home, session) = session(cx);
+    let accounts = vec![
+        account("ann@gmail.com"),
+        at_work("info@firm.example", "bob@firm.example"),
+    ];
+    let list = list_of(accounts, session, cx);
+    list.update(cx, |list, cx| {
+        list.sign_in(SignIn::Google, cx);
+        assert!(list.can_skip());
+        list.skip_sign_in(cx);
+    });
+    // The login that the other program used, and not the address.
+    wait(cx, |cx| asked(cx)["login_hint"] == "bob@firm.example");
+    let is_over = |cx: &mut TestAppContext| list.read_with(cx, |list, cx| !list.is_signing_in(cx));
+    list.update(cx, |list, cx| {
+        assert!(!list.can_skip());
+        list.stop_sign_in(cx);
+    });
+    wait(cx, is_over);
+    // Both were left once. Now the first one is stopped again.
+    for hint in ["ann@gmail.com", "bob@firm.example"] {
+        list.update(cx, |list, cx| list.sign_in(SignIn::Google, cx));
+        assert_eq!(asked(cx)["login_hint"], hint);
+        list.update(cx, ImportList::stop_sign_in);
+        wait(cx, |cx| {
+            list.read_with(cx, |list, cx| {
+                list.found(cx)
+                    .iter()
+                    .all(|it| it.state == Move::NeedsBrowser)
+            })
+        });
+    }
+}
+
+#[gpui::test]
+fn the_registration_of_the_build_goes_before_an_own_one(cx: &mut TestAppContext) {
+    let _built_in = StandIn::new(ID);
+    let mut settings = Settings::default();
+    settings.sign_in.google_client_id = "https://2-own.apps.googleusercontent.com".into();
+    settings.sign_in.google_client_secret = "mistyped".into();
+    let (_home, session) = session_with(settings, cx);
+    let form = cx.new(|cx| AccountForm::new(session, cx));
+    form.update(cx, |form, cx| {
+        form.address
+            .update(cx, |field, cx| field.set_text("ann@gmail.com", cx));
+        form.connect(cx);
+    });
+    assert_eq!(asked(cx)["client_id"], ID);
 }

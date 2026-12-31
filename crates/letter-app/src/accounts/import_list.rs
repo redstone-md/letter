@@ -50,6 +50,8 @@ pub struct ImportList {
     pub(super) queue: VecDeque<AccountId>,
     /// Browser sign-ins that come after the one that runs.
     pub(super) waiting: VecDeque<AccountId>,
+    /// The one that runs is put off, and the next one begins.
+    pub(super) skips: bool,
     /// Mailboxes were just found: their passwords are the next thing to type.
     pub(super) is_news: bool,
     /// How far reading the passwords from the other programs is.
@@ -90,6 +92,7 @@ impl ImportList {
             unusable: Vec::new(),
             queue: VecDeque::new(),
             waiting: VecDeque::new(),
+            skips: false,
             is_news: false,
             secrets: Secrets::NotTried,
             no_passwords: Vec::new(),

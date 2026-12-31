@@ -70,7 +70,7 @@ pub(super) fn accounts_not_read(session: &Session) -> Vec<NotRead> {
             account: account.id.clone(),
             address: account.address.clone(),
             since,
-            reason: failure_words(mailbox).join(", "),
+            reason: failure_words(mailbox, Some(account)).join(", "),
             needs_user: reason.needs_user(),
             is_disk_full: reason == FailureKind::DiskFull,
         })

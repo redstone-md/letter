@@ -58,12 +58,21 @@ impl Welcome {
             .on_click(cx.listener(|this, _, _, cx| {
                 this.import.update(cx, ImportList::stop_sign_in);
             }));
+        let skip = self.import.read(cx).can_skip().then(|| {
+            Button::new("skip-sign-in", t!("sign_in.skip")).on_click(cx.listener(
+                |this, _, _, cx| {
+                    this.import.update(cx, ImportList::skip_sign_in);
+                },
+            ))
+        });
         div()
             .mt(dp(16.))
             .flex()
             .flex_wrap()
             .gap(dp(8.))
-            .children(waiting_buttons(&self.session))
+            .children(waiting_buttons(&self.session, cx))
+            // The last one takes its place away, and "Cancel" must not move there.
             .child(cancel)
+            .children(skip)
     }
 }

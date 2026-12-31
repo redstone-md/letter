@@ -19,7 +19,7 @@ use super::{
     dispatch::Dispatch,
     gateway::{LocalGateway, MailGateway, OnlineGateway},
     presence::instance::Owner,
-    registrations::registration,
+    registrations::registrations,
     spam_filter::SpamFilter,
     triage::Desk,
     updates::Updater,
@@ -158,8 +158,8 @@ impl Services {
         let sign_ins = [OAuthProvider::microsoft(), OAuthProvider::google()]
             .into_iter()
             .map(|provider| {
-                let registration = registration(provider.service, settings);
-                BrowserSignIn::new(provider, registration)
+                let known = registrations(provider.service, settings);
+                BrowserSignIn::new(provider, known)
             })
             .collect::<Result<_, _>>()?;
         Ok(Arc::new(Credentials::new(secrets.clone(), sign_ins)))

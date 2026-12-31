@@ -12,7 +12,7 @@ use secrecy::{ExposeSecret, SecretString};
 
 use super::{
     callback::{BrowserPages, CallbackListener},
-    provider::{OAuthProvider, Registration},
+    provider::{OAuthProvider, Registration, Registrations},
     refusal::{refused, renewal_error, token_error},
     tokens::{Renewed, SignedIn, Tokens, access_token, lacks_scope, refresh_token},
 };
@@ -37,14 +37,14 @@ type OAuthClient = Client<
 /// Signs users in on the page of their provider. Letter never sees their password.
 pub struct BrowserSignIn {
     provider: OAuthProvider,
-    registration: RwLock<Registration>,
+    registrations: RwLock<Registrations>,
     http: reqwest::Client,
 }
 
 impl BrowserSignIn {
     pub fn new(
         provider: OAuthProvider,
-        registration: Registration,
+        registrations: impl Into<Registrations>,
     ) -> Result<Self, CredentialError> {
         let http = reqwest::Client::builder()
             // Following redirects would send the code wherever they point.
@@ -54,7 +54,7 @@ impl BrowserSignIn {
             .map_err(|error| CredentialError::Unreachable(error.to_string()))?;
         Ok(Self {
             provider,
-            registration: RwLock::new(registration),
+            registrations: RwLock::new(registrations.into()),
             http,
         })
     }
@@ -63,17 +63,23 @@ impl BrowserSignIn {
         self.provider.service
     }
 
-    pub fn register(&self, registration: Registration) {
-        if let Ok(mut current) = self.registration.write() {
-            *current = registration;
+    pub fn register(&self, registrations: impl Into<Registrations>) {
+        if let Ok(mut known) = self.registrations.write() {
+            *known = registrations.into();
         }
+    }
+
+    fn registrations(&self) -> Registrations {
+        let known = self.registrations.read();
+        known.map(|known| known.clone()).unwrap_or_default()
     }
 
     /// Prepares a sign-in. The caller opens its address in the browser.
     pub fn begin(&self, address: &str) -> Result<PendingSignIn, CredentialError> {
         let listener = CallbackListener::bind()?;
         let redirect = RedirectUrl::new(listener.redirect_uri()).map_err(misconfigured)?;
-        let client = self.client()?.set_redirect_uri(redirect);
+        let client = self.client(self.registrations().current)?;
+        let client = client.set_redirect_uri(redirect);
         let (challenge, verifier) = PkceCodeChallenge::new_random_sha256();
         let mut request = client
             .authorize_url(CsrfToken::new_random)
@@ -103,9 +109,31 @@ impl BrowserSignIn {
     }
 
     pub(crate) async fn renew(&self, refresh: &SecretString) -> Result<Renewed, CredentialError> {
+        let Registrations { current, earlier } = self.registrations();
+        let renewed = self.renew_for(current, refresh).await;
+        let is_foreign = matches!(
+            renewed,
+            Err(CredentialError::SignInAgain | CredentialError::UnknownProgram)
+        );
+        let Some(earlier) = earlier.filter(|_| is_foreign) else {
+            return renewed;
+        };
+        let renewed = self.renew_for(earlier, refresh).await;
+        renewed.map_err(|error| match error {
+            // The current one can still sign in.
+            CredentialError::UnknownProgram => CredentialError::SignInAgain,
+            error => error,
+        })
+    }
+
+    async fn renew_for(
+        &self,
+        registration: Registration,
+        refresh: &SecretString,
+    ) -> Result<Renewed, CredentialError> {
         let http = self.http.clone();
         let tokens = self
-            .client()?
+            .client(registration)?
             .exchange_refresh_token(&RefreshToken::new(refresh.expose_secret().to_owned()))
             .add_scopes(self.scopes())
             .request_async(&|request| send(http.clone(), request))
@@ -117,15 +145,11 @@ impl BrowserSignIn {
         })
     }
 
-    fn client(&self) -> Result<OAuthClient, CredentialError> {
+    fn client(&self, registration: Registration) -> Result<OAuthClient, CredentialError> {
         let Registration {
             client_id,
             client_secret,
-        } = self
-            .registration
-            .read()
-            .map(|registration| registration.clone())
-            .unwrap_or_default();
+        } = registration;
         if client_id.is_empty() {
             return Err(CredentialError::NotRegistered);
         }

@@ -1,7 +1,7 @@
 //! The servers of the form and the names to sign in with there.
 
 use gpui::{App, Context, Div, Entity, div, prelude::*};
-use letter_accounts::{Account, Endpoint, Security};
+use letter_accounts::{Account, Endpoint, MailProvider, Security};
 use rust_i18n::t;
 
 use super::{AccountForm, hosting::domain};
@@ -99,6 +99,14 @@ impl ServerFields {
             }
         }
         Ok((imap, smtp))
+    }
+
+    /// Whether the server for receiving is chosen and none of that service.
+    pub fn is_elsewhere(&self, is_service: impl Fn(&MailProvider) -> bool, cx: &App) -> bool {
+        self.imap.chosen(cx).is_some_and(|server| {
+            let host = server.rsplit_once(':').map_or(server, |(host, _)| host);
+            !MailProvider::of_server(host).is_some_and(is_service)
+        })
     }
 
     /// Whether the user said under which name to sign in.

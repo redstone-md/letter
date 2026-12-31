@@ -4,15 +4,10 @@ use gpui::{App, Context, Entity};
 use letter_accounts::{AccountId, MailProvider, Registration, SignIn};
 use rust_i18n::t;
 
-use super::{
-    AccountForm,
-    form_card::Joined,
-    hosting::domain,
-    provider_choice::{ELSEWHERE, ProviderChoice},
-};
+use super::{AccountForm, form_card::Joined, hosting::domain, provider_choice::ProviderChoice};
 use crate::{
     app::registrations::{cleaned, is_built_in, is_id_of, registration},
-    session::{Outcome, Session},
+    session::{Outcome, Session, Visitor},
     shared::ui::TextField,
 };
 
@@ -35,11 +30,11 @@ impl AccountForm {
         keeper.is_some_and(MailProvider::offers_google)
     }
 
-    /// Whether Google's own page is the one way to this mailbox. Only somebody
-    /// who enters the servers of "Other" by hand gets a password with it.
+    /// Whether Google's own page is the one way to this mailbox. A domain may
+    /// get its mail by Google and still keep it on a server of its own.
     pub fn has_one_way(&self, cx: &App) -> bool {
-        let is_by_hand = self.shows_servers && self.provider == Some(ELSEWHERE);
-        is_built_in(SignIn::Google) && self.is_with_google(cx) && !is_by_hand
+        let is_elsewhere = || self.servers.is_elsewhere(MailProvider::offers_google, cx);
+        is_built_in(SignIn::Google) && self.is_with_google(cx) && !is_elsewhere()
     }
 
     /// How the account signs in: as chosen, or else in the usual way.
@@ -95,6 +90,7 @@ impl AccountForm {
         // Half an address would become the name of the mailbox.
         let is_whole = domain(&address).is_some() && !address.starts_with('@');
         let address = if is_whole { address } else { String::new() };
+        let brought = self.import().read(cx).account(&address);
         self.is_checking = true;
         self.attempt += 1;
         let attempt = self.attempt;
@@ -104,8 +100,12 @@ impl AccountForm {
         let is_page = !self.is_card;
         self.session.update(cx, |session, cx| {
             session.dismiss_notice(cx);
-            let who = (name, address.clone());
-            session.try_browser(service, who, cx, move |session, outcome, cx| {
+            let visitor = Visitor {
+                name,
+                address: address.clone(),
+                brought,
+            };
+            session.try_browser(service, visitor, cx, move |session, outcome, cx| {
                 // The user may have signed in to another address.
                 let asked = AccountId::from_address(&address);
                 let last = session.accounts.last().map(|account| account.id.clone());

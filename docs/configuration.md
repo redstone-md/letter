@@ -70,7 +70,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `notifications.is-checked` | `false` | You answered whether you saw and heard an alert |
 | `sending.undo-seconds` | `10` | How long a letter waits after "Send", `0` for not at all |
 | `updates.daily` | `true` | Asks GitHub once a day for a [new version](domains/updates.md) |
-| `sign-in.microsoft-client-id` | `""` | [Client ID](domains/accounts.md#registering-letter) for Microsoft; empty uses the built-in one |
+| `sign-in.microsoft-client-id` | `""` | [Client ID](domains/accounts.md#registering-letter) for Microsoft, for a build that has none |
 | `sign-in.google-client-id`, `sign-in.google-client-secret` | `""` | The same for Google |
 | `data.copy-folder` | not set | Folder that gets [a copy of everything](domains/transfer.md#the-daily-copy-into-a-folder) once a day |
 | `modules.enabled` | `[]` | Ids of enabled modules |

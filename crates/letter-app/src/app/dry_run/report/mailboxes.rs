@@ -9,7 +9,6 @@ use super::{
 };
 use crate::{
     accounts::failure_words,
-    session::Mailbox,
     shared::{
         dates::DateLabel,
         phrase::list,
@@ -50,8 +49,10 @@ fn lost(mailboxes: &[MailboxFinding], reach: Reach, title: &str, hint: &str) -> 
     section(title, hint, &format!("<ul class=\"lost\">{lines}</ul>"))
 }
 
-fn why_not(mailbox: Option<&Mailbox>) -> String {
-    let words = mailbox.map(failure_words).unwrap_or_default();
+fn why_not(finding: &MailboxFinding) -> String {
+    let mailbox = finding.mailbox.as_ref();
+    let words = mailbox.map(|it| failure_words(it, Some(&finding.account)));
+    let words = words.unwrap_or_default();
     if words.is_empty() {
         t!("dry_run.not_read.no_answer").into_owned()
     } else {
@@ -91,7 +92,7 @@ fn row(finding: &MailboxFinding) -> String {
 /// How much is here, and what keeps the rest away.
 fn read_words(finding: &MailboxFinding) -> String {
     if finding.reach == Reach::NotRead && finding.remote == 0 {
-        return why_not(finding.mailbox.as_ref());
+        return why_not(finding);
     }
     let mut words = vec![if finding.local < finding.remote {
         t!(
@@ -110,7 +111,7 @@ fn read_words(finding: &MailboxFinding) -> String {
         return words.concat();
     };
     if let AccountState::NotRead { .. } | AccountState::Waiting { .. } = mailbox.state {
-        words.extend(failure_words(mailbox));
+        words.extend(failure_words(mailbox, Some(&finding.account)));
     }
     if finding.without_text > 0 {
         words.push(plural("dry_run.mailbox.without_text", finding.without_text));

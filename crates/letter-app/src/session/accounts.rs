@@ -9,7 +9,7 @@ use super::{
     notices::Notice,
     refusal::{Refusal, SendingFault, enter_with, told},
 };
-use crate::app::registrations::registration;
+use crate::app::registrations::registrations;
 
 /// Whether an account is connected now, or the words that say why not. `false`
 /// when the user stopped it.
@@ -98,7 +98,7 @@ impl Session {
             }
         });
         if let Ok(page) = self.services.credentials.page(service) {
-            page.register(registration(service, &self.settings));
+            page.register(registrations(service, &self.settings));
         }
     }
 

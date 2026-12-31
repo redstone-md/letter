@@ -53,7 +53,8 @@ impl AccountForm {
         }
         let session = self.session.read(cx);
         let mailbox = session.health.mailbox(&account.id);
-        let cause = mailbox.map(failure_words).unwrap_or_default().join(", ");
+        let cause = mailbox.map(|it| failure_words(it, Some(account)));
+        let cause = cause.unwrap_or_default().join(", ");
         let cause = (!cause.is_empty()).then(|| format!("{}.", capitalized(&cause)));
         let head = div()
             .flex()

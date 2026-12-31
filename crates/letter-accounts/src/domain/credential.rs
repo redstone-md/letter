@@ -55,6 +55,9 @@ pub enum CredentialError {
     NoSendingPassword,
     #[error("{0} signed in instead of the owner of the account")]
     OtherUser(String),
+    /// Only the name that opened the mailbox until now speaks against the user.
+    #[error("{user} signed in instead of {expected}")]
+    UnexpectedUser { user: String, expected: String },
     #[error("nobody signed in within the time allowed")]
     SignInTimeout,
     #[error("the provider refused the sign-in: {0}")]

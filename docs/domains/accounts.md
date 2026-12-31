@@ -90,11 +90,17 @@ Google and Microsoft ask for the password on their own page (OAuth 2.0 with PKCE
 Letter never sees it. The browser returns to a port on this computer that is open only
 during the sign-in.
 
-- While Letter waits, the form offers "Open the page again", "Copy the link" and "Cancel".
+- While Letter waits, the form offers "Open the page again", "Copy the link" and "Cancel". "Cancel"
+  also works while the mail servers are asked after that.
 - The usual errors of Google are told in plain words: `access_denied`, `invalid_client`,
   `admin_policy_enforced`, and access to mail that was not ticked. Google shows some of them only
   on its own page and never sends the browser back, so the form explains them while it waits.
-- Whoever signs in as another user than the mailbox belongs to is asked to choose again.
+- `access_denied` mostly means that the [project](#google) is in the "Testing" status and the address is
+  none of its test users.
+- Whoever signs in as another user than the mailbox belongs to is asked to choose again. For a mailbox
+  on a company's domain that had an app password or comes from another program, only its user name
+  is known, which may be a second address of the same user. Letter then names both, and the same
+  user chosen once more is taken.
 - Letter asks for access to mail, and for the name and address.
 - The lasting token is kept in the system keychain. The short one, valid for about an
   hour, stays in memory.
@@ -134,9 +140,12 @@ one registration serves all users of a build.
 3. Under Clients create one of the type "Desktop app". Copy its ID and secret. Google does
    not treat the secret of a desktop program as confidential. Quotes, spaces, `https://` and a
    slash around a pasted value are dropped. An ID that does not end in
-   `.apps.googleusercontent.com` is refused; built into a program it counts as missing.
+   `.apps.googleusercontent.com` is refused; built into a program it counts as missing, and so does
+   one without its secret.
+4. Under Audience set the publishing status to "In production".
 
-While the project is in the "Testing" status, a sign-in lasts seven days. A public release
+While the project is in the "Testing" status, only its test users get in, 100 at most, and a sign-in
+lasts seven days. A public release
 needs Google's verification for this scope. Until then Google warns that the app is not verified,
 and lets in 100 people at most.
 
@@ -151,10 +160,13 @@ LETTER_MICROSOFT_CLIENT_ID=<id> LETTER_GOOGLE_CLIENT_ID=<id> LETTER_GOOGLE_CLIEN
 The [release workflow](../releasing.md) takes them for Google from the settings of the repository, **Secrets and
 variables**, **Actions**: the variable `LETTER_GOOGLE_CLIENT_ID` and the secret
 `LETTER_GOOGLE_CLIENT_SECRET`. With them the password fields for Gmail are gone, without them Letter
-offers the app password.
+offers the app password. The workflow stops when only one of them is set or the ID is none of Google.
 
-An ID of your own in `settings.toml` goes before the built-in one. A Gmail mailbox that has to use a
-password can still be entered by hand: choose "Other", open "Servers", then type the address.
+The built-in ID goes before one of your own in `settings.toml`. That one then only renews the sign-ins
+that were made with it.
+
+The password stays for a domain whose mail Google receives but another server keeps: open "Servers",
+enter that server, then type the address.
 
 ## Import
 
@@ -174,7 +186,9 @@ list with the reason. Where both programs know a mailbox, Letter takes it from t
 gives its password.
 
 Mailboxes that sign in on the page of their service come without a password, even when the other
-program has saved one. One press leads through all of them, one page after another.
+program has saved one. One press leads through all of them, one page after another. "Skip"
+goes on with the next one. After "Cancel", or ten minutes without an answer, no further page opens,
+and the next press begins with the mailboxes that were not tried yet.
 
 ## Importing passwords
 

@@ -61,7 +61,10 @@ The first minutes are easier: a setup program, a welcome, and guides for signing
   mailboxes from another program, where one press leads through all of them. App passwords are no
   longer asked for. Mailboxes that work with one go on as before. A build without a registration
   at Google still asks for an app password.
-- While Letter waits for the browser, the form offers to open the page again or to copy its link.
+- While Letter waits for the browser, the form offers to open the page again or to copy its link. Among
+  mailboxes from another program one can be skipped, and "Cancel" works until the mailbox is connected.
+- The registration at Google that comes with Letter goes before one that you entered yourself, which
+  only renews the sign-ins made with it.
 - `updates.daily` is on unless you switched it off, and `updates.address` is gone. Nothing asks for
   consent on the page Now any more.
 
@@ -73,7 +76,8 @@ The first minutes are easier: a setup program, a welcome, and guides for signing
 - A sign-in in the browser that failed at once could end Letter. Why it failed now stands on the
   form, and the usual errors of Google are told in plain words.
 - A client ID or secret pasted with spaces, quotes or `https://` works.
-- Signing in to Gmail as another user no longer puts that user's mail into the mailbox.
+- Signing in to Gmail as another user no longer puts that user's mail into the mailbox. On a company's
+  domain Letter asks when the user differs from the one known until now.
 - A password that a server refused is not sent again until it is changed.
 - iCloud accepted no app password, because Letter always gave the whole address as the user name.
   Now it gives the part before the @ first, as Apple asks, and the address when that is refused.

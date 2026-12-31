@@ -17,6 +17,7 @@ use super::{
     NowPage,
 };
 use crate::{
+    accounts::reason_words,
     session::{Page, Session, data::DataState},
     settings::data::fault_words,
     shared::{
@@ -35,7 +36,9 @@ impl NowPage {
         accounts: &[AccountId],
         cx: &Context<Self>,
     ) -> FaultLine {
-        let cause = t!(format!("failure.{}", reason.as_str())).into_owned();
+        let session = self.session.read(cx);
+        let failing = accounts.iter().filter_map(|id| session.account(id));
+        let cause = reason_words(reason, failing);
         let total = accounts.len() as u64;
         let count = plural("claim.mailboxes", total);
         let needs_form = reason.needs_user() || reason == FailureKind::ServerNotFound;

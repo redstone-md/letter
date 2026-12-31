@@ -64,7 +64,8 @@ impl Welcome {
         let import = self.import.read(cx);
         let is_waiting = import.is_signing_in(cx);
         let to_ask = import.service_to_ask(cx).filter(|_| !is_moving);
-        let hint = if is_waiting {
+        let is_back = self.session.read(cx).is_back_from_browser();
+        let hint = if is_waiting && !is_back {
             t!("sign_in.waiting_hint").into_owned()
         } else if let Some(service) = to_ask {
             t!(
@@ -168,6 +169,7 @@ impl Welcome {
                 cx.listener(move |this, _, _, cx| this.enter_password(&account, cx))
             });
         let session = self.session.read(cx);
+        let is_back = session.is_back_from_browser();
         let cannot_send = session.cannot_send.get(&account.id).cloned();
         let is_moving = self.is_moving(cx);
         let row = div()
@@ -190,7 +192,7 @@ impl Welcome {
             Move::Queued | Move::Open(_) => {
                 row.child(state(t!("welcome.moving.queued").into_owned(), muted))
             }
-            Move::Checking if !mailbox.service.is_password() => {
+            Move::Checking if !mailbox.service.is_password() && !is_back => {
                 row.child(state(t!("sign_in.waiting").into_owned(), muted))
             }
             Move::Checking => row.child(state(t!("welcome.moving.checking").into_owned(), muted)),

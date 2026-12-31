@@ -27,11 +27,16 @@ pub(super) fn note(cx: &Context<ImportList>) -> Div {
         .text_color(Palette::of(cx).muted)
 }
 
-/// The state of one mailbox, or nothing when it needs no word.
-pub(super) fn state_words(known: &Candidate, is_connected: bool) -> Option<SharedString> {
+/// The state of one mailbox, or nothing when it needs no word. `is_back` says
+/// that the user has signed in on the page.
+pub(super) fn state_words(
+    known: &Candidate,
+    is_connected: bool,
+    is_back: bool,
+) -> Option<SharedString> {
     let key = match known {
         _ if is_connected => "import.connected",
-        known if known.is_checking && known.password.is_none() => "sign_in.waiting",
+        known if known.is_checking && known.password.is_none() && !is_back => "sign_in.waiting",
         known if known.is_checking => "account.checking",
         // A password was brought over and has not been refused yet.
         known if known.brought.is_some() && known.fault.is_none() => "import.ready",

@@ -134,12 +134,13 @@ impl AccountForm {
     /// Google tells some faults only on its own page and never sends anybody
     /// back, so what they mean can be read here.
     fn waiting_part(&self, service: SignIn, cx: &Context<Self>) -> Div {
+        let is_back = self.session.read(cx).is_back_from_browser();
         let cancel = Button::new("cancel-sign-in", t!("sign_in.cancel"))
             .quiet()
             .on_click(cx.listener(|this, _, _, cx| {
                 this.session.update(cx, Session::cancel_sign_in);
             }));
-        let faults = (service == SignIn::Google).then(|| {
+        let faults = (service == SignIn::Google && !is_back).then(|| {
             let toggle = cx.listener(|this: &mut Self, _, _, cx| {
                 this.shows_answer = !this.shows_answer;
                 cx.notify();
@@ -168,15 +169,24 @@ impl AccountForm {
                     .role(gpui::Role::Status)
                     .type_body()
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(t!("sign_in.waiting").into_owned()),
+                    .child(
+                        t!(if is_back {
+                            "sign_in.checking"
+                        } else {
+                            "sign_in.waiting"
+                        })
+                        .into_owned(),
+                    ),
             )
-            .child(Self::label(t!("sign_in.waiting_hint").into_owned(), cx))
+            .when(!is_back, |this| {
+                this.child(Self::label(t!("sign_in.waiting_hint").into_owned(), cx))
+            })
             .child(
                 div()
                     .flex()
                     .flex_wrap()
                     .gap(dp(8.))
-                    .children(waiting_buttons(&self.session))
+                    .children(waiting_buttons(&self.session, cx))
                     .child(cancel),
             )
             .children(faults)

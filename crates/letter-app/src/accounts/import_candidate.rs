@@ -28,6 +28,8 @@ pub(super) struct Candidate {
     pub is_checking: bool,
     /// Waits until fewer servers are asked at once.
     pub is_queued: bool,
+    /// How often its page in the browser was left without an answer.
+    pub times_left: u32,
     /// It was connected from this list and not before.
     pub came_over: bool,
     /// Why the last try did not succeed.
@@ -66,6 +68,7 @@ impl Candidate {
             is_chosen: true,
             is_checking: false,
             is_queued: false,
+            times_left: 0,
             came_over: false,
             fault: None,
             shows_answer: false,

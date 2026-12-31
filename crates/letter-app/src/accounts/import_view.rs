@@ -27,6 +27,7 @@ impl ImportList {
         let address = known.account.address.clone();
         let is_connected = self.is_connected(known, cx);
         let is_open = known.is_chosen && !is_connected;
+        let is_back = self.session.read(cx).is_back_from_browser();
         let tick = Tick::new(
             ("bring-over", index),
             address.clone(),
@@ -59,7 +60,7 @@ impl ImportList {
                     .child(address),
             )
             .children(
-                state_words(known, is_connected)
+                state_words(known, is_connected, is_back)
                     .map(|words| div().flex_none().text_color(palette.muted).child(words)),
             )
             .children(
@@ -145,8 +146,17 @@ impl ImportList {
             )
             .child(button);
         let help = is_waiting.then(|| {
-            let buttons = waiting_buttons(&self.session);
-            div().flex().gap(dp(8.)).pt(dp(4.)).children(buttons)
+            let skip = self.can_skip().then(|| {
+                Button::new("skip-sign-in", t!("sign_in.skip"))
+                    .on_click(cx.listener(|this, _, _, cx| this.skip_sign_in(cx)))
+            });
+            div()
+                .flex()
+                .flex_wrap()
+                .gap(dp(8.))
+                .pt(dp(4.))
+                .children(waiting_buttons(&self.session, cx))
+                .children(skip)
         });
         let rows = rows.into_iter().filter_map(|index| self.row(index, cx));
         Some(div().pt(dp(8.)).child(head).children(help).children(rows))

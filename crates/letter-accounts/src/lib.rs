@@ -23,7 +23,7 @@ pub use infrastructure::{
     discovery::ProviderDiscovery,
     oauth::{
         AccessToken, BrowserPages, BrowserSignIn, OAuthProvider, PendingSignIn, Registration,
-        SignedIn,
+        Registrations, SignedIn,
     },
     secrets::{keyring::KeyringSecretStore, memory::MemorySecretStore, split::SplitSecretStore},
 };

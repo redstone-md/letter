@@ -49,6 +49,7 @@ impl FailureKind {
                     Self::KeyStore
                 }
                 CredentialError::OtherUser(_)
+                | CredentialError::UnexpectedUser { .. }
                 | CredentialError::Refused(_)
                 | CredentialError::Declined
                 | CredentialError::UnknownProgram

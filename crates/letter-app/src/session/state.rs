@@ -109,6 +109,9 @@ pub struct Session {
     pub(crate) areas: AreaStates,
     /// Dropping it cancels the sign-in that waits for the browser.
     pub(super) sign_in: Option<WaitingSignIn>,
+    /// Who signed in to a mailbox that another user name was known for. The
+    /// same user once more means that it is right.
+    pub(super) unexpected: HashMap<AccountId, String>,
     pub(super) recolouring: Option<Task<()>>,
     pub(super) sync_tasks: SyncTasks,
     /// They bring to the servers what the user did.
@@ -154,6 +157,7 @@ impl Session {
             couriers: None,
             has_dispatch_failed: false,
             sign_in: None,
+            unexpected: HashMap::new(),
             recolouring: None,
             sync_tasks: SyncTasks::default(),
             module_watcher: None,

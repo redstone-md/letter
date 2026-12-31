@@ -1,7 +1,8 @@
 //! Why a mailbox is not connected, or cannot send.
 
 use letter_accounts::{
-    Account, Credential, Passwords, SecretError, SecretKey, SecretStore, SendingPassword, SignIn,
+    Account, Credential, CredentialError, Passwords, SecretError, SecretKey, SecretStore,
+    SendingPassword, SignIn,
 };
 use letter_mail::{Admitted, FailureKind, FirstLogin, ImapConnection, MailError, SendResult};
 use rust_i18n::t;
@@ -18,6 +19,16 @@ pub struct Refusal {
     pub kind: Option<FailureKind>,
     /// What the server said when it refused the login, in its own words.
     pub answer: Option<String>,
+    /// What the page in the browser ended with.
+    pub ending: Option<Ending>,
+}
+
+/// An end of a sign-in in the browser that decides what comes next.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Ending {
+    Timeout,
+    /// This user signed in, and nobody can tell whether the mailbox is theirs.
+    Unexpected(String),
 }
 
 impl Refusal {
@@ -36,7 +47,19 @@ impl Refusal {
                 Some(MailError::Authentication(words)) => Some(words.clone()),
                 _ => None,
             },
+            ending: match error.downcast_ref::<CredentialError>() {
+                Some(CredentialError::SignInTimeout) => Some(Ending::Timeout),
+                Some(CredentialError::UnexpectedUser { user, .. }) => {
+                    Some(Ending::Unexpected(user.clone()))
+                }
+                _ => None,
+            },
         }
+    }
+
+    /// Nobody came back from the page, so the user may not be there.
+    pub fn is_timeout(&self) -> bool {
+        self.ending == Some(Ending::Timeout)
     }
 
     /// After a sign-in in the browser there is no password to look at.
@@ -59,6 +82,7 @@ impl Refusal {
             is_login: false,
             kind: None,
             answer: None,
+            ending: None,
         }
     }
 }

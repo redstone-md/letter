@@ -3,8 +3,9 @@
 use std::{collections::HashMap, sync::Arc};
 
 use letter_accounts::{
-    BrowserPages, BrowserSignIn, Credential, CredentialError, Credentials, MemorySecretStore,
-    OAuthProvider, PendingSignIn, Registration, SecretKey, SecretStore, SignIn,
+    Account, BrowserPages, BrowserSignIn, Credential, CredentialError, Credentials,
+    MemorySecretStore, OAuthProvider, PendingSignIn, Registration, Registrations, SecretKey,
+    SecretStore, SignIn,
 };
 use oauth2::{PkceCodeChallenge, PkceCodeVerifier};
 use reqwest::StatusCode;
@@ -240,4 +241,43 @@ async fn google_must_grant_access_to_mail() {
             assert!(matches!(signed, Err(CredentialError::NoMailAccess)));
         }
     }
+}
+
+#[tokio::test]
+async fn access_from_an_earlier_registration_is_renewed_with_it() {
+    let refused = |error: &str| (401, format!(r#"{{"error":"{error}"}}"#));
+    let answers = vec![
+        refused("unauthorized_client"),
+        tokens("third", "refresh-3", 3600),
+        refused("invalid_grant"),
+        refused("invalid_client"),
+    ];
+    let (sign_in, requests) = token_server(OAuthProvider::google(), answers).await;
+    let named = |id: &str| Registration {
+        client_id: id.into(),
+        client_secret: "secret".into(),
+    };
+    sign_in.register(Registrations {
+        current: named("built-in"),
+        earlier: Some(named("own")),
+    });
+    let mut ann = Account::from_address("Ann", "ann@gmail.com").expect("an account");
+    ann.sign_in = SignIn::Google;
+    let secrets = Arc::new(MemorySecretStore::default());
+    let key = SecretKey::account(&ann.id);
+    secrets.set(&key, "refresh-2".into()).expect("saved");
+    let credentials = Credentials::new(secrets, vec![sign_in]);
+
+    let access = credentials.of(&ann).await;
+    assert!(
+        matches!(access, Ok(Credential::AccessToken(token)) if token.expose_secret() == "third")
+    );
+    // Neither knows it any more, and signing in anew helps.
+    credentials.forget_token(&ann.id);
+    let ended = credentials.of(&ann).await;
+    assert!(matches!(ended, Err(CredentialError::SignInAgain)));
+
+    let sent = requests.await.expect("the requests");
+    let ids: Vec<_> = sent.iter().map(|it| it["client_id"].as_str()).collect();
+    assert_eq!(ids, ["built-in", "own", "built-in", "own"]);
 }
