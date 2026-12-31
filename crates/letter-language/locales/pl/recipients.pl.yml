@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Usuń: %{name}"
+  broken: "To nie jest adres"
+  more_later: "W miarę wczytywania starszej poczty pojawi się więcej osób."
+  name: "Nazwa"
+  rename: "Zapisz nazwę"
+  renamed: "%{address} ma teraz nazwę %{name}"
+  as_before: "Książka adresowa jest taka jak przedtem"
+  same_as: "Ta sama osoba co…"
+  merged: "%{name} i %{other} to teraz jedna osoba"
+  separate: "Rozdziel"
+  separated: "%{address} to znów osobna osoba"
+  forget: "Nie podpowiadaj więcej"
+  forgotten: "Adres %{address} nie będzie już podpowiadany"
+  take_out: "Usuń z wiadomości"
+  new: "Na ten adres nic jeszcze od ciebie nie wysłano"

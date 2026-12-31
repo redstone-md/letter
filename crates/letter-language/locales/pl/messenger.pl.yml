@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Rozmowy pojawią się tutaj, gdy ktoś do ciebie napisze."
+  choose: "Wybierz rozmowę, aby ją przeczytać"
+  placeholder: "Napisz wiadomość"
+  you: "Ty: %{text}"
+  leaving: "Wysyłanie"
+  not_sent: "Nie wysłano"
+  unclear: "Serwer tego nie potwierdził"
+  retry: "Spróbuj ponownie"
+  edit: "Cofnij"

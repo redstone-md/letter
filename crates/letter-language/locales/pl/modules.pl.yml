@@ -1,0 +1,21 @@
+_version: 1
+ai:
+  base_url: "Adres API zgodnego z OpenAI"
+  description: "Streszczenia i szkice odpowiedzi. Używa lokalnego serwera Ollama, chyba że ustawisz inny."
+  key: "Klucz API, jeśli serwer go wymaga"
+  model: "Model AI"
+  name: "Asystent AI"
+  reply: "Przygotuj odpowiedź"
+  save: "Zapisz"
+  saved: "Zapisano ustawienia AI"
+  summarize: "Streść"
+modules:
+  access: "Dostęp: %{list}"
+  hint: "Skopiuj folder modułu do folderu modułów, a od razu pojawi się tutaj. Moduł to program, który działa z twoimi uprawnieniami, dlatego włączaj tylko te, którym ufasz."
+  open_folder: "Otwórz folder modułów"
+  running: "Praca w toku…"
+  title: "Moduły"
+permission:
+  network: "sieć"
+  read_body: "tekst otwartej wiadomości"
+  read_headers: "nadawca, temat i data"

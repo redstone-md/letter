@@ -1,0 +1,56 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} skrzynka"
+    few: "%{count} skrzynki"
+    many: "%{count} skrzynek"
+  some_never_checked:
+    one: "%{count} skrzynka nie jest i nigdy nie była sprawdzana."
+    few: "%{count} skrzynki nie są sprawdzane, a część z nich nigdy nie była."
+    many: "%{count} skrzynek nie jest sprawdzanych, a część z nich nigdy nie była."
+  no_mailbox: "Nie ma jeszcze żadnej skrzynki"
+  no_mailbox_hint: "Letter przeczyta twoje skrzynki i pokaże tutaj, co wymaga odpowiedzi lub decyzji."
+  add_mailbox: "Dodaj skrzynkę"
+  open_accounts: "Otwórz skrzynki"
+  unexamined:
+    one: "%{count} wiadomość przyszła i nie została jeszcze przeanalizowana."
+    few: "%{count} wiadomości przyszły i nie zostały jeszcze przeanalizowane."
+    many: "%{count} wiadomości przyszło i nie zostało jeszcze przeanalizowanych."
+  unexamined_hint: "Letter sam spróbuje ponownie."
+  catching_up: "Letter był zamknięty od %{from} do %{to}. Sprawdzono %{read} z %{total}."
+  not_read:
+    one: "Nic w %{count} skrzynce."
+    few: "Nic w %{count} skrzynkach."
+    many: "Nic w %{count} skrzynkach."
+  none_read: "Żadna skrzynka nie jest sprawdzana."
+  never_checked: "Skrzynka %{account} nigdy nie była sprawdzana."
+  not_found_yet: "Na razie nic nie znaleziono."
+  history: "Wczytano %{percent}% poczty."
+  history_unknown: "Część skrzynek nie była jeszcze sprawdzana."
+  not_certain: "Nic pewnego."
+  pressing:
+    one: "Nic pewnego, ale %{count} pilna wiadomość jest niejasna."
+    few: "Nic pewnego, ale %{count} pilne wiadomości są niejasne."
+    many: "Nic pewnego, ale %{count} pilnych wiadomości jest niejasnych."
+  unclear:
+    one: "Niejasne: %{count}."
+    few: "Niejasne: %{count}."
+    many: "Niejasne: %{count}."
+  proved: "Nic nie wymaga odpowiedzi ani decyzji."
+  checked:
+    one: "Sprawdzono %{count} skrzynkę, %{age}."
+    few: "Sprawdzono wszystkie %{count} skrzynki, %{age}."
+    many: "Sprawdzono wszystkie %{count} skrzynek, %{age}."
+  next: "Następne: %{date}, %{title}."
+  unreadable: "Nie wiadomo, co na ciebie czeka."
+  loading: "Sprawdzanie, co na ciebie czeka…"
+  all_checked_at:
+    one: "%{count} skrzynka, ostatnio sprawdzona o %{time}."
+    few: "%{count} skrzynki, ostatnio sprawdzone o %{time}."
+    many: "%{count} skrzynek, ostatnio sprawdzonych o %{time}."
+  all_checked_on:
+    one: "%{count} skrzynka, ostatnie sprawdzenie: %{date}."
+    few: "%{count} skrzynki, ostatnie sprawdzenie: %{date}."
+    many: "%{count} skrzynek, ostatnie sprawdzenie: %{date}."
+  last_checked_at: "Skrzynka %{account} była ostatnio sprawdzana o %{time}."
+  last_checked_on: "Skrzynka %{account}, ostatnie sprawdzenie: %{date}."

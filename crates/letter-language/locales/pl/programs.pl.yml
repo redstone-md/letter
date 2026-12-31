@@ -1,0 +1,33 @@
+_version: 1
+programs:
+  title: "Połączone programy"
+  serve: "Pozwól programom czytać pocztę"
+  serve_hint: "Połączony program może czytać tę pocztę i przesyłać ją swojemu dostawcy. Nie może niczego zmieniać, wysyłać ani rozstrzygać."
+  accounts: "Skrzynki, które mogą czytać programy"
+  none: "Nie zaznaczono żadnej skrzynki, więc programy nie dostają poczty."
+  others: "Programy czytają tylko zaznaczone skrzynki."
+  security: "Także kody i wiadomości o bezpieczeństwie"
+  security_hint: "Kody jednorazowe, logowania i hasła. Bez zaznaczenia Letter je pomija, podobnie jak wiadomości, których jeszcze nie przeanalizował."
+  connect: "Połącz program"
+  connect_hint: "Podaj programowi to polecenie. Działa z każdym programem obsługującym MCP."
+  copy: "Kopiuj polecenie"
+  copied: "Polecenie skopiowane"
+  log: "Co czytały programy"
+  log_hint: "Jeden wiersz na program i dzień, przechowywany przez rok."
+  log_note: "Nazwę podaje sam program."
+  log_empty: "Żaden program nie czytał jeszcze poczty"
+  log_reading: "Wczytywanie listy"
+  log_failed: "Nie udało się wczytać listy"
+  again: "Wczytaj ponownie"
+  searches:
+    one: "%{count} wyszukiwanie"
+    few: "%{count} wyszukiwania"
+    many: "%{count} wyszukiwań"
+  mails:
+    one: "%{count} przeczytana wiadomość"
+    few: "%{count} przeczytane wiadomości"
+    many: "%{count} przeczytanych wiadomości"
+  gone:
+    one: "%{count} usunięta skrzynka"
+    few: "%{count} usunięte skrzynki"
+    many: "%{count} usuniętych skrzynek"

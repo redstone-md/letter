@@ -1,0 +1,82 @@
+_version: 1
+rail:
+  add: "Dodaj skrzynkę"
+  settings: "Ustawienia"
+  sync: "Sprawdź pocztę"
+sidebar:
+  fold: "Zwiń pasek boczny"
+  syncing:
+    one: "Sprawdzanie %{count} skrzynki"
+    few: "Sprawdzanie %{count} skrzynek"
+    many: "Sprawdzanie %{count} skrzynek"
+window:
+  minimize: "Minimalizuj"
+  maximize: "Maksymalizuj"
+  close: "Zamknij"
+tree:
+  all: "Wszystkie skrzynki"
+  no_sign_in: "bez logowania"
+  not_read: "niesprawdzana"
+safety:
+  more_cases:
+    one: "i jeszcze %{count} sprawa"
+    few: "i jeszcze %{count} sprawy"
+    many: "i jeszcze %{count} spraw"
+  not_read_since: "Skrzynka %{account} nie jest sprawdzana od %{since}"
+  never_read: "Skrzynka %{account} nie była jeszcze sprawdzana"
+  never_read_because: "Skrzynka %{account} nie jest sprawdzana: %{reason}"
+  none_read: "Żadna skrzynka nie jest sprawdzana: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} skrzynka nie jest sprawdzana"
+    few: "%{count} skrzynki nie są sprawdzane"
+    many: "%{count} skrzynek nie jest sprawdzanych"
+status:
+  no_accounts: "Nie ma jeszcze skrzynek"
+  all_read:
+    one: "Sprawdzono %{count} skrzynkę"
+    few: "Sprawdzono %{count} skrzynki"
+    many: "Sprawdzono %{count} skrzynek"
+  some_read: "Sprawdzono %{read} z %{total}"
+  few_read: "Sprawdzono %{read} z %{total}"
+  of_mailboxes:
+    one: "%{count} skrzynki"
+    few: "%{count} skrzynek"
+    many: "%{count} skrzynek"
+  ago: "%{time} temu"
+  just_now: "przed chwilą"
+  oldest: "najdawniej sprawdzona: %{time} temu"
+  reading_old: "Pobieranie starszej poczty"
+  judging: "Porządkowanie miejsc"
+  oldest_short: "najdawniej: %{time} temu"
+  missing:
+    one: "została %{count} wiadomość"
+    few: "zostały %{count} wiadomości"
+    many: "zostało %{count} wiadomości"
+due:
+  none: "bez terminu"
+  unsure: "niepewna data"
+  this_day: "dzisiaj"
+  passed: "%{time} po czasie"
+  minutes:
+    one: "%{count} min"
+    few: "%{count} min"
+    many: "%{count} min"
+  hours:
+    one: "%{count} godz."
+    few: "%{count} godz."
+    many: "%{count} godz."
+  days:
+    one: "%{count} dzień"
+    few: "%{count} dni"
+    many: "%{count} dni"
+  today: "Dzisiaj, %{date}"
+  yesterday: "Wczoraj, %{date}"
+  at_today: "o %{time}"
+  at_tomorrow: "jutro, %{time}"
+  said: "%{time} temu"
+  year: "%{year}"
+moved:
+  inbox: "Przeniesiono do Odebranych"
+  archive: "Przeniesiono do archiwum"
+  spam: "Przeniesiono do spamu"
+  trash: "Przeniesiono do kosza"
