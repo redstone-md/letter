@@ -4,8 +4,8 @@ use std::collections::HashMap;
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
-    Alert, AlertBook, AlertCause, AlertSort, Case, CaseId, CaseState, Ledger, MessageKey,
-    OrganisationId, Party, Place, ReasonValue, Rule, one_time_code, read_records,
+    Address, Alert, AlertBook, AlertCause, AlertSort, Case, CaseId, CaseState, Ledger, MessageKey,
+    OrganisationId, Party, Place, ReasonValue, Rule, read_records,
 };
 use letter_mail::{MailError, MailStore, MessageId, MessageSummary};
 use letter_settings::NotificationSettings;
@@ -17,10 +17,14 @@ use super::{
     plan::{Counts, NotRead},
     vanishing::vanishing,
 };
-use crate::{app::triage::Fault, shared::zone::local_zone};
+use crate::{
+    app::triage::Fault,
+    at_hand::{AtHand, FreshCode, sender_domain},
+    shared::zone::local_zone,
+};
 
-/// A code is worth nothing after that.
-const CODE_LIFE: TimeDelta = TimeDelta::minutes(30);
+/// For a code that cannot be offered, such as one of two in the same mail.
+const CODE_LIFE: TimeDelta = TimeDelta::minutes(15);
 
 /// What only the window knows.
 #[derive(Debug, Clone, Default)]
@@ -53,10 +57,11 @@ pub(super) struct Letter {
     pub who: String,
     pub subject: String,
     pub place: Place,
-    pub code: Option<String>,
+    pub code: Option<FreshCode>,
     /// The sentence that a guess rests on.
     pub sentence: Option<String>,
     pub arrived_at: Option<DateTime<Utc>>,
+    pub is_read: bool,
 }
 
 pub(super) struct Look {
@@ -93,17 +98,22 @@ impl Look {
                 None
             });
             if let Some(message) = message {
+                let code = match alert.request.cause {
+                    AlertCause::Code => code_of(store, message.id, message.place),
+                    _ => None,
+                };
                 let letter = Letter {
-                    who: message.from.display_name().to_owned(),
-                    code: match alert.request.cause {
-                        AlertCause::Code => code_of(store, message.id),
-                        _ => None,
+                    who: match &code {
+                        Some(_) => with_domain(&message.from),
+                        None => message.from.display_name().to_owned(),
                     },
+                    code,
                     sentence: match alert.request.cause {
                         AlertCause::Guess => sentence_of(store, message.id),
                         _ => None,
                     },
                     arrived_at: message.arrival.at.filter(|_| !message.arrival.is_uncertain),
+                    is_read: message.state.seen,
                     subject: message.subject,
                     place: message.place,
                 };
@@ -182,11 +192,18 @@ impl Look {
         arrived_at.map_or(alert.requested_at, |at| at.min(alert.requested_at))
     }
 
+    /// When the code of an alert is over.
+    pub fn code_until(&self, alert: &Alert) -> DateTime<Utc> {
+        let letter = self.letters.get(&alert.request.message);
+        let code = letter.and_then(|letter| letter.code.as_ref());
+        code.map_or_else(|| self.since(alert) + CODE_LIFE, |code| code.until)
+    }
+
     /// Whether it still asks for the user. Mail that is not here counts as
     /// asking, because `mail.db` may be read anew.
     pub fn is_open(&self, alert: &Alert) -> bool {
         if alert.request.cause == AlertCause::Code {
-            return self.now() - self.since(alert) < CODE_LIFE;
+            return self.now() < self.code_until(alert);
         }
         if let Some(case) = alert.request.case {
             return self.case(case).is_some();
@@ -221,13 +238,30 @@ fn open_copy(store: &MailStore, key: &MessageKey) -> Result<Option<MessageSummar
     Ok(copies.min_by_key(|copy| (!asks(copy.place), copy.id)))
 }
 
-fn code_of(store: &MailStore, id: MessageId) -> Option<String> {
-    let message = store
-        .message(id)
+/// Only that of a proven sender: nobody shall be led to type in another one.
+fn code_of(store: &MailStore, id: MessageId, place: Place) -> Option<FreshCode> {
+    let read = || {
+        let Some(facts) = read_records(&store.facts(id)?).facts else {
+            return Ok(None);
+        };
+        AtHand::read(store, id, place, &facts)
+    };
+    let read: Result<_, MailError> = read();
+    let offer = read
         .inspect_err(|error| tracing::warn!(%error, "the text of a code cannot be read"))
         .ok()?;
-    let text = format!("{}\n{}", message.subject, message.body);
-    one_time_code(&text).map(str::to_owned)
+    match offer? {
+        AtHand::Code(code) => Some(code),
+        AtHand::Confirm(_) => None,
+    }
+}
+
+/// "Example Bank, evil.test": the name is whatever the sender likes.
+fn with_domain(from: &Address) -> String {
+    if from.name.is_empty() {
+        return from.email.clone();
+    }
+    format!("{}, {}", from.name, sender_domain(&from.email))
 }
 
 /// What the small reader stopped at.

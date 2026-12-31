@@ -1,12 +1,26 @@
 //! What the herald changes on the screen beside its notifications.
 
+use std::collections::HashSet;
+
 use gpui::AsyncApp;
+use letter_attention::AlertId;
 
 use super::{
-    ToastFault, TrayState, Way, Wish, glance::accounts_not_read, herald::Herald, plan::Plan,
+    ToastFault, TrayState, Way, Wish,
+    glance::accounts_not_read,
+    herald::{Herald, Shown},
+    plan::Plan,
     toast::Card,
 };
 use crate::app::triage::Unexamined;
+
+impl Shown {
+    /// The user read all of it after it was shown, here or elsewhere.
+    pub(super) fn was_read_since(&self, read: &HashSet<AlertId>) -> bool {
+        let is_read = |alert| read.contains(alert);
+        self.was_unread && !self.alerts.is_empty() && self.alerts.iter().all(is_read)
+    }
+}
 
 impl Herald {
     /// Mail that cannot be examined has no alert that a store could keep, so
@@ -43,12 +57,20 @@ impl Herald {
         let settled: Vec<_> = self
             .shown
             .iter()
-            .filter(|(_, shown)| !plan.standing.holds(&shown.target, &shown.alerts))
+            .filter(|(_, shown)| {
+                shown.was_read_since(&plan.read)
+                    || !plan.standing.holds(&shown.target, &shown.alerts)
+            })
             .map(|(tag, _)| tag.clone())
             .collect();
         for tag in settled {
-            self.shown.remove(&tag);
+            let shown = self.shown.remove(&tag);
             self.toasts.withdraw(&tag, cx);
+            if let Some(shown) = shown.filter(|shown| shown.was_read_since(&plan.read)) {
+                // What was read on the telephone does not ring again here. An
+                // open case still has its reminders.
+                self.note_opened(shown.alerts, cx);
+            }
         }
     }
 

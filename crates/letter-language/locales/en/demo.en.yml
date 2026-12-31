@@ -46,6 +46,13 @@ demo:
   lottery:
     subject: "You are a winner, claim within 24 hours"
     body: "Congratulations! Your address was selected. Send your card details to receive the prize."
+  sign_in:
+    subject: "Your sign-in code"
+    body: "Enter this code to sign in to your library card:\n\n482 913\n\nIt is valid for 20 minutes. If you did not ask for it, do nothing."
+  confirm:
+    subject: "One more step for your club card"
+    body: "Welcome to the Ferry Club. Confirm that this address is yours, and the card is ready."
+    button: "Confirm your email address"
   weekly:
     tools:
       subject: "Issue %{number}: tools for a small workshop"

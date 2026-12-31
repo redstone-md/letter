@@ -54,7 +54,7 @@ Passwords, sign-in tokens and API keys are kept in the system keychain only.
 | `notifications.digest-times` | `["08:30", "13:00", "17:00"]` | When what did not ring is told together; empty for never |
 | `notifications.quiet-hours.enabled`, `.from`, `.to` | `true`, `"22:00"`, `"08:00"` | Only a case that ends before the morning, or a loss from an organisation that may wake you, rings then |
 | `notifications.end-of-work` | `"18:00"` | "By Friday" is reminded before this time |
-| `notifications.hide-content` | `true` | Alerts without names and subjects |
+| `notifications.hide-content` | `true` | Alerts without names, subjects and the digits of a code. The button "Copy code" is there in any case |
 | `notifications.keep-watching` | not set | Whether Letter goes on without its window; asked when it is first closed |
 | `notifications.digest-only` | `[]` | Domains of organisations whose less urgent mail waits for the digest |
 | `notifications.tells-guesses` | `true` | Mail of a person that only the small reader noticed may ring, twice a day at most |

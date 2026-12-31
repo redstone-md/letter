@@ -3,12 +3,12 @@
 use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
-use letter_attention::{MailKind, OrganisationId, Party, read_records};
+use letter_attention::{MailKind, OrganisationId, Party, Place, read_records};
 use letter_core::FactRecord;
 use letter_mail::{Address, MailStore, MessageId};
 
 use super::MailRow;
-use crate::{attention::doubt_symbol, shared::ui::IconName};
+use crate::{at_hand::AtHand, attention::doubt_symbol, shared::ui::IconName};
 
 /// The part of an analysis that a row shows.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -23,6 +23,8 @@ pub struct RowFacts {
     pub begins: Option<DateTime<Utc>>,
     /// What is doubtful about the sender, as Unclear shows it.
     pub doubt: Option<IconName>,
+    /// A code or a link that is still good.
+    pub at_hand: Option<AtHand>,
     /// The recipients of an own message.
     pub to: Option<String>,
 }
@@ -37,18 +39,29 @@ pub(super) fn read_rows(store: &MailStore, ids: &[MessageId]) -> anyhow::Result<
     let rows = messages.into_iter().map(|message| {
         let facts = RowFacts {
             to: recipients.remove(&message.id).map(names),
-            ..read_facts(&records.remove(&message.id).unwrap_or_default())
+            ..read_facts(
+                store,
+                message.id,
+                message.place,
+                &records.remove(&message.id).unwrap_or_default(),
+            )
         };
         Ok(MailRow { message, facts })
     });
     rows.collect()
 }
 
-fn read_facts(records: &[FactRecord]) -> RowFacts {
+fn read_facts(store: &MailStore, id: MessageId, place: Place, records: &[FactRecord]) -> RowFacts {
     let known = read_records(records);
     let Some(facts) = known.facts else {
         return RowFacts::default();
     };
+    // One mail whose text cannot be read must not cost the list.
+    let at_hand = AtHand::read(store, id, place, &facts).unwrap_or_else(|error| {
+        tracing::warn!(%error, "a mail of the list has no code or link at hand");
+        None
+    });
+    let at_hand = at_hand.and_then(|offer| offer.for_row(&facts.sender));
     let begins = facts.appointment.and_then(|event| event.starts);
     RowFacts {
         kind: facts.kind,
@@ -60,6 +73,7 @@ fn read_facts(records: &[FactRecord]) -> RowFacts {
         is_from_machine: facts.kind == MailKind::Unknown,
         begins: begins.and_then(|time| time.at),
         doubt: doubt_symbol(&known.reasons),
+        at_hand,
         to: None,
     }
 }

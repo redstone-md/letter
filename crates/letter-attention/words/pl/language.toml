@@ -61,6 +61,20 @@ day = ["dzień", "dni"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+enter = [
+  "zalogować", "zaloguj*", "potwierdź", "potwierdzić", "zweryfikuj*",
+]
+confirm_address = [
+  "potwierdź e-mail", "potwierdź email", "potwierdź adres e-mail", "potwierdź adres email",
+  "zweryfikuj e-mail", "zweryfikuj adres e-mail",
+]
+confirm = [
+  "potwierdź", "zweryfikuj",
+]
+till = ["kasie", "kasy", "rabat*", "zniżk*", "prezentow*"]
+sent = ["wysła*", "wysyła*"]
+valid = ["ważny", "ważna", "ważność", "ważności", "wygas*", "wygaś*"]
+purchase = ["dostaw*", "zamówieni*", "płatnoś*", "faktur*", "zakup*", "przesył*"]
 pickup = ["paczkomat*", "automacie", "automatu", "odbioru", "odebrania", "skrytk*"]
 code = ["kod", "kodu", "kodem"]
 sign_in = [
@@ -72,5 +86,7 @@ your = ["twój", "pański"]
 is = ["to"]
 other = [
   "pocztow*", "rabatow*", "promo*", "towaru", "produktu", "zamówieni*", "błęd*", "kraju", "bank*",
-  "kreskow*", "podatkow*", "skrytk*", "drzwi", "domofon*",
+  "kreskow*", "podatkow*", "skrytk*", "drzwi", "domofon*", "rezerwac*", "klient*", "prezent*",
+  "śledzeni*", "przesył*", "budynk*", "oddział*", "abonent*", "płatnik*", "certyfikat*", "paczk*",
+  "polis*", "członk*",
 ]

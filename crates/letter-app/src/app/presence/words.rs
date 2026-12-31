@@ -9,7 +9,7 @@ use rust_i18n::t;
 
 use super::{
     plan::{Counts, Line, NotRead, Occasion, Pace, Said, Signal},
-    toast::{COPY, Card, LATER, ToastFault},
+    toast::{Card, ToastFault},
 };
 use crate::{
     app::triage::Unexamined,
@@ -56,6 +56,7 @@ impl Card {
             body: body.into_owned(),
             buttons: Vec::new(),
             is_silent: false,
+            until: None,
         }
     }
 
@@ -67,6 +68,7 @@ impl Card {
             body: t!("alert.test_body").into_owned(),
             buttons: Vec::new(),
             is_silent: false,
+            until: None,
         }
     }
 }
@@ -86,24 +88,21 @@ impl ToastFault {
 
 impl Words {
     pub fn card(&self, signal: &Signal) -> Card {
-        let (title, body) = if self.hides_content {
-            self.hidden(&signal.said)
-        } else {
-            self.open(&signal.said)
+        let (title, body) = match &signal.code {
+            _ if self.hides_content => self.hidden(&signal.said),
+            Some(fresh) => self.open_code(fresh, &signal.said),
+            None => self.open(&signal.said),
         };
-        let mut buttons = Vec::new();
-        if signal.code.is_some() {
-            buttons.push((COPY, t!("alert.copy_code").into_owned()));
-        }
-        if signal.snooze.is_some() {
-            buttons.push((LATER, t!("alert.later").into_owned()));
-        }
         Card {
             tag: signal.tag.clone(),
             title: clipped(&title, TITLE),
             body: clipped(&body, BODY),
-            buttons,
+            buttons: self.buttons(signal),
             is_silent: signal.pace == Pace::Digest,
+            until: match signal.said {
+                Said::Code { until, .. } => Some(until),
+                _ => None,
+            },
         }
     }
 
@@ -135,7 +134,7 @@ impl Words {
                 let parts = [who_and_why(line), account, copies, age(*since)];
                 (title, joined(parts))
             }
-            Said::Code { who } => (t!("alert.code").into_owned(), who.clone()),
+            Said::Code { who, .. } => (t!("alert.code").into_owned(), who.clone()),
             Said::Several { lines, since } => {
                 let left = lines.len().saturating_sub(LINES) as u64;
                 (several(lines, *since), self.rows(lines, left))

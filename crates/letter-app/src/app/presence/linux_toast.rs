@@ -16,6 +16,10 @@ use super::{
     toast::{Card, ToastFault, Way, in_time},
 };
 
+/// So long, in milliseconds, a code stands on the screen; it then lies in the
+/// list of notifications.
+const LOOKED_FOR: u32 = 60_000;
+
 /// The notifications on the screen. Dropping an entry withdraws it.
 pub(super) struct Toasts {
     errands: Errands,
@@ -72,6 +76,12 @@ async fn stand(
         toast
             .urgency(Urgency::Normal)
             .hint(Hint::SuppressSound(true));
+    } else if card.until.is_some() {
+        // The user waits for it, and it must not lie over a presentation.
+        toast
+            .urgency(Urgency::Normal)
+            .timeout(Timeout::Milliseconds(LOOKED_FOR))
+            .sound_name("message-new-email");
     } else {
         // Critical ones stay on the screen until somebody closes them.
         toast

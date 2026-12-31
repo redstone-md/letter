@@ -7,6 +7,7 @@ use letter_accounts::AccountId;
 use letter_attention::{AlertId, Case, CaseId, MessageKey};
 
 use super::{look::Look, telling::FIRST_ALERT};
+use crate::at_hand::FreshCode;
 
 /// Where a click leads.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,7 +29,7 @@ pub(super) struct Signal {
     /// The name of the note that "In 1 hour" makes, where it is offered.
     pub snooze: Option<String>,
     /// A one-time code to copy.
-    pub code: Option<String>,
+    pub code: Option<FreshCode>,
     /// Written once the desktop has taken it, never before.
     pub marks: Marks,
 }
@@ -76,6 +77,8 @@ pub(super) enum Said {
     },
     Code {
         who: String,
+        /// Until when it can be of use.
+        until: DateTime<Utc>,
     },
     Several {
         lines: Vec<Line>,
@@ -146,6 +149,8 @@ pub(super) struct Plan {
     pub has_rung: bool,
     /// What a notification on the screen may still speak of.
     pub standing: Standing,
+    /// Alerts whose mail is read, here or in another program.
+    pub read: HashSet<AlertId>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]

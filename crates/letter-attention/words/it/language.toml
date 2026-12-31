@@ -69,6 +69,21 @@ day = ["giorno", "giorni", "gg"]
 
 # How a one-time code is named; `*` is any ending.
 [code]
+enter = [
+  "accedere", "confermare", "verificare",
+]
+confirm_address = [
+  "conferma e-mail", "conferma email", "conferma indirizzo e-mail", "conferma indirizzo email",
+  "conferma il tuo indirizzo email", "verifica e-mail", "verifica email",
+  "verifica indirizzo email",
+]
+confirm = [
+  "conferma", "verifica",
+]
+till = ["alla cassa", "sconto", "sconti", "buono", "carta regalo"]
+sent = ["inviato", "inviata", "spedito"]
+valid = ["valido", "valida", "validità", "scade", "scadrà"]
+purchase = ["consegna*", "spedizion*", "ordine", "ordini", "pagament*", "fattur*", "acquist*"]
 pickup = ["punto di ritiro", "ritiro", "ritirare", "ritirat*", "armadiett*", "locker*"]
 code = ["codice"]
 sign_in = ["verifica", "sicurezza", "accesso", "conferma", "autenticazione", "monouso", "login"]
@@ -78,5 +93,6 @@ is = ["è"]
 other = [
   "postale", "fiscale", "promo*", "sconto", "coupon", "articolo", "prodotto", "ordine", "errore",
   "paese", "banca", "barre", "penale", "civile", "iban", "avviamento", "cliente", "fattura",
-  "cassetta", "porta", "portone", "cancello",
+  "cassetta", "porta", "portone", "cancello", "prenotazione", "regalo", "tracciamento",
+  "edificio", "filiale", "abbonato", "certificato", "pacco", "spedizione", "socio", "assicurato",
 ]

@@ -4,6 +4,7 @@
 mod accounts;
 mod app;
 mod areas;
+mod at_hand;
 mod attention;
 mod bulk;
 mod command;

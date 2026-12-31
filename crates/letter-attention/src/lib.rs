@@ -27,7 +27,10 @@ pub use domain::{
     amount::first_amount,
     answer_wait::{USUAL_WAIT, morning_after, wait_after_sending},
     organisation::registrable_or_self,
-    place::code::one_time_code,
+    place::{
+        code::{OneTimeCode, one_time_code},
+        confirming::confirming_link,
+    },
     rest,
     role::is_service,
     second_opinion::{DamagedNumbers, SmallReader, sentences_seen},

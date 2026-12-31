@@ -1,33 +1,23 @@
 //! One-time codes, which are worth nothing in the next digest.
 
-use std::{collections::BTreeSet, sync::LazyLock};
+use std::{collections::BTreeSet, ops::Range, sync::LazyLock};
+
+mod beside;
+mod life;
+mod named;
+mod written;
 
 use crate::domain::{
     demand::{CodeWords, Packs},
     expression::Expression,
+    mask::within,
 };
 
-/// "Your sign-in code is 482913", "Код подтверждения: 4829": the number stands
-/// directly behind the words that name it.
-static NAMED: LazyLock<Expression> = LazyLock::new(|| {
-    let (auth, code) = (sign_in(), any(|words| &words.code));
-    let (whole, your) = (any(|words| &words.whole), any(|words| &words.your));
-    let is = any(|words| &words.is);
-    compile(&format!(
-        r"(?:{auth}(?:[\s-]+[\w-]+){{0,3}}?[\s-]+\b{code}|\b{code}[\s-]+(?:[\w-]+[\s-]+){{0,2}}?{auth}|(?:^|[.!?\n]\s*|\b{your}\s+){code}|\b{whole})(?:[\s-]+[\w-]+){{0,3}}?\s*(?:{is}|[:—–-])?\s*[*]*{NUMBER}"
-    ))
-});
+pub use self::written::OneTimeCode;
 
-/// "482913 is your verification code".
-static LEADING: LazyLock<Expression> = LazyLock::new(|| {
-    let (is, your) = (any(|words| &words.is), any(|words| &words.your));
-    let (whole, code) = (any(|words| &words.whole), any(|words| &words.code));
-    compile(&format!(
-        r"{NUMBER}[*]*\s*(?:{is}|[—–-])\s*(?:{your})?\s*(?:[\w-]+\s+){{0,3}}?(?:\b{code}|{whole})\b"
-    ))
-});
-
-const NUMBER: &str = r"\b(?P<number>\d{4,8}|\d{3}[ -]\d{3})\b";
+/// "482913", "482 913", "4829-1345", "48 29 13", "G-482913". The letters before
+/// a hyphen are capitals even where nothing else depends on them.
+const NUMBER: &str = r"\b(?P<number>(?-i:[A-Z]{1,3})-\d{4,8}|\d{4}[ -]\d{4}|\d{3}[ -]\d{3}|\d{2} \d{2} \d{2}|\d{4,8})\b";
 
 static ANY_NUMBER: LazyLock<Expression> = LazyLock::new(|| compile(NUMBER));
 
@@ -53,9 +43,14 @@ pub(super) static OTHER_CODE: LazyLock<Expression> =
 static PICKUP: LazyLock<Expression> =
     LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.pickup))));
 
+static TILL: LazyLock<Expression> =
+    LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.till))));
+
 /// So far before a code the place may be named: "It waits in locker 12 until
 /// Friday. Code: 482913".
 const BEFORE: usize = 160;
+/// "Your code: 482913. Show it at the till."
+const BEHIND: usize = 160;
 
 /// What makes a code one for signing in or confirming.
 fn sign_in() -> String {
@@ -97,38 +92,73 @@ pub(super) fn compile(pattern: &str) -> Expression {
 fn has_number(text: &str) -> bool {
     let mut digits = 0;
     text.chars().any(|letter| {
-        digits = if letter.is_numeric() { digits + 1 } else { 0 };
+        digits = match letter {
+            _ if letter.is_numeric() => digits + 1,
+            // "48 29 13"
+            ' ' if digits == 2 => digits,
+            _ => 0,
+        };
         digits == 3
     })
 }
 
 /// Whether the text brings a code to sign in or confirm with.
 pub(super) fn stands_in(text: &str) -> bool {
-    one_time_code(text).is_some()
+    !found_in(text).is_empty()
 }
 
-/// The code to sign in or confirm with that a text brings, as it is written
-/// there.
-pub fn one_time_code(text: &str) -> Option<&str> {
-    if !has_number(text) || !ANY_NUMBER.is_match(text) || !ANY_NAME.is_match(text) {
-        return None;
+/// The code to sign in or confirm with that a text brings. A text with two
+/// different ones brings none, because the wrong one is worse.
+pub fn one_time_code(text: &str) -> Option<OneTimeCode> {
+    let found = found_in(text);
+    let mut codes = found.iter().map(|(at, code)| OneTimeCode {
+        written: (*code).to_owned(),
+        life: life::stated(text, *at..at + code.len()),
+    });
+    let first = codes.next()?;
+    let copied = first.copied();
+    codes.all(|other| other.copied() == copied).then_some(first)
+}
+
+/// Every code with its place in the text.
+fn found_in(text: &str) -> Vec<(usize, &str)> {
+    let has_number = has_number(text) && ANY_NUMBER.is_match(text);
+    if !(has_number || beside::has_letters(text)) || !ANY_NAME.is_match(text) {
+        return Vec::new();
     }
-    [&*NAMED, &*LEADING].into_iter().find_map(|pattern| {
-        pattern.captures_iter(text).find_map(|found| {
-            let (whole, number) = (found.get(0)?, found.name("number")?);
-            let is_authorised = AUTHORISES.is_match(whole.as_str());
-            let is_code = !OTHER_CODE.is_match(whole.as_str())
-                && !COUNTED.is_match(&text[number.end()..])
-                && (is_authorised
-                    || !(is_year(number.as_str()) || waits_at_a_place(text, number.start())));
-            is_code.then_some(number.as_str())
-        })
-    })
+    let named = if has_number {
+        named::found_in(text)
+    } else {
+        Vec::new()
+    };
+    if named.is_empty() {
+        beside::found_in(text)
+    } else {
+        named
+    }
 }
 
 fn waits_at_a_place(text: &str, code: usize) -> bool {
     let from = text.floor_char_boundary(code.saturating_sub(BEFORE));
     PICKUP.is_match(&text[from..code])
+}
+
+/// A discount or a voucher is shown at the till, before or behind its code.
+fn is_shown_at_a_till(text: &str, code: &Range<usize>) -> bool {
+    let from = text.floor_char_boundary(code.start.saturating_sub(BEFORE));
+    TILL.is_match(&text[from..code.start]) || TILL.is_match(within(&text[code.end..], BEHIND))
+}
+
+/// "800-482" begins the number of a hotline.
+fn is_hotline(number: &str) -> bool {
+    number.starts_with("800-") || number.starts_with("800 ")
+}
+
+/// What speaks against a number that nothing but "code" names.
+fn belongs_elsewhere(text: &str, code: &Range<usize>) -> bool {
+    waits_at_a_place(text, code.start)
+        || is_shown_at_a_till(text, code)
+        || is_hotline(&text[code.clone()])
 }
 
 static AUTHORISES: LazyLock<Expression> = LazyLock::new(|| compile(&sign_in()));
@@ -140,15 +170,17 @@ pub(crate) fn is_year(number: &str) -> bool {
 /// Builds the patterns, which takes longer than reading a mail.
 pub(crate) fn prepare() {
     for pattern in [
-        &NAMED,
-        &LEADING,
         &ANY_NUMBER,
         &ANY_NAME,
         &COUNTED,
         &OTHER_CODE,
         &PICKUP,
+        &TILL,
         &AUTHORISES,
     ] {
         LazyLock::force(pattern);
     }
+    beside::prepare();
+    named::prepare();
+    life::prepare();
 }

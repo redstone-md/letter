@@ -85,6 +85,7 @@ impl FileTrouble {
             body: self.words(),
             buttons: Vec::new(),
             is_silent: false,
+            until: None,
         }
     }
 }

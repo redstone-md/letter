@@ -39,6 +39,7 @@ impl Herald {
             body: t!("updates.out_hint").into_owned(),
             buttons: Vec::new(),
             is_silent: true,
+            until: None,
         };
         // Whether alerts about mail work is not measured by this.
         if let Err(fault) = self.toasts.show(card, cx).await {

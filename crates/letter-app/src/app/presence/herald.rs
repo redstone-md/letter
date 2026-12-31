@@ -1,7 +1,7 @@
 //! Looks at what has to be told and tells it, one look after another.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::Arc,
     time::{Duration, Instant},
 };
@@ -31,6 +31,7 @@ use super::{
 };
 use crate::{
     app::{services::Services, triage::Fault},
+    at_hand::FreshCode,
     session::Session,
 };
 
@@ -68,7 +69,10 @@ pub(super) struct Shown {
     pub target: Target,
     pub alerts: Vec<AlertId>,
     pub snooze: Option<String>,
-    pub code: Option<String>,
+    pub code: Option<FreshCode>,
+    /// None of its mails was read when it was shown. Filters of a server may
+    /// mark mail as read before anybody saw it, and that says nothing.
+    pub was_unread: bool,
 }
 
 pub(super) struct Herald {
@@ -202,6 +206,7 @@ impl Herald {
         self.is_blind = false;
         self.withdraw_settled(&plan, cx);
         self.update_window(&plan, cx);
+        let read = plan.read;
         self.refused.retain(|_, until| now < *until);
         for signal in plan.signals {
             if self.silent_until.is_some_and(|until| now < until) {
@@ -209,7 +214,7 @@ impl Herald {
             }
             // One that the desktop does not want must not hold back the others.
             if !self.refused.contains_key(&signal.tag) {
-                self.tell(signal, &words, cx).await;
+                self.tell(signal, &read, &words, cx).await;
             }
         }
     }
@@ -231,7 +236,13 @@ impl Herald {
     }
 
     /// Shows a signal and marks it as told afterwards.
-    async fn tell(&mut self, signal: Signal, words: &Words, cx: &mut AsyncApp) {
+    async fn tell(
+        &mut self,
+        signal: Signal,
+        read: &HashSet<AlertId>,
+        words: &Words,
+        cx: &mut AsyncApp,
+    ) {
         let shown = self.toasts.show(words.card(&signal), cx).await;
         let is_refused = matches!(shown, Err(ToastFault::Refused(_)));
         let is_shown = self.report(shown, cx);
@@ -266,6 +277,7 @@ impl Herald {
         self.shown.insert(
             signal.tag,
             Shown {
+                was_unread: !signal.marks.alerts.iter().any(|alert| read.contains(alert)),
                 target: signal.target,
                 alerts: signal.marks.alerts,
                 snooze: signal.snooze,

@@ -9,6 +9,7 @@ use letter_attention::{MessageKey, ReturnItem};
 use letter_mail::{Address, FolderRole, MessageState, MimeParser, ReadStage};
 use rust_i18n::t;
 
+mod at_hand;
 mod files;
 mod mailboxes;
 mod meetings;
@@ -70,6 +71,7 @@ pub fn fill(services: &Services) -> anyhow::Result<()> {
     mails.extend(notices.map(|(name, letter)| world.letter(&name, &letter)));
     mails.extend(weekly::mails(world.now));
     mails.extend(meetings::mails(world.now));
+    mails.extend(at_hand::mails(world.now));
     // Oldest first, so replies find the thread they belong to.
     mails.sort_by_key(|mail| mail.at);
     // What came last meets the decisions about earlier mail.

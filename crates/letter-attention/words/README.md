@@ -56,7 +56,13 @@ a code for signing in ("one-time", "security"); `whole` holds both in one word
 another kind belong to: a parcel, a prize, a door. `pickup` names the place where a parcel
 waits, "locker" or "pick-up": it may stand up to 160 letters before the number, and then only a
 word of `sign_in` beside the number makes it ring. Words for a branch or for taking a thing are
-too common for it. `*` is any ending.
+too common for it. `till` names where a voucher is shown and what it brings, "checkout" or
+"discount", up to 160 letters before or behind the number; it works like `pickup`. `sent` is what
+happens to a code, "sent": the number behind "sent to number:" is no code. `valid` says that a time
+is the end of the code: "valid", "expires". `confirm_address` holds the whole words of a button that
+confirms an e-mail address and always names the e-mail, `confirm` the same without it, and
+`purchase` what a subject with another meaning speaks of: a delivery, an order, a payment. `*` is
+any ending.
 
 These tables serve mail in every language, because a notice or a code may come
 in one that nobody expected. Keep words out that mean something else elsewhere.

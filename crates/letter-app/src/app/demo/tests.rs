@@ -51,8 +51,9 @@ fn what_runs_out_first_stands_first_and_the_notices_nowhere() {
     }
     let rows = board.unclear.entries.iter().map(|entry| entry.rows.len());
     assert_eq!(rows.sum::<usize>() as u64, board.unclear.total);
-    // Four new senders, and three issues whose title the small reader doubts.
-    assert_eq!(board.unclear.total, 7);
+    // Four new senders, three issues whose title the small reader doubts, a code
+    // to sign in and a link that confirms an address.
+    assert_eq!(board.unclear.total, 9);
     // The mailboxes with new senders are read to the end, sent mail included.
     let mut unclear = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
     assert!(unclear.all(|row| !row.awaits_sent));

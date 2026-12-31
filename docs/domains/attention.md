@@ -210,8 +210,63 @@ ends it.
 - A mailbox that is not read is told after 15 minutes, a refused password at once.
 - What came while Letter was closed or the computer slept is told at the start, together and
   with its age.
+- An alert goes from the screen when its mail was read after it was shown, here or in another
+  program, and it is not repeated then. The case stays open and keeps its reminders. Mail that
+  a filter of the server had marked as read before the alert keeps its alert.
+- An alert about one case has "Done" and "In 1 hour" while content is shown, else only
+  "In 1 hour": nobody can settle a case that has no name.
 
 Times are in [`settings.toml`](../configuration.md#settingstoml).
+
+## Codes and confirmation links
+
+A one-time code lies ready as a button: in the alert, in the row of the list, above the text
+of the opened mail, on C, and as "Copy the last code" (Shift+C, or in the command field).
+
+- **Which ones.** The mail has to name the number as a code, or say beside it what to do with
+  it ("Enter this code to sign in"). Forms such as `482 913`, `G-482913`, `123-456` and
+  `ABCD-EFGH` count. Numbers of orders, invoices, telephones, postcodes, vouchers, parcels
+  and years do not, and a mail with two different codes offers none: a wrong code is worse
+  than none. A number that is only mentioned ("The code for card 4829 was sent") is no code
+  either: when other words stand between, it needs an "is", a colon or a line of its own.
+- **What is copied.** Digits alone, without spaces, hyphens and the letter in front, because
+  fields often take only so many signs. Codes with letters are copied as they are written.
+- **How long.** Until the time that the mail names as the end of the code ("valid for", "expires
+  in"), the shortest one if there are several, else for 15 minutes; never more than a day. After that there is no button, and the alert goes. C still copies the code of the mail
+  you look at, and says that its time may be over.
+- **From whom.** Only from a proven sender, and never in Spam. A code of somebody else may open
+  your account to them. The alert and the opened mail name the domain of the sender, because the
+  name beside it is whatever the sender likes.
+- **Hidden content.** Alerts also stand on locked screens. With `notifications.hide-content`,
+  which is the default, the alert says "One-time code" and its button "Copy code", without
+  the digits. One press does the same, so nothing is lost but the sight of the code.
+- **Clipboard.** Letter asks the system to keep the code out of the history of the clipboard
+  and out of the cloud, and takes it away after three minutes if it is still there. Some Wayland
+  desktops, such as GNOME, let only the window in front change the clipboard. There the
+  history cannot be told, and the code goes when you come back to Letter; the notice says so.
+
+"Confirm email" is offered when all of this is certain: the sender is proven and not at a public
+provider, the mail is no newsletter and not in Spam, the words of the one link say that it confirms
+an e-mail address, the subject speaks of no delivery, order or payment, and the link leads over HTTPS
+to the domain of the sender and names no other one to go on to. The button shows the registered
+domain, never the part in front that its owner can choose. A proven sender may still be a stranger
+with a domain of his own, so for one who writes for the first time the button stands only in the
+opened mail. Letter never opens such a
+link by itself. Many shops send their links through a counting service; those have no button.
+
+### What the systems can do
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| Copy, Done, In 1 hour | yes | yes | where the desktop shows buttons |
+| Sound | yes | no | where the desktop plays one |
+| Goes when it is settled | yes | yes | yes |
+| Focus, do not disturb | codes wait in the notification centre; cases are reminders and stay | by the system | codes obey it, cases are critical and stay |
+| Name and picture | from the registry and `letter.png` in the data folder, for a portable Letter too | of the app | of the installed package |
+
+Windows 11 has a copy button of its own for codes that it recognises in a notification.
+Microsoft publishes no rule for the text, so Letter writes "One-time code: 482913" when content is
+shown, with the digits in one piece. Its own button does not depend on that.
 
 ## Safety nets
 
