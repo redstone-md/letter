@@ -68,9 +68,12 @@ pub struct CodeWords {
     pub till: Vec<String>,
     /// "Access": a door has such a code as well as an account.
     pub access: Vec<String>,
-    /// What has codes that are good for days: a stay, a meeting, a licence, a
-    /// document, a survey.
+    /// What has codes that are good for days: a hotel, a licence, a document, a
+    /// survey. A sender may be called by such a word.
     pub lasting: Vec<String>,
+    /// The same, but nobody's name: a stay, a meeting, an exam, a class. Beside
+    /// the code it refuses even one that ends in minutes.
+    pub event: Vec<String>,
     /// What only tells about a code: somebody signed in with it, it has expired,
     /// "call us and name it", "stops with code 50058".
     pub told: Vec<String>,
@@ -88,8 +91,11 @@ pub struct CodeWords {
     pub account: Vec<String>,
     /// What else a mail asks to type or to count: "amount", "meter", "search".
     pub figure: Vec<String>,
-    /// Beside a time, that something ends with it: "within", "you have".
-    pub within: Vec<String>,
+    /// What has a number that people type to find it: a request, a case, the name
+    /// of a user.
+    pub record: Vec<String>,
+    /// What says that a password is to be a new one: "reset", "choose", "forgot".
+    pub renew: Vec<String>,
     /// "Card": its PIN is none to sign in with.
     pub card: Vec<String>,
     /// The words of a button that copies a code.

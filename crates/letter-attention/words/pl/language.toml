@@ -88,7 +88,7 @@ other = [
   "voucher*", "kupon*", "upominkow*", "produkt*", "artykuł*", "towar*", "faktur*", "ubezpiecz*",
   "podarunk*", "furtk*", "bram*", "klatk*", "rejestracyjn*", "lojalnościow*", "referencyjn*",
   "wifi", "bilet*", "kraj*", "kierunkow*", "listu przewozowego", "kod kraju", "bonu", "odbioru",
-  "banku", "bankowy", "bankowego",
+  "banku", "bankowy", "bankowego", "apartament", "apartamentu",
 ]
 pickup = [
   "automacie", "automatu", "odbioru", "odebrania", "skrytk*", "odebrać", "odbierz*", "punkcie",
@@ -123,14 +123,13 @@ purchase = [
   "zapłat*",
 ]
 lasting = [
-  "pobyt*", "gości", "goście", "osoby", "po przyjeździe", "przyjazd*", "hotel*", "mieszkani*",
-  "twoja rezerwacja", "twoje zamówienie", "spotkani*", "webinar*", "konferencj*", "umowa", "umowy",
-  "dokument*", "recept*", "lekarz*", "aptec*", "aptek*", "laboratori*", "wyniki", "licencj*",
-  "następnych zakupach", "następne zakupy", "kolejne zakupy", "koszyk*", "karta podarunkowa",
-  "karty podarunkowej", "prezent", "ankiet*", "kwestionariusz*", "twoje pytanie",
-  "twoje zgłoszenie", "dla tego (zgłoszenia|pytania)", "do tego (zgłoszenia|pytania)", "skrytce",
-  "skrytk*", "stolik*", "restauracj*", "siłowni*", "czekamy na", "bilet", "bilety", "biletu",
-  "router*",
+  "gości", "goście", "osoby", "po przyjeździe", "przyjazd*", "hotel*", "mieszkani*",
+  "twoja rezerwacja", "twoje zamówienie", "umowa", "umowy", "dokument*", "recept*", "lekarz*",
+  "aptec*", "aptek*", "laboratori*", "wyniki", "licencj*", "następnych zakupach", "następne zakupy",
+  "kolejne zakupy", "koszyk*", "karta podarunkowa", "karty podarunkowej", "prezent", "ankiet*",
+  "kwestionariusz*", "twoje pytanie", "twoje zgłoszenie", "dla tego (zgłoszenia|pytania)",
+  "do tego (zgłoszenia|pytania)", "skrytce", "skrytk*", "stolik*", "restauracj*", "siłowni*",
+  "czekamy na", "bilet", "bilety", "biletu", "router*",
 ]
 told = [
   "ktoś", "zadzwoń", "zadzwonić", "dzwoń", "oszuści", "przerywa", "przerywana", "zatrzymuje",
@@ -164,8 +163,23 @@ account = [
   "poczta", "poczty", "pocztę", "skrzynk*", "profil", "profilu", "hasło", "hasła", "logowani*",
   "rejestracj*",
 ]
-within = ["w ciągu", "przez", "masz", "w czasie"]
 figure = [
   "kwot*", "sum*", "licznik*", "odczyt*", "stan licznika", "wyszukiwar*", "telefonicznie",
-  "wewnętrzny", "zadzwoń*", "alarm*", "klawiatur*", "seryjn*",
+  "wewnętrzny", "zadzwoń*", "alarm*", "klawiatur*", "seryjn*", "naszą odpowiedź", "odpowiedź",
+  "autobus*", "przystan*", "tramwaj*", "rozkład*", "parking*", "parkowani*", "losowani*",
+  "konkurs*", "zagadk*", "quiz*", "darowizn*", "wpłat*", "datek",
+]
+event = [
+  "pobyt*", "spotkani*", "webinar*", "konferencj*", "seminari*", "warsztat*", "egzamin*", "klasy",
+  "klasie", "do klasy", "kurs", "kursu", "kursie", "lekcj*", "wideokonferencj*", "zajęcia", "zajęć",
+]
+record = [
+  "zgłoszenie", "zgłoszenia", "wniosek", "wniosku", "sprawa", "sprawy", "sprawę", "bilet",
+  "nazwa użytkownika", "nazwę użytkownika", "numer użytkownika", "użytkownik", "numer klienta",
+  "numerem klienta", "login", "incydent",
+]
+renew = [
+  "nowe", "nowego", "nowym", "reset*", "zresetow*", "zmieni*", "zmian*", "wybierz", "wybrać",
+  "ustawić", "ustaw", "ustawisz", "ustawienia", "ustalić", "ustal", "ustalisz", "utworz*",
+  "zapomni*", "odzysk*", "przywróc*", "bez",
 ]

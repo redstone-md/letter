@@ -97,7 +97,7 @@ other = [
   "försäkring*", "certifikat*", "byggnad*", "avdelning*", "felkod*", "felmeddelande*", "landskod*",
   "landsnummer*", "portkod*", "porten", "skatt*", "referens*", "wifi*", "biljett*", "streckkod*",
   "kundkod*", "kundnumm*", "kundens", "kundklubb*", "varukod*", "varunumm*", "uthämtning*",
-  "utlämning*",
+  "utlämning*", "svit", "sviten",
 ]
 pickup = [
   "paketbox*", "ombud*", "utlämning*", "paketskåp*", "uthämtning*", "hämta paket*", "postombud*",
@@ -120,13 +120,12 @@ purchase = [
   "leverans*", "beställning*", "order*", "betalning*", "faktura*", "köp*", "försändelse*", "paket*",
 ]
 lasting = [
-  "vistelse*", "gäster", "ankomst", "när du kommer", "hotell*", "lägenhet*", "din bokning",
-  "din beställning", "din order", "möte", "mötet", "mötes-id", "veckomöte*", "webbinari*",
-  "webinar*", "konferens*", "avtal", "avtalet", "kontrakt*", "dokument*", "recept*", "läkare*",
-  "apotek*", "laboratori*", "provsvar", "licens*", "nästa köp", "varukorg*", "kundvagn*",
-  "presentkort*", "en present", "enkät*", "undersökning*", "din fråga",
-  "för (det här|detta) ärendet", "för den här frågan", "skåp", "bord för", "restaurang*", "gymmet",
-  "gym", "vi ser fram emot", "välkomna på", "biljett*", "router*",
+  "gäster", "ankomst", "när du kommer", "hotell*", "lägenhet*", "din bokning", "din beställning",
+  "din order", "avtal", "avtalet", "kontrakt*", "dokument*", "recept*", "läkare*", "apotek*",
+  "laboratori*", "provsvar", "licens*", "nästa köp", "varukorg*", "kundvagn*", "presentkort*",
+  "en present", "enkät*", "undersökning*", "din fråga", "för (det här|detta) ärendet",
+  "för den här frågan", "skåp", "bord för", "restaurang*", "gymmet", "gym", "vi ser fram emot",
+  "välkomna på", "biljett*", "router*",
 ]
 told = [
   "någon", "ring", "ring oss", "ringa", "bedragare", "stannar", "avbryts", "misslyckas",
@@ -160,8 +159,23 @@ account = [
   "mejladress", "mejladressen", "mejlen", "profil", "profilen", "lösenord", "lösenordet",
   "inloggning", "inloggningen", "registreringen", "registrering",
 ]
-within = ["inom", "inom de närmaste", "du har"]
 figure = [
   "belopp*", "summa*", "mätare*", "mätarställning*", "sökfält*", "sökruta*", "per telefon",
-  "anknytning", "ring", "larm*", "knappsats*", "manöverpanel*", "serienummer*",
+  "anknytning", "ring", "larm*", "knappsats*", "manöverpanel*", "serienummer*", "vårt svar",
+  "svaret", "ditt svar", "buss", "bussen", "bussar", "hållplats*", "spårvagn*", "tidtabell*",
+  "parkering*", "utlottning*", "tävling*", "gåta*", "frågesport*", "quiz", "donation*", "gåva*",
+  "ditt bud",
+]
+event = [
+  "vistelse*", "möte", "mötet", "mötes-id", "veckomöte*", "webbinari*", "webinar*", "konferens*",
+  "seminari*", "workshop*", "tentamen*", "tentan", "provet", "klassen", "kursen", "lektion*",
+  "föreläsning*", "videomöte*",
+]
+record = [
+  "ärende", "ärendet", "ärendenummer", "begäran", "förfrågan", "användarnamn*", "användar-id",
+  "kundnummer*", "medlemsnummer*", "kortnummer*", "referens",
+]
+renew = [
+  "nytt", "nya", "återställ*", "ändra*", "byt", "byta", "välj", "välja", "skapa*", "glömt",
+  "glömde", "ställ", "utan",
 ]

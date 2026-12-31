@@ -115,7 +115,7 @@ other = [
   "postikoodi*", "maakoodi*", "maatunnus*", "asiakas*", "varaus*", "lahja*", "kuponki*", "kupongi*",
   "lähetys*", "lähetyks*", "paket*", "seuranta*", "lasku*", "jäsen*", "vakuutus*", "sertifikaat*",
   "rakennu*", "oviko*", "tarjous*", "wifi*", "sivukonttor*", "verokoodi*", "lipun", "tilaukse*",
-  "varaukse*", "asiakkaa*", "tuottee*", "alennukse*", "nouto*",
+  "varaukse*", "asiakkaa*", "tuottee*", "alennukse*", "nouto*", "sviitti*", "sviitin",
 ]
 pickup = [
   "pakettiautomaat*", "nouto*", "noudet*", "noutaa", "automaatista", "lokero*", "paketti",
@@ -136,14 +136,13 @@ confirm_address = [
 confirm = ["vahvista", "varmista"]
 purchase = ["toimitu*", "toimitta*", "tilau*", "maksu*", "lasku*", "osto*", "lähety*", "pakett*"]
 lasting = [
-  "majoitu*", "vierasta", "vieraat", "saapuessasi", "saapumi*", "hotelli*", "asunto*", "asunnon",
-  "varauksesi", "tilauksesi", "kokou*", "palaveri*", "webinaari*", "konferenssi*", "sopimus",
-  "sopimuksen", "asiakirja*", "lääkäri*", "apteekki*", "laboratorio*", "tuloksesi", "lisenssi*",
-  "seuraava ostos", "seuraavaan ostokseen", "ostoskori*", "lahjakort*", "lahja", "kysely",
-  "kyselyn", "kyselyyn", "kysymyksesi", "tähän (kysymykseen|pyyntöön)", "lokerossa", "lokero*",
-  "pöytä", "pöytävaraus*", "ravintola*", "kuntosali*", "nähdään", "tervetuloa lauantaina",
-  "lippusi", "lippu", "liput", "reititin", "resepti", "reseptin", "reseptisi", "reseptiä",
-  "reseptit", "reseptien", "reseptejä", "reseptistä", "reseptilääk*",
+  "vierasta", "vieraat", "saapuessasi", "saapumi*", "hotelli*", "asunto*", "asunnon", "varauksesi",
+  "tilauksesi", "sopimus", "sopimuksen", "asiakirja*", "lääkäri*", "apteekki*", "laboratorio*",
+  "tuloksesi", "lisenssi*", "seuraava ostos", "seuraavaan ostokseen", "ostoskori*", "lahjakort*",
+  "lahja", "kysely", "kyselyn", "kyselyyn", "kysymyksesi", "tähän (kysymykseen|pyyntöön)",
+  "lokerossa", "lokero*", "pöytä", "pöytävaraus*", "ravintola*", "kuntosali*", "nähdään",
+  "tervetuloa lauantaina", "lippusi", "lippu", "liput", "reititin", "resepti", "reseptin",
+  "reseptisi", "reseptiä", "reseptit", "reseptien", "reseptejä", "reseptistä", "reseptilääk*",
 ]
 told = [
   "joku", "soita", "soittakaa", "huijarit", "rikolliset", "pysähtyy", "keskeytyy", "epäonnistu*",
@@ -175,8 +174,22 @@ account = [
   "sähköposti*", "sähköpostiosoit*", "salasana*", "kirjautumi*", "rekisteröin*", "rekisteröity*",
   "profiili*", "kirjautua",
 ]
-within = ["kuluessa", "sisällä", "aikana", "sinulla on", "teillä on"]
 figure = [
   "summa*", "määrä*", "mittari*", "lukema*", "hakukent*", "puhelimitse", "soita", "soittamalla",
-  "hälytysjärjestelmä*", "näppäimistö*", "sarjanumero*",
+  "hälytysjärjestelmä*", "näppäimistö*", "sarjanumero*", "vastauksemme", "vastauksen", "bussi*",
+  "pysäkki*", "pysäkin", "raitiovaunu*", "aikataulu*", "pysäköin*", "arvonta*", "arvonnan",
+  "kilpailu*", "arvoitus*", "tietovisa*", "lahjoitu*", "lahjoita*",
+]
+event = [
+  "majoitu*", "kokou*", "palaveri*", "webinaari*", "konferenssi*", "seminaari*", "tenttii*",
+  "tentti", "tentin", "kokeen", "kurssi*", "luokkaan", "oppitun*", "luento*", "luennon", "työpaja*",
+]
+record = [
+  "pyyntö", "pyynnön", "tukipyyntö*", "tapaus", "tapauksen", "asia", "asian", "hakemu*",
+  "käyttäjätunnu*", "käyttäjänimi*", "asiakasnumero*", "jäsennumero*", "tiketti*",
+]
+renew = [
+  "uusi", "uuden", "uutta", "vaihda*", "vaihta*", "vaihto*", "nollaa*", "nollau*", "palauttaa",
+  "palauta", "palautus*", "palauttami*", "valitse", "valitsemaan", "valitsemiseksi", "luo", "luoda",
+  "asettaa", "aseta", "unohd*", "unohtu*", "ilman",
 ]

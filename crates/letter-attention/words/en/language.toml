@@ -91,7 +91,7 @@ other = [
   "invoice", "delivery", "sku", "barcode", "ticket", "reference", "house", "room", "seat", "dress",
   "source", "dialling", "dialing", "licence plate", "postage", "flight", "hotel", "refund",
   "the door", "your door", "front door", "door code*", "door access", "pick-up", "pickup",
-  "collection", "package",
+  "collection", "package", "suite",
 ]
 pickup = [
   "pick-up", "pickup", "pick up", "locker*", "collection point", "to collect", "parcel*",
@@ -120,13 +120,13 @@ purchase = [
   "purchase", "parcel", "parcels", "booking", "checkout", "refund",
 ]
 lasting = [
-  "your stay", "guests", "arrival", "hotel", "flat", "apartment", "check-in", "your booking",
-  "your reservation", "your order", "meeting", "webinar*", "conference", "contract", "document",
-  "prescription", "doctor", "pharmacy", "laboratory", "your results", "licence", "license",
-  "next purchase", "next order", "basket", "shopping cart", "gift card*", "a present", "a gift",
-  "survey", "questionnaire", "your question", "for this (request|question|enquiry|inquiry|case)",
-  "table for", "restaurant", "gym", "fitness", "turnstile", "membership", "we look forward to",
-  "we expect you", "your ticket to", "ticket to", "router",
+  "guests", "arrival", "hotel", "flat", "apartment", "check-in", "your booking", "your reservation",
+  "your order", "contract", "document", "prescription", "doctor", "pharmacy", "laboratory",
+  "your results", "licence", "license", "next purchase", "next order", "basket", "shopping cart",
+  "gift card*", "a present", "a gift", "survey", "questionnaire", "your question",
+  "for this (request|question|enquiry|inquiry|case)", "table for", "restaurant", "gym", "fitness",
+  "turnstile", "membership", "we look forward to", "we expect you", "your ticket to", "ticket to",
+  "router",
 ]
 told = [
   "somebody", "someone", "call us", "call now", "call at once", "please call", "phone us",
@@ -159,8 +159,24 @@ account = [
   "sign in", "signing in", "password", "registration", "registering", "sign-up", "sign up",
   "signing up", "username",
 ]
-within = ["within", "in the next", "you have"]
 figure = [
   "amount", "sum", "meter", "meter reading", "search", "by phone", "hotline", "extension",
-  "call us", "alarm", "panel", "keypad", "serial",
+  "call us", "alarm", "panel", "keypad", "serial", "our answer", "our reply", "the answer",
+  "your answer", "bus", "buses", "bus stop", "tram", "next train", "timetable", "parking",
+  "car park", "prize draw", "raffle", "puzzle", "quiz", "riddle", "donation*", "donate", "pledge",
+  "your gift", "your bid",
+]
+event = [
+  "your stay", "meeting", "meetings", "webinar*", "conference", "workshop*", "seminar*", "lecture",
+  "exam", "exams", "examination", "your test", "a class", "the class", "your class", "join class",
+  "this class", "class code", "the course", "your course", "lesson", "lessons",
+]
+record = [
+  "request", "your case", "the case", "case number", "case no", "enquiry", "inquiry", "ticket",
+  "username", "user name", "user id", "user number", "login name", "customer number",
+  "account number", "student number", "staff number", "card number", "reference", "incident",
+]
+renew = [
+  "new", "reset*", "chang*", "choose", "choosing", "set", "setting", "create", "creating",
+  "forgot*", "recover*", "restor*", "replac*", "lost", "without",
 ]

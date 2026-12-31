@@ -136,7 +136,8 @@ other = [
   "пошиљк*", "пакет*", "резервациј*", "купац*", "купц*", "клијент*", "поклон*", "купон*", "ваучер*",
   "врата", "вратима", "сефа", "сефу", "интерфон*", "члански број", "чланств*", "осигурањ*",
   "сертификат*", "праћењ*", "фактур*", "артикл*", "робе", "земље", "државн*", "зград*", "филијал*",
-  "порезн*", "пореск*", "испорук*", "достав*", "preuzimanj*", "преузимањ*",
+  "порезн*", "пореск*", "испорук*", "достав*", "preuzimanj*", "преузимањ*", "apartmana",
+  "апартмана",
 ]
 pickup = ["preuzimanj*", "преузимањ*", "pošiljk*", "paket*", "пошиљк*", "пакет*"]
 till = [
@@ -175,13 +176,12 @@ purchase = [
   "достав*", "испорук*", "поруџбин*", "наруџб*", "плаћањ*", "рачун*", "куповин*", "пошиљк*",
 ]
 lasting = [
-  "borav*", "gosta", "gosti", "gostiju", "pri dolasku", "dolazak", "hotel*", "u stan", "stana",
-  "stanu", "vaša rezervacija", "vaša porudžbina", "sastan*", "vebinar*", "konferencij*", "ugovor*",
-  "dokument*", "recept", "recepta", "lekar*", "apotek*", "laboratorij*", "nalazi", "licenc*",
-  "sledeća kupovina", "sledeću kupovinu", "korp*", "poklon kartic*", "poklon", "anket*", "upitnik*",
-  "vaše pitanje", "vaš upit", "za ovo pitanje", "za ovaj (upit|zahtev)", "pregrad*", "борав*",
-  "госта", "гости", "гостију", "при доласку", "долазак", "хотел*", "у стан", "стана", "стану",
-  "ваша резервација", "ваша поруџбина", "састан*", "вебинар*", "конференциј*", "уговор*",
+  "gosta", "gosti", "gostiju", "pri dolasku", "dolazak", "hotel*", "u stan", "stana", "stanu",
+  "vaša rezervacija", "vaša porudžbina", "ugovor*", "dokument*", "recept", "recepta", "lekar*",
+  "apotek*", "laboratorij*", "nalazi", "licenc*", "sledeća kupovina", "sledeću kupovinu", "korp*",
+  "poklon kartic*", "poklon", "anket*", "upitnik*", "vaše pitanje", "vaš upit", "za ovo pitanje",
+  "za ovaj (upit|zahtev)", "pregrad*", "госта", "гости", "гостију", "при доласку", "долазак",
+  "хотел*", "у стан", "стана", "стану", "ваша резервација", "ваша поруџбина", "уговор*",
   "документ*", "рецепт", "рецепта", "лекар*", "апотек*", "лабораториј*", "налази", "лиценц*",
   "следећа куповина", "следећу куповину", "корп*", "поклон картиц*", "поклон", "анкет*", "упитник*",
   "ваше питање", "ваш упит", "за ово питање", "за овај (упит|захтев)", "преград*", "sto za",
@@ -231,9 +231,29 @@ account = [
   "registracij*", "налог", "налога", "налогу", "налогом", "рачун", "рачуна", "е-пошта", "е-пошту",
   "е-поште", "мејл", "имејл*", "профил", "профила", "лозинк*", "шифр*", "пријав*", "регистрациј*",
 ]
-within = ["u roku od", "tokom", "imate", "imaš", "za", "у року од", "током", "имате", "имаш", "за"]
 figure = [
   "iznos*", "brojil*", "očitavanj*", "pretrag*", "telefonom", "pozovite", "износ*", "бројил*",
   "очитавањ*", "претраг*", "телефоном", "позовите", "alarm*", "tastatur*", "serijsk*", "аларм*",
-  "тастатур*", "серијск*",
+  "тастатур*", "серијск*", "naš odgovor", "odgovor", "autobus*", "stajališt*", "tramvaj*",
+  "red vožnje", "parking*", "parkiranj*", "nagradn*", "zagonetk*", "kviz*", "donacij*", "donira*",
+  "наш одговор", "одговор", "аутобус*", "стајалишт*", "трамвај*", "ред вожње", "паркинг*",
+  "паркирањ*", "наградн*", "загонетк*", "квиз*", "донациј*", "донира*",
+]
+event = [
+  "borav*", "sastan*", "vebinar*", "webinar*", "konferencij*", "seminar*", "ispit*", "učionic*",
+  "kursa", "kurs", "lekcij*", "predavanj*", "video-poziv*", "борав*", "састан*", "вебинар*",
+  "конференциј*", "семинар*", "испит*", "учиониц*", "курса", "курс", "лекциј*", "предавањ*",
+]
+record = [
+  "zahtev", "zahteva", "slučaj", "slučaja", "prijava", "prijave", "upit", "upita", "tiket*",
+  "korisničko ime", "korisnički broj", "broj kupca", "predmet", "predmeta", "захтев", "захтева",
+  "случај", "случаја", "пријава", "пријаве", "упит", "упита", "тикет*", "корисничко име",
+  "кориснички број", "предмет", "предмета",
+]
+renew = [
+  "nova", "novu", "nove", "reset*", "resetuj*", "promen*", "menja*", "izaber*", "izabrati",
+  "odaber*", "postavi", "postaviti", "postavite", "postavljanj*", "zaborav*", "vrati*", "obnov*",
+  "kreira*", "bez", "нова", "нову", "нове", "ресет*", "промен*", "мења*", "изабер*", "изабрати",
+  "одабер*", "постави", "поставити", "поставите", "постављањ*", "заборав*", "врати*", "обнов*",
+  "креира*", "без",
 ]

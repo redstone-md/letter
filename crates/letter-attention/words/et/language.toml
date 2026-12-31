@@ -112,7 +112,7 @@ other = [
   "postikood*", "posti kood*", "saadetis*", "paki", "pakk", "broneeri*", "kliendi*", "kingi*",
   "kinke*", "kupongi*", "vautšer*", "liikme*", "kindlustus*", "sertifikaadi*", "jälgimis*", "arve*",
   "viite*", "veakood*", "maakood*", "tellimiskood*", "hoone*", "filiaali*", "riigikood*", "kauba*",
-  "pileti*", "väljastus*", "kättesaami*",
+  "pileti*", "väljastus*", "kättesaami*", "sviit*",
 ]
 pickup = [
   "pakiautomaa*", "väljastuspunkt*", "postkontor*", "kapi number", "pakk", "paki", "pakki",
@@ -135,12 +135,12 @@ purchase = [
   "tarne*", "kohaletoimetami*", "tellimus*", "makse*", "arve*", "ostu*", "ost", "saadetis*",
 ]
 lasting = [
-  "peatumi*", "külalist", "külalised", "saabumi*", "hotell*", "korter*", "teie broneering",
-  "sinu broneering", "teie tellimus", "sinu tellimus", "koosolek*", "webinar*", "veebiseminar*",
-  "konverents*", "leping*", "dokument*", "retsept*", "arst", "apteek*", "labor*", "tulemused",
-  "litsents*", "järgmine ost", "ostukorv*", "kinkekaar*", "kingitus", "küsimustik*", "küsitlus*",
-  "teie küsimus*", "sinu küsimus*", "selle (küsimuse|päringu) jaoks", "kapis", "laud neljale",
-  "lauabroneering*", "restoran*", "jõusaal*", "ootame teid", "pilet", "piletid", "ruuter*",
+  "külalist", "külalised", "saabumi*", "hotell*", "korter*", "teie broneering", "sinu broneering",
+  "teie tellimus", "sinu tellimus", "leping*", "dokument*", "retsept*", "arst", "apteek*", "labor*",
+  "tulemused", "litsents*", "järgmine ost", "ostukorv*", "kinkekaar*", "kingitus", "küsimustik*",
+  "küsitlus*", "teie küsimus*", "sinu küsimus*", "selle (küsimuse|päringu) jaoks", "kapis",
+  "laud neljale", "lauabroneering*", "restoran*", "jõusaal*", "ootame teid", "pilet", "piletid",
+  "ruuter*",
 ]
 told = [
   "keegi", "helista", "helistage", "petturid", "katkeb", "peatub", "ebaõnnestu*", "viga", "aegus",
@@ -171,8 +171,21 @@ account = [
   "e-posti aadressi", "meiliaadress*", "postkast*", "parool*", "salasõna*", "registreerimi*",
   "sisselogimi*", "profiil*", "sisse logida",
 ]
-within = ["jooksul", "teil on", "sul on"]
 figure = [
   "summa*", "näit*", "arvest*", "mõõtja*", "otsing*", "telefoni teel", "helista*",
-  "valvesignalisatsioon*", "seerianumb*",
+  "valvesignalisatsioon*", "seerianumb*", "meie vastus*", "vastus", "vastust", "buss*", "peatus*",
+  "tramm*", "sõiduplaan*", "parkimi*", "parkla*", "loos*", "loosimi*", "võistlus*", "mõistatus*",
+  "viktoriin*", "annetus*", "anneta*",
+]
+event = [
+  "peatumi*", "koosolek*", "webinar*", "veebiseminar*", "konverents*", "seminar*", "eksam*",
+  "klassi", "klassiga", "kursus*", "loeng*", "tunni kood", "videokoosolek*", "töötu*",
+]
+record = [
+  "taotlus*", "päring*", "pöördumi*", "juhtum*", "kasutajanim*", "kliendinumb*", "liikmenumb*",
+  "kasutajatunnus*",
+]
+renew = [
+  "uus", "uue", "uut", "lähtesta*", "muuta*", "muutmi*", "vaheta*", "vali", "valida", "valige",
+  "loo", "luua", "looge", "määra*", "unusta*", "taasta*", "ilma",
 ]

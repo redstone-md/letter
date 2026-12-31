@@ -86,7 +86,7 @@ other = [
   "côd post", "archebu", "archebion", "harcheb", "ddisgownt", "gostyngiad", "ostyngiad", "taleb",
   "daleb", "anrheg", "parsel", "pecyn", "olrhain", "cwsmer", "gwsmer", "aelod", "aelodaeth", "drws",
   "ddrws", "adeilad", "yswiriant", "tystysgrif", "anfoneb", "wall", "wlad", "dreth", "treth",
-  "eitem", "casglu", "gasglu",
+  "eitem", "casglu", "gasglu", "swît", "ystafell westy",
 ]
 pickup = ["man casglu", "casglu", "locer", "gasglu", "casglwch", "man gollwng", "parsel*"]
 till = ["wrth y til", "disgownt", "gostyngiad", "taleb", "derbynfa"]
@@ -107,12 +107,11 @@ purchase = [
   "pryniant", "parsel",
 ]
 lasting = [
-  "arhosiad", "westai", "wrth gyrraedd", "cyrraedd o", "gwesty", "fflat", "eich archeb", "cyfarfod",
-  "gweminar", "cynhadledd", "contract", "dogfen", "presgripsiwn", "meddyg", "fferyllfa", "labordy",
-  "canlyniadau", "trwydded", "drwydded", "pryniant nesaf", "archeb nesaf", "fasged", "basged",
-  "cerdyn rhodd", "cerdyn anrheg", "anrheg", "arolwg", "holiadur", "eich cwestiwn",
-  "ar gyfer y (cwestiwn|cais) hwn", "locer", "bwrdd i", "bwyty", "campfa", "edrychwn ymlaen",
-  "tocyn", "tocynnau", "llwybrydd",
+  "westai", "wrth gyrraedd", "cyrraedd o", "gwesty", "fflat", "eich archeb", "contract", "dogfen",
+  "presgripsiwn", "meddyg", "fferyllfa", "labordy", "canlyniadau", "trwydded", "drwydded",
+  "pryniant nesaf", "archeb nesaf", "fasged", "basged", "cerdyn rhodd", "cerdyn anrheg", "anrheg",
+  "arolwg", "holiadur", "eich cwestiwn", "ar gyfer y (cwestiwn|cais) hwn", "locer", "bwrdd i",
+  "bwyty", "campfa", "edrychwn ymlaen", "tocyn", "tocynnau", "llwybrydd",
 ]
 told = [
   "rhywun", "ffoniwch", "twyllwyr", "stopio", "methu", "methodd", "gwall", "wedi dod i ben",
@@ -147,8 +146,19 @@ account = [
   "cyfrif", "gyfrif", "chyfrif", "e-bost", "ebost", "cyfeiriad e-bost", "proffil", "broffil",
   "cyfrinair", "gyfrinair", "chyfrinair", "cofrestru", "gofrestru", "mewngofnodi", "fewngofnodi",
 ]
-within = ["o fewn", "ymhen", "cyn pen", "mae gennych", "mae gen ti"]
 figure = [
   "swm", "mesurydd", "darlleniad", "chwilio", "dros y ffôn", "ffoniwch", "larwm", "bysellbad",
-  "cyfresol",
+  "cyfresol", "ein hateb", "ateb", "bws", "bysiau", "arhosfan", "tram", "amserlen", "parcio",
+  "raffl", "pos", "cwis", "rhodd", "rhoddion", "cyfraniad",
+]
+event = [
+  "arhosiad", "cyfarfod", "chyfarfod", "gweminar", "weminar", "cynhadledd", "gynhadledd", "seminar",
+  "arholiad", "y dosbarth", "dosbarth", "y cwrs", "cwrs", "gwers", "gweithdy",
+]
+record = [
+  "cais", "achos", "ymholiad", "enw defnyddiwr", "rhif cwsmer", "rhif aelod", "cyfeirnod", "tocyn",
+]
+renew = [
+  "newydd", "ailosod", "newid", "newidi*", "dewis", "dewiswch", "creu", "crëwch", "anghof*",
+  "adfer", "osod", "gosod", "heb",
 ]

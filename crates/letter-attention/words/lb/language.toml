@@ -101,7 +101,7 @@ other = [
   "reservéierung*", "päck*", "pakeet*", "sendung*", "liwwer*", "tracking*", "produkt*", "landes*",
   "länner*", "dier*", "dir-code", "hausdier*", "gebai*", "member*", "versécherung*", "zertifikat*",
   "filial*", "steier*", "schlëssel*", "wifi", "ticket*", "de pak", "äre pak", "ären pak", "vum pak",
-  "ofhuel*", "ofhol*",
+  "ofhuel*", "ofhol*", "suite",
 ]
 pickup = [
   "packstatioun*", "ofhuel*", "ofhol*", "postbüro*", "packup*", "pickup*", "fir ofzehuelen",
@@ -124,12 +124,12 @@ confirm_address = [
 confirm = ["bestätegen", "bestätegt", "bestäteg", "confirméieren"]
 purchase = ["liwwer*", "bestell*", "commande*", "bezuel*", "rechnung*", "akaf*", "pak", "sendung*"]
 lasting = [
-  "openthalt*", "gäscht", "arrivée", "hotel*", "wunneng*", "är reservatioun", "är bestellung",
-  "är commande", "reunioun*", "wochereunioun*", "meeting*", "webinar*", "konferenz*", "kontrakt*",
-  "vertrag", "dokument*", "rezept*", "dokter*", "apdikt*", "laboratoire*", "resultater", "lizenz*",
-  "nächsten akaf", "nächste akaf", "kuerf", "cadeauskaart*", "kaddoskaart*", "kaddo", "ëmfro*",
-  "froebou", "är fro", "fir dës (fro|ufro)", "am schaf", "dësch fir", "restaurant*", "fitness*",
-  "mir freeën eis", "ticket", "tickets", "billjee*", "router*",
+  "gäscht", "arrivée", "hotel*", "wunneng*", "är reservatioun", "är bestellung", "är commande",
+  "kontrakt*", "vertrag", "dokument*", "rezept*", "dokter*", "apdikt*", "laboratoire*",
+  "resultater", "lizenz*", "nächsten akaf", "nächste akaf", "kuerf", "cadeauskaart*",
+  "kaddoskaart*", "kaddo", "ëmfro*", "froebou", "är fro", "fir dës (fro|ufro)", "am schaf",
+  "dësch fir", "restaurant*", "fitness*", "mir freeën eis", "ticket", "tickets", "billjee*",
+  "router*",
 ]
 told = [
   "een huet", "iergendeen", "rufft", "ruff", "bedréier*", "ophält", "hält op", "feelgeschloen",
@@ -159,8 +159,20 @@ account = [
   "kont", "konto", "benotzerkont", "clientskont", "e-mail", "email", "e-mail-adress", "mailadress",
   "profil", "passwuert", "passwuerts", "umeldung", "registréierung", "umellen", "login",
 ]
-within = ["bannent", "an den nächsten", "bannen", "dir hutt", "du hues"]
 figure = [
   "betrag", "zomm", "zielerstand*", "zieler", "sichfeld", "telefonesch", "rufft", "alarm",
-  "seriennummer*",
+  "seriennummer*", "eis äntwert", "äntwert", "bus", "busser", "arrêt", "arrêten", "tram",
+  "fuerplang", "parking", "parken", "verlousung*", "rätsel*", "quiz", "don", "donen", "spend*",
+]
+event = [
+  "openthalt*", "reunioun*", "wochereunioun*", "meeting*", "webinar*", "konferenz*", "seminar*",
+  "examen", "examens", "d'klass", "der klass", "de cours", "dem cours", "cours", "workshop*",
+]
+record = [
+  "ufro", "demande", "dossier", "ticket", "benotzernumm*", "clientsnummer*", "membersnummer*",
+  "referenz", "uleies",
+]
+renew = [
+  "neit", "neien", "nei", "zrécksetz*", "zréckzesetz*", "änner*", "änneren", "wiel*", "eraussich*",
+  "erstell*", "vergiess", "vergiessen", "erëm", "ouni",
 ]

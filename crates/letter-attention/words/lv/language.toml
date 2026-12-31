@@ -103,7 +103,7 @@ other = [
   "klienta", "dāvan*", "kupon*", "vaučer*", "akcij*", "reklām*", "izstrādājum*", "preču",
   "pasūtījum*", "rēķina", "izsekošan*", "biedra", "dalībnieka", "apdrošināšan*", "sertifikāt*",
   "ēkas", "kāpņu", "filiāles", "reģiona", "durvīm", "vārtu", "biļetes", "kampaņas", "atsauces",
-  "noliktavas", "saņemšan*", "izņemšan*",
+  "noliktavas", "saņemšan*", "izņemšan*", "luksusa numur*",
 ]
 pickup = [
   "pakomāt*", "saņemšanas viet*", "izņemt sūtījum*", "saņemt paku", "skapīt*", "sūtījum*", "paka",
@@ -124,12 +124,11 @@ confirm_address = [
 confirm = ["apstiprināt", "apstipriniet", "apstiprini"]
 purchase = ["piegād*", "sūtījum*", "pasūtījum*", "maksājum*", "apmaks*", "rēķin*", "pirkum*"]
 lasting = [
-  "uzturēšan*", "viesi", "viesiem", "ierodoties", "ierašan*", "viesnīc*", "dzīvok*",
-  "jūsu rezervācija", "jūsu pasūtījums", "sapulc*", "vebinār*", "konferenc*", "līgum*", "dokument*",
-  "recept*", "ārst*", "aptiek*", "laboratorij*", "rezultāti", "licenc*", "nākamais pirkums",
-  "nākamajam pirkumam", "groz*", "dāvanu kart*", "dāvana", "aptauj*", "anket*", "jūsu jautājum*",
-  "šim (jautājumam|pieprasījumam)", "skapīt*", "galdiņ*", "restorān*", "sporta zāl*", "gaidīsim",
-  "biļet*", "maršrutētāj*",
+  "viesi", "viesiem", "ierodoties", "ierašan*", "viesnīc*", "dzīvok*", "jūsu rezervācija",
+  "jūsu pasūtījums", "līgum*", "dokument*", "recept*", "ārst*", "aptiek*", "laboratorij*",
+  "rezultāti", "licenc*", "nākamais pirkums", "nākamajam pirkumam", "groz*", "dāvanu kart*",
+  "dāvana", "aptauj*", "anket*", "jūsu jautājum*", "šim (jautājumam|pieprasījumam)", "skapīt*",
+  "galdiņ*", "restorān*", "sporta zāl*", "gaidīsim", "biļet*", "maršrutētāj*",
 ]
 told = [
   "kāds", "zvaniet", "zvani", "piezvaniet", "krāpnieki", "apstājas", "pārtrūkst", "neizdodas",
@@ -161,8 +160,21 @@ account = [
   "e-pasta adresi", "e-pasta adrese", "profils", "profilu", "profilā", "parole", "paroli",
   "paroles", "reģistrācij*", "pieteikšan*", "pierakstīšan*",
 ]
-within = ["laikā", "tuvāko", "jums ir", "tev ir"]
 figure = [
   "summa", "summu", "summas", "skaitītāj*", "rādījum*", "meklēšan*", "pa tālruni", "zvaniet",
-  "signalizācij*", "tastatūr*", "sērijas",
+  "signalizācij*", "tastatūr*", "sērijas", "mūsu atbild*", "atbilde", "atbildi", "autobus*",
+  "pietur*", "tramvaj*", "sarakst*", "autostāvviet*", "stāvviet*", "izloz*", "konkurs*", "mīkl*",
+  "viktorīn*", "ziedojum*", "ziedo*",
+]
+event = [
+  "uzturēšan*", "sapulc*", "vebinār*", "konferenc*", "seminār*", "eksāmen*", "klasei", "klasē",
+  "kursa", "kursam", "kurss", "lekcij*", "videokonferenc*", "nodarbīb*",
+]
+record = [
+  "pieprasījum*", "pieteikum*", "lieta", "lietas", "lietu", "lietotājvārd*", "klienta numur*",
+  "biļete*", "iesniegum*",
+]
+renew = [
+  "jaunu", "jauna", "jaunā", "jauno", "atiestat*", "maini*", "nomain*", "mainī*", "izvēlies",
+  "izvēlieties", "izvēlēties", "izveid*", "iestat*", "aizmirs*", "atjaun*", "atgū*", "bez",
 ]

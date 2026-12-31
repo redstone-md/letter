@@ -99,7 +99,7 @@ other = [
   "volume", "rastreio", "rastreamento", "seguimento", "presente", "edifício", "prédio", "sócio",
   "associado", "apólice", "certificado", "fatura", "agência", "balcão", "indicação", "referência",
   "imposto", "bilhete", "cep", "wifi", "matrícula", "portão",
-  "(de|do|dos|o|seu|teu|código) (pedido|pedidos)", "recolha", "levantamento",
+  "(de|do|dos|o|seu|teu|código) (pedido|pedidos)", "recolha", "levantamento", "suíte", "suite",
 ]
 pickup = [
   "ponto de recolha", "recolha", "cacifo*", "levantar a encomenda", "retirar o pedido", "retirada",
@@ -136,15 +136,14 @@ purchase = [
   "entrega*", "envio*", "encomenda*", "pedido*", "pagamento*", "fatura*", "factura*", "compra*",
 ]
 lasting = [
-  "estadia", "hóspedes", "duas pessoas", "à chegada", "chegada", "hotel", "apartamento",
-  "a sua reserva", "sua reserva", "a sua encomenda", "seu pedido", "reunião", "reuniões",
-  "webinar*", "conferência", "contrato", "documento", "receita médica", "médico", "farmácia",
-  "laboratório", "resultados", "licença", "próxima compra", "carrinho", "cartão-presente",
-  "cartão presente", "um presente", "questionário", "inquérito", "pesquisa de satisfação",
-  "a sua pergunta", "sua pergunta", "para este (pedido|assunto)", "para esta (pergunta|questão)",
-  "cacifo", "mesa para", "restaurante*", "ginásio", "academia", "torniquete", "catraca",
-  "esperamos por si", "esperamos por você", "contamos consigo", "bilhete", "bilhetes", "ingressos",
-  "router", "roteador",
+  "hóspedes", "duas pessoas", "à chegada", "chegada", "hotel", "apartamento", "a sua reserva",
+  "sua reserva", "a sua encomenda", "seu pedido", "contrato", "documento", "receita médica",
+  "médico", "farmácia", "laboratório", "resultados", "licença", "próxima compra", "carrinho",
+  "cartão-presente", "cartão presente", "um presente", "questionário", "inquérito",
+  "pesquisa de satisfação", "a sua pergunta", "sua pergunta", "para este (pedido|assunto)",
+  "para esta (pergunta|questão)", "cacifo", "mesa para", "restaurante*", "ginásio", "academia",
+  "torniquete", "catraca", "esperamos por si", "esperamos por você", "contamos consigo", "bilhete",
+  "bilhetes", "ingressos", "router", "roteador",
 ]
 told = [
   "alguém", "ligue", "telefone", "ligue-nos", "burlões", "golpistas", "criminosos", "para com",
@@ -178,8 +177,24 @@ account = [
   "conta", "contas", "e-mail", "email", "correio eletrónico", "perfil", "senha", "palavra-passe",
   "registo", "registro", "cadastro", "sessão", "caixa de entrada",
 ]
-within = ["em até", "dentro de", "nos próximos", "no prazo de", "tem", "tens", "você tem"]
 figure = [
   "valor", "quantia", "montante", "contador", "leitura", "pesquisa", "busca", "por telefone",
-  "ramal", "extensão", "ligue", "alarme", "teclado", "série",
+  "ramal", "extensão", "ligue", "alarme", "teclado", "série", "nossa resposta", "a resposta",
+  "sua resposta", "autocarro*", "ônibus", "paragem", "paragens", "ponto de ônibus", "elétrico",
+  "horários", "estacionamento", "sorteio", "enigma", "concurso", "quiz", "doação", "doações",
+  "doar", "donativo", "seu lance",
+]
+event = [
+  "estadia", "reunião", "reuniões", "webinar*", "conferência", "seminário*", "workshop*",
+  "oficina online", "exame", "exames", "turma", "a aula", "sua aula", "aulas", "o curso",
+  "seu curso", "videoconferência*",
+]
+record = [
+  "pedido", "solicitação", "o caso", "seu caso", "processo", "chamado", "ticket",
+  "nome de utilizador", "nome de usuário", "utilizador", "usuário", "número de cliente",
+  "número de utilizador", "número de sócio", "número do cartão", "referência",
+]
+renew = [
+  "nova", "novo", "redefin*", "repor", "alter*", "mudar", "trocar", "escolher", "escolha",
+  "escolhe", "criar", "crie", "definir", "defina", "esquec*", "recuper*", "sem",
 ]

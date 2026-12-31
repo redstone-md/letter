@@ -105,7 +105,8 @@ other = [
   "afslátt*", "vöru*", "pöntun*", "villu*", "lykla*", "hurð*", "póstnúmer*", "póstfang*", "gjafa*",
   "inneignar*", "sendingar*", "sending", "pakka*", "bókun*", "viðskiptavin*", "reiknings*",
   "félags*", "félaga*", "trygginga*", "skírteinis*", "landskóð*", "landsnúmer*", "dyra*",
-  "byggingar*", "skatt*", "tilboð*", "útibú*", "rakningar*", "miða*", "afhending*",
+  "byggingar*", "skatt*", "tilboð*", "útibú*", "rakningar*", "miða*", "afhending*", "svítu*",
+  "svítan*",
 ]
 pickup = [
   "póstbox*", "afhendingarsta*", "pósthús*", "sækja pakka*", "pakki", "pakkinn", "pakka", "pakkann",
@@ -129,11 +130,10 @@ purchase = [
   "afhending*", "sending*", "pöntun*", "pantan*", "greiðsl*", "reikning*", "kaup*", "pakk*",
 ]
 lasting = [
-  "dvöl*", "gestir", "gestum", "við komu", "hótel*", "íbúð*", "bókunin þín", "pöntunin þín",
-  "fundur*", "vikufund*", "fundar*", "vefnámskeið*", "ráðstefn*", "samning*", "skjal", "skjalið",
-  "skjals", "lyfseðil*", "læknir*", "apótek*", "rannsókn*", "niðurstöð*", "leyfið", "leyfi",
-  "næstu kaup", "næstu kaupum", "körfu*", "innkaupakörfu*", "gjafakort*", "gjöf", "könnun*",
-  "spurningalist*", "spurninguna þína", "spurning þín", "fyrir þetta mál",
+  "gestir", "gestum", "við komu", "hótel*", "íbúð*", "bókunin þín", "pöntunin þín", "samning*",
+  "skjal", "skjalið", "skjals", "lyfseðil*", "læknir*", "apótek*", "rannsókn*", "niðurstöð*",
+  "leyfið", "leyfi", "næstu kaup", "næstu kaupum", "körfu*", "innkaupakörfu*", "gjafakort*", "gjöf",
+  "könnun*", "spurningalist*", "spurninguna þína", "spurning þín", "fyrir þetta mál",
   "fyrir þessa (spurningu|beiðni)", "hólfi", "skáp", "borð fyrir", "veitingast*", "líkamsrækt*",
   "hlökkum til", "farmiði*", "aðgöngumið*", "beinir",
 ]
@@ -169,8 +169,21 @@ account = [
   "aðgangurinn", "aðgangi", "netfang", "netfangið", "netfanginu", "netfangi", "tölvupóst*",
   "prófíl*", "lykilorð*", "innskráning*", "nýskráning*", "skráningu", "skráninguna",
 ]
-within = ["innan", "á næstu", "þú hefur"]
 figure = [
   "upphæð*", "fjárhæð*", "mæli*", "álestur*", "leit*", "símleiðis", "hringdu", "öryggiskerfi*",
-  "raðnúmer*",
+  "raðnúmer*", "svarið", "svar okkar", "strætó", "biðstöð*", "stoppistöð*", "tímatafl*",
+  "tímaáætlun*", "bílastæð*", "útdrátt*", "happdrætt*", "gát*", "spurningakeppni*", "framlag*",
+  "gefa",
+]
+event = [
+  "dvöl*", "fundur*", "vikufund*", "fundar*", "vefnámskeið*", "ráðstefn*", "námskeið*", "próf",
+  "prófið", "prófsins", "prófi", "bekkinn", "bekk", "kennslustund*", "fyrirlestur*",
+]
+record = [
+  "beiðni", "beiðnin", "málið", "málsnúmer*", "fyrirspurn*", "notandanafn*", "notendanafn*",
+  "viðskiptanúmer*", "kennitala*", "kennitölu*", "erindi",
+]
+renew = [
+  "nýtt", "nýju", "nýja", "endurstill*", "endursetj*", "breyt*", "veldu", "velja", "búa til",
+  "stofna", "gleymd*", "gleymt", "endurheimt*", "án",
 ]

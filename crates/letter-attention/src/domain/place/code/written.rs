@@ -23,13 +23,12 @@ impl fmt::Debug for OneTimeCode {
 impl OneTimeCode {
     /// What belongs on the clipboard. Fields for digits often take only so many
     /// signs, so spaces, hyphens and the letter of "G-482913", which the page
-    /// itself shows, are left out. A code with letters is given as it stands.
+    /// itself shows, are left out. A code with letters is given as it stands, and
+    /// two letters are part of it: "KX-90417".
     pub fn copied(&self) -> String {
         let has_letters = |part: &str| part.contains(|sign: char| sign.is_ascii_alphabetic());
         let digits = match self.written.split_once('-') {
-            Some((mark, number))
-                if number.len() >= 5 && !mark.contains(|sign: char| sign.is_ascii_digit()) =>
-            {
+            Some((mark, number)) if number.len() >= 5 && mark.len() == 1 && has_letters(mark) => {
                 number
             }
             _ => &self.written,
@@ -95,6 +94,7 @@ mod tests {
             ("48 29 13", "482913", "482 913"),
             ("4829-1345", "48291345", "4829 1345"),
             ("G-482913", "482913", "482 913"),
+            ("KX-90417", "KX-90417", "KX-90417"),
             ("4829", "4829", "4829"),
             ("5F3KP", "5F3KP", "5F3KP"),
             ("ABCD-EFGH", "ABCD-EFGH", "ABCD-EFGH"),

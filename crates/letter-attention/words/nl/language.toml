@@ -97,7 +97,7 @@ other = [
   "zending*", "pakket*", "track*", "volgcode*", "reserver*", "boeking*", "klant*", "factuur*",
   "verzekering*", "certificaat*", "gebouw*", "voordeur*", "filiaal*", "vestiging*", "landcode*",
   "landnummer*", "netnummer*", "wifi*", "ticket*", "barcode*", "aanbieding*", "streepjescode*",
-  "lidmaatschap*", "lidnummer*", "kassabon*", "afhaal*", "afhalen", "bankcode*",
+  "lidmaatschap*", "lidnummer*", "kassabon*", "afhaal*", "afhalen", "bankcode*", "suite",
 ]
 pickup = [
   "afhaal*", "afhalen", "ophaalpunt*", "ophalen", "op te halen", "postkantoor", "pakket*", "pakje",
@@ -122,14 +122,13 @@ purchase = [
   "pakket*", "zending*",
 ]
 lasting = [
-  "verblijf", "gasten", "aankomst", "hotel*", "appartement*", "je boeking", "uw boeking",
-  "je reservering", "uw reservering", "je bestelling", "uw bestelling", "vergadering*", "overleg",
-  "webinar*", "conferentie", "contract", "document", "documenten", "recept", "huisarts", "apotheek",
-  "laboratorium", "uitslag*", "licentie*", "volgende aankoop", "winkelmand*", "winkelwagen",
-  "cadeaukaart*", "cadeaubon*", "een cadeau", "enquête", "vragenlijst*", "je vraag", "uw vraag",
-  "voor deze (vraag|aanvraag|melding)", "kluisje*", "tafel voor", "restaurant*", "sportschool",
-  "tourniquet", "tot zaterdag", "we zien je graag", "we verwachten u", "kaartje", "kaartjes",
-  "treinkaartje*", "router",
+  "gasten", "aankomst", "hotel*", "appartement*", "je boeking", "uw boeking", "je reservering",
+  "uw reservering", "je bestelling", "uw bestelling", "contract", "document", "documenten",
+  "recept", "huisarts", "apotheek", "laboratorium", "uitslag*", "licentie*", "volgende aankoop",
+  "winkelmand*", "winkelwagen", "cadeaukaart*", "cadeaubon*", "een cadeau", "enquête",
+  "vragenlijst*", "je vraag", "uw vraag", "voor deze (vraag|aanvraag|melding)", "kluisje*",
+  "tafel voor", "restaurant*", "sportschool", "tourniquet", "tot zaterdag", "we zien je graag",
+  "we verwachten u", "kaartje", "kaartjes", "treinkaartje*", "router",
 ]
 told = [
   "iemand", "bel", "bel ons", "belt u", "oplichters", "criminelen", "stopt", "breekt af", "mislukt",
@@ -163,8 +162,24 @@ account = [
   "account", "accounts", "e-mail", "email", "e-mailadres", "mailadres", "mailbox", "profiel",
   "wachtwoord", "inloggen", "inlog", "registratie", "aanmelding", "aanmelden",
 ]
-within = ["binnen", "in de komende", "je hebt", "u heeft", "u hebt"]
 figure = [
   "bedrag*", "meterstand*", "meter", "zoekveld", "telefonisch", "toestelnummer", "bel", "alarm",
-  "alarmpaneel", "toetsenpaneel", "serienummer*",
+  "alarmpaneel", "toetsenpaneel", "serienummer*", "ons antwoord", "het antwoord", "je antwoord",
+  "uw antwoord", "bus", "bussen", "halte", "haltes", "bushalte*", "tram", "dienstregeling",
+  "parkeren", "parkeer*", "loterij*", "verloting*", "puzzel*", "raadsel*", "quiz", "donatie*",
+  "doneren", "gift", "je bod",
+]
+event = [
+  "verblijf", "vergadering*", "overleg", "webinar*", "conferentie", "seminar*", "workshop*",
+  "examen", "examens", "tentamen*", "de klas", "je klas", "de cursus", "je cursus", "cursus",
+  "lesgroep*", "videovergadering*",
+]
+record = [
+  "aanvraag", "aanvraagnummer", "verzoek", "je zaak", "zaaknummer", "melding", "meldingsnummer",
+  "ticket", "ticketnummer", "gebruikersnaam", "gebruikersnummer", "klantnummer", "lidnummer",
+  "kaartnummer", "referentie", "dossier*",
+]
+renew = [
+  "nieuw", "nieuwe", "reset*", "wijzig*", "verander*", "kies", "kiezen", "instellen", "stel",
+  "aanmaken", "vergeten", "herstel*", "zonder",
 ]

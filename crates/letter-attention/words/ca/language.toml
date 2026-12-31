@@ -80,7 +80,7 @@ other = [
   "banc", "barres", "penal", "civil", "enviament", "paquet", "reserva", "client", "regal",
   "seguiment", "porta", "edifici", "soci", "sòcia", "assegurança", "certificat", "factura",
   "abonat", "comandes", "descomptes", "fiscal", "sucursal", "oferta", "targeta regal", "wifi",
-  "recollida",
+  "recollida", "suite",
 ]
 pickup = [
   "punt de recollida", "recollida", "recollir", "recollir-lo", "taquilla", "consigna", "paquet*",
@@ -114,13 +114,13 @@ confirm_address = [
 confirm = ["confirma", "confirmar", "verifica", "verificar"]
 purchase = ["lliurament*", "enviament*", "comand*", "pagament*", "factur*", "compr*"]
 lasting = [
-  "estada", "hostes", "dues persones", "en arribar", "arribada", "hotel", "pis", "apartament",
-  "la vostra reserva", "la teva reserva", "la teva comanda", "la vostra comanda", "reunió",
-  "reunions", "webinar*", "conferència", "contracte", "document", "recepta", "metge", "farmàcia",
-  "laboratori", "resultats", "llicència", "pròxima compra", "propera compra", "cistella",
-  "targeta regal", "un regal", "enquesta", "qüestionari", "la vostra pregunta", "la teva pregunta",
-  "la vostra consulta", "per a aquesta (consulta|pregunta)", "armariet", "taula per", "restaurant*",
-  "gimnàs", "torniquet", "us esperem", "t'esperem", "bitllet", "bitllets", "encaminador", "router",
+  "hostes", "dues persones", "en arribar", "arribada", "hotel", "pis", "apartament",
+  "la vostra reserva", "la teva reserva", "la teva comanda", "la vostra comanda", "contracte",
+  "document", "recepta", "metge", "farmàcia", "laboratori", "resultats", "llicència",
+  "pròxima compra", "propera compra", "cistella", "targeta regal", "un regal", "enquesta",
+  "qüestionari", "la vostra pregunta", "la teva pregunta", "la vostra consulta",
+  "per a aquesta (consulta|pregunta)", "armariet", "taula per", "restaurant*", "gimnàs",
+  "torniquet", "us esperem", "t'esperem", "bitllet", "bitllets", "encaminador", "router",
 ]
 told = [
   "algú", "truqueu", "truca", "truqui", "estafadors", "s'atura", "falla", "ha fallat", "error",
@@ -152,8 +152,22 @@ account = [
   "compte", "comptes", "correu", "correu electrònic", "adreça electrònica", "email", "e-mail",
   "perfil", "contrasenya", "registre", "sessió", "bústia",
 ]
-within = ["en menys de", "abans de", "d'aquí a", "en els propers", "dins de", "tens", "teniu", "té"]
 figure = [
   "import", "quantitat", "comptador", "lectura", "cerca", "cercador", "per telèfon", "extensió",
-  "truqueu", "truca", "alarma", "teclat", "sèrie",
+  "truqueu", "truca", "alarma", "teclat", "sèrie", "nostra resposta", "la resposta",
+  "teva resposta", "autobús", "autobusos", "parada", "parades", "tramvia", "horaris", "aparcament",
+  "sorteig", "endevinalla", "concurs", "quiz", "donació", "donacions", "donatiu",
+]
+event = [
+  "estada", "reunió", "reunions", "webinar*", "conferència", "seminari", "taller", "examen",
+  "exàmens", "la classe", "teva classe", "vostra classe", "el curs", "teu curs", "vostre curs",
+  "videoconferènci*",
+]
+record = [
+  "sol·licitud", "el cas", "teu cas", "vostre cas", "incidència", "expedient", "nom d'usuari",
+  "número d'usuari", "usuari", "número de client", "número de soci", "referència",
+]
+renew = [
+  "nou", "nova", "restabl*", "canvi*", "triar", "tria", "trieu", "escollir", "crear", "crea",
+  "creeu", "oblid*", "recuper*", "definir", "sense",
 ]

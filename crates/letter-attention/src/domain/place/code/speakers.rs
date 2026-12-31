@@ -2,7 +2,7 @@
 //! Bulgarian and "go back" in Macedonian, so only the languages that name the
 //! code are asked.
 
-use std::sync::LazyLock;
+use std::{ops::Range, sync::LazyLock};
 
 use super::whole_words;
 use crate::domain::wording::{EVERY_LANGUAGE, Languages, List, Part, Phrase, Text};
@@ -78,6 +78,15 @@ impl Speakers {
         })
     }
 
+    /// The words of a list in these languages.
+    pub fn words_of(self, list: List, part: Part<'_>) -> impl Iterator<Item = Range<usize>> {
+        part.words_of(list, self.0)
+    }
+
+    pub fn name(self, list: List, part: Part<'_>) -> bool {
+        self.words_of(list, part).next().is_some()
+    }
+
     pub fn of(text: Part<'_>) -> Self {
         if PIN.is_match(text) {
             return Self(EVERY_LANGUAGE);
@@ -119,6 +128,13 @@ impl Speakers {
     pub fn name_something_lasting(self, part: Part<'_>, names: &[&str]) -> bool {
         let mut words = part.words_of(List::Lasting, self.0);
         words.any(|word| !names.contains(&part.part(word).as_str()))
+    }
+
+    /// "The passcode of your meeting". The code may be named in another language
+    /// than the event: "Passcode riunione".
+    pub fn name_an_event(part: Part<'_>, names: &[&str]) -> bool {
+        let mut words = part.words_of(List::Event, EVERY_LANGUAGE);
+        words.any(|word| !is_app(part, word.end) && !names.contains(&part.part(word).as_str()))
     }
 
     /// "Somebody signed in with the code", "the code has expired".

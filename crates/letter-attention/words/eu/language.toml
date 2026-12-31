@@ -85,7 +85,7 @@ other = [
   "eskaer*", "erreserba*", "bezero*", "opari*", "kupoi*", "bidalketa*", "pakete*", "jarraipen*",
   "faktura*", "bazkide*", "aseguru*", "ziurtagiri*", "atearen", "ateko", "eraikin*", "artikulu*",
   "promozio*", "eskaintza*", "sukurtsal*", "zenbaki honetara", "telefono honetara", "zergaren",
-  "zergen", "zerga-kode*", "jasotze*",
+  "zergen", "zerga-kode*", "jasotze*", "suitea*", "suiteko",
 ]
 pickup = [
   "biltzeko puntu*", "kutxatil*", "jasotzeko puntu*", "jasotzeko", "bulegoan jaso*", "pakete*",
@@ -108,12 +108,11 @@ purchase = [
   "bidalket*", "entrega*", "eskaer*", "eskari*", "ordainket*", "faktur*", "erosket*", "pakete*",
 ]
 lasting = [
-  "egonaldi*", "lagun", "iristean", "hotel*", "etxebizitza*", "apartamentu*", "zure erreserba",
-  "zure eskaera", "bilera*", "webinar*", "kontratu*", "dokumentu*", "errezeta*", "mediku*",
-  "farmazia*", "laborategi*", "emaitzak", "lizentzia*", "hurrengo erosketa*", "saski*",
-  "opari-txartel*", "opari bat", "inkesta*", "galdetegi*", "zure galdera*", "galdera honetarako",
-  "eskaera honetarako", "armairu*", "mahaia", "jatetxe*", "gimnasio*", "zure zain gaude",
-  "txartelak", "sarrerak", "bideratzaile*",
+  "lagun", "iristean", "hotel*", "etxebizitza*", "apartamentu*", "zure erreserba", "zure eskaera",
+  "kontratu*", "dokumentu*", "errezeta*", "mediku*", "farmazia*", "laborategi*", "emaitzak",
+  "lizentzia*", "hurrengo erosketa*", "saski*", "opari-txartel*", "opari bat", "inkesta*",
+  "galdetegi*", "zure galdera*", "galdera honetarako", "eskaera honetarako", "armairu*", "mahaia",
+  "jatetxe*", "gimnasio*", "zure zain gaude", "txartelak", "sarrerak", "bideratzaile*",
 ]
 told = [
   "norbait", "norbaitek", "deitu", "iruzurgile*", "gelditzen", "eten", "huts egin", "errore*",
@@ -146,8 +145,21 @@ account = [
   "kontu*", "posta elektroniko*", "helbide elektroniko*", "posta*", "profil*", "pasahitz*", "saioa",
   "erregistro*", "izen-emate*",
 ]
-within = ["barru", "epean", "baino lehen", "duzu", "dituzu"]
 figure = [
   "zenbateko*", "kontagailu*", "irakurketa*", "bilaketa*", "telefonoz", "deitu", "alarma*",
-  "teklatu*", "serie*",
+  "teklatu*", "serie*", "gure erantzun*", "erantzuna", "erantzun", "autobus*", "geltoki*",
+  "tranbia*", "ordutegi*", "aparkaleku*", "zozketa*", "asmakizun*", "lehiaketa*", "galdera-sort*",
+  "dohaintza*",
+]
+event = [
+  "egonaldi*", "bilera*", "webinar*", "konferentzi*", "mintegi*", "azterketa*", "ikasgel*",
+  "ikastaro*", "klasera", "klaseko", "tailer*", "bideokonferentzi*",
+]
+record = [
+  "eskaera*", "kasu*", "kontsulta*", "erabiltzaile-izen*", "erabiltzaile izen*", "bezero-zenbaki*",
+  "bezero zenbaki*", "erreferentzia*",
+]
+renew = [
+  "berri*", "berrezar*", "aldatu*", "aldatze*", "aukeratze*", "sortu*", "sortze*", "ahaztu*",
+  "berreskura*", "ezarri*", "gabe",
 ]

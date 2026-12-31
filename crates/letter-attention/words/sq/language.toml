@@ -94,7 +94,7 @@ other = [
   "kodi postar", "ulje*", "oferte*", "kupon*", "dhurat*", "dërges*", "pako*", "paket*", "rezervim*",
   "klient*", "artikull*", "mall*", "faturë*", "derës", "derë", "dera", "ndërtes*", "anëtar*",
   "sigurimit shëndetësor", "policë*", "certifikat*", "gjurmim*", "shtetit", "vendit", "degës",
-  "llogarisë bankare", "biletë*", "wifi", "tërheqj*",
+  "llogarisë bankare", "biletë*", "wifi", "tërheqj*", "suitës", "suita",
 ]
 pickup = [
   "pikë tërheqje*", "pikën e tërheqjes", "merrni pakon", "pako", "pakoja", "pakon", "dërgesa",
@@ -127,13 +127,12 @@ confirm_address = [
 confirm = ["konfirmo", "konfirmoni", "verifiko", "verifikoni"]
 purchase = ["dorëzim*", "dërges*", "porosi*", "pages*", "fatur*", "blerj*", "pako*"]
 lasting = [
-  "qëndrimi*", "dy persona", "mysafirë*", "në mbërritje", "mbërritj*", "hotel*", "apartament*",
-  "rezervimi juaj", "porosia juaj", "takimi", "takimit", "takim", "webinar*", "konferenc*",
-  "kontrat*", "dokument*", "recet*", "mjek*", "farmaci*", "laborator*", "rezultatet", "licenc*",
-  "blerja tjetër", "blerjen tjetër", "shport*", "kartë dhuratë", "karta dhuratë",
-  "karta juaj dhuratë", "dhuratë", "pyetësor*", "sondazh*", "pyetja juaj", "pyetjen tuaj",
-  "për këtë (pyetje|kërkesë)", "dollap*", "tavolinë", "tavolina", "restorant*", "palestr*",
-  "ju presim", "bileta", "biletën", "ruter*",
+  "dy persona", "mysafirë*", "në mbërritje", "mbërritj*", "hotel*", "apartament*", "rezervimi juaj",
+  "porosia juaj", "takim", "kontrat*", "dokument*", "recet*", "mjek*", "farmaci*", "laborator*",
+  "rezultatet", "licenc*", "blerja tjetër", "blerjen tjetër", "shport*", "kartë dhuratë",
+  "karta dhuratë", "karta juaj dhuratë", "dhuratë", "pyetësor*", "sondazh*", "pyetja juaj",
+  "pyetjen tuaj", "për këtë (pyetje|kërkesë)", "dollap*", "tavolinë", "tavolina", "restorant*",
+  "palestr*", "ju presim", "bileta", "biletën", "ruter*",
 ]
 told = [
   "dikush", "telefononi", "telefono", "merrni në telefon", "mashtruesit", "mashtrues", "ndalet",
@@ -167,8 +166,21 @@ account = [
   "posta elektronike", "postës elektronike", "adresën e email-it", "profil", "profili", "profilin",
   "fjalëkalim*", "regjistrim*", "hyrje*", "kyçje*",
 ]
-within = ["brenda", "për", "keni", "ke"]
 figure = [
   "shum*", "matës*", "lexim*", "kërkim*", "me telefon", "telefononi", "alarm*", "tastier*",
-  "serial*",
+  "serial*", "përgjigjen tonë", "përgjigja", "përgjigjen", "autobus*", "stacion*", "tramvaj*",
+  "orari", "orarin", "parkim*", "parking*", "shorte*", "lotari*", "gjëegjëz*", "kuiz*", "dhurim*",
+  "donacion*",
+]
+event = [
+  "qëndrimi*", "takimi", "takimit", "webinar*", "konferenc*", "seminar*", "provimi*", "provim",
+  "në klasë", "klasës", "klasën", "kursi", "kursit", "kursin", "leksion*", "videokonferenc*",
+]
+record = [
+  "kërkesa", "kërkesë", "kërkesën", "rasti", "rastit", "çështja", "çështjes", "biletë",
+  "emri i përdoruesit", "emrin e përdoruesit", "numri i klientit", "referenca",
+]
+renew = [
+  "ri", "të ri", "rivendos*", "ndrysho*", "ndërro*", "zgjidh*", "të zgjedhur", "krijo*", "harru*",
+  "harroni", "rikuper*", "vendos", "pa",
 ]

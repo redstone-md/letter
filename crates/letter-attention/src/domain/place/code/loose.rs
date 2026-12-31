@@ -5,8 +5,8 @@ use std::{ops::Range, sync::LazyLock};
 
 use super::{
     AUTHORISES, COUNTED, Candidates, OTHER_CODE, QUOTES, any_name, around::Around, beside::ENTER,
-    doubt::sentence, is_year, life, named::SENT, sentences::sentences, whole_words,
-    written::stands_alone,
+    doubt::sentence, elsewhere::is_known, is_year, life, named::SENT, sentences::sentences,
+    whole_words, written::stands_alone,
 };
 use crate::domain::{
     mask::within,
@@ -74,7 +74,8 @@ fn is_typed(text: &Text<'_>, at: &Range<usize>) -> bool {
         && [before, behind].into_iter().any(|part| TYPING.is_match(part))
         && says_sign_in(text.part(own.clone()))
         // "Sign in with the customer number 482913."
-        && !OTHER_CODE.is_match(last_words(before));
+        && !OTHER_CODE.is_match(last_words(before))
+        && !is_known(text, at, text.part(own.clone()));
     if !is_asked_for {
         return false;
     }

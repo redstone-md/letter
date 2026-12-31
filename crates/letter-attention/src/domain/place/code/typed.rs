@@ -9,10 +9,9 @@ use super::{
     AUTHORISES, COUNTED, Candidates, QUOTES,
     around::{Around, is_ornament},
     beside::{ENTER, PASSWORD, is_like_a_voucher, letters},
-    doubt::{end_of_subject, sentence},
-    is_year,
-    speakers::Speakers,
-    whole_words,
+    doubt::{end_of_doubt, end_of_subject, sentence},
+    elsewhere::{is_example, is_for_something_else},
+    is_year, whole_words,
     written::stands_alone,
 };
 use crate::domain::{
@@ -62,7 +61,8 @@ static ASKED_BESIDE: LazyLock<Phrase> = LazyLock::new(|| {
 });
 
 static PAGE: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Page));
-static ACCOUNT: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Account));
+/// "Account", "e-mail", "password".
+pub(super) static ACCOUNT: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Account));
 static NAME: LazyLock<Phrase> =
     LazyLock::new(|| whole_words(format!("(?:{}|{})", List::Code, List::Whole)));
 
@@ -99,22 +99,12 @@ fn is_code(text: &Text<'_>, at: &Range<usize>) -> bool {
     };
     let subject = text.part(0..end_of_subject(whole));
     let from = whole.floor_char_boundary(at.start.saturating_sub(BEFORE));
-    let near = text.part(from..at.end + within(behind, BEHIND).len());
-    is_for_an_account(&asking, subject, near) && !is_for_something_else(&asking, subject, near)
-}
-
-/// "123456" and "0000" stand in advice about bad passwords: "Never type 123456".
-fn is_example(number: &str) -> bool {
-    let digits: Vec<_> = number
-        .chars()
-        .filter_map(|sign| sign.to_digit(10))
-        .collect();
-    let is_number = !number.contains(char::is_alphabetic);
-    let is_even = |step: u32| {
-        let mut pairs = digits.windows(2);
-        pairs.all(|pair| pair[1] == pair[0] + step)
-    };
-    is_number && (is_even(0) || is_even(1))
+    let near = |until| text.part(from..until);
+    is_for_an_account(
+        &asking,
+        subject,
+        near(at.end + within(behind, BEHIND).len()),
+    ) && !is_for_something_else(text, at, &asking, near(end_of_doubt(text, at)))
 }
 
 /// The sentences that ask to type the number.
@@ -149,29 +139,6 @@ fn is_for_an_account(asking: &[Part<'_>], subject: Part<'_>, near: Part<'_>) -> 
         || (is_purpose(subject) && (asks(&PAGE) || NAME.is_match(subject)))
         || (is_purpose(near) && asks(&PAGE));
     is_told && [subject, near].into_iter().any(|it| ACCOUNT.is_match(it))
-}
-
-fn is_for_something_else(asking: &[Part<'_>], subject: Part<'_>, near: Part<'_>) -> bool {
-    asking.iter().any(|sentence| {
-        let speakers = Speakers::asking(*sentence);
-        let own = |part: Part<'_>| {
-            [List::Other, List::Purchase]
-                .into_iter()
-                .any(|list| speakers.name_beside_accounts(list, part))
-        };
-        speakers.only_tell(*sentence)
-            || own(*sentence)
-            || own(subject)
-            || speakers.name_beside_accounts(List::Figure, subject)
-            || [List::Sent, List::Card, List::Figure]
-                .into_iter()
-                .any(|list| speakers.name_beside_accounts(list, *sentence))
-            || [subject, near].into_iter().any(|part| {
-                [List::Place, List::Lasting]
-                    .into_iter()
-                    .any(|list| speakers.name_beside_accounts(list, part))
-            })
-    })
 }
 
 /// Four digits, also with gaps, or a word with capitals.

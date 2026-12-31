@@ -103,7 +103,7 @@ other = [
   "klientų", "pirkėjo", "dovan*", "kupon*", "čeki*", "kvito", "vaučeri*", "akcij*", "prekių",
   "užsakym*", "sąskaitos", "sekimo", "nario", "narystės", "draudim*", "sertifikat*", "pastato",
   "laiptinės", "filialo", "regiono", "telefonspynės", "spynos", "raktų", "vartų", "bilieto kod*",
-  "bilieto numer*", "atsiėmim*",
+  "bilieto numer*", "atsiėmim*", "liukso numer*",
 ]
 pickup = ["paštomat*", "atsiėmimo viet*", "atsiimti", "atsiimk*", "spintel*", "siunt*"]
 till = ["kasoje", "nuolaid*", "dovanų kuponas", "dovanų čekis", "registratūr*"]
@@ -124,12 +124,11 @@ purchase = [
   "pristatym*", "siunt*", "užsakym*", "mokėjim*", "apmokėjim*", "sąskait*", "pirkim*", "pirkin*",
 ]
 lasting = [
-  "viešnag*", "svečiai", "svečių", "atvykimas", "atvykus", "atvykimo", "viešbut*", "butą", "bute",
-  "butas", "jūsų rezervacija", "jūsų užsakymas", "susitikim*", "posėd*", "vebinar*", "konferencij*",
-  "sutart*", "dokument*", "recept*", "gydytoj*", "vaistin*", "laboratorij*", "rezultatai",
-  "licencij*", "kitas pirkinys", "kitam pirkiniui", "krepšel*", "dovanų kortel*", "dovana",
-  "apklaus*", "anket*", "jūsų klausim*", "šiam (klausimui|prašymui)", "spintel*", "staliuk*",
-  "restoran*", "sporto klub*", "lauksime", "biliet*", "maršrutizatori*",
+  "svečiai", "svečių", "atvykimas", "atvykus", "atvykimo", "viešbut*", "butą", "bute", "butas",
+  "jūsų rezervacija", "jūsų užsakymas", "sutart*", "dokument*", "recept*", "gydytoj*", "vaistin*",
+  "laboratorij*", "rezultatai", "licencij*", "kitas pirkinys", "kitam pirkiniui", "krepšel*",
+  "dovanų kortel*", "dovana", "apklaus*", "anket*", "jūsų klausim*", "šiam (klausimui|prašymui)",
+  "spintel*", "staliuk*", "restoran*", "sporto klub*", "lauksime", "biliet*", "maršrutizatori*",
 ]
 told = [
   "kažkas", "skambinkite", "skambink", "paskambinkite", "sukčiai", "nutrūksta", "sustoja",
@@ -164,8 +163,22 @@ account = [
   "pašto adresą", "profilis", "profilį", "profilio", "slaptažod*", "registracij*", "prisijungim*",
   "prisijungti", "pašto dėžut*",
 ]
-within = ["per", "per artimiausias", "turite", "turi"]
 figure = [
   "suma", "sumą", "sumos", "skaitikl*", "rodmen*", "paieška", "paieškos", "telefonu", "skambinkite",
-  "signalizacij*", "klaviatūr*", "serijos",
+  "signalizacij*", "klaviatūr*", "serijos", "mūsų atsakym*", "atsakym*", "autobus*", "stotel*",
+  "tramvaj*", "tvarkarašt*", "stovėjim*", "parkavim*", "loterij*", "konkurs*", "mįsl*", "viktorin*",
+  "auk*",
+]
+event = [
+  "viešnag*", "susitikim*", "posėd*", "vebinar*", "konferencij*", "seminar*", "egzamin*", "klasę",
+  "klasės", "kursą", "kurso", "kursas", "paskait*", "pamok*", "vaizdo konferencij*",
+]
+record = [
+  "užklaus*", "prašym*", "byla", "bylos", "bylą", "kreipim*", "naudotojo vard*", "vartotojo vard*",
+  "kliento numer*", "nario numer*",
+]
+renew = [
+  "naują", "naujas", "naujo", "atkur*", "atstat*", "keisti", "keisk*", "pakeis*", "pakei*",
+  "pasirinkti", "pasirinkite", "pasirinksite", "keitim*", "sukur*", "nustat*", "pamirš*", "užmirš*",
+  "be",
 ]

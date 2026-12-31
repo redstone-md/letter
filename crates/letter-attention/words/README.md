@@ -49,35 +49,41 @@ with an unreadable `language.toml` no mail at all.
 | `[code]` | how a one-time code is named, see below |
 | `answers` | words of short answers. A mail under 25 letters that consists only of them is understood |
 
-`[code]` recognises "Your sign-in code is 482913", which is worth nothing in a
-digest an hour later. `code`, `your` and `is` are these words; `sign_in` makes it
-a code for signing in ("one-time", "security"); `whole` holds both in one word
-("passcode"); `password` is the word for a secret; `pin` is "PIN" or "TAN", a code only where the mail
-speaks of signing in, because cards and doors have one as well. `behind` holds the forms that stand
-behind the number, as in Turkish "482913 kodunu girin". `other` names what codes of
-another kind belong to: a parcel, a prize, a door. `pickup` names the place where a parcel
-waits, "locker" or "pick-up": it may stand up to 160 letters before the number, and then only a
-word of `sign_in` beside the number makes it ring. Words for a branch or for taking a thing are
-too common for it. `till` names where a voucher is shown and what it brings, "checkout" or
-"discount", up to 160 letters before or behind the number; it works like `pickup`. `sent` is what
+`[code]` recognises "Your sign-in code is 482913", which is worth nothing in a digest an hour later.
+`code`, `your` and `is` are these words; `sign_in` makes it a code for signing in ("one-time",
+"security"); `whole` holds both in one word ("passcode"); `password` is the word for a secret; `pin`
+is "PIN" or "TAN", a code only where the mail speaks of signing in, because cards and doors have one
+as well. `behind` holds the forms that stand behind the number, as in Turkish "482913 kodunu girin".
+`other` names what codes of another kind belong to: a parcel, a prize, a door. `pickup` names the
+place where a parcel waits, "locker" or "pick-up": it may stand up to 160 letters before the number,
+and then only a word of `sign_in` beside the number makes it ring. Words for a branch or for taking
+a thing are too common for it. `till` names where a voucher is shown and what it brings, "checkout"
+or "discount", up to 160 letters before or behind the number; it works like `pickup`. `sent` is what
 happens to a code, "sent": the number behind "sent to number:" is no code. `valid` says that a time
 is the end of the code: "valid", "expires". `confirm_address` holds the whole words of a button that
 confirms an e-mail address and always names the e-mail, `confirm` the same without it, and
-`purchase` what a subject with another meaning speaks of: a delivery, an order, a payment. `access` is
-"access" alone, because a door has an access code as well: such a code needs a word of `enter`
-in the mail or a life of minutes. `lasting` names what has codes that are good for days: a stay, a
-meeting, a licence, a document, a survey. Near the number it refuses the code, unless the mail says
-that it ends within the hour. `told` stands in a sentence that only tells about a code: "somebody",
-"expired", "call us", "error". `typing` is bringing a number to a page ("enter", "type"), `copy` the
-button beside a code, `card` the card whose PIN is no code. A number that the mail only asks to type
-("Type 7306 in the app") is a code when a word of `account` ("account", "e-mail") and one about signing
-in stand near it. `page` is where it is typed ("app", "field"), `digits` and `number` how it is
-called ("digits", "number"), `filler` what may stand between the verb and the number ("please",
-"now"), and `figure` what else is typed there: an amount, a meter, a serial number. `within` says
-beside a time that something ends with it ("within", "you have"). `threat` is what a mail says that frightens
-its reader into a click ("will be closed", "unusual activity"): it gets no button to confirm. `*` is
-any ending, and `(confirm|verify) (email|e-mail)` holds a choice in each pair of brackets. Only in
-`threat`, `purchase`, `confirm` and `confirm_address` may a `*` stand before another word.
+`purchase` what a subject with another meaning speaks of: a delivery, an order, a payment. `access`
+is "access" alone, because a door has an access code as well: such a code needs a word of `enter` in
+the mail or a life of minutes. `lasting` names what has codes that are good for days: a hotel, a
+licence, a document, a survey. Near the number it refuses the code, unless the mail says that it
+ends within the hour. `event` is the same for what no sender is called by: a stay, a meeting, an
+exam, a class. In the sentence of the code it refuses even one that ends in minutes, whatever
+language names the code, so leave out words that mean something else in another language. `told`
+stands in a sentence that only tells about a code: "somebody", "expired", "call us", "error".
+`typing` is bringing a number to a page ("enter", "type"), `copy` the button beside a code, `card`
+the card whose PIN is no code. A number that the mail only asks to type ("Type 7306 in the app") is
+a code when a word of `account` ("account", "e-mail") and one about signing in stand near it. `page`
+is where it is typed ("app", "field"), `digits` and `number` how it is called ("digits", "number"),
+`filler` what may stand between the verb and the number ("please", "now"), and `figure` what else is
+typed there: an amount, a meter, a bus stop, the answer of a puzzle. `record` is what has a number
+by which it is found: a request, a case, the name of a user. Right beside the number, wherever it
+stands in the mail, it refuses it. `renew` says that a password is to be a new one ("new", "reset",
+"choose"): without such a word a sentence that asks for a number and a password means the name of a
+user, so write no form that means "the password you chose". `threat` is what a mail says that
+frightens its reader into a click ("will be closed", "unusual activity"): it gets no button to
+confirm. `*` is any ending, and `(confirm|verify) (email|e-mail)` holds a choice in each pair of
+brackets. Only in `threat`, `purchase`, `confirm` and `confirm_address` may a `*` stand before
+another word.
 
 - Write every form that stands in a mail: Czech "kód", "kódem", "kódu". `code` takes no `*`,
   because "kod*" would also find "kodeks".

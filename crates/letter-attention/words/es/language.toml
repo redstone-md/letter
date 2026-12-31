@@ -96,7 +96,7 @@ other = [
   "descuentos", "cupones", "referencia", "reservas", "artículos", "productos", "envíos", "paquetes",
   "factura", "póliza", "matrícula", "wifi", "localizador", "impuesto", "oferta", "entrada",
   "billete", "habitación", "(de|del|su|tu|este|código|número de|n.º de) (pedido|pedidos)",
-  "recogida",
+  "recogida", "suite",
 ]
 pickup = [
   "punto de recogida", "recogida", "recoger", "taquilla*", "consigna", "recogerlo", "recógelo",
@@ -139,12 +139,11 @@ purchase = [
   "entrega", "envío", "pedido*", "pago*", "factura*", "compra*", "entregas", "envíos", "paquete*",
 ]
 lasting = [
-  "estancia", "huéspedes", "personas", "al llegar", "llegada", "hotel", "piso", "apartamento",
-  "su reserva", "tu reserva", "su pedido", "tu pedido", "reunión", "reuniones", "seminario web",
-  "webinar*", "conferencia", "contrato", "certificado", "documento", "receta", "médico", "farmacia",
-  "laboratorio", "sus resultados", "tus resultados", "licencia", "próxima compra", "cesta",
-  "carrito", "tarjeta regalo", "tarjeta de regalo", "un regalo", "encuesta", "cuestionario",
-  "su pregunta", "tu pregunta", "su consulta", "tu consulta",
+  "huéspedes", "personas", "al llegar", "llegada", "hotel", "piso", "apartamento", "su reserva",
+  "tu reserva", "su pedido", "tu pedido", "seminario web", "contrato", "certificado", "documento",
+  "receta", "médico", "farmacia", "laboratorio", "sus resultados", "tus resultados", "licencia",
+  "próxima compra", "cesta", "carrito", "tarjeta regalo", "tarjeta de regalo", "un regalo",
+  "encuesta", "cuestionario", "su pregunta", "tu pregunta", "su consulta", "tu consulta",
   "para esta (consulta|pregunta|solicitud)", "taquilla", "mesa para", "restaurante*", "gimnasio",
   "torno", "le esperamos", "te esperamos", "los esperamos", "billete", "billetes", "entradas",
   "router",
@@ -181,8 +180,24 @@ account = [
   "cuenta", "cuentas", "correo", "email", "e-mail", "correo electrónico", "perfil", "contraseña",
   "inicio de sesión", "iniciar sesión", "registro", "registrarte", "registrarse", "buzón",
 ]
-within = ["en menos de", "en los próximos", "antes de", "dentro de", "tienes", "tiene"]
 figure = [
   "importe", "cantidad", "contador", "lectura", "búsqueda", "buscador", "por teléfono", "extensión",
-  "llame", "alarma", "teclado", "serie",
+  "llame", "alarma", "teclado", "serie", "nuestra respuesta", "la respuesta", "tu respuesta",
+  "su respuesta", "autobús", "autobuses", "parada", "paradas", "tranvía", "horarios",
+  "aparcamiento", "estacionamiento", "sorteo", "acertijo", "concurso", "quiz", "donación",
+  "donaciones", "donar", "donativo", "tu puja",
+]
+event = [
+  "estancia", "reunión", "reuniones", "seminario*", "webinar*", "conferencia", "taller", "examen",
+  "exámenes", "la clase", "tu clase", "su clase", "esta clase", "el curso", "tu curso", "su curso",
+  "videoconferencia*",
+]
+record = [
+  "solicitud", "su caso", "tu caso", "el caso", "incidencia", "expediente", "nombre de usuario",
+  "número de usuario", "usuario", "número de cliente", "número de socio", "número de tarjeta",
+  "referencia", "tique",
+]
+renew = [
+  "nuevo", "nueva", "restablec*", "cambi*", "elegir", "elige", "elija", "crear", "crea", "cree",
+  "olvid*", "recuper*", "definir", "sin",
 ]

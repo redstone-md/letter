@@ -40,6 +40,12 @@ fn a_number_to_type_for_something_else_is_none() {
         "Confirm the transfer\nSign in to your account and type 2500 as the amount in the field.",
         "Commande 40718835\nConnectez-vous à votre compte et saisissez 40718835 sur la page.",
         "Tax return\nSign in to your account and type 2026 in the search field.",
+        // The number belongs to something, wherever that is said.
+        "On its way\nOrder 40718835 left our warehouse. Sign in to your account and type 40718835 on the page.",
+        "Ärende\nÄrende 58123904 är öppet. Logga in på ditt konto och skriv 58123904 på sidan.",
+        "New account\nTo sign in, type 20417733 on the page and then the password you chose at the desk.",
+        "Новый доступ\nЧтобы войти в аккаунт, введите 20417733 на странице, а затем пароль, выбранный в отделении.",
+        "A treat for you\nLog in to your account and enter R7KM3Z in the box before Sunday.",
         "Password rules\nNever type 123456 on the page: it is a bad password for your account.",
     ] {
         assert_eq!(copied(text), None, "{text}");
@@ -64,4 +70,33 @@ fn a_code_with_letters_needs_no_more_than_one_of_digits() {
 fn the_name_of_a_sender_hides_no_code() {
     let text = "Reset your password\nTo choose a new password for your Hotel Birch account, enter the code 593817.";
     assert_eq!(copied(text).as_deref(), Some("593817"));
+}
+
+#[test]
+fn an_event_keeps_its_code_even_for_minutes() {
+    for text in [
+        "Your webinar starts tomorrow\nYour webinar code is 593817. Please sign in within 10 minutes of the start.",
+        "Zkouška\nKód ke zkoušce je 593817. Platí 45 minut.",
+        // English names the code, Italian the meeting.
+        "Riunione di mercoledì\nPasscode riunione: 9352",
+    ] {
+        assert_eq!(copied(text), None, "{text}");
+    }
+}
+
+#[test]
+fn an_advertisement_below_hides_no_code_of_an_account() {
+    let advertised =
+        "Confirm your e-mail\nYour code: 640218\n\nA discount and free delivery await you.";
+    let shown = "Your visit\nYour confirmation code: 640218\n\nShow it at the checkout.";
+    assert_eq!(copied(advertised).as_deref(), Some("640218"));
+    assert_eq!(copied(shown), None);
+}
+
+#[test]
+fn only_a_headline_about_signing_in_leads_with_its_code() {
+    let headline = "Sign in\n482913: code to sign in to your account";
+    let ticket = "Build 4821 failed\n4821: code review requested. Log in to confirm or reject.";
+    assert_eq!(copied(headline).as_deref(), Some("482913"));
+    assert_eq!(copied(ticket), None);
 }

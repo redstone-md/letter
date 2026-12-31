@@ -94,7 +94,7 @@ other = [
   "szállítmány*", "nyomkövet*", "foglal*", "cikk*", "áru*", "számla*", "ajtó*", "épület*",
   "tagsági", "biztosít*", "tanúsítvány*", "körzet*", "hibakód*", "partner*", "jegy*", "wifi*",
   "hűség*", "országkód*", "ország", "országhívó*", "hiba", "kulcs", "átvétel*", "bankkód*", "banki",
-  "bank",
+  "bank", "lakosztály*",
 ]
 pickup = ["átvétel*", "átvehet*", "átvevő*", "átvenni", "postán", "csomag*", "küldemény*"]
 till = ["pénztár*", "kedvezmény*", "kupon*", "utalvány*", "ajándékkártya*", "recepció*"]
@@ -117,12 +117,11 @@ confirm = ["megerősítés", "megerősítem", "erősítse meg", "igazolás"]
 purchase = ["szállít*", "kiszállít*", "rendelés*", "fizetés*", "számla*", "vásárl*", "csomag*"]
 lasting = [
   "szállás*", "vendég", "vendégek", "érkezés*", "hotel*", "szálloda*", "lakás*", "foglalása",
-  "foglalásod", "rendelése", "rendelésed", "megbeszélés*", "értekezlet*", "webinárium*",
-  "konferenci*", "szerződés*", "dokumentum*", "recept*", "orvos*", "gyógyszertár*", "patika*",
-  "labor*", "lelet*", "licenc*", "következő vásárlás*", "kosár*", "ajándékkárty*", "ajándék",
-  "kérdőív*", "felmérés*", "kérdését", "kérdése", "kérdésed", "ehhez a (kérdéshez|kéréshez)",
-  "rekesz*", "asztal*", "étterem*", "edzőterem*", "várjuk önt", "szeretettel várjuk", "jegye",
-  "jegyed", "menetjegy*", "router*",
+  "foglalásod", "rendelése", "rendelésed", "szerződés*", "dokumentum*", "recept*", "orvos*",
+  "gyógyszertár*", "patika*", "labor*", "lelet*", "licenc*", "következő vásárlás*", "kosár*",
+  "ajándékkárty*", "ajándék", "kérdőív*", "felmérés*", "kérdését", "kérdése", "kérdésed",
+  "ehhez a (kérdéshez|kéréshez)", "rekesz*", "asztal*", "étterem*", "edzőterem*", "várjuk önt",
+  "szeretettel várjuk", "jegye", "jegyed", "menetjegy*", "router*",
 ]
 told = [
   "valaki", "hívjon", "hívj", "hívja", "telefonáljon", "csalók", "megszakad", "leáll",
@@ -158,8 +157,22 @@ account = [
   "fiókodhoz", "e-mail", "e-mail-cím*", "email", "email-cím*", "postafiók*", "profil*", "jelsz*",
   "bejelentkez*", "belép*", "regisztráci*",
 ]
-within = ["még", "van rá"]
 figure = [
   "összeg*", "mérőállás*", "mérőór*", "óraállás*", "kereső*", "mellék", "hívja", "gyári szám*",
-  "gyári", "riasztó*", "kezelőpanel*", "sorozatszám*",
+  "gyári", "riasztó*", "kezelőpanel*", "sorozatszám*", "válaszunk*", "válasz", "választ", "busz*",
+  "buszmegálló*", "megálló*", "villamos*", "menetrend*", "parkol*", "sorsolás*", "nyereményjáték*",
+  "rejtvény*", "kvíz*", "adomány*",
+]
+event = [
+  "tartózkodás*", "megbeszélés*", "értekezlet*", "webinárium*", "konferenci*", "szeminárium*",
+  "vizsga*", "vizsgá*", "tanóra*", "tanórá*", "tanfolyam*", "osztályba", "előadás*", "workshop*",
+]
+record = [
+  "kérés", "kérése", "kérelem*", "ügy", "ügye", "ügyszám*", "bejelentés*", "megkeresés*",
+  "hibajegy*", "felhasználónév*", "felhasználóneve*", "ügyfélszám*", "azonosítószám*",
+]
+renew = [
+  "új", "visszaállít*", "módosít*", "változtat*", "megváltoztat*", "válassz*", "választani",
+  "választásához", "beállítani", "beállításához", "beállíthat*", "elfelejt*", "helyreállít*",
+  "létrehoz*", "nélkül",
 ]

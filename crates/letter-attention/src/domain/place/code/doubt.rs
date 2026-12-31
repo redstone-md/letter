@@ -8,14 +8,46 @@ use super::{
     beside::ENTER,
     life, sentences,
     speakers::{Speakers, names_of_accounts},
+    typed::ACCOUNT,
 };
-use crate::domain::{expression::Expression, mask::within, wording::Text};
+use crate::domain::{
+    expression::Expression,
+    mask::within,
+    wording::{EVERY_LANGUAGE, List, Text},
+};
 
 /// So far before a code the thing may be named that it belongs to: "It waits in
 /// locker 12 until Friday. Code: 482913". The subject counts as well.
 const BEFORE: usize = 300;
 /// "Your code: 482913. Show it at the till."
 const BEHIND: usize = 160;
+
+/// So far behind a code it may be told what the code belongs to. In a mail about an
+/// account a paragraph of its own is a greeting or an advertisement, "Free delivery
+/// this week", unless it speaks of codes, an event or a locker.
+pub(super) fn end_of_doubt(text: &Text<'_>, at: &Range<usize>) -> usize {
+    let whole = text.as_str();
+    let until = at.end + within(&whole[at.end..], BEHIND).len();
+    let Some(end) = whole[at.end..until].find("\n\n") else {
+        return until;
+    };
+    let (own, next) = (at.end + end, text.part(at.end + end..until));
+    let (line, neighbours) = around::with_neighbours(text, at);
+    let subject = text.part(0..end_of_subject(whole));
+    let is_for_an_account = || {
+        let mut parts = neighbours.iter().chain([&subject, &line]);
+        parts.any(|it| ACCOUNT.is_match(*it))
+    };
+    let is_telling = !Speakers::of(next).are_silent()
+        || [List::Event, List::Pickup]
+            .into_iter()
+            .any(|list| next.words_of(list, EVERY_LANGUAGE).next().is_some());
+    if is_telling || !is_for_an_account() {
+        until
+    } else {
+        own
+    }
+}
 
 /// The number of a hotline: "800-482", "0800 7301".
 static HOTLINE: LazyLock<Expression> =
@@ -27,7 +59,7 @@ pub(super) fn speaks_against(text: &Text<'_>, at: &Range<usize>) -> bool {
         return true;
     }
     let from = whole.floor_char_boundary(at.start.saturating_sub(BEFORE));
-    let until = at.end + within(&whole[at.end..], BEHIND).len();
+    let until = end_of_doubt(text, at);
     let speakers = Speakers::of(text.part(from..until));
     if speakers.are_silent() {
         return false;
@@ -38,15 +70,13 @@ pub(super) fn speaks_against(text: &Text<'_>, at: &Range<usize>) -> bool {
     let (line, neighbours) = around::with_neighbours(text, at);
     // Nobody books a room or opens a licence with a code that ends in minutes.
     let is_brief = LazyCell::new(|| life::ends_within_the_hour(text, at.clone()));
-    // Enough against a word like "fitness", which a sender may be called by, but
-    // not against a locker, whose door may close within minutes.
-    let is_urgent = LazyCell::new(|| life::leaves_minutes(text, at.clone()));
     let names = LazyCell::new(|| names_of_accounts(text));
-    let lasts = |part| {
-        (speakers.name_something_lasting(part, &names) && !*is_urgent)
-            || speakers.name_a_place(part)
-    };
+    let lasts = |part| speakers.name_something_lasting(part, &names) || speakers.name_a_place(part);
     speakers.only_tell(sentence)
+        || neighbours
+            .iter()
+            .chain([&sentence])
+            .any(|it| Speakers::name_an_event(*it, &names))
         || speakers.name_another_kind(line)
         || neighbours
             .into_iter()

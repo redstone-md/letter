@@ -226,7 +226,9 @@ of the opened mail, on C, and as "Copy the last code" (Shift+C, or in the comman
 - **Which ones.** The mail has to name the number as a code, or say beside it what to do with
   it ("Enter this code to sign in"), in any of the [39 languages](../languages.md). A number without
   any name counts when the mail asks to type it to sign in, to confirm or to reset something of an
-  account ("Type 7306 in the app"), and speaks of no order, meeting, locker or amount beside it. A PIN or a TAN
+  account ("Type 7306 in the app"), and speaks of no order, meeting, locker or amount beside it. It
+  is none when the same number stands elsewhere in the mail as that of an order, a request or a user,
+  when the sentence asks for your password as well, or when it waits for a weekday. A PIN or a TAN
   counts only where the mail speaks of signing in. Forms such as `482 913`, `4 8 2 9 1 3`,
   `G-482913`, `123-456` and `ABCD-EFGH` count. Numbers of orders, invoices, telephones,
   postcodes, vouchers, parcels and years do not, in the same languages, and a mail with two
@@ -235,11 +237,12 @@ of the opened mail, on C, and as "Copy the last code" (Shift+C, or in the comman
   an "is", a colon or a line of its own.
 - **What is doubted.** Codes that are good for days are no codes to sign in with: those of a stay, a
   meeting, a licence, a document, a survey, a locker or a gift card, unless the mail says that the code
-  ends within the hour. Neither is a code that the mail only tells about: somebody used it, it
+  ends within the hour. The code of a stay, a meeting, an exam or a class stays doubted even then. Neither is a code that the mail only tells about: somebody used it, it
   has expired, it stands in a quotation, or you are asked to call and name it. An "access code" needs
   another word about signing in, because doors have one as well.
-- **What is copied.** Digits alone, without spaces, hyphens and the letter in front, because
-  fields often take only so many signs. Codes with letters are copied as they are written.
+- **What is copied.** Digits alone, without spaces, hyphens and a single letter in front, because
+  fields often take only so many signs. Codes with letters are copied as they are written, `KX-90417`
+  included.
 - **How long.** Until the time that the mail names as the end of the code ("valid for", "expires
   in"), the shortest one if there are several, else for 15 minutes; never more than a day. After that there is no button, and the alert goes. C still copies the code of the mail
   you look at, and says that its time may be over.
@@ -303,8 +306,10 @@ shown, with the digits in one piece. Its own button does not depend on that.
   ends in minutes: it looks like the code of a stay or a prescription.
 - The other way round, a "confirmation", "security" or "activation code" of something that the word
   lists do not name, such as a school trip, may still be offered as a code to sign in with.
-- A bare number that a mail asks to type and that reads like a year ("Type 1927 in the app") or like
-  an example ("123456").
+- A bare number that a mail asks to type and that reads like a year ("Type 1927 in the app"), an
+  example ("123456") or an amount ("5000").
+- The other way round, a mail of a school that asks to sign in and to type the code of a class,
+  without a word such as "class", may be offered as a code.
 - A one-time code in a wording that the word lists do not have. They were written for 39 languages, but
   no native speaker has read most of them.
 - A loss without a date at night, from an organisation that may not wake you: it rings in the

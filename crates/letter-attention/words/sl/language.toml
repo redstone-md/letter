@@ -86,7 +86,7 @@ other = [
   "paket*", "rezervacij*", "kupc*", "strank*", "daril*", "kupon*", "vavčer*", "vavcer*", "artikl*",
   "blago", "blaga", "sledenj*", "zavarov*", "certifikat*", "potrdil*", "stavb*", "vrata", "vratih",
   "ključavnic*", "ključev*", "poslovalnic*", "wifi", "vstopnic*", "akcij*", "članska številka",
-  "članske številke", "članstv*", "prevzem*",
+  "članske številke", "članstv*", "prevzem*", "apartmaja",
 ]
 pickup = ["prevzem*", "prevzet*", "paket*", "pošiljk*"]
 till = ["blagajn*", "popust*", "kupon*", "darilni bon", "darilno kartic*", "recepcij*"]
@@ -106,12 +106,12 @@ confirm_address = [
 confirm = ["potrdi", "potrdite", "potrditev"]
 purchase = ["dostav*", "naročil*", "plačil*", "račun*", "nakup*", "pošiljk*", "paket*"]
 lasting = [
-  "bivanj*", "gosta", "gostje", "gostov", "ob prihodu", "prihod od", "hotel*", "stanovanj*",
-  "vaša rezervacija", "vaše naročilo", "sestan*", "webinar*", "spletni seminar", "konferenc*",
-  "pogodb*", "dokument*", "recept", "recepta", "zdravnik*", "lekarn*", "laboratorij*", "izvidi",
-  "licenc*", "naslednji nakup", "košaric*", "darilna kartica", "darilo", "anket*", "vprašalnik*",
-  "vaše vprašanje", "za to (vprašanje|zahtevo)", "omarici", "miza za", "mizo za", "restavracij*",
-  "telovadnic*", "veselimo se", "vozovnic*", "vstopnic*", "usmerjevalnik*",
+  "gosta", "gostje", "gostov", "ob prihodu", "prihod od", "hotel*", "stanovanj*",
+  "vaša rezervacija", "vaše naročilo", "pogodb*", "dokument*", "recept", "recepta", "zdravnik*",
+  "lekarn*", "laboratorij*", "izvidi", "licenc*", "naslednji nakup", "košaric*", "darilna kartica",
+  "darilo", "anket*", "vprašalnik*", "vaše vprašanje", "za to (vprašanje|zahtevo)", "omarici",
+  "miza za", "mizo za", "restavracij*", "telovadnic*", "veselimo se", "vozovnic*", "vstopnic*",
+  "usmerjevalnik*",
 ]
 told = [
   "nekdo", "pokličite", "pokliči", "goljufi", "ustavi", "prekine", "ni uspel*", "napaka", "potekla",
@@ -145,8 +145,21 @@ account = [
   "e-poštni naslov", "elektronski naslov", "profil", "profila", "geslo", "gesla", "prijav*",
   "registracij*", "nabiralnik*",
 ]
-within = ["v", "najkasneje v", "v roku", "imate", "imaš"]
 figure = [
   "znesek", "zneska", "znesku", "števec", "števca", "števcu", "odčit*", "stanje števca", "iskan*",
-  "iskal*", "po telefonu", "pokličite", "alarm*", "tipkovnic*", "serijsk*",
+  "iskal*", "po telefonu", "pokličite", "alarm*", "tipkovnic*", "serijsk*", "naš odgovor",
+  "odgovor", "avtobus*", "postaj*", "tramvaj*", "vozni red", "parkirišč*", "parkiranj*", "žrebanj*",
+  "nagradn*", "ugank*", "kviz*", "donacij*", "doniraj*",
+]
+event = [
+  "bivanj*", "sestan*", "webinar*", "spletni seminar", "konferenc*", "seminar*", "izpit*",
+  "učilnic*", "tečaj*", "predavanj*", "videokonferenc*",
+]
+record = [
+  "zahtevek", "zahtevka", "zahteva", "zahteve", "primer", "primera", "prijava", "vloga", "vloge",
+  "zadeva", "zadeve", "uporabniško ime", "številka stranke", "uporabniška številka",
+]
+renew = [
+  "novo", "novega", "ponastavi", "nastaviti", "nastavite", "nastavitev", "sprem*", "menja*",
+  "izber*", "izbrati", "nastavi", "pozab*", "obnov*", "ustvar*", "brez",
 ]

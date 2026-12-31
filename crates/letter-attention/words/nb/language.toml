@@ -102,7 +102,7 @@ other = [
   "faktura*", "medlem*", "forsikring*", "sertifikat*", "bygning*", "avdeling*", "portkode*",
   "skatt*", "referanse*", "wifi*", "billett*", "landkode*", "kundekod*", "kundenumm*", "kunden",
   "kundeklubb*", "vare", "varen", "varene", "varenummer*", "varenr", "varekode*", "vareprøve*",
-  "vara",
+  "vara", "suite", "suiten",
 ]
 pickup = [
   "pakkeboks*", "hentested*", "utleverings*", "pakkeautomat*", "postkontor*", "hentes",
@@ -127,12 +127,12 @@ purchase = [
   "lever*", "bestilling*", "ordre*", "betaling*", "faktura*", "kjøp*", "forsendelse*", "pakke*",
 ]
 lasting = [
-  "opphold*", "gjester", "ankomst", "hotell*", "leilighet*", "din booking", "bestillingen din",
-  "reservasjonen din", "ordren din", "møte*", "ukemøte*", "webinar*", "konferanse*", "avtale",
-  "avtalen", "kontrakt*", "dokument*", "resept*", "lege", "legen", "apotek*", "laboratori*",
-  "prøvesvar", "lisens*", "neste kjøp", "handlekurv*", "gavekort*", "en gave", "undersøkelse*",
-  "spørreskjema*", "skjemaet", "spørsmålet ditt", "for denne saken", "for dette spørsmålet", "skap",
-  "bord til", "restaurant*", "treningssenter*", "vi gleder oss til", "vi ses", "billett*", "ruter*",
+  "gjester", "ankomst", "hotell*", "leilighet*", "din booking", "bestillingen din",
+  "reservasjonen din", "ordren din", "avtale", "avtalen", "kontrakt*", "dokument*", "resept*",
+  "lege", "legen", "apotek*", "laboratori*", "prøvesvar", "lisens*", "neste kjøp", "handlekurv*",
+  "gavekort*", "en gave", "undersøkelse*", "spørreskjema*", "skjemaet", "spørsmålet ditt",
+  "for denne saken", "for dette spørsmålet", "skap", "bord til", "restaurant*", "treningssenter*",
+  "vi gleder oss til", "vi ses", "billett*", "ruter*",
 ]
 told = [
   "noen", "ring", "ring oss", "ringe", "svindlere", "stopper", "avbrytes", "mislykkes", "mislyktes",
@@ -167,8 +167,22 @@ account = [
   "mail", "mailadresse", "profil", "profilen", "passord", "passordet", "innlogging", "innloggingen",
   "innlogginga", "pålogging", "registreringen", "registreringa", "brukerkonto", "brukarkonto",
 ]
-within = ["innen", "innan", "i løpet av", "du har"]
 figure = [
   "beløp*", "sum", "måler*", "måleravlesning*", "målar*", "avlesning*", "avlesing*", "søkefelt*",
   "søkjefelt*", "på telefon", "ring", "alarm*", "tastatur*", "betjeningspanel*", "serienummer*",
+  "svaret vårt", "svaret", "ditt svar", "buss", "bussen", "busser", "holdeplass*", "haldeplass*",
+  "busstopp*", "trikk*", "rutetabell*", "parkering*", "trekning*", "konkurranse*", "gåte*", "quiz",
+  "donasjon*", "gave", "gåve", "budet ditt",
+]
+event = [
+  "opphold*", "møte*", "ukemøte*", "webinar*", "konferanse*", "seminar*", "workshop*", "eksamen*",
+  "klassen", "kurset", "kurs", "forelesning*", "undervisning*", "videomøte*", "skoletime*",
+]
+record = [
+  "forespørsel*", "førespurnad*", "sak", "saken", "saka", "saksnummer*", "henvendelse*",
+  "brukernavn*", "brukarnamn*", "kundenummer*", "medlemsnummer*", "kortnummer*", "referanse",
+]
+renew = [
+  "ny", "nytt", "nye", "tilbakestill*", "nullstill*", "endr*", "bytt*", "velg*", "vel", "opprett*",
+  "glemt", "gløymt", "gjenopprett*", "uten", "utan",
 ]

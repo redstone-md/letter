@@ -3,12 +3,17 @@
 use std::{ops::Range, sync::LazyLock};
 
 use super::{
-    AUTHORISES, COUNTED, Candidates, GAP, NUMBER, QUOTES, around::is_ornament, beside, is_year,
-    sign_in, whole_words, written::stands_alone,
+    AUTHORISES, COUNTED, Candidates, GAP, NUMBER, QUOTES,
+    around::{Around, is_ornament},
+    beside::{self, ENTER},
+    is_year,
+    sentences::sentences,
+    sign_in, whole_words,
+    written::stands_alone,
 };
 use crate::domain::{
     demand::Packs,
-    wording::{Found, List, Phrase, Text},
+    wording::{Found, List, Phrase, Text, is_word},
 };
 
 /// "Your sign-in code is 482913", "Код подтверждения: 4829": the number stands
@@ -109,11 +114,25 @@ pub(super) fn found_in(text: &Text<'_>, numbers: &Candidates) -> Candidates {
                 // What stands before a cut is not known.
                 let is_whole = found.range().start > part.start || part.start == 0;
                 let at = found.name("number")?;
-                (is_whole && is_code(text, &found, &at)).then_some(at)
+                let is_plain =
+                    !std::ptr::eq(pattern, &*LEADING_LINE) || is_headline(text, &found, &at);
+                (is_whole && is_plain && is_code(text, &found, &at)).then_some(at)
             }));
         }
     }
     codes
+}
+
+/// "482913: your code", "482913: code to sign in", but not "4821: code review
+/// requested".
+fn is_headline(text: &Text<'_>, found: &Found<'_>, at: &Range<usize>) -> bool {
+    let line = Around::of(text, at).behind;
+    let rest = text.part(found.range().end..line.end().max(found.range().end));
+    let headline = sentences(line)[0];
+    !rest.as_str().trim_start().starts_with(is_word)
+        || [&*AUTHORISES, &*ENTER]
+            .into_iter()
+            .any(|it| it.is_match(headline))
 }
 
 /// Whether nothing speaks against the number at this place that a phrase names.

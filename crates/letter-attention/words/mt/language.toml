@@ -86,7 +86,7 @@ other = [
   "promozzjonali", "vawċer", "kupun", "rigal", "pakkett", "konsenja", "prenotazzjoni",
   "riżervazzjoni", "klijent", "oġġett", "artiklu", "bieb", "bini", "membru", "sħubija",
   "assigurazzjoni", "ċertifikat", "fattura", "traċċar", "taxxa", "fergħa", "biljett", "offerta",
-  "ordnijiet", "l-ordni", "tal-ordni", "l-iskont", "prodotti", "ġbir",
+  "ordnijiet", "l-ordni", "tal-ordni", "l-iskont", "prodotti", "ġbir", "suite", "is-suite",
 ]
 pickup = ["post tal-ġbir", "ġbir", "tiġbor", "locker*", "jinġabar", "uffiċċju postali", "pakkett*"]
 till = [
@@ -109,11 +109,10 @@ purchase = [
   "konsenja", "kunsinna", "ordni", "l-ordni", "ħlas", "il-ħlas", "fattura", "xiri", "pakkett",
 ]
 lasting = [
-  "soġġorn", "mistednin", "meta tasal", "wasla mis", "lukanda", "appartament",
-  "il-prenotazzjoni tiegħek", "l-ordni tiegħek", "laqgħa", "laqgħat", "tal-laqgħa", "webinar*",
-  "konferenza", "kuntratt", "dokument", "riċetta", "tabib", "spiżerija", "laboratorju", "riżultati",
-  "liċenzja", "xirja li jmiss", "ix-xirja li jmiss", "basket", "il-basket", "fil-basket",
-  "gift card*", "il-gift card*", "rigal", "stħarriġ", "l-istħarriġ", "kwestjonarju",
+  "mistednin", "meta tasal", "wasla mis", "lukanda", "appartament", "il-prenotazzjoni tiegħek",
+  "l-ordni tiegħek", "kuntratt", "dokument", "riċetta", "tabib", "spiżerija", "laboratorju",
+  "riżultati", "liċenzja", "xirja li jmiss", "ix-xirja li jmiss", "basket", "il-basket",
+  "fil-basket", "gift card*", "il-gift card*", "rigal", "stħarriġ", "l-istħarriġ", "kwestjonarju",
   "il-mistoqsija tiegħek", "l-mistoqsija tiegħek", "għal din il-(mistoqsija|talba)", "fil-locker",
   "locker", "mejda għal", "ristorant", "gym", "nistennewk", "biljett*", "router",
 ]
@@ -145,7 +144,21 @@ account = [
   "indirizz tal-email", "profil", "il-profil", "password", "il-password", "reġistrazzjoni",
   "r-reġistrazzjoni",
 ]
-within = ["fi żmien", "sa", "f'inqas minn", "għandek"]
 figure = [
   "ammont", "somma", "meter", "qari", "tfittxija", "bit-telefown", "ċempel", "allarm", "serje",
+  "ir-risposta tagħna", "ir-risposta", "risposta", "karozza tal-linja", "tal-linja", "stejġ",
+  "waqfa", "skeda", "parkeġġ", "il-parkeġġ", "lotterija", "tombla", "kwizz", "donazzjoni",
+  "donazzjonijiet",
+]
+event = [
+  "soġġorn", "laqgħa", "laqgħat", "tal-laqgħa", "webinar*", "konferenza", "seminar", "eżami",
+  "l-eżami", "il-klassi", "tal-klassi", "il-kors", "tal-kors", "lezzjoni", "il-lezzjoni",
+]
+record = [
+  "talba", "it-talba", "każ", "il-każ", "isem tal-utent", "l-isem tal-utent", "numru tal-klijent",
+  "referenza", "il-biljett",
+]
+renew = [
+  "ġdida", "ġdid", "irrisettja*", "reset", "tibdel", "biddel", "ibdel", "agħżel", "tagħżel",
+  "oħloq", "toħloq", "insejt", "nsejt", "tirkupra", "irkupra", "mingħajr",
 ]

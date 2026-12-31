@@ -95,7 +95,7 @@ other = [
   "budov*", "poboč*", "certifikát*", "region*", "účastník*", "plátc*", "člensk*", "zbož*",
   "faktur*", "země", "zemí", "měn*", "wifi", "wi-fi", "vstupenk*", "voucher*", "kupón*", "kupon*",
   "kampan*", "akční*", "vchod*", "klíč*", "výdejn*", "vyzvednut*", "balík*", "balíč*", "banky",
-  "bankovní",
+  "bankovní", "apartmá", "apartmánu",
 ]
 pickup = ["výdejn*", "vyzvednut*", "vyzvednout", "balík*", "balíč*", "zásilk*"]
 till = ["pokladn*", "slev*", "poukaz*", "dárkov*", "recepc*", "kupón*", "kupon*", "voucher*"]
@@ -121,13 +121,12 @@ confirm_address = [
 confirm = ["potvrdit", "ověřit", "potvrďte", "ověřte"]
 purchase = ["doruč*", "objednávk*", "platb*", "faktur*", "nákup*", "zásilk*", "doprav*", "dodán*"]
 lasting = [
-  "pobyt*", "hosté", "hosty", "hostů", "příjezd*", "hotel*", "byt", "bytu", "bytě",
-  "vaše rezervace", "vaše objednávka", "schůzk*", "porad*", "webinář*", "konferenc*", "smlouv*",
-  "dokument*", "recept*", "lékař*", "lékárn*", "laboratoř*", "výsledky", "licenc*", "příští nákup",
-  "další nákup", "košík*", "dárková karta", "dárkové karty", "dárek", "dotazník*", "průzkum*",
-  "váš dotaz", "vaši otázku", "pro tento (dotaz|požadavek)", "k tomuto (dotazu|požadavku)",
-  "schránce", "stůl pro", "restaurac*", "posilovn*", "turniket*", "členstv*", "těšíme se",
-  "jízdenk*", "vstupenk*", "letenk*", "router*",
+  "hosté", "hosty", "hostů", "příjezd*", "hotel*", "byt", "bytu", "bytě", "vaše rezervace",
+  "vaše objednávka", "smlouv*", "dokument*", "recept*", "lékař*", "lékárn*", "laboratoř*",
+  "výsledky", "licenc*", "příští nákup", "další nákup", "košík*", "dárková karta", "dárkové karty",
+  "dárek", "dotazník*", "průzkum*", "váš dotaz", "vaši otázku", "pro tento (dotaz|požadavek)",
+  "k tomuto (dotazu|požadavku)", "schránce", "stůl pro", "restaurac*", "posilovn*", "turniket*",
+  "členstv*", "těšíme se", "jízdenk*", "vstupenk*", "letenk*", "router*",
 ]
 told = [
   "někdo", "zavolejte", "zavolej", "volejte", "podvodníci", "končí s", "selhal*", "selže",
@@ -161,8 +160,22 @@ account = [
   "adresa", "adresu", "schránk*", "profil", "profilu", "heslo", "hesla", "přihlášení",
   "přihlašovací*", "registrac*",
 ]
-within = ["do", "během", "máte", "máš", "v průběhu"]
 figure = [
   "částk*", "sum*", "elektroměr*", "plynoměr*", "vodoměr*", "odečet*", "odečt*", "vyhledáv*",
-  "telefonicky", "zavolejte", "volejte", "alarm*", "klávesnic*", "sériov*",
+  "telefonicky", "zavolejte", "volejte", "alarm*", "klávesnic*", "sériov*", "naši odpověď",
+  "naše odpověď", "odpověď", "autobus*", "zastáv*", "tramvaj*", "jízdní řád", "parkov*",
+  "slosován*", "soutěž*", "hádank*", "kvíz*", "dar", "daru", "příspěv*",
+]
+event = [
+  "pobyt*", "schůzk*", "porad*", "webinář*", "konferenc*", "seminář*", "zkoušk*", "zkoušce",
+  "do třídy", "třídy", "kurz", "kurzu", "lekc*", "přednášk*", "videokonferenc*",
+]
+record = [
+  "požadavek", "požadavku", "případ", "případu", "dotaz", "dotazu", "hlášení", "tiket*", "žádost",
+  "žádosti", "uživatelské jméno", "zákaznické číslo", "číslo zákazníka", "incident*", "spis",
+]
+renew = [
+  "nové", "nového", "nový", "obnov*", "obnoven*", "reset*", "změn*", "zvolte", "zvolit", "zvolíte",
+  "vybrat", "vyberte", "vyberete", "nastavit", "nastavte", "nastavíte", "nastavení", "zapomn*",
+  "zapomen*", "vytvoř*", "bez",
 ]

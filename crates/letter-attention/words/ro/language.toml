@@ -87,7 +87,7 @@ other = [
   "rezervare", "rezervării", "client", "clientului", "ușă", "ușii", "scării", "clădirii", "membru",
   "asigurare", "poliță", "poliței", "certificatului", "factură", "facturii", "agenției",
   "sucursal*", "țării", "eroarea", "erorii", "fidelitate", "bilet*", "wifi", "iban", "ofertă",
-  "referință", "depozit", "de bare", "ridicare", "ridicării",
+  "referință", "depozit", "de bare", "ridicare", "ridicării", "suita", "apartamentul",
 ]
 pickup = [
   "easybox*", "punct de ridicare", "locker*", "ridica coletul", "ridicare", "oficiul poștal",
@@ -117,12 +117,11 @@ confirm_address = [
 confirm = ["confirmă", "confirmați", "verifică"]
 purchase = ["livr*", "comand*", "comenz*", "plat*", "plăț*", "factur*", "cumpăr*", "colet*"]
 lasting = [
-  "sejur*", "oaspeți", "la sosire", "sosire*", "hotel*", "apartament*", "rezervarea dumneavoastră",
-  "comanda dumneavoastră", "ședință", "ședința", "ședinței", "întâlnire*", "webinar*", "conferinț*",
-  "contract", "contractul", "contractului", "document", "documentul", "documentului", "medic",
-  "medicul", "farmaci*", "laborator*", "rezultatele", "licenț*", "următoarea cumpărătură",
-  "următoarea comandă", "coș", "coșul", "card cadou", "cardul cadou", "un cadou", "chestionar*",
-  "sondaj*", "întrebarea dumneavoastră", "întrebarea către",
+  "oaspeți", "la sosire", "sosire*", "hotel*", "apartament*", "rezervarea dumneavoastră",
+  "comanda dumneavoastră", "contract", "contractul", "contractului", "document", "documentul",
+  "documentului", "medic", "medicul", "farmaci*", "laborator*", "rezultatele", "licenț*",
+  "următoarea cumpărătură", "următoarea comandă", "coș", "coșul", "card cadou", "cardul cadou",
+  "un cadou", "chestionar*", "sondaj*", "întrebarea dumneavoastră", "întrebarea către",
   "pentru această (întrebare|solicitare)", "dulap*", "masă pentru", "masa pentru", "restaurant*",
   "sala de sport", "sală de sport", "vă așteptăm", "biletul", "bilete", "biletele", "router*",
   "rețetă", "rețeta", "rețetei", "rețete", "rețetele", "rețetelor",
@@ -160,11 +159,23 @@ account = [
   "poșta electronică", "profil", "profilul", "parola", "parolă", "parolei", "înregistrare",
   "înregistrarea", "autentificare",
 ]
-within = [
-  "în decurs de", "în maximum", "în termen de", "în următoarele", "în cel mult", "aveți",
-  "ai la dispoziție", "ai",
-]
 figure = [
   "suma", "sumă", "sumei", "contor*", "căutare", "telefonic", "interior", "sunați", "sună",
-  "alarmă", "alarmei", "tastatur*", "serie",
+  "alarmă", "alarmei", "tastatur*", "serie", "răspunsul nostru", "răspunsul", "autobuz*", "stație",
+  "stația", "stațiile", "tramvai*", "orar*", "parcare", "parcarea", "parcării", "tombol*",
+  "ghicitoare", "concurs*", "quiz", "donați*", "dona",
+]
+event = [
+  "sejur*", "ședință", "ședința", "ședinței", "întâlnire*", "webinar*", "conferinț*", "seminar*",
+  "atelierul", "examen", "examenul", "examenului", "clasa", "clasei", "cursul", "cursului",
+  "lecți*", "videoconferinț*",
+]
+record = [
+  "solicitare", "solicitarea", "cererea", "cerere", "cazul", "dosar", "dosarul", "tichet",
+  "tichetul", "nume de utilizator", "numele de utilizator", "utilizator", "număr de client",
+  "numărul de client", "referință", "sesizare", "sesizarea",
+]
+renew = [
+  "nou", "nouă", "reset*", "schimb*", "aleg*", "crea", "creați", "crearea", "uitat*", "recuper*",
+  "seta", "stabili", "stabiliți", "stabilirea", "modific*", "fără",
 ]
