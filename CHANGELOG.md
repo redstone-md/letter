@@ -54,6 +54,12 @@ Letter in 39 languages, translation of mail on your computer, and codes one key 
 - "Confirm email" is no longer offered in a mail that threatens to close an account, nor in Czech
   for the address of a delivery.
 
+### Known limits
+
+- In a blind test on 369 invented mails in 40 languages and scripts Letter offered no wrong code, but
+  found only 121 of 164 codes. It misses most often a number without the word "code" beside it, such
+  as "Type 7306 in the app", and codes with letters that reset a password.
+
 ## [0.0.2] - 2026-12-31
 
 The first minutes are easier: a setup program, a welcome, and guides for signing in.
