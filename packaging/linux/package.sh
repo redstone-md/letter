@@ -15,7 +15,7 @@ trap 'rm -r "$work"' EXIT
 folder=$work/letter-$version
 mkdir "$folder"
 cp "$programs/letter" "$programs/letter-cli" "$here/README.txt" "$folder"
-cp "$here/md.redstone.letter.desktop" "$folder"
+cp "$here/md.redstone.letter.desktop" "$here/md.redstone.letter.metainfo.xml" "$folder"
 cp "$root/packaging/icon.svg" "$folder/md.redstone.letter.svg"
 "$root/packaging/notices.sh" "$folder/licences"
 tar -C "$work" --owner=0 --group=0 -czf "$out/letter-$version-linux-x64.tar.gz" "letter-$version"
