@@ -5,27 +5,21 @@
 use std::{ops::Range, sync::LazyLock};
 
 use super::{
-    GAP, MOST, QUOTES,
-    around::Around,
-    beside::is_voucher,
-    named::is_of_same_language,
-    sign_in,
-    words::{any, compile},
-    written::stands_alone,
+    Candidates, GAP, MOST, QUOTES, around::Around, beside::is_voucher, named::is_of_same_language,
+    sign_in, written::stands_alone,
 };
-use crate::domain::expression::Expression;
+use crate::domain::wording::{List, Phrase, Text};
 
-static CANDIDATE: LazyLock<Expression> = LazyLock::new(|| {
-    Expression::new(
-        r"\b(?:\d{3}[ -]?\d{3}[ -]?\d{3}|[A-Za-z0-9]{2,12}(?:-[A-Za-z0-9]{2,12}){0,2})\b",
+static CANDIDATE: LazyLock<Phrase> = LazyLock::new(|| {
+    Phrase::new(
+        r"(?-i:\b(?:\d{3}[ -]?\d{3}[ -]?\d{3}|[A-Za-z0-9]{2,12}(?:-[A-Za-z0-9]{2,12}){0,2})\b)",
     )
-    .expect("constant pattern")
 });
 
-static FULL_NAME: LazyLock<Expression> = LazyLock::new(|| {
-    let (auth, code) = (sign_in(), any(|words| &words.code));
-    let (whole, is) = (any(|words| &words.whole), any(|words| &words.is));
-    compile(&format!(
+static FULL_NAME: LazyLock<Phrase> = LazyLock::new(|| {
+    let (auth, code) = (sign_in(), List::Code);
+    let (whole, is) = (List::Whole, List::Is);
+    Phrase::new(&format!(
         r"(?:\b{whole}|{auth}(?:{GAP}[\w-]+)?{GAP}\b{code}|\b{code}{GAP}(?:[\w-]+{GAP})?{auth})\s*(?:\b(?P<is>{is})\s*:?|:)\s*{QUOTES}$"
     ))
 });
@@ -33,14 +27,31 @@ static FULL_NAME: LazyLock<Expression> = LazyLock::new(|| {
 /// Signs without hyphens.
 const LENGTH: std::ops::RangeInclusive<usize> = 5..=12;
 
-pub(super) fn found_in(text: &str) -> Vec<(usize, &str)> {
-    let candidates = CANDIDATE.find_iter(text);
+pub(super) fn found_in(text: &Text<'_>) -> Candidates {
+    let candidates = CANDIDATE.find_iter_from(text.all(), runs_with_digits(text.as_str()));
     candidates
-        .filter(|found| is_shaped(found.as_str()))
+        .map(|found| found.range())
+        .filter(|at| is_shaped(&text.as_str()[at.clone()]))
         .take(MOST)
-        .filter(|found| is_code(text, &found.range()))
-        .map(|found| (found.start(), found.as_str()))
+        .filter(|at| is_code(text, at))
         .collect()
+}
+
+/// Whether a digit stands in the word at a place. Every other word is none of
+/// these codes, and most words are others. The places have to come in order.
+fn runs_with_digits(text: &str) -> impl FnMut(usize) -> bool {
+    let (mut end, mut has_digit) = (0, false);
+    move |at| {
+        if at >= end {
+            let run = &text.as_bytes()[at..];
+            let is_part = |sign: &&u8| sign.is_ascii_alphanumeric() || **sign == b'-';
+            let length = run.iter().take_while(is_part).count();
+            end = at + length;
+            has_digit = run[..length].iter().any(u8::is_ascii_digit);
+        }
+        // Other digits than 0 to 9 are signs of their own.
+        has_digit || at == end
+    }
 }
 
 fn is_shaped(word: &str) -> bool {
@@ -50,15 +61,17 @@ fn is_shaped(word: &str) -> bool {
     (is_mixed && !is_voucher(&word.to_uppercase())) || (digits == signs && digits == 9)
 }
 
-fn is_code(text: &str, at: &Range<usize>) -> bool {
+fn is_code(text: &Text<'_>, at: &Range<usize>) -> bool {
+    if !stands_alone(text.as_str(), at) {
+        return false;
+    }
     let before = Around::of(text, at).before;
-    let Some(name) = FULL_NAME.captures_iter(before).next() else {
+    let Some(name) = FULL_NAME.find(before) else {
         return false;
     };
-    let is = name.name("is").map(|is| is.as_str());
-    is.is_none_or(|is| is_of_same_language(is, &name[0]))
-        && stands_alone(text, at)
-        && !text.contains('%')
+    let is = name.name("is").map(|is| before.part(is).as_str());
+    is.is_none_or(|is| is_of_same_language(is, before.part(name.range()).as_str()))
+        && !text.as_str().contains('%')
 }
 
 pub(super) fn prepare() {

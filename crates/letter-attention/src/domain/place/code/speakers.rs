@@ -2,115 +2,101 @@
 //! Bulgarian and "go back" in Macedonian, so only the languages that name the
 //! code are asked.
 
-use std::sync::{LazyLock, OnceLock};
+use std::sync::LazyLock;
 
-use super::words::{either, whole_words};
-use crate::domain::{
-    demand::{CodeWords, Packs},
-    expression::Expression,
-};
+use super::whole_words;
+use crate::domain::wording::{EVERY_LANGUAGE, Languages, List, Part, Phrase};
 
-/// Built by the first mail that needs it, as most mail is in few languages.
-struct Late {
-    pattern: String,
-    built: OnceLock<Expression>,
+/// "Order code", "Zugangscode", "code of the building".
+fn tied_to_name(word: List) -> Phrase {
+    // "Bestätigungscode", "Chirpline-code" as well.
+    let name = format!(r"\w*(?:{}|{})", List::Code, List::Whole);
+    whole_words(format!(
+        r"(?:{word}(?:[\s'-]+(?:[\w-]+\s+)?)?{name}|{name}\s+(?:[^\W\d]{{1,4}}['\s]+){{0,3}}{word})"
+    ))
 }
 
-impl Late {
-    fn new(pattern: String) -> Self {
-        Self {
-            pattern,
-            built: OnceLock::new(),
+static PIN: LazyLock<Phrase> = LazyLock::new(|| whole_words("(?i:pin|пин|пін)"));
+static OTHER: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Other));
+static OF_ANOTHER_KIND: LazyLock<Phrase> = LazyLock::new(|| tied_to_name(List::Other));
+static PLACE: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Place));
+static ACCESS: LazyLock<Phrase> = LazyLock::new(|| tied_to_name(List::Access));
+static LASTING: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Lasting));
+static TOLD: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Told));
+
+/// The languages that name a code in a text. "Code" is one in five of them.
+#[derive(Clone, Copy)]
+pub(super) struct Speakers(Languages);
+
+impl Speakers {
+    pub fn of(text: Part<'_>) -> Self {
+        if PIN.is_match(text) {
+            return Self(EVERY_LANGUAGE);
         }
+        Self(text.languages_of(List::Code) | text.languages_of(List::Whole))
     }
 
-    fn get(&self) -> &Expression {
-        self.built.get_or_init(|| whole_words(&self.pattern))
-    }
-
-    fn is_match(&self, text: &str) -> bool {
-        self.get().is_match(text)
-    }
-}
-
-/// The words of one language.
-pub(super) struct Speaker {
-    name: Late,
-    other: Late,
-    of_another_kind: Late,
-    place: Late,
-    access: Late,
-    lasting: Late,
-    told: Late,
-}
-
-impl Speaker {
-    fn new(words: &CodeWords) -> Self {
-        // "Bestätigungscode", "Chirpline-code" as well.
-        let name = either(words.code.iter().chain(&words.whole));
-        let name = format!(r"\w*{name}");
-        let other = either(&words.other);
-        // "Order code", "Zugangscode", "code of the building".
-        let tied = |word: &str| {
-            format!(
-                r"(?:{word}(?:[\s'-]+(?:[\w-]+\s+)?)?{name}|{name}\s+(?:[^\W\d]{{1,4}}['\s]+){{0,3}}{word})"
-            )
-        };
-        let of_another_kind = tied(&other);
-        let access = tied(&either(&words.access));
-        Self {
-            other: Late::new(other),
-            of_another_kind: Late::new(of_another_kind),
-            name: Late::new(format!("(?:{name}|pin|пин|пін)")),
-            place: Late::new(either(words.pickup.iter().chain(&words.till))),
-            access: Late::new(access),
-            lasting: Late::new(either(&words.lasting)),
-            told: Late::new(either(&words.told)),
-        }
+    pub fn are_silent(self) -> bool {
+        self.0 == 0
     }
 
     /// "Order code", "code of the building". A customer or a bank elsewhere in
     /// the sentence says nothing: people sign in there.
-    pub fn names_another_kind(&self, line: &str) -> bool {
-        self.of_another_kind.is_match(line)
+    pub fn name_another_kind(self, line: Part<'_>) -> bool {
+        self.tie(line, List::Other, &OF_ANOTHER_KIND)
     }
 
     /// "Your order", in whatever place of the line.
-    pub fn mentions_another_kind(&self, line: &str) -> bool {
-        self.other.is_match(line)
+    pub fn mention_another_kind(self, line: Part<'_>) -> bool {
+        OTHER.is_match_in(line, self.0)
     }
 
     /// A locker or a till, where a code is shown some day. People sign in to "the
     /// locker app".
-    pub fn names_a_place(&self, text: &str) -> bool {
-        let mut places = self.place.get().find_iter(text);
-        places.any(|place| !text[place.end()..].starts_with(" app"))
+    pub fn name_a_place(self, text: Part<'_>) -> bool {
+        let is_place = |end| !text.as_str()[end - text.start()..].starts_with(" app");
+        each(self.0 & text.languages_of(List::Place)).any(|language| {
+            let mut places = PLACE.find_iter_in(text, language);
+            places.any(|place| is_place(place.range().end))
+        })
     }
 
     /// "Access code", which opens a door or a network more often than an account.
-    pub fn names_access(&self, line: &str) -> bool {
-        self.access.is_match(line)
+    pub fn name_access(self, line: Part<'_>) -> bool {
+        self.tie(line, List::Access, &ACCESS)
     }
 
     /// A stay, a meeting, a licence: their codes are good for days.
-    pub fn names_something_lasting(&self, text: &str) -> bool {
-        self.lasting.is_match(text)
+    pub fn name_something_lasting(self, text: Part<'_>) -> bool {
+        LASTING.is_match_in(text, self.0)
     }
 
     /// "Somebody signed in with the code", "the code has expired".
-    pub fn only_tells(&self, sentence: &str) -> bool {
-        self.told.is_match(sentence)
+    pub fn only_tell(self, sentence: Part<'_>) -> bool {
+        TOLD.is_match_in(sentence, self.0)
+    }
+
+    /// Whether a language ties one of its own words to its own name of a code.
+    fn tie(self, line: Part<'_>, word: List, tied: &Phrase) -> bool {
+        each(self.0 & line.languages_of(word)).any(|language| tied.is_match_in(line, language))
     }
 }
 
-static SPEAKERS: LazyLock<Vec<Speaker>> = LazyLock::new(|| {
-    let packs = Packs::shared();
-    let heads = packs.heads();
-    heads.map(|(_, head)| Speaker::new(&head.code)).collect()
-});
+fn each(languages: Languages) -> impl Iterator<Item = Languages> {
+    let bits = (0..Languages::BITS).map(|index| 1 << index);
+    bits.filter(move |language| languages & language != 0)
+}
 
-/// The languages that name a code in this text. "Code" is one in five of them.
-pub(super) fn of(text: &str) -> Vec<&'static Speaker> {
-    let all = SPEAKERS.iter();
-    all.filter(|speaker| speaker.name.is_match(text)).collect()
+pub(super) fn prepare() {
+    for phrase in [
+        &PIN,
+        &OTHER,
+        &OF_ANOTHER_KIND,
+        &PLACE,
+        &ACCESS,
+        &LASTING,
+        &TOLD,
+    ] {
+        LazyLock::force(phrase);
+    }
 }

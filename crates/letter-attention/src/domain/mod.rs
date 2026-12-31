@@ -31,6 +31,7 @@ pub mod sender;
 pub(crate) mod sentences;
 mod structure;
 pub(crate) mod texts;
+mod wording;
 
 pub use demand::{DateOrder, Head, Mistake, Packs, PacksError, Trust, WordRules};
 pub use language::Heard;

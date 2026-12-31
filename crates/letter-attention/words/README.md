@@ -71,7 +71,8 @@ that it ends within the hour. `told` stands in a sentence that only tells about 
 "expired", "call us", "error". `typing` is bringing a number to a page ("enter", "type"), `copy` the
 button beside a code, `card` the card whose PIN is no code. `threat` is what a mail says that frightens
 its reader into a click ("will be closed", "unusual activity"): it gets no button to confirm. `*` is
-any ending, and `(confirm|verify) (email|e-mail)` holds a choice in each pair of brackets.
+any ending, and `(confirm|verify) (email|e-mail)` holds a choice in each pair of brackets. Only in
+`threat`, `purchase`, `confirm` and `confirm_address` may a `*` stand before another word.
 
 - Write every form that stands in a mail: Czech "kód", "kódem", "kódu". `code` takes no `*`,
   because "kod*" would also find "kodeks".

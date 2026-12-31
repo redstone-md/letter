@@ -11,11 +11,16 @@ use std::sync::LazyLock;
 use letter_core::{ContentMark, SectionKind};
 
 use super::{
-    code::{COUNTED, OTHER_CODE, any, compile, is_year, may_stand_in},
+    code::{COUNTED, OTHER_CODE, compile, is_year, may_stand_in},
     kind::{is_person, speaks_of_security},
 };
 use crate::{
-    domain::{amount::names_amount, expression::Expression, mask::within},
+    domain::{
+        amount::names_amount,
+        expression::Expression,
+        mask::within,
+        wording::{List, Phrase, Text},
+    },
     model::{evidence::Evidence, facts::SenderFacts},
 };
 
@@ -24,12 +29,12 @@ use crate::{
 const BEHIND: usize = 240;
 const BEFORE: usize = 80;
 
-static NAMES_SECRET: LazyLock<Expression> = LazyLock::new(|| {
-    compile(&format!(
-        r"\b(?:codes?|kód(?:y|u|em|ů)?|код(?:а|у|ом|и|ы|ів|ов)?|{}|{}|{})\b",
-        any(|words| &words.code),
-        any(|words| &words.whole),
-        any(|words| &words.password),
+static NAMES_SECRET: LazyLock<Phrase> = LazyLock::new(|| {
+    Phrase::new(&format!(
+        r"\b(?:(?i:codes?|kód(?:y|u|em|ů)?|код(?:а|у|ом|и|ы|ів|ов)?)|{}|{}|{})\b",
+        List::Code,
+        List::Whole,
+        List::Password,
     ))
 });
 
@@ -89,11 +94,12 @@ fn is_about_sign_in(text: &str) -> bool {
 /// Whether something that looks like a code or a password stands near a word
 /// for one.
 fn brings_secret(text: &str) -> bool {
-    NAMES_SECRET.find_iter(text).any(|name| {
-        let before = &text[text.ceil_char_boundary(name.start().saturating_sub(BEFORE))..];
-        let before = &before[..before.len() - (text.len() - name.start())];
+    let words = Text::new(text);
+    NAMES_SECRET.find_iter(words.all()).any(|name| {
+        let name = name.range();
+        let before = &text[text.ceil_char_boundary(name.start.saturating_sub(BEFORE))..name.start];
         let line = before.rsplit('\n').next().unwrap_or_default();
-        let behind = within(&text[name.end()..], BEHIND);
+        let behind = within(&text[name.end..], BEHIND);
         // "Promo code", "postal code", "error code", "code of the article".
         let of_what: String = line
             .split_whitespace()
@@ -101,7 +107,8 @@ fn brings_secret(text: &str) -> bool {
             .take(2)
             .collect::<Vec<_>>()
             .join(" ");
-        !OTHER_CODE.is_match(&of_what) && (has_secret(behind) || has_secret(before))
+        !OTHER_CODE.is_match(Text::new(&of_what).all())
+            && (has_secret(behind) || has_secret(before))
     })
 }
 

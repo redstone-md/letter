@@ -8,12 +8,13 @@ use std::{
 
 use chrono::TimeDelta;
 
-use super::{
-    any_name,
-    sentences::sentences,
-    words::{any, compile},
+use super::{any_name, sentences::sentences, whole_words, words::compile};
+use crate::domain::{
+    demand::Packs,
+    expression::Expression,
+    mask::within,
+    wording::{List, Part, Phrase, Text},
 };
-use crate::domain::{demand::Packs, expression::Expression, mask::within};
 
 /// For a mail that names no time. Most codes end between five and fifteen
 /// minutes.
@@ -45,10 +46,9 @@ static TIME: LazyLock<Expression> = LazyLock::new(|| {
 });
 
 /// "Valid", "expires".
-static VALID: LazyLock<Expression> =
-    LazyLock::new(|| compile(&format!(r"\b{}\b", any(|words| &words.valid))));
+static VALID: LazyLock<Phrase> = LazyLock::new(|| whole_words(List::Valid));
 
-static NAME: LazyLock<Expression> = LazyLock::new(|| compile(&format!(r"\b{}\b", any_name())));
+static NAME: LazyLock<Phrase> = LazyLock::new(|| whole_words(any_name()));
 
 /// The times that a text names around a code.
 #[derive(Default)]
@@ -61,23 +61,29 @@ struct Times {
 }
 
 impl Times {
-    fn around(text: &str, code: Range<usize>) -> Self {
-        let behind = within(&text[code.end..], BEHIND);
-        let before = &text[text.ceil_char_boundary(code.start.saturating_sub(BEFORE))..code.start];
+    fn around(text: &Text<'_>, code: Range<usize>) -> Self {
+        let whole = text.as_str();
+        let until = code.end + within(&whole[code.end..], BEHIND).len();
+        let from = whole.ceil_char_boundary(code.start.saturating_sub(BEFORE));
+        let (before, behind) = (text.part(from..code.start), text.part(code.end..until));
         let mut found = Self::default();
-        let last = sentences(before).count() - 1;
-        for (position, sentence) in sentences(before).enumerate() {
+        let before = sentences(before);
+        let last = before.len() - 1;
+        for (position, sentence) in before.into_iter().enumerate() {
             found.read(sentence, position == last);
         }
         // A code at the end of its sentence leaves an empty rest of it.
-        for (position, sentence) in sentences(behind).enumerate() {
+        for (position, sentence) in sentences(behind).into_iter().enumerate() {
             found.read(sentence, position <= 1);
         }
         found
     }
 
-    fn read(&mut self, sentence: &str, is_near: bool) {
-        let times = times(sentence);
+    fn read(&mut self, sentence: Part<'_>, is_near: bool) {
+        let mut times = times(sentence.as_str()).peekable();
+        if times.peek().is_none() {
+            return;
+        }
         if VALID.is_match(sentence) {
             self.said.extend(times);
         } else if is_near || NAME.is_match(sentence) {
@@ -89,7 +95,7 @@ impl Times {
 
 /// The time that the text names for the code at this place, the shortest of
 /// several. A support that "answers within 24 hours" says nothing about it.
-pub(super) fn stated(text: &str, code: Range<usize>) -> TimeDelta {
+pub(super) fn stated(text: &Text<'_>, code: Range<usize>) -> TimeDelta {
     let times = Times::around(text, code);
     let time = times
         .said
@@ -105,13 +111,16 @@ pub(super) fn names_minutes(sentence: &str) -> bool {
 }
 
 /// Whether the mail says that the code ends so soon.
-pub(super) fn ends_within_the_hour(text: &str, code: Range<usize>) -> bool {
+pub(super) fn ends_within_the_hour(text: &Text<'_>, code: Range<usize>) -> bool {
     let said = Times::around(text, code).said;
     said.into_iter().any(|time| time <= TimeDelta::hours(1))
 }
 
 fn times(text: &str) -> impl Iterator<Item = TimeDelta> {
-    TIME.captures_iter(text).filter_map(|found| {
+    // Most sentences have no number, which is seen sooner than that no time is there.
+    let has_number = text.contains(char::is_numeric);
+    let found = has_number.then(|| TIME.captures_iter(text));
+    found.into_iter().flatten().filter_map(|found| {
         let number: i64 = found.name("number")?.as_str().parse().ok()?;
         Some(if found.name("minutes").is_some() {
             TimeDelta::minutes(number)
@@ -122,8 +131,9 @@ fn times(text: &str) -> impl Iterator<Item = TimeDelta> {
 }
 
 pub(super) fn prepare() {
-    for pattern in [&TIME, &VALID, &NAME] {
-        LazyLock::force(pattern);
+    LazyLock::force(&TIME);
+    for phrase in [&VALID, &NAME] {
+        LazyLock::force(phrase);
     }
 }
 
@@ -162,7 +172,7 @@ mod tests {
             ("482913. Valid for 96 hours.", 24 * 60),
         ] {
             let at = text.find("482913").expect("the code");
-            let life = stated(text, at..at + 6);
+            let life = stated(&Text::new(text), at..at + 6);
             assert_eq!(life, TimeDelta::minutes(minutes), "{text}");
         }
     }

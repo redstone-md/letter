@@ -49,14 +49,7 @@ pub fn confirming_link<'c>(content: &'c MessageContent, sender: &SenderFacts) ->
         return None;
     }
     let (_, domain) = sender.address.rsplit_once('@')?;
-    let texts = content.alternatives.iter().map(|part| part.text.as_str());
-    let is_threat = |text: &str| THREAT.is_match(within(text, READ));
-    if is_public_domain(domain)
-        || PURCHASE.is_match(&content.subject)
-        || std::iter::once(content.subject.as_str())
-            .chain(texts)
-            .any(is_threat)
-    {
+    if is_public_domain(domain) || PURCHASE.is_match(&content.subject) {
         return None;
     }
     let mut confirming = content
@@ -66,7 +59,14 @@ pub fn confirming_link<'c>(content: &'c MessageContent, sender: &SenderFacts) ->
         .filter(|link| says_so(&link.label, &content.subject));
     let first = confirming.next()?;
     let is_one = confirming.all(|link| link.target == first.target);
-    (is_one && leads_to(&first.target, domain)).then_some(first)
+    (is_one && leads_to(&first.target, domain) && !threatens(content)).then_some(first)
+}
+
+/// Asked last, because it reads the whole mail and hardly any mail has the link.
+fn threatens(content: &MessageContent) -> bool {
+    let texts = content.alternatives.iter().map(|part| part.text.as_str());
+    let mut texts = std::iter::once(content.subject.as_str()).chain(texts);
+    texts.any(|text| THREAT.is_match(within(text, READ)))
 }
 
 fn says_so(label: &str, subject: &str) -> bool {

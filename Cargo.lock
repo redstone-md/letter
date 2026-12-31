@@ -4858,6 +4858,7 @@ dependencies = [
 name = "letter-attention"
 version = "0.0.2"
 dependencies = [
+ "aho-corasick",
  "base64 0.23.1",
  "chrono",
  "chrono-tz",
@@ -4866,6 +4867,7 @@ dependencies = [
  "letter-work",
  "psl",
  "regex",
+ "regex-syntax",
  "serde",
  "serde_json",
  "sha2 0.11.3",

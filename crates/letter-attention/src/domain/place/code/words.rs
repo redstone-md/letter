@@ -11,12 +11,8 @@ use crate::domain::{
 /// may hold a choice: "(confirm|verify) email".
 pub(in crate::domain::place) fn any(of: fn(&CodeWords) -> &Vec<String>) -> String {
     let packs = Packs::shared();
-    either(packs.heads().flat_map(|(_, head)| of(&head.code)))
-}
-
-/// The same for some words.
-pub(super) fn either<'w>(words: impl IntoIterator<Item = &'w String>) -> String {
-    let known: BTreeSet<&str> = words.into_iter().map(String::as_str).collect();
+    let words = packs.heads().flat_map(|(_, head)| of(&head.code));
+    let known: BTreeSet<&str> = words.map(String::as_str).collect();
     // One "any ending" for all of them: each costs time when Letter starts.
     let begins = |word: &&str| word.ends_with('*');
     let (beginnings, whole): (Vec<&str>, Vec<&str>) = known.into_iter().partition(begins);
@@ -46,9 +42,4 @@ const STATES: usize = 256 * 1024;
 pub(in crate::domain::place) fn compile(pattern: &str) -> Expression {
     let pattern = format!("(?i){pattern}");
     Expression::with_room(&pattern, STATES).expect("constant pattern")
-}
-
-/// The words of one list, each as a word of its own.
-pub(super) fn whole_words(pattern: &str) -> Expression {
-    compile(&format!(r"\b{pattern}\b"))
 }

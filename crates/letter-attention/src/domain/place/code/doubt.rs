@@ -3,8 +3,8 @@
 
 use std::{cell::LazyCell, ops::Range, sync::LazyLock};
 
-use super::{around, beside::ENTER, life, sentences, speakers};
-use crate::domain::{expression::Expression, mask::within};
+use super::{around, beside::ENTER, life, sentences, speakers::Speakers};
+use crate::domain::{expression::Expression, mask::within, wording::Text};
 
 /// So far before a code the thing may be named that it belongs to: "It waits in
 /// locker 12 until Friday. Code: 482913". The subject counts as well.
@@ -16,30 +16,31 @@ const BEHIND: usize = 160;
 static HOTLINE: LazyLock<Expression> =
     LazyLock::new(|| Expression::new(r"^(?:800[ -]|0[89]00[ -])").expect("constant pattern"));
 
-pub(super) fn speaks_against(text: &str, at: &Range<usize>) -> bool {
-    if HOTLINE.is_match(&text[at.clone()]) || is_quoted(text, at) {
+pub(super) fn speaks_against(text: &Text<'_>, at: &Range<usize>) -> bool {
+    let whole = text.as_str();
+    if HOTLINE.is_match(&whole[at.clone()]) || is_quoted(whole, at) {
         return true;
     }
-    let subject = &text[..end_of_subject(text)];
-    let from = text.floor_char_boundary(at.start.saturating_sub(BEFORE));
-    let before = &text[from..at.start];
-    let behind = within(&text[at.end..], BEHIND);
-    let sentence = &text[sentence(text, at)];
+    let from = whole.floor_char_boundary(at.start.saturating_sub(BEFORE));
+    let until = at.end + within(&whole[at.end..], BEHIND).len();
+    let speakers = Speakers::of(text.part(from..until));
+    if speakers.are_silent() {
+        return false;
+    }
+    let subject = text.part(0..end_of_subject(whole));
+    let (before, behind) = (text.part(from..at.start), text.part(at.end..until));
+    let sentence = text.part(sentence(whole, at));
     let (line, neighbours) = around::with_neighbours(text, at);
     // Nobody books a room or opens a licence with a code that ends in minutes.
-    let is_brief = life::ends_within_the_hour(text, at.clone());
-    let is_for_an_account = LazyCell::new(|| is_brief || ENTER.is_match(text));
-    speakers::of(&text[from..at.end + behind.len()])
-        .into_iter()
-        .any(|speaker| {
-            let lasts =
-                |part: &str| speaker.names_something_lasting(part) || speaker.names_a_place(part);
-            speaker.only_tells(sentence)
-                || speaker.names_another_kind(line)
-                || neighbours.iter().any(|it| speaker.names_another_kind(it))
-                || (speaker.names_access(line) && !*is_for_an_account)
-                || (!is_brief && [subject, before, behind].into_iter().any(lasts))
-        })
+    let is_brief = LazyCell::new(|| life::ends_within_the_hour(text, at.clone()));
+    let lasts = |part| speakers.name_something_lasting(part) || speakers.name_a_place(part);
+    speakers.only_tell(sentence)
+        || speakers.name_another_kind(line)
+        || neighbours
+            .into_iter()
+            .any(|it| speakers.name_another_kind(it))
+        || (speakers.name_access(line) && !(*is_brief || ENTER.is_match(text.all())))
+        || ([subject, before, behind].into_iter().any(lasts) && !*is_brief)
 }
 
 fn end_of_subject(text: &str) -> usize {
