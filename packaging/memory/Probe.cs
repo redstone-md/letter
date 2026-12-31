@@ -21,6 +21,8 @@ public static class Probe {
     [DllImport("kernel32")] static extern IntPtr OpenThread(uint access, bool inherit, int id);
     [DllImport("kernel32")] static extern int GetThreadDescription(IntPtr thread, out IntPtr name);
     [DllImport("kernel32")] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32")] static extern bool ReadProcessMemory(IntPtr process, ulong address, byte[] into, UIntPtr size, IntPtr read);
+    [DllImport("ntdll")] static extern int NtQueryInformationProcess(IntPtr process, int kind, ulong[] basic, int size, IntPtr length);
     [DllImport("user32")] public static extern bool PostMessageW(IntPtr window, uint message, UIntPtr w, IntPtr l);
     [DllImport("user32")] public static extern bool ShowWindow(IntPtr window, int how);
     [DllImport("user32")] public static extern bool SetForegroundWindow(IntPtr window);
@@ -46,6 +48,21 @@ public static class Probe {
             Cpu = process.TotalProcessorTime.TotalSeconds, Handles = process.HandleCount, Threads = process.Threads.Count,
             At = DateTime.UtcNow, ThreadTimes = times,
         };
+    }
+
+    static ulong Word(Process process, ulong address) {
+        var bytes = new byte[8];
+        return ReadProcessMemory(process.Handle, address, bytes, (UIntPtr)8, IntPtr.Zero) ? BitConverter.ToUInt64(bytes) : 0;
+    }
+
+    /// The kind of every heap, the one of the process first: Windows marks them.
+    public static string Heaps(Process process) {
+        var basic = new ulong[6];
+        if (NtQueryInformationProcess(process.Handle, 0, basic, 48, IntPtr.Zero) != 0) return "unknown heaps";
+        var block = basic[1]; var count = (uint)Word(process, block + 0xE8); var list = Word(process, block + 0xF0);
+        string Kind(ulong heap) => (uint)Word(process, heap + 0x10) switch { 0xDDEEDDEE => "segment", 0xFFEEFFEE => "nt", var other => other.ToString("x") };
+        var all = Enumerable.Range(0, (int)Math.Min(count, 32)).Select(it => Kind(Word(process, list + (ulong)it * 8)));
+        return "  heap of the process: " + Kind(Word(process, block + 0x30)) + "; all: " + string.Join(" ", all);
     }
 
     static string Name(int id) {
@@ -92,6 +109,7 @@ public static class Probe {
         var lines = kinds.Select(it => $"  {it.Key}: {it.Value[0]:0.0} MB committed, {it.Value[1]:0.0} MB private and resident").ToList();
         lines.Add($"  {blocks.Count} private blocks, largest (committed/resident): " + string.Join(" ", blocks.Values.OrderByDescending(it => it[0]).Take(24).Select(it => $"{it[0]:0.0}/{it[1]:0.0}")));
         lines.Add("  modules: " + string.Join(" ", images.OrderByDescending(it => it.Value).Take(12).Select(it => $"{(names.TryGetValue(it.Key, out var name) ? name : "?")} {it.Value:0.0}")));
+        lines.Add(Heaps(process));
         return string.Join("\n", lines);
     }
 }

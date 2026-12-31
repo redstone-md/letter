@@ -73,12 +73,12 @@ jobs:
         include:
           - { variant: as-it-is, build: system, trial: "" }
           - { variant: mimalloc, build: mimalloc, trial: "" }
-          - { variant: segment-heap, build: segment, trial: "" }
-          - { variant: detach, build: system, trial: detach }
-          - { variant: compact, build: system, trial: "detach,compact" }
-          - { variant: all, build: segment, trial: "detach,compact,trim" }
+          - { variant: segment-manifest, build: segment, trial: "" }
+          - { variant: segment-registry, build: system, trial: "detach,walk", more: "-SegmentHeap" }
+          - { variant: detach, build: system, trial: "detach,walk" }
+          - { variant: detach-trim, build: system, trial: "detach,trim" }
     runs-on: windows-2025
-    timeout-minutes: 70
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,7 +87,7 @@ jobs:
         with:
           name: programs
           path: dist
-      - run: packaging/memory/measure.ps1 (Resolve-Path dist/${{ matrix.build }}/letter.exe) ${{ matrix.variant }} "${{ matrix.trial }}"
+      - run: packaging/memory/measure.ps1 (Resolve-Path dist/${{ matrix.build }}/letter.exe) ${{ matrix.variant }} "${{ matrix.trial }}" ${{ matrix.more }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
