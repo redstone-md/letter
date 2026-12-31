@@ -13,6 +13,7 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
+        plural::plural,
         size::size,
         ui::{IconName, TypeScale, dp, icon},
     },
@@ -54,6 +55,21 @@ pub fn translation_line(message: &Message, session: &Entity<Session>, cx: &App) 
     };
     let choices = mail.choice.map(|choice| line.choices(choice, cx));
     Some(head.children(choices))
+}
+
+/// How much was left in the words of the sender. It is known at the end, so it
+/// stands below the text.
+pub fn kept_line(id: MessageId, session: &Entity<Session>, cx: &App) -> Option<Div> {
+    let translations = session.read(cx).area::<Translations>()?;
+    let is_shown = translations.mails.get(&id).is_some_and(|it| it.is_shown);
+    let kept = translations.kept(id);
+    (is_shown && kept > 0).then(|| {
+        div()
+            .pt(dp(8.))
+            .type_note()
+            .text_color(Palette::of(cx).muted)
+            .child(plural("translation.kept", kept as u64))
+    })
 }
 
 /// What a mail is written in, as sure as Letter can be.
@@ -223,13 +239,7 @@ impl Line<'_> {
             Some(self.choose(Choice::To)),
             Some(self.choose(Choice::From)),
         ];
-        let kept = all.kept(self.id);
-        let kept = (kept > 0).then(|| {
-            let words = crate::shared::plural::plural("translation.kept", kept as u64);
-            div().type_note().pl(dp(24.)).child(words)
-        });
         self.row(words, links.into_iter().flatten(), cx)
-            .children(kept)
     }
 
     /// All languages there are, as their speakers call them.

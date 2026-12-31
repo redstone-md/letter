@@ -46,6 +46,8 @@ pub struct Reader {
     pub(super) looking_up: Task<()>,
     /// The values of the case, as they are on screen.
     pub(super) lines: Vec<Line>,
+    /// A card stood beside this thread.
+    pub(super) keeps_column: bool,
     pub(super) card: CaseCard,
     pub(super) link_card: Option<LinkCard>,
     pub(super) menu: Option<MessageMenu>,
@@ -79,6 +81,7 @@ impl Reader {
             links: Vec::new(),
             looking_up: Task::ready(()),
             lines: Vec::new(),
+            keeps_column: false,
             card: CaseCard::default(),
             link_card: None,
             menu: None,
@@ -105,6 +108,7 @@ impl Reader {
         if key != self.thread_key {
             self.thread_key = key;
             self.unfolded.clear();
+            self.keeps_column = false;
             self.unfolded_passages.clear();
             self.card = CaseCard::default();
             self.link_card = None;
@@ -122,8 +126,8 @@ impl Reader {
             answer.show_pictures_of(with_pictures, cx);
             answer.follow(thread, cx);
         });
-        self.follow_dossier(cx);
         self.follow_translations(cx);
+        self.follow_dossier(cx);
         cx.notify();
     }
 

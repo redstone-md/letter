@@ -9,7 +9,10 @@ use super::{
     Reader,
     dossier::{DossierReader, Letter, ThreadKey, Trust},
 };
-use crate::session::{Session, attention_state::Board};
+use crate::{
+    session::{Session, attention_state::Board},
+    translation::Translations,
+};
 
 /// What a dossier was read from. Another one is read when it changes.
 #[derive(Clone)]
@@ -78,9 +81,16 @@ impl Reader {
         let mail = &self.session.read(cx).mail;
         let (thread, selected) = (mail.thread.clone(), mail.selected);
         let reading = cx.background_spawn(async move { reader.read(&thread, selected) });
+        let translations = self.session.read(cx).area::<Translations>();
+        let hearing = translations.and_then(|it| it.hearing.clone());
         // A newer request replaces the task and with it the older answer.
         self.reading = cx.spawn(async move |this, cx| {
             let result = reading.await;
+            // An offer to translate stands above the text, which must not move
+            // once it is there.
+            if let Some(hearing) = hearing {
+                hearing.await;
+            }
             this.update(cx, |this, cx| {
                 match result {
                     Ok(dossier) => {

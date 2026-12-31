@@ -17,6 +17,8 @@ Settings in categories, a sidebar that unfolds again, and more one-time codes.
 ### Fixed
 
 - A folded sidebar has the button that unfolds it. Until now only Ctrl+B did.
+- The rows of the accounts page and the line about the mailboxes in the sidebar keep their height. In an
+  opened mail the text appears together with the notes above it.
 - More one-time codes are found, in all 39 languages: a number that a mail only asks to type ("Type
   7306 in the app to confirm your e-mail"), codes with letters ("R7KM3Z") as readily as those of
   digits, and codes to reset a password or to get back into an account. A sender's name such as

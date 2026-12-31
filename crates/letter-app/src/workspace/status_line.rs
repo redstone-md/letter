@@ -59,7 +59,8 @@ impl Sidebar {
                 .aria_label(text.clone())
                 .flex_1()
                 .min_w_0()
-                .min_h(dp(32.))
+                // Three lines of a note, also while fewer are needed.
+                .h(dp(50.))
                 .pl(dp(10.))
                 .flex()
                 .items_center()
@@ -79,7 +80,7 @@ impl Sidebar {
                         .min_w_0()
                         .whitespace_normal()
                         .child(div().line_clamp(2).child(count))
-                        .children(age.map(|age| div().line_clamp(2).child(age))),
+                        .children(age.map(|age| div().truncate().child(age))),
                 ),
         )
         .child(buttons)

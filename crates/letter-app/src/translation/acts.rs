@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use futures::FutureExt;
 use gpui::{AppContext, Context};
 use letter_attention::WordRules;
 use letter_mail::{Message, MessageId};
@@ -40,7 +41,7 @@ impl Session {
                 .map(|id| (id, languages::hear(&store, &rules, id)))
                 .collect::<Vec<_>>()
         });
-        cx.spawn(async move |this, cx| {
+        let hearing = cx.spawn(async move |this, cx| {
             let heard = hearing.await;
             this.update(cx, |session, cx| {
                 let translations = session.area_mut::<Translations>();
@@ -53,8 +54,8 @@ impl Session {
                 cx.notify();
             })
             .ok();
-        })
-        .detach();
+        });
+        self.area_mut::<Translations>().hearing = Some(hearing.shared());
     }
 
     /// The language of a mail that a translation should be offered for.
