@@ -35,7 +35,11 @@
         { "id": "extract", "text": "Press the file with the right mouse button and choose [Extract All]." },
         { "id": "start", "text": "Open the new folder and start [letter.exe]. Leave both programs together." },
         { "id": "smartscreen", "text": "“Windows protected your PC” appears. Press [More info], then [Run anyway]." }
-      ]
+      ],
+      "besides": {
+        "text": "No [Run anyway] button? Smart App Control may be on. Then Windows does not start Letter.",
+        "link": "What that means"
+      }
     },
     "mac": {
       "name": "Mac",
@@ -45,9 +49,13 @@
         { "id": "done", "text": "Start Letter. macOS says that it cannot verify the program. Press [Done]." },
         {
           "id": "allow",
-          "text": "Open [System Settings], [Privacy & Security], scroll down and press [Open Anyway] beside Letter."
+          "text": "Open [System Settings], [Privacy & Security], scroll down and press [Open Anyway] beside Letter. The button is there for about an hour."
         }
-      ]
+      ],
+      "besides": {
+        "text": "On macOS 14 or older press Letter in Applications with the right mouse button and choose [Open].",
+        "link": ""
+      }
     },
     "linux": {
       "name": "Linux",
@@ -61,7 +69,8 @@
           "id": "tar",
           "text": "Other Linux: extract the archive and start [letter]. The file README.txt in it names the libraries it needs."
         }
-      ]
+      ],
+      "besides": null
     }
   },
   "dialogs": {

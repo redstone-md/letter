@@ -209,3 +209,15 @@
     width: 88%;
   }
 }
+
+/* Three equal shelves below while the long Russian names would not fit into narrow ones. */
+@media (min-width: 44rem) and (max-width: 63.99rem) {
+  .shelf:nth-child(n + 3) {
+    grid-column: span 4;
+    padding-inline: 1.2rem;
+  }
+
+  .shelf:nth-child(n + 3) h3 {
+    font-size: 1.35rem;
+  }
+}

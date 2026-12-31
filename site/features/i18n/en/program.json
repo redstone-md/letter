@@ -22,7 +22,7 @@
   ],
   "privacy": {
     "title": "Your mail stays with you",
-    "text": "Letter has no server of its own and no telemetry. It talks to your mail servers, and to others only when you sign in, switch something on or press a button. Passwords are kept in the keychain of your system. The AI assistant is off until you switch it on.",
+    "text": "Letter has no server of its own and no telemetry. It talks to your mail servers, and to others only when you sign in, switch something on or press a button. Passwords are kept in the keychain of your system; the local copy of your mail is not encrypted. The AI assistant is off until you switch it on.",
     "link": "Every connection it makes"
   }
 }

@@ -17,10 +17,12 @@ export function Stub({ file, torn }: { file: FileId; torn: boolean }) {
       data-torn={torn || undefined}
       onClick={() => takeFile(file)}
     >
-      <DownloadArrow className={styles.arrow} />
-      <span className={styles.get}>{torn ? again : get}</span>
-      <span className={styles.file}>{name}</span>
-      <small>{note}</small>
+      <span className={styles.label}>
+        <DownloadArrow className={styles.arrow} />
+        <span className={styles.get}>{torn ? again : get}</span>
+        <span className={styles.file}>{name}</span>
+        <small>{note}</small>
+      </span>
     </a>
   );
 }
