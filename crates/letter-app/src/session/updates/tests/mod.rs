@@ -167,10 +167,11 @@ impl Desk<'_> {
 
     fn wait_for(&mut self, is_there: impl Fn(&Session) -> bool) {
         wait_for(&self.session, self.cx, &is_there);
-        let is_there = self
-            .session
-            .read_with(self.cx, |session, _| is_there(session));
-        assert!(is_there, "it never came");
+        self.session.read_with(self.cx, |session, _| {
+            let state = &session.updates;
+            let faults = (&state.question_fault, &state.fault);
+            assert!(is_there(session), "it never came: {faults:?}");
+        });
     }
 }
 
