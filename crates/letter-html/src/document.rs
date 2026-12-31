@@ -9,11 +9,11 @@ use std::{
 
 use blitz_dom::{BaseDocument, DocumentConfig, NodeId, UserAgentStylesheet};
 use blitz_html::HtmlDocument;
-use blitz_traits::shell::{ColorScheme, Viewport};
 
 use crate::{
     canvas::Canvas,
     engine::PageEngine,
+    extent::{self, WIDEST, viewport},
     limits::{PageError, check_markup, check_siblings, check_tree, sibling_rules_within},
     links,
     look::{Look, is_designed},
@@ -26,13 +26,6 @@ use crate::{
     shown::Shown,
     worker::Command,
 };
-
-/// Wide messages shrink to fit, but not below this.
-const SMALLEST_ZOOM: f32 = 0.45;
-/// Percentages of the window height would stretch short messages.
-const WINDOW_HEIGHT: u32 = 1;
-/// The canvas counts pixels with 16 bits, also across.
-const WIDEST: f32 = 8192.;
 
 /// A parsed message and its layout for one look.
 pub(crate) struct PageDocument {
@@ -127,32 +120,13 @@ impl PageDocument {
         let rules = self.sibling_rules.load(Ordering::Acquire);
         check_siblings(rules, self.sibling_cubes)?;
         self.shown = None;
-        self.zoom = 1.;
-        self.document.set_viewport(viewport(&self.look, 1.));
-        self.document.resolve_at_frame_time();
-        let natural = self.extent().0;
-        if natural > self.look.width + 1. {
-            self.zoom = (self.look.width / natural).max(SMALLEST_ZOOM);
-            self.document.set_viewport(viewport(&self.look, self.zoom));
-            self.document.resolve_at_frame_time();
-        }
+        self.zoom = extent::fit(&mut self.document, &self.look);
         Ok(())
-    }
-
-    /// Width and height of everything in the page, in its own pixels.
-    fn extent(&self) -> (f32, f32) {
-        self.document.try_root_element().map_or((0., 0.), |root| {
-            let size = root.final_layout().size;
-            (
-                size.width.max(root.scroll_width()),
-                size.height.max(root.scroll_height()),
-            )
-        })
     }
 
     /// Height on screen, in logical pixels.
     pub fn height(&self) -> f32 {
-        self.extent().1 * self.zoom
+        extent::height_of(&self.document) * self.zoom
     }
 
     pub fn blocked(&self) -> usize {
@@ -289,11 +263,4 @@ impl PageDocument {
     pub fn selected_text(&self) -> Option<String> {
         self.document.get_selected_text()
     }
-}
-
-fn viewport(look: &Look, zoom: f32) -> Viewport {
-    let width = (look.width.min(WIDEST) * look.scale).round() as u32;
-    let mut viewport = Viewport::new(width, WINDOW_HEIGHT, look.scale, ColorScheme::Light);
-    viewport.set_zoom(zoom);
-    viewport
 }
