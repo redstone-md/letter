@@ -46,7 +46,7 @@ async fn other_words_leave_the_links_and_go_away_again() {
         .find("следите здесь")
         .map(|at| at..at + "следите здесь".len());
     page.put(vec![NewWords {
-        id: passages[1].id,
+        passage: passages[1].clone(),
         text: text.to_owned(),
         links: vec![place, None],
     }]);
@@ -76,4 +76,61 @@ async fn other_words_leave_the_links_and_go_away_again() {
     while let Ok(event) = events.try_recv() {
         assert!(!matches!(event, PageEvent::Failed));
     }
+}
+
+/// Two prices must never become one, and none may lose its look.
+#[tokio::test]
+async fn a_price_is_not_glued_and_the_new_one_is_not_struck_out() {
+    let cents = "<p>Cena <b>1 249<sup>00</sup> Kč</b> s DPH</p>";
+    let styled = r#"<p>Cena 1 249 <span style="vertical-align:super"><sup>00</sup></span> Kč</p>"#;
+    for mail in [cents, styled] {
+        let (page, _events) = open(mail);
+        assert_eq!(page.passages().await.expect("the text"), [], "{mail}");
+    }
+
+    let sale = r#"<p>Cena <del>1 990 Kč včetně DPH</del> 990 Kč, dříve
+        <span style="text-decoration:line-through">2 490 Kč</span> v obchodě</p>"#;
+    let (page, _events) = open(sale);
+    let passages = page.passages().await.expect("the text");
+    let texts: Vec<_> = passages.iter().map(|it| it.text.as_str()).collect();
+    let apart = [
+        "Cena",
+        "1 990 Kč včetně DPH",
+        "990 Kč, dříve",
+        "2 490 Kč",
+        "v obchodě",
+    ];
+    assert_eq!(texts, apart);
+
+    let area = "<p>Byt má 65 m<sup>2</sup> a balkon</p>";
+    let (page, _events) = open(area);
+    let passages = page.passages().await.expect("the text");
+    assert_eq!(passages[0].text, "Byt má 65 m2 a balkon");
+}
+
+#[tokio::test]
+async fn words_are_put_only_where_the_page_still_says_the_same() {
+    let mail = r#"<style>.small { display: none }
+        @media (max-width: 480px) { .wide { display: none } .small { display: inline } }</style>
+        <p>Dobrý den <span class="wide"><a href="https://example.com/a">Zaplatit fakturu</a></span>
+        <span class="small"><a href="https://example.com/b">Platba</a> a
+        <a href="https://example.com/c">Účet</a></span></p>"#;
+    let (page, _events) = open(mail);
+    let passages = page.passages().await.expect("the text");
+    let text = "Добрый день Оплатить счёт";
+    let start = text.find("Оплатить").expect("the link");
+    page.put(vec![NewWords {
+        passage: passages[0].clone(),
+        text: text.to_owned(),
+        links: vec![Some(start..text.len())],
+    }]);
+    let outline = page.outline().await.expect("the page");
+    assert_eq!(links(&outline.items)[0].0, "Оплатить счёт");
+
+    let mut narrow = look(300.);
+    narrow.font_size = 20.;
+    page.set_look(narrow);
+    let outline = page.outline().await.expect("the page");
+    let shown: Vec<_> = links(&outline.items).iter().map(|link| link.0).collect();
+    assert_eq!(shown, ["Platba", "Účet"]);
 }

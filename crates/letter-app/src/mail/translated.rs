@@ -85,12 +85,12 @@ impl Reader {
         let mut missing = Vec::new();
         for passage in passages {
             let paragraph = Paragraph {
-                text: passage.text,
-                links: passage.links,
+                text: passage.text.clone(),
+                links: passage.links.clone(),
             };
             match translations.words(id, &paragraph) {
                 Some(translated) => words.push(NewWords {
-                    id: passage.id,
+                    passage,
                     text: translated.text.clone(),
                     links: translated.links.clone(),
                 }),

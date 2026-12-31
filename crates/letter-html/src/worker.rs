@@ -197,7 +197,7 @@ impl<'a> Worker<'a> {
                     self.needs_layout = true;
                 }
                 self.put
-                    .extend(words.into_iter().map(|words| (words.id, words)));
+                    .extend(words.into_iter().map(|words| (words.passage.id, words)));
             }
             Command::Restore => {
                 self.put.clear();

@@ -3,12 +3,15 @@
 use std::collections::HashSet;
 
 use blitz_dom::{BaseDocument, Node, NodeId, local_name};
+use style::values::specified::TextDecorationLine;
 
 use super::{Passage, Run, Spot};
 use crate::links;
 
 enum Step {
-    Into(NodeId, Option<NodeId>),
+    /// An element or a text, the link around it, and whether it is raised or
+    /// lowered.
+    Into(NodeId, Option<NodeId>, bool),
     /// After an element that stands apart from the words around it.
     Break,
 }
@@ -19,6 +22,8 @@ pub(super) struct Reader<'a> {
     spots: Vec<Spot>,
     /// Those of the passage that is being read.
     runs: Vec<Run>,
+    /// Its texts in small letters above or below the line.
+    raised: HashSet<NodeId>,
     /// The number of its first text.
     first: usize,
     /// All texts of the document up to here, shown or not.
@@ -32,6 +37,7 @@ impl<'a> Reader<'a> {
             shown,
             spots: Vec::new(),
             runs: Vec::new(),
+            raised: HashSet::new(),
             first: 0,
             count: 0,
         }
@@ -41,11 +47,11 @@ impl<'a> Reader<'a> {
     pub fn read(mut self) -> Vec<Spot> {
         let root = self.document.try_root_element().map(|root| root.id);
         let mut open: Vec<_> = root
-            .map(|root| Step::Into(root, None))
+            .map(|root| Step::Into(root, None, false))
             .into_iter()
             .collect();
         while let Some(step) = open.pop() {
-            let Step::Into(id, link) = step else {
+            let Step::Into(id, link, is_raised) = step else {
                 self.finish();
                 continue;
             };
@@ -58,6 +64,9 @@ impl<'a> Reader<'a> {
                     .parent
                     .is_some_and(|parent| self.shown.contains(&parent));
                 if is_shown {
+                    if is_raised {
+                        self.raised.insert(id);
+                    }
                     self.text(id, link);
                 }
                 continue;
@@ -67,6 +76,7 @@ impl<'a> Reader<'a> {
                 continue;
             }
             let link = links::address(node).map(|_| id).or(link);
+            let is_raised = is_raised || raises(node);
             if is_break(node) {
                 self.finish();
                 open.push(Step::Break);
@@ -75,7 +85,7 @@ impl<'a> Reader<'a> {
                 node.children
                     .iter()
                     .rev()
-                    .map(|child| Step::Into(*child, link)),
+                    .map(|child| Step::Into(*child, link, is_raised)),
             );
         }
         self.finish();
@@ -97,6 +107,8 @@ impl<'a> Reader<'a> {
 
     fn finish(&mut self) {
         let read = std::mem::take(&mut self.runs);
+        let raised = std::mem::take(&mut self.raised);
+        let mut is_number_cut = false;
         let mut text = String::new();
         let mut links = Vec::new();
         let mut runs: Vec<Run> = Vec::new();
@@ -104,7 +116,9 @@ impl<'a> Reader<'a> {
         for mut run in read {
             let start = text.len();
             for node in &run.nodes {
-                starts_apart |= say(&mut text, words(self.document, *node));
+                let words = words(self.document, *node);
+                is_number_cut |= cuts_number(&text, words, raised.contains(node));
+                starts_apart |= say(&mut text, words);
             }
             let said = &text[start..];
             let is_named = !said.trim().is_empty();
@@ -131,7 +145,10 @@ impl<'a> Reader<'a> {
         }
         let ends_apart = text.ends_with(' ');
         text.truncate(text.trim_end().len());
-        if text.contains(char::is_alphabetic) {
+        // The words go into one text of the page, where "1 249" with a small
+        // "00" above the line would become "1 24900". Such a passage stays as
+        // it is.
+        if text.contains(char::is_alphabetic) && !is_number_cut {
             self.spots.push(Spot {
                 passage: Passage {
                     id: self.first,
@@ -149,6 +166,21 @@ impl<'a> Reader<'a> {
 pub(super) fn words(document: &BaseDocument, node: NodeId) -> &str {
     let text = document.get_node(node).and_then(Node::text_data);
     text.map_or("", |text| &text.content)
+}
+
+/// Whether a number goes on in the next words in another look.
+fn cuts_number(before: &str, words: &str, is_raised: bool) -> bool {
+    let is_digit = |sign: char| sign.is_ascii_digit();
+    let is_apart = before.ends_with(char::is_whitespace) || words.starts_with(char::is_whitespace);
+    before.trim_end().ends_with(is_digit)
+        && words.trim_start().starts_with(is_digit)
+        && (is_raised || !is_apart)
+}
+
+fn raises(node: &Node) -> bool {
+    [local_name!("sup"), local_name!("sub")]
+        .iter()
+        .any(|name| node.data.is_element_with_tag_name(name))
 }
 
 /// Adds words with single spaces. True when the text began with a space, which
@@ -177,44 +209,46 @@ fn keeps_lines(node: &Node) -> bool {
 }
 
 /// Whether an element ends the sentence before it. All do but those that only
-/// change how words look.
+/// change how words look. Struck out words end it too, or the price that is no
+/// longer valid and the new one would become one text in one look.
 fn is_break(node: &Node) -> bool {
     let Some(element) = node.element_data() else {
         return false;
     };
-    !matches!(
-        element.name.local.as_ref(),
-        "a" | "abbr"
-            | "acronym"
-            | "b"
-            | "bdi"
-            | "bdo"
-            | "big"
-            | "cite"
-            | "code"
-            | "del"
-            | "dfn"
-            | "em"
-            | "font"
-            | "i"
-            | "ins"
-            | "kbd"
-            | "label"
-            | "mark"
-            | "nobr"
-            | "q"
-            | "s"
-            | "samp"
-            | "small"
-            | "span"
-            | "strike"
-            | "strong"
-            | "sub"
-            | "sup"
-            | "time"
-            | "tt"
-            | "u"
-            | "var"
-            | "wbr"
-    )
+    let is_struck = node.primary_styles().is_some_and(|styles| {
+        let line = styles.get_text().text_decoration_line;
+        line.contains(TextDecorationLine::LINE_THROUGH)
+    });
+    is_struck
+        || !matches!(
+            element.name.local.as_ref(),
+            "a" | "abbr"
+                | "acronym"
+                | "b"
+                | "bdi"
+                | "bdo"
+                | "big"
+                | "cite"
+                | "code"
+                | "dfn"
+                | "em"
+                | "font"
+                | "i"
+                | "kbd"
+                | "label"
+                | "mark"
+                | "nobr"
+                | "q"
+                | "samp"
+                | "small"
+                | "span"
+                | "strong"
+                | "sub"
+                | "sup"
+                | "time"
+                | "tt"
+                | "u"
+                | "var"
+                | "wbr"
+        )
 }

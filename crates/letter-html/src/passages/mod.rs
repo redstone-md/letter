@@ -26,8 +26,9 @@ pub struct Passage {
 /// Other words for a passage.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewWords {
-    /// That of the [`Passage`].
-    pub id: usize,
+    /// What they stand for. Another layout of the page may show other parts of
+    /// the mail; they are put only where it says exactly this.
+    pub passage: Passage,
     pub text: String,
     /// Where the words of each link stand now. A link without a place keeps
     /// its own words at the end, because no link may disappear.
@@ -82,8 +83,10 @@ impl Passages {
     pub fn put(&mut self, document: &mut BaseDocument, new: &NewWords) {
         let found = self
             .spots
-            .binary_search_by_key(&new.id, |spot| spot.passage.id);
-        if let Ok(found) = found {
+            .binary_search_by_key(&new.passage.id, |spot| spot.passage.id);
+        if let Ok(found) = found
+            && self.spots[found].passage == new.passage
+        {
             let texts = self.spots[found].texts(new);
             self.spots[found].write(document, &mut self.originals, &texts);
         }
@@ -105,16 +108,18 @@ impl Spot {
         let mut texts = Vec::with_capacity(self.runs.len());
         let mut done = 0;
         let mut is_lost = false;
-        let mut links = self.passage.links.iter().zip(&new.links);
+        let mut links = self.passage.links.iter();
+        let mut places = new.links.iter();
         for run in &self.runs {
             if run.link.is_none() {
                 texts.push(String::new());
                 continue;
             }
-            let Some((old, place)) = links.next() else {
-                return self.runs.iter().map(|_| String::new()).collect();
+            let Some(old) = links.next() else {
+                continue;
             };
-            let place = place.clone().filter(|place| {
+            let place = places.next().cloned().flatten();
+            let place = place.filter(|place| {
                 !is_lost && place.start >= done && new.text.get(place.clone()).is_some()
             });
             let Some(before) = texts.last_mut() else {
