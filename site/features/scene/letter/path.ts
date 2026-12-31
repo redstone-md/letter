@@ -131,7 +131,7 @@ export class Path {
     const i = this.index;
     const out = this.hang * smooth(PULL.from + i * 0.03, PULL.to - 0.05 + i * 0.025, progress);
     const rest = this.length - this.flagLength + HERO_SIZE.h + 0.12 - this.hang;
-    return out + rest * smooth(0.71 + i * 0.03, 0.91 + i * 0.03, progress);
+    return out + rest * smooth(0.745 + i * 0.015, 0.84 + i * 0.015, progress);
   }
 
   /** The end of the ribbon in the envelope; it comes out when the letter goes below the sheet. */
@@ -149,8 +149,9 @@ export class Path {
   letterMatrix(progress: number, sway = 0): Matrix4 {
     const s = this.letter(progress);
     const top = this.frame(s);
-    const centre = this.frame(s - HERO_SIZE.h / 2);
     const edge = this.length - this.flagLength;
+    const size = 1 - 0.95 * smooth(edge - 2.4, edge - 0.1, s);
+    const centre = this.frame(s - (HERO_SIZE.h / 2) * size);
     const nearSheet = smooth(edge - 1.6, edge - 0.5, s);
     const along = s > edge ? centre.along : top.along.lerp(centre.along, 0.7).normalize();
     const normal = top.normal.lerp(centre.normal, 0.7);
@@ -160,6 +161,8 @@ export class Path {
     const at = centre.at.addScaledVector(normal, -0.02 - (0.075 + this.index * 0.012) * nearSheet);
     // Below the sheet there is less room than in the open air.
     matrix.scale(new Vector3(1, 1, 1 - 0.68 * nearSheet));
+    // On its last way the letter becomes as small as its flag, which then hides it: only the date stays on the row.
+    matrix.scale(new Vector3().setScalar(size));
     return matrix.setPosition(at);
   }
 }

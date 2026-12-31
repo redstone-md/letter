@@ -101,6 +101,13 @@
   transition: opacity 0.1s 0.35s;
 }
 
+/* On the still page other moments follow below, so the heap ends in haze there. */
+:global(html:not([data-story="live"])) .heap {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(#000 88%, transparent);
+}
+
 @media (min-aspect-ratio: 4 / 5) and (max-height: 640px) {
   .story {
     --top: 4.4rem;
@@ -137,6 +144,13 @@
     top: 0;
     bottom: auto;
     width: calc(8.4 * min(100cqh / 11, 100cqw / 6.6));
+  }
+
+  /* TABLET[0]: the same, 0.9 units higher. */
+  @media (min-aspect-ratio: 5 / 8) {
+    .heap img {
+      top: calc(-0.9 * min(100cqh / 11, 100cqw / 6.6));
+    }
   }
 
   .opening {

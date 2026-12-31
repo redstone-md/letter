@@ -17,6 +17,8 @@ interface Shot {
   hold: number;
   pitch: number;
   yaw: number;
+  /** Lifts the picture by so many units. */
+  raise?: number;
 }
 
 export interface Look {
@@ -39,6 +41,12 @@ const PHONE: Shot[] = [
   { at: 0.73, x: 0, y: 9.1, z: 0, frame: 20.8, wide: 9.6, tall: 15.6, hold: 1, pitch: -3, yaw: 3 },
   { at: 0.95, x: 3.6, y: 9.95, z: -0.4, frame: 7.5, wide: 3.64, tall: 7, hold: 1, pitch: 0, yaw: 0 },
 ];
+
+/** A tablet held upright is wider: its words take less of the height, so everything stands higher. */
+const HIGHER = [{ raise: 0.9 }, { raise: 2.8 }, { raise: 3 }, { raise: 3 }, { raise: 0.33, tall: 7.6 }];
+const TABLET = PHONE.map((shot, i): Shot => ({ ...shot, ...HIGHER[i] }));
+/** From this ratio of width to height on. The same number is in features/story/story.module.css. */
+const TABLET_FROM = 5 / 8;
 
 /** Half of the picture's height at one unit from the eye. */
 const SPREAD = Math.tan(MathUtils.degToRad(13.5));
@@ -78,7 +86,7 @@ export class Rig {
     );
     const { wide, tall } = this.field ?? { wide: view("wide"), tall: view("tall") };
     const height = Math.max(tall, wide / this.aspect);
-    const shift = (-view("hold") * (height - view("frame"))) / 2;
+    const shift = (-view("hold") * (height - view("frame"))) / 2 - view("raise");
     const scale = NEAR / distance;
     const half = (height * this.aspect) / 2;
     const top = (height / 2 + shift) * scale;
@@ -86,13 +94,18 @@ export class Rig {
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   }
 
+  private get shots(): Shot[] {
+    if (!this.small) return DESK;
+    return this.aspect < TABLET_FROM ? PHONE : TABLET;
+  }
+
   private view(progress: number): (measure: Measure) => number {
-    const shots = this.small ? PHONE : DESK;
+    const shots = this.shots;
     let i = 0;
     while (i < shots.length - 2 && progress > (shots[i + 1] as Shot).at) i++;
     const from = shots[i] as Shot;
     const to = shots[i + 1] as Shot;
     const t = smooth(from.at, to.at, progress);
-    return (measure) => mix(from[measure], to[measure], t);
+    return (measure) => mix(from[measure] ?? 0, to[measure] ?? 0, t);
   }
 }

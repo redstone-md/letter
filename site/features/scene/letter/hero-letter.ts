@@ -69,7 +69,7 @@ export class HeroLetter extends Group {
   }
 
   update(progress: number, sway: number): void {
-    this.visible = progress < 0.965;
+    this.visible = progress < 0.9;
     this.matrix.copy(this.path.letterMatrix(progress, sway * 0.5));
     this.matrixWorldNeedsUpdate = true;
   }

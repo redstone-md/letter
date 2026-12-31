@@ -1,8 +1,19 @@
 .evidence {
+  position: relative;
   padding-inline: var(--edge);
-  /* The ribbon begins somewhere above and is seen from the edge of the section on. */
-  overflow: clip;
   background: var(--page);
+}
+
+/* The heap above ends in haze, not at a hard line. The phone's story ends with the window alone. */
+@media (min-aspect-ratio: 4 / 5) {
+  .evidence::before {
+    position: absolute;
+    inset: auto 0 100%;
+    height: clamp(5rem, 16svh, 10rem);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--page) 55%, transparent) 55%, var(--page));
+    content: "";
+    pointer-events: none;
+  }
 }
 
 .figure {
@@ -54,10 +65,6 @@
 .pane g[data-lit],
 .card g[data-lit] {
   opacity: 1;
-}
-
-.ribbon {
-  display: none;
 }
 
 .shade {
@@ -142,31 +149,6 @@
 
   .notes {
     grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* From the heap above into the flag of the card: places in per cent of the picture, as in parts.ts. Beside the
-   phone's story no heap stands there. */
-@media (min-width: 44rem) and (min-aspect-ratio: 4 / 5) and (max-aspect-ratio: 2 / 1) {
-  .ribbon {
-    position: absolute;
-    bottom: 90.6%;
-    left: 70%;
-    display: block;
-    width: 3.1%;
-    height: 60rem;
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--date) 90%, #7a4a00),
-      var(--date) 30% 75%,
-      color-mix(in srgb, var(--date) 93%, #7a4a00)
-    );
-    filter: drop-shadow(0 2px 5px rgb(17 26 60 / 0.25));
-    transition: translate 1s var(--ease);
-  }
-
-  .figure[data-wait] .ribbon {
-    translate: 0 -60rem;
   }
 }
 

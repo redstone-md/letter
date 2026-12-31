@@ -12,8 +12,7 @@ const CARD = shots["case-card"].crop as Crop;
 type Crop = [number, number, number, number];
 
 /**
- * Section 3: the message, its card and four notes on the card. A note lights the part it speaks of. The ribbon of the
- * story ends here: it leaves the heap above and becomes the flag of the card.
+ * Section 3: the message, its card and four notes on the card. A note lights the part it speaks of.
  */
 export function Evidence() {
   const { evidence } = useWords();
@@ -30,7 +29,6 @@ export function Evidence() {
       <div ref={figure} className={styles.figure}>
         <ZoomShot name="case" alt={evidence.alt}>
           <Lit className={styles.pane} name="case-pane" crop={PANE} lit={lit} sizes="(min-width: 74rem) 70vw, 92vw" />
-          <span className={styles.ribbon} aria-hidden="true" />
           <Lit className={styles.card} name="case-card" crop={CARD} lit={lit} sizes="92vw" />
         </ZoomShot>
         <svg
