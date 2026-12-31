@@ -3,9 +3,8 @@
 1. Branch `release/<version>` from `main`. Set `version` in the `Cargo.toml` of the workspace, run
    `cargo update --workspace`, and turn "Unreleased" in `CHANGELOG.md` into
    `[<version>] - <date>` with its link at the foot and a new empty "Unreleased" above. Put the version into
-   every link to a file in `README.md` and `README.ru.md`, buttons and "Download", and into `VERSION`
-   in `site/features/release/release.ts`; the links work once the release is published, so tag soon
-   after the merge.
+   every link to a file in `README.md` and `README.ru.md`, buttons and "Download"; the links work
+   once the release is published, so tag soon after the merge. Leave the website alone until step 5.
 2. After a change of `Cargo.lock` renew the [notices of the libraries](getting-started.md#checks).
 3. Push the branch. The workflow [Release](../.github/workflows/release.yml) builds all packages,
    tries them and keeps them as `letter-all`, without publishing anything. Look at the pictures it
@@ -16,6 +15,10 @@
    git tag -a v<version> -m "Letter <version>"
    git push origin v<version>
    ```
+
+5. When the release is published and its files can be downloaded, change `VERSION` in
+   `site/features/release/release.ts` in a commit of its own on `main`. That publishes the
+   [website](../site/README.md#publishing) at once, so before the release its buttons would lead nowhere.
 
 The tag builds everything again and creates a prerelease on GitHub with the section of the
 changelog and `SHA256SUMS`. The workflow stops when the tag and `Cargo.toml` disagree, when a

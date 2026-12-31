@@ -53,4 +53,4 @@ Pictures of the program stay in `docs/assets`. `scripts/assets.mjs` cuts them in
 
 ## Publishing
 
-[`pages.yml`](../.github/workflows/pages.yml) publishes every push to `main` that touches `site/` or `docs/assets/`. In the settings of the repository, Pages must use **GitHub Actions** as its source. For a new release change `VERSION` in `features/release/release.ts`.
+[`pages.yml`](../.github/workflows/pages.yml) publishes every push to `main` that touches `site/` or `docs/assets/`. In the settings of the repository, Pages must use **GitHub Actions** as its source. Change `VERSION` in `features/release/release.ts` only after a release is published, as [Releasing](../docs/releasing.md) says: the buttons lead to its files.
