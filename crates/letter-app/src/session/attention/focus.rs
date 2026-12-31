@@ -173,7 +173,14 @@ impl Session {
             self.attention.lay();
             self.attention.cursor = self.attention_items().into_iter().next();
         } else if self.page == Page::Mail && !self.is_messenger() {
+            if self.unlisted() > 0 {
+                // From no row the next key leads to the first.
+                self.mail.cursor = None;
+                return self.list_new(cx);
+            }
             self.mail.cursor = self.mail.rows.id_at(0);
+        } else if self.page == Page::Mail && self.unlisted() > 0 {
+            self.list_new(cx);
         }
         cx.notify();
     }

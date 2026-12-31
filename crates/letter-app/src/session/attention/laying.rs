@@ -125,15 +125,18 @@ impl Session {
         cx.notify();
     }
 
-    /// How many lines the page would have that it does not show yet.
-    pub fn unshown(&self) -> usize {
+    /// Cases that came while Now was open and have no row yet.
+    pub fn unshown_cases(&self) -> impl Iterator<Item = &CaseRow> {
         let state = &self.attention;
         let known: HashSet<_> = state.laid.needs_me.iter().map(|case| case.id).collect();
         let is_first_look = self.first_look().is_some();
         let cases = state.board.needs_me.iter();
-        let cases = cases.filter(|case| is_first_look || !case.is_old);
-        let cases = cases.filter(|case| !known.contains(&case.id)).count();
+        cases.filter(move |case| (is_first_look || !case.is_old) && !known.contains(&case.id))
+    }
 
+    /// How many lines the page would have that it does not show yet.
+    pub fn unshown(&self) -> usize {
+        let state = &self.attention;
         let rows = state.laid.unclear.entries.iter();
         let rows: HashSet<_> = rows
             .flat_map(|entry| &entry.rows)
@@ -142,7 +145,7 @@ impl Session {
         let is_new = |entry: &&UnclearEntry| entry.rows.iter().all(|row| !rows.contains(&row.key));
         let unclear = &state.board.unclear;
         match self.ground {
-            Page::Now => cases + unclear.on_now().filter(is_new).count(),
+            Page::Now => self.unshown_cases().count() + unclear.on_now().filter(is_new).count(),
             Page::Unclear => unclear.entries.iter().filter(is_new).count(),
             Page::Later => {
                 let (board, laid) = (&state.board, &state.laid);
@@ -177,8 +180,11 @@ impl Session {
         let has_rows = match self.ground {
             Page::Unclear => !laid.unclear.entries.is_empty(),
             Page::Later => !laid.later.is_empty() || !laid.asked.is_empty(),
-            // The first finds come one after the other into an empty list.
-            _ => self.first_look().is_none() || !self.attention_items().is_empty(),
+            _ if !self.attention_items().is_empty() => true,
+            // Without rows a case comes at once: it moves none, and nobody
+            // would look for it on a page that says there is nothing. The
+            // first finds come one after the other.
+            _ => self.first_look().is_none() && board.needs_me.iter().all(|case| case.is_old),
         };
         let is_known = |id| laid.needs_me.iter().any(|case| case.id == id);
         let mut cases = board.needs_me.iter();

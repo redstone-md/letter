@@ -4,7 +4,7 @@
 mod parts;
 mod state_line;
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use chrono::{Local, Timelike, Utc};
 use gpui::{
@@ -46,6 +46,7 @@ pub struct NowPage {
     cursor: Option<ReturnItem>,
     visit: Visit,
     shows_troubles: bool,
+    troubles_closed_at: Option<Instant>,
     /// Clock, ages and times left go on by themselves, once a minute.
     _minute: Task<()>,
 }
@@ -62,6 +63,7 @@ impl NowPage {
             cursor: None,
             visit: Visit::default(),
             shows_troubles: false,
+            troubles_closed_at: None,
             _minute: Self::each_minute(cx),
         };
         page.follow_session(session, cx);
@@ -115,6 +117,8 @@ impl NowPage {
         let palette = Palette::of(cx);
         let session = self.session.read(cx);
         let now = DateLabel::new(Utc::now());
+        let new = show_new(&self.session, cx);
+        let has_new = new.is_some();
         div()
             .h(dp(HEAD))
             .px(dp(24.))
@@ -130,9 +134,11 @@ impl NowPage {
                     .type_title()
                     .child(title(session)),
             )
-            .children(show_new(&self.session, cx))
+            .children(new)
             .child(
                 div()
+                    // The title needs the room more than the date does.
+                    .when(session.is_cramped && has_new, |date| date.hidden())
                     .flex_none()
                     .type_body()
                     .text_color(palette.muted)

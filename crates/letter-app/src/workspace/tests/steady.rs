@@ -1,11 +1,14 @@
 //! Nothing that happens by itself moves what somebody looks at.
 
+use std::{sync::Arc, thread::sleep};
+
 use chrono::{TimeDelta, Utc};
 use gpui::{Bounds, Entity, Modifiers, Pixels, TestAppContext, VisualTestContext, px, size};
 use letter_attention::CaseId;
 use letter_mail::{AccountState, FailureKind};
+use letter_settings::MailMode;
 
-use super::{open, settle, settle_board};
+use super::{super::key_guard::BURST, open, settle, settle_board};
 use crate::session::{
     Page, Session,
     attention_state::{Board, CaseRow, DueTime},
@@ -148,13 +151,94 @@ fn new_mail_waits_above_a_list_that_is_read(cx: &mut TestAppContext) {
     session.update(cx, |session, cx| session.reload_by_itself(cx));
     settle(&session, cx);
     places.stand_after("two new mails", cx);
+    session.read_with(cx, |session, _| assert_eq!(session.unlisted(), 2));
+    assert!(cx.debug_bounds("list-new").is_some());
+    // Quicker keys would belong to a password that was typed beside its field.
+    sleep(BURST + BURST / 4);
+    cx.simulate_keystrokes("g t");
+    settle(&session, cx);
+    session.read_with(cx, |session, _| {
+        assert_eq!(session.mail.rows.order().shown(), &all);
+        assert_eq!(session.unlisted(), 0);
+    });
+}
+
+/// No row could move, and nobody looks for a button on a page without cases.
+#[gpui::test]
+fn a_case_comes_at_once_to_a_page_without_rows(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle_board(&session, cx);
+    change_board(&session, cx, |board| *board = Board::default());
+    session.update(cx, Session::lay_rows);
+    change_board(&session, cx, |board| {
+        board.needs_me.push(CaseRow::sample(900_000));
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("case 900000").is_some());
+    assert!(cx.debug_bounds("show-new").is_none());
+}
+
+#[gpui::test]
+fn mail_that_waited_is_listed_when_the_settings_are_left(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    session.update(cx, |session, cx| session.go_to(Page::Mail, cx));
+    settle(&session, cx);
+    let all = session.update(cx, |session, cx| {
+        let all = session.mail.rows.order().shown().clone();
+        session.mail.rows.leave_out(|id| id == all[0]);
+        session.reload_by_itself(cx);
+        all
+    });
+    settle(&session, cx);
     session.update(cx, |session, cx| {
-        assert_eq!(session.unlisted(), 2);
-        session.list_new(cx);
+        assert_eq!(session.unlisted(), 1);
+        session.show(Page::Settings, cx);
+        session.show_home(cx);
     });
     settle(&session, cx);
     session.read_with(cx, |session, _| {
         assert_eq!(session.mail.rows.order().shown(), &all);
         assert_eq!(session.unlisted(), 0);
     });
+}
+
+#[gpui::test]
+fn chats_and_groups_keep_their_order(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    session.update(cx, |session, cx| session.set_mode(MailMode::Messenger, cx));
+    settle(&session, cx);
+    let keys = |session: &Session| {
+        let chats = session.mail.chats.iter();
+        chats.map(|chat| chat.key.clone()).collect::<Vec<_>>()
+    };
+    let before = session.update(cx, |session, cx| {
+        session.mail.chats.reverse();
+        session.reload_by_itself(cx);
+        keys(session)
+    });
+    settle(&session, cx);
+    session.read_with(cx, |session, _| assert_eq!(keys(session), before));
+
+    session.update(cx, |session, cx| session.show_groups(None, cx));
+    settle(&session, cx);
+    let senders = |session: &mut Session| {
+        let groups = session.groups_state().groups.clone().expect("groups");
+        let notices = groups.notices.iter();
+        notices.map(|it| it.address.clone()).collect::<Vec<_>>()
+    };
+    let usual = session.update(cx, |session, _| senders(session));
+    let turned = session.update(cx, |session, cx| {
+        let state = session.groups_state();
+        let mut groups = state.groups.as_deref().expect("groups").clone();
+        groups.notices.rotate_left(1);
+        state.groups = Some(Arc::new(groups));
+        session.renew_groups(cx);
+        senders(session)
+    });
+    settle(&session, cx);
+    assert_ne!(turned, usual, "too few groups");
+    assert_eq!(session.update(cx, |session, _| senders(session)), turned);
+    session.update(cx, |session, cx| session.show_groups(None, cx));
+    settle(&session, cx);
+    assert_eq!(session.update(cx, |session, _| senders(session)), usual);
 }

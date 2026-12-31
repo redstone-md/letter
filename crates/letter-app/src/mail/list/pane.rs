@@ -209,7 +209,7 @@ impl Render for ListPane {
             .flex()
             .flex_col()
             .type_body()
-            .child(self.head(cx))
+            .child(self.head(window, cx))
             .child(
                 div()
                     .flex_1()

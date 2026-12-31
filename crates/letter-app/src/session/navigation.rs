@@ -23,14 +23,14 @@ impl Session {
 
     pub fn show(&mut self, page: Page, cx: &mut Context<Self>) {
         self.attention.asking = None;
-        if self.page != page {
+        let is_visit = self.page != page;
+        if is_visit {
             self.attention.lay();
         }
         if page.is_ground() {
             if page != Page::Mail {
                 self.mail.before_search = None;
             }
-            let is_visit = self.ground != page;
             self.stand_on(page);
             if is_visit && page == Page::Mail {
                 self.visit_list(cx);

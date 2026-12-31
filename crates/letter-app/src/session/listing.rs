@@ -186,7 +186,7 @@ impl Session {
         };
         self.mail.readings += 1;
         // First the chats: the hold of a list that was opened begins with it.
-        self.mail.chats = self.hold_chats(&request.key, snapshot.chats);
+        self.mail.chats = self.hold_chats(&request.key, snapshot.chats, is_by_itself);
         self.show_listed(request.key, snapshot.listed, is_by_itself);
         self.mail.rows.trim(&self.mail.view, self.mail.cursor);
         self.mail.folders = snapshot.folders;

@@ -39,6 +39,7 @@ pub use first_look::FirstLookPage;
 pub use group_words::group_words;
 pub use later::LaterPage;
 pub use links::TextLink;
+pub use new_rows::new_button;
 pub use now::NowPage;
 pub use now_lines::changed;
 pub use page_top::wide_top;

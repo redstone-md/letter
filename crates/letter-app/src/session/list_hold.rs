@@ -2,7 +2,7 @@
 //! itself among or above them waits for a click or the next visit, and what
 //! goes by itself keeps its row until then.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use gpui::Context;
 use letter_mail::{Chat, MessageId};
@@ -48,12 +48,24 @@ impl Session {
         self.reload(cx);
     }
 
+    /// Whoever asks for new mail wants to see what is here already.
+    pub(super) fn show_all_new(&mut self, cx: &mut Context<Self>) {
+        if self.page.is_attention() && self.unshown() > 0 {
+            self.lay_rows(cx);
+        }
+        if self.shows_mail() && self.unlisted() > 0 {
+            return self.list_new(cx);
+        }
+        self.reload(cx);
+    }
+
     /// The page of the lists was opened. What waited is shown now, and the rows
     /// that are there hold their places from here on.
     pub(super) fn visit_list(&mut self, cx: &mut Context<Self>) {
         let hold = &self.mail.hold;
         let is_waiting = !hold.held.is_empty() || !hold.quiet.is_empty() || !hold.kept.is_empty();
         if is_waiting || self.is_messenger() {
+            self.mail.hold.of = None;
             return self.reload(cx);
         }
         if let Some(key) = self.mail.listed.clone() {
@@ -153,26 +165,33 @@ impl Session {
 
     /// Chats keep their order while they are on the screen: a new message
     /// changes the words of its row.
-    pub(super) fn hold_chats(&mut self, key: &ListKey, chats: Vec<Chat>) -> Vec<Chat> {
+    pub(super) fn hold_chats(
+        &mut self,
+        key: &ListKey,
+        chats: Vec<Chat>,
+        is_by_itself: bool,
+    ) -> Vec<Chat> {
         if !self.is_held(key) || self.mail.chats.is_empty() {
             self.mail.hold.chats = 0;
             return chats;
         }
-        let (order, new) = in_old_order(&self.mail.chats, chats);
+        let (order, new) = in_old_order(&self.mail.chats, chats, is_by_itself);
         self.mail.hold.chats = new;
         order
     }
 }
 
-/// The known chats as they stood, and how many others there are.
-fn in_old_order(old: &[Chat], chats: Vec<Chat>) -> (Vec<Chat>, usize) {
-    let mut places: std::collections::HashMap<_, _> = chats
+/// The known chats as they stood, and how many others there are. One that is
+/// gone keeps its row when `keeps_gone`.
+fn in_old_order(old: &[Chat], chats: Vec<Chat>, keeps_gone: bool) -> (Vec<Chat>, usize) {
+    let mut places: HashMap<_, _> = chats
         .into_iter()
         .map(|chat| ((chat.account.clone(), chat.key.clone()), chat))
         .collect();
-    let known = old
-        .iter()
-        .filter_map(|chat| places.remove(&(chat.account.clone(), chat.key.clone())));
+    let known = old.iter().filter_map(|chat| {
+        let now = places.remove(&(chat.account.clone(), chat.key.clone()));
+        now.or_else(|| keeps_gone.then(|| chat.clone()))
+    });
     let known: Vec<_> = known.collect();
     (known, places.len())
 }

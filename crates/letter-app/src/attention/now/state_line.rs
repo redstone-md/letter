@@ -1,6 +1,8 @@
 //! What is wrong, or how far the mailboxes were read. One line that is always
 //! there: only its words change, so that the rows below never move.
 
+use std::time::{Duration, Instant};
+
 use gpui::{Context, Div, div, prelude::*, px};
 use letter_accounts::AccountId;
 use letter_mail::FailureKind;
@@ -16,12 +18,14 @@ use crate::{
         dates::DateLabel,
         palette::Palette,
         plural::{capitalized, grouped, plural},
-        ui::{Button, FaultLine, TypeScale, dp, float_shadow},
+        ui::{Button, FaultLine, TOOLTIP_DELAY, Tooltip, TypeScale, dp, float_shadow},
     },
 };
 
 /// With the room below it.
 const HEIGHT: f32 = 44.;
+/// From the press to the release.
+const A_CLICK: Duration = Duration::from_millis(600);
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Trouble {
@@ -78,7 +82,17 @@ impl NowPage {
                     .flex()
                     .items_center()
                     .text_color(Palette::of(cx).muted)
-                    .child(div().truncate().child(words)),
+                    .child(
+                        div()
+                            .id("state")
+                            .min_w_0()
+                            .truncate()
+                            .role(gpui::Role::Label)
+                            .aria_label(words.clone())
+                            .tooltip_show_delay(TOOLTIP_DELAY)
+                            .tooltip(Tooltip::of(words.clone(), None))
+                            .child(words),
+                    ),
             );
         };
         let others: Vec<_> = lines.collect();
@@ -86,7 +100,10 @@ impl NowPage {
         let more = (count > 0).then(|| {
             let words = t!("now.and_more", count = grouped(count));
             let toggle = cx.listener(|this, _, _, cx| {
-                this.shows_troubles ^= true;
+                // The press of this very click has closed them already.
+                let closed = this.troubles_closed_at.take();
+                let is_closing = closed.is_some_and(|at| at.elapsed() < A_CLICK);
+                this.shows_troubles = !this.shows_troubles && !is_closing;
                 cx.notify();
             });
             TextLink::new("more-troubles", words, toggle)
@@ -122,6 +139,7 @@ impl NowPage {
             .type_body()
             .on_mouse_down_out(cx.listener(|this, _, _, cx| {
                 this.shows_troubles = false;
+                this.troubles_closed_at = Some(Instant::now());
                 cx.notify();
             }))
             .children(lines);

@@ -66,6 +66,8 @@ impl RenderOnce for FaultLine {
             .child(match self.single {
                 Some(id) => div()
                     .id(id)
+                    .role(gpui::Role::Label)
+                    .aria_label(self.text.clone())
                     .flex_1()
                     .min_w_0()
                     .truncate()

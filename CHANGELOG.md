@@ -19,8 +19,11 @@ Settings in categories, a sidebar that unfolds again, and more one-time codes.
 - A folded sidebar has the button that unfolds it. Until now only Ctrl+B did.
 - Tables no longer move by themselves. On Now, Unclear, Later, in lists of mail and in the messenger the
   rows stay where they are while a mailbox is checked, a fault comes or goes, or mail arrives. What is
-  new is counted on a button in the head, "Show 2 new", and appears with a click or when the page is
-  opened again. A case that was settled on another device stays dimmed until then.
+  new is counted on a button in the head, "Show 2 new", and appears with a click, with G T, when mail is
+  asked for by hand (Ctrl+R) or when the page is opened again. The button is blue while a case that needs
+  you waits behind it, and one that is due within four hours stands in the title bar as well. On a page
+  without rows a case appears at once. A case that was settled on another device stays dimmed until then.
+- The journal and the groups of notices and newsletters keep their rows in the same way.
 - Now has one line below its title that is always there: how far the mailboxes were read, or what is
   wrong and what helps. Several faults open over the list instead of pushing it down.
 - The offer of an update and the questions at the lower edge wait until a page is opened.
