@@ -192,7 +192,7 @@ impl Session {
 
     /// Whether to offer the tour, once the setting up and the first look are
     /// over.
-    pub(super) fn wants_word_on_tour(&self) -> bool {
+    pub fn wants_word_on_tour(&self) -> bool {
         let known = &self.settings.welcome;
         !known.tour && known.step.is_none() && self.first_look().is_none()
     }
