@@ -44,6 +44,7 @@ impl Workspace {
             .child(bar)
             .children(self.closing_question(cx))
             .children(self.losing_question(cx))
+            .children(self.unopened_line(cx))
             .children(resize_grips(window))
             .into_any_element()
     }

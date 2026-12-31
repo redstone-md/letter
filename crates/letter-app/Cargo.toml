@@ -44,6 +44,7 @@ letter-settings.workspace = true
 letter-spam.workspace = true
 letter-updates.workspace = true
 letter-work.workspace = true
+open.workspace = true
 pulldown-cmark.workspace = true
 regex.workspace = true
 rust-embed.workspace = true
@@ -67,6 +68,7 @@ notify-rust.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 tauri-winrt-notification.workspace = true
+webbrowser.workspace = true
 windows-registry.workspace = true
 windows.workspace = true
 

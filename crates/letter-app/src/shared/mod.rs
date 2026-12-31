@@ -11,4 +11,5 @@ pub mod phrase;
 pub mod plural;
 pub mod size;
 pub mod ui;
+pub mod web_page;
 pub mod zone;

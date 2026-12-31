@@ -94,6 +94,7 @@ notify = "9.0"
 notify-rust = "4.19"
 pulldown-cmark = { version = "0.13", default-features = false }
 oauth2 = { version = "5.0", default-features = false }
+open = "5.4"
 parking_lot = "0.12"
 # Runs only in the child process that reads one file (`letter-document-reader`).
 pdf-extract = "0.12"
@@ -138,6 +139,8 @@ url = "2.5"
 unicode-normalization = "0.1"
 unicode-segmentation = "1.14"
 utf7-imap = "0.3"
+# Asks Windows for the browser and starts it without the shell of the system.
+webbrowser = "1.2"
 webpki-roots = "1.0"
 whoami = "2.1"
 whatlang = "0.18"
