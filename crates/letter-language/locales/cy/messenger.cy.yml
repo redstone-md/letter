@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Bydd sgyrsiau’n ymddangos yma pan fydd rhywun yn ysgrifennu atoch chi."
+  choose: "Dewiswch sgwrs i’w darllen"
+  placeholder: "Ysgrifennwch neges"
+  you: "Chi: %{text}"
+  leaving: "Ar ei ffordd"
+  not_sent: "Heb ei hanfon"
+  unclear: "Wnaeth y gweinydd ddim ei chadarnhau"
+  retry: "Rhoi cynnig arall"
+  edit: "Tynnu’n ôl"

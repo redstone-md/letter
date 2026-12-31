@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Cynllun rhifyn yr hydref"
+    fair: "Noson yn y ffair brintiau"
+    place: "Stiwdio, llawr cyntaf"
+    invitation: "Gwahoddiad: %{title}"
+    called_off: "Wedi’i ganslo: %{title}"
+  cover:
+    subject: "Clawr, trydydd fersiwn"
+    body: "Helo Mira,\n\nSymudais i’r teitl i fyny a rhoi mwy o le i’r goleudy. Glas y poster yw’r glas nawr, felly bydd y ddau’n edrych yn dda gyda’i gilydd ar silff.\n\nAllet ti edrych ar y meingefn cyn i mi ei anfon at yr argraffwr? Mae’r broflen yn https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Dydd Sadwrn"
+    body: "Mae’r trên yn gadael am 8:12 o blatfform 4. Mae’r ddau docyn gen i, dere di â’r fflasg."
+  review-1:
+    subject: "Nodiadau ar rifyn yr hydref"
+    body: "Mae’r cyfweliad yn gryf. Byddwn i’n torri traean o’r ail dudalen ac yn agor gyda’r storm, dyna lle mae’n dod yn fyw."
+  review-2:
+    subject: "Re: Nodiadau ar rifyn yr hydref"
+    body: "Cytuno am y storm. Os torrwn ni’r paragraff am yr harbwr hefyd, gall y llun lenwi’r dudalen gyfan.\n\n> Byddwn i’n torri traean o’r ail dudalen ac yn agor gyda’r storm"
+  review-3:
+    subject: "Re: Nodiadau ar rifyn yr hydref"
+    body: "Ie, gwna hynny. Alli di anfon y cynllun newydd ata i erbyn dydd Iau? Bydda i ar awyren ddydd Gwener."
+  news:
+    subject: "Ionawr yn y llyfrgell"
+    button: "Pob digwyddiad"
+    body: "Mae nosweithiau hir wedi’u gwneud ar gyfer darllen. Dyma beth sydd gennym ar y gweill ar gyfer y flwyddyn newydd.\n\nLlyfr Log Ceidwad y Goleudy\nTomas Lind yn darllen o’r llyfr ac yn ateb cwestiynau. 16 Ionawr, 19:00, y brif neuadd.\n\nMapiau â llaw\nGweithdy i unrhyw un sydd erioed wedi mwynhau mynd ar goll. 21 Ionawr, 18:00, ail lawr.\n\nNoson yn y llyfrgell\nBlancedi, te a straeon ysbryd tan y bore. 30 Ionawr, dewch â’ch tortsh eich hun."
+  library:
+    subject: "Mae eich llyfr yn barod i’w gasglu"
+    body: "Mae “Llyfr Log Ceidwad y Goleudy” yn cael ei gadw i chi tan 14 Ionawr wrth y ddesg flaen."
+  print:
+    subject: "Dyfynbris 1187"
+    body: "Prynhawn da,\n\nMae 500 copi ar bapur 120 g heb ei araenu yn costio 1,140, gan gynnwys eu danfon. Mae’r pris yn ddilys am bythefnos. Mae’r dyfynbris wedi’i atodi.\n\nHarbour Print"
+  tent-1:
+    subject: "Pabell"
+    body: "Ydy’r babell werdd gen ti o hyd? Wnaeth fy un i ddim goroesi mis Awst."
+  tent-2:
+    subject: "Re: Pabell"
+    body: "Ydy, a’r pegiau i gyd hefyd. Fe ddo i â hi ddydd Sadwrn."
+  palette-1:
+    subject: "Lliwiau ar gyfer rhifyn y gaeaf"
+    body: "Rwy rhwng glas oer gydag ychydig o goch a phapur brown cynnes. Pa un sy’n teimlo fel gaeaf i ti?"
+  palette-2:
+    subject: "Re: Lliwiau ar gyfer rhifyn y gaeaf"
+    body: "Glas gyda choch. Mae’n fy atgoffa o amlenni post awyr."
+  lottery:
+    subject: "Rydych chi wedi ennill, hawliwch eich gwobr o fewn 24 awr"
+    body: "Llongyfarchiadau! Cafodd eich cyfeiriad ei ddewis. Anfonwch fanylion eich cerdyn i dderbyn y wobr."
+  weekly:
+    tools:
+      subject: "Rhifyn %{number}: offer ar gyfer gweithdy bach"
+      body: "Cymharu tri phlaen, sut i gadw cŷn yn finiog am flwyddyn, a mainc y gallwch chi ei phlygu i ffwrdd."
+    prints:
+      subject: "Printiau newydd yr wythnos hon, rhif %{number}"
+      body: "Torluniau pren o’r arfordir, map o hen fferïau, a fframiau a werthodd allan yn y gwanwyn."
+    fonts:
+      subject: "Nodiadau teipograffeg %{number}"
+      body: "Pam y tyfodd llythrennau bach, ffont serif am ddim ar gyfer testunau hir, a phum arwydd a dynnwyd gan ddarllenwyr."
+    trains:
+      subject: "Prisiau penwythnos, wythnos %{number}"
+      body: "Trenau nos i’r môr o 29. Mae’r lein araf ar hyd yr afon yn rhedeg eto ar ddydd Sul."
+    books:
+      subject: "Oddi ar y silff, rhif %{number}"
+      body: "Nofel am oleudy, hanes bara, a dau lyfr a anfonwyd yn ôl gan ein darllenwyr."
+    talks:
+      subject: "Sgyrsiau min nos, crynodeb %{number}"
+      body: "Chwe recordiad newydd: gerddi ar doeau, trwsio setiau radio, a mathemateg gwau."

@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Anfon negeseuon"
+  undo: "Amser i dynnu llythyr yn ôl"
+  undo_hint: "Mae llythyr yn aros cyhyd â hyn ar ôl “Anfon”. Os caiff Letter ei gau, mae’r llythyr yn cael ei ddal yn ôl a chewch eich holi y tro nesaf y bydd yn cychwyn."
+  at_once: "Dim"
+  seconds: "%{count} eil"
+  awaits: "Aros am ateb i gwestiwn"
+  awaits_hint: "Pan fydd llythyr yn gofyn rhywbeth, mae Letter yn cynnig dod ag ef yn ôl os na fydd neb yn ateb. Gallwch chi newid hyn ar gyfer pob llythyr."
+  signs: "Llofnod o dan atebion"
+  signs_hint: "Mae llofnod ei gyfeiriad ar lythyr newydd bob tro."

@@ -1,0 +1,11 @@
+_version: 1
+chat:
+  empty: "Feicfidh tú comhráite anseo nuair a scríobhann duine chugat."
+  choose: "Roghnaigh comhrá chun é a léamh"
+  placeholder: "Scríobh teachtaireacht"
+  you: "Tusa: %{text}"
+  leaving: "Ag dul amach"
+  not_sent: "Gan seoladh"
+  unclear: "Níor dheimhnigh an freastalaí é"
+  retry: "Bain triail eile as"
+  edit: "Tarraing siar"

@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Tynnu %{name}"
+  broken: "Nid cyfeiriad yw hwn"
+  more_later: "Bydd mwy o bobl yn ymddangos wrth i hen negeseuon gael eu darllen."
+  name: "Enw"
+  rename: "Cadw’r enw"
+  renamed: "Enw %{address} nawr yw %{name}"
+  as_before: "Mae’r llyfr cyfeiriadau fel yr oedd"
+  same_as: "Yr un person â…"
+  merged: "Un person yw %{name} a %{other}"
+  separate: "Gwahanu"
+  separated: "Mae %{address} yn berson ar wahân eto"
+  forget: "Peidio â’i gynnig eto"
+  forgotten: "Dyw %{address} ddim yn cael ei gynnig mwyach"
+  take_out: "Tynnu o’r llythyr"
+  new: "Dydych chi erioed wedi ysgrifennu i’r cyfeiriad hwn"
