@@ -1,0 +1,258 @@
+_version: 1
+view:
+  now: "Şimdi"
+  mail: "E-posta"
+  messenger: "Sohbet"
+  accounts: "Hesaplar"
+place:
+  needs_me: "Beni bekliyor"
+  needs_me_short: "Beni bekliyor"
+  unclear: "Belirsiz"
+  later: "Ertelenenler"
+  quiet: "Sessizler"
+  spam: "Spam"
+thing:
+  notices: "otomatik iletiler"
+  newsletters: "bültenler"
+act:
+  clear: "Okundu, sorun yok"
+  done: "Tamamlandı"
+  later: "Ertele"
+  needs_me: "Beni bekliyor"
+  stay_visible: "Görünür kalsın"
+  quiet: "Sessize al"
+  spam: "Spam"
+  not_spam: "Spam değil"
+  archive: "Arşivle"
+  delete: "Sil"
+  why: "Neden"
+  undo: "Geri al"
+  open: "Aç"
+  sort_out: "Gözden geçir"
+now:
+  title:
+    one: "%{count} iş sizi bekliyor"
+    other: "%{count} iş sizi bekliyor"
+  nearest_in: "en yakını %{time} sonra"
+  nearest_on: "en yakını: %{time}"
+  late:
+    one: "%{count} iş gecikti"
+    other: "%{count} iş gecikti"
+  new:
+    one: "Yenileri göster: %{count}"
+    other: "Yenileri göster: %{count}"
+  no_place:
+    one: "%{count} iletinin yeri yok"
+    other: "%{count} iletinin yeri yok"
+  closed: "kapandı"
+  more_unclear:
+    one: "%{count} tane daha, en eskisi %{time}"
+    other: "%{count} tane daha, en eskisi %{time}"
+  people: "Yazdığınız kişilerden"
+  people_new:
+    one: "%{count} yeni:"
+    other: "%{count} yeni:"
+  people_left:
+    one: "%{count} okundu, yanıtlanmadı:"
+    other: "%{count} okundu, yanıtlanmadı:"
+  people_none: "yeni bir şey yok"
+  and_more: "ve %{count} tane daha"
+  unreadable: "Letter dosyalarını okuyamadı: bu sayfa güncel olmayabilir. Her dakika yeniden deniyor."
+  later_none: "ertelenen bir şey yok"
+  later_today:
+    one: "bugün dönecek %{count}:"
+    other: "bugün dönecek %{count}:"
+  later_next: "sıradaki %{date}:"
+  since: "dün %{time} saatinden beri %{count}"
+  need_sign_in:
+    one: "%{count} posta kutusunda oturum açılması gerekiyor"
+    other: "%{count} posta kutusunda oturum açılması gerekiyor"
+  common_fault: "%{cause}: %{count}"
+  alike:
+    one: "%{who}: buna benzer %{count} tane daha"
+    other: "%{who}: buna benzer %{count} tane daha"
+  old:
+    one: "Yeni haber gelmeyen %{count} eski işi göster"
+    other: "Yeni haber gelmeyen %{count} eski işi göster"
+  old_open:
+    one: "Yeni haber gelmeyen %{count} eski işi gizle"
+    other: "Yeni haber gelmeyen %{count} eski işi gizle"
+  more_pressing:
+    one: "%{count} tanesi bir kayıptan ya da tarihten söz ediyor"
+    other: "%{count} tanesi bir kayıptan ya da tarihten söz ediyor"
+case:
+  open_panel: "Paneli aç"
+  reply: "Yanıtla"
+  answer_leaving: "yanıtınız gönderiliyor"
+  answer_stuck: "yanıtınız gönderilmedi"
+  answer_unclear: "yanıtınız ulaşmamış olabilir"
+group:
+  text:
+    one: "bu metinle %{count} ileti, henüz karar verilmedi"
+    other: "aynı metinle %{count} ileti, henüz karar verilmedi"
+  first_seen:
+    one: "%{count} yeni metin, henüz karar verilmedi"
+    other: "%{count} farklı metin, henüz karar verilmedi"
+  unconfirmed:
+    one: "%{count} acil ileti, gönderen doğrulanmadı"
+    other: "%{count} acil ileti, gönderenler doğrulanmadı"
+  urgent_bulk:
+    one: "%{count} toplu ileti acele ettiren sözler kullanıyor"
+    other: "%{count} toplu ileti acele ettiren sözler kullanıyor"
+  bulk:
+    one: "%{count} bülten: bir istek var ya da başka bir dilde"
+    other: "%{count} bülten: bir istek var ya da başka bir dilde"
+  people:
+    one: "%{count} yeni kişi yazdı"
+    other: "%{count} yeni kişi yazdı"
+  services:
+    one: "%{count} yeni hizmet yazdı"
+    other: "%{count} yeni hizmet yazdı"
+  unnoticed:
+    one: "tanıdığınız bir gönderenden %{count} ileti, göze çarpan bir şey yok"
+    other: "tanıdığınız gönderenlerden %{count} ileti, göze çarpan bir şey yok"
+  doubted:
+    one: "tanıdığınız bir gönderenden %{count} ileti, içinde önemli bir şey olabilir"
+    other: "tanıdığınız gönderenlerden %{count} ileti, içlerinde önemli bir şey olabilir"
+unclear:
+  position: "%{index} / %{total}"
+  why: "Belirsiz olan ne"
+  to: "Kime: %{account}"
+  next: "Sırada: %{names}"
+  last: "Bu sonuncusu"
+  whole: "İletinin tamamı"
+  links: "Bağlantıların gittiği yer: %{domains}"
+  no_text: "Burada metin yok. İletinin tamamını açın."
+  nothing: "Belirsiz bir şey yok."
+  cut: "Metnin tamamı iletinin kendisinde."
+  finish:
+    one: "Okundu: %{count}"
+    other: "Okundu: %{count}, hepsi"
+  answer_by: "İletideki son tarih: %{date}"
+  was_due: "İletideki tarih geçti: %{date}"
+  loading: "Hâlâ yükleniyor: %{count}"
+  sorting: "hâlâ sınıflandırılıyor"
+  older: "Başlangıçtan önce: %{count}, aç"
+waiting:
+  until_answer: "Yanıt gelene kadar"
+  until_date: "Bir tarihe kadar"
+  asked: "Soruldu, yanıt yok"
+  asked_note: "3 iş gününden eski sorularınız"
+  since: "%{date} tarihinden beri"
+  asked_on: "soruldu: %{date}"
+  today: "bugün"
+  tomorrow: "yarın"
+  write: "Yaz"
+  nothing: "Ertelenen bir şey yok."
+  no_mail: "İleti henüz burada değil"
+later:
+  title: "Ne zamana kadar?"
+  date_title: "Hangi tarih doğru?"
+  today: "Bugün, daha sonra"
+  tomorrow: "Yarın"
+  monday: "Pazartesi"
+  working_days: "3 iş günü sonra"
+  before: "Son tarihten 2 gün önce"
+  other: "Başka bir zaman"
+  example: "14 Şub 9:00, Cum, 18:30"
+  answer: "ya da yanıt geldiğinde"
+  note: "O an için not"
+  put_away: "Ertele"
+  set_date: "Tarihi belirle"
+  past: "Bu zaman geçti."
+  too_late: "İşin son tarihi: %{date}. Daha erken bir zaman seçin."
+  small_words: "saat günü"
+  not_understood: "Bir gün, bir saat ya da ikisini yazın."
+  late_case: "Bu işin tarihi yakın ya da geçti. Bekletilmemeli."
+  stated: "İletide yazan: %{date}"
+  after_date: "son tarihten sonra"
+bar:
+  done_mail: "Sorun yok: yalnızca bu ileti"
+  done: "Tamamlandı"
+  back: "Ertelendi, dönüş: %{date}"
+  back_or_answer: "Ertelendi, dönüş: %{date} ya da yanıt geldiğinde"
+  now_a_case: "Artık bir iş. Buna benzer iletiler her zaman öne çıkarılsın mı?"
+  always:
+    one: "Her zaman öne çıkarılacak: şimdiye kadar %{count} benzer ileti"
+    other: "Her zaman öne çıkarılacak: şimdiye kadar %{count} benzer ileti"
+  always_not: "Yalnızca bu ileti: diğerlerini tanımaya yarayacak metin yok"
+  no_case:
+    one: "Yapılacak bir şey yok: %{count} benzer ileti"
+    other: "Yapılacak bir şey yok: %{count} benzer ileti"
+  no_case_one: "Yapılacak bir şey yok: yalnızca bu ileti"
+  visible:
+    one: "Görünür kalıyor: %{count} benzer ileti"
+    other: "Görünür kalıyor: %{count} benzer ileti"
+  visible_sender: "Görünür kalıyor: %{who} adlı gönderenden gelen her şey"
+  visible_one: "Görünür kalıyor: yalnızca bu ileti"
+  spam_sender: "Spam: %{who} adlı gönderenden gelen her şey"
+  spam_domain: "Spam: @%{who} adreslerinden gelen her şey"
+  spam_text: "Spam: yalnızca bu metin. Görünür kalan gönderen: %{who}"
+  spam_text_only: "Spam: yalnızca bu metin"
+  spam_one: "Spam: yalnızca bu ileti"
+  not_spam: "Spam değil"
+  date: "Tarih belirlendi: %{date}"
+  case_stays: "İş açık kalıyor"
+  unclear_stays: "Hâlâ Belirsiz bölümünde"
+  not_a_case: "Bu bir iş değil, kapatılacak bir şey yok"
+  case_visible: "Açık bir iş hep göz önünde kalır. Onu yalnızca “Tamamlandı” kapatır"
+  is_a_case: "Bu zaten bir iş"
+  not_here: "Bu işin iletisi bu bilgisayarda değil"
+  no_panel: "Panel adreslerini kaydetmediniz"
+  gone: "Bundan önceki ileti başka bir yerde halledildi"
+  typed: "Yazı yazıyor gibisiniz, hiçbir şey değiştirilmedi"
+  undone:
+    decision: "Karar geri alındı"
+    mail: "Yeniden bakmanızı bekliyor"
+    case: "Yeniden sizi bekliyor"
+    later: "Artık ertelenmiş değil"
+    needs_me: "Artık bir iş değil"
+    visible: "Artık her zaman görünür değil"
+    spam: "Artık spam değil"
+    not_spam: "Yeniden spam"
+    date: "Önceki tarih geri geldi"
+  done_group:
+    one: "Okundu: %{count} ileti"
+    other: "Okundu: %{count} ileti"
+offer:
+  remind: "Onaylamazlarsa bana hatırlat"
+  always: "Evet"
+  close: "Bu da tamam"
+  search: "“%{text}” ara"
+  save: "Kaydet"
+keys:
+  then: "sonra"
+  drafts: "Taslaklar"
+  top: "Listenin başı"
+shelf:
+  total:
+    one: "ileti, dün %{time} saatinden beri"
+    other: "ileti, dün %{time} saatinden beri"
+  none: "Dün %{time} saatinden beri ileti gelmedi"
+  now: "şimdi"
+  needs_me:
+    one: "beni bekliyor"
+    other: "beni bekliyor"
+  unclear:
+    one: "belirsiz"
+    other: "belirsiz"
+  later:
+    one: "ertelendi"
+    other: "ertelendi"
+  ordinary:
+    one: "diğer"
+    other: "diğer"
+  quiet:
+    one: "sessizde"
+    other: "sessizde"
+  spam:
+    one: "spam"
+    other: "spam"
+  mails:
+    one: "%{count} ileti"
+    other: "%{count} ileti"
+  shared:
+    one: "1 çubuk: %{count} ileti"
+    other: "1 çubuk: en çok %{count} ileti"
+  show: "Rafı göster"
+  fold: "Rafı gizle"

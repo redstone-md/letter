@@ -1,0 +1,73 @@
+_version: 1
+rail:
+  add: "Posta kutusu ekle"
+  settings: "Ayarlar"
+  sync: "Yeni iletileri denetle"
+sidebar:
+  fold: "Kenar çubuğunu daralt"
+  syncing:
+    one: "%{count} hesap denetleniyor"
+    other: "%{count} hesap denetleniyor"
+window:
+  minimize: "Simge durumuna küçült"
+  maximize: "Ekranı kapla"
+  close: "Kapat"
+tree:
+  all: "Tüm hesaplar"
+  no_sign_in: "oturum kapalı"
+  not_read: "okunmuyor"
+safety:
+  more_cases:
+    one: "ve %{count} iş daha"
+    other: "ve %{count} iş daha"
+  not_read_since: "%{account} okunmuyor, son okuma: %{since}"
+  never_read: "%{account} henüz okunmadı"
+  never_read_because: "%{account} okunmuyor: %{reason}"
+  none_read: "Hiçbir hesap okunmuyor: %{reason}"
+  mailboxes_not_read:
+    one: "%{count} hesap okunmuyor"
+    other: "%{count} hesap okunmuyor"
+status:
+  no_accounts: "Henüz hesap yok"
+  all_read:
+    one: "%{count} hesap okundu"
+    other: "%{count} hesap okundu"
+  some_read: "Okunan: %{read} / %{total}"
+  few_read: "Okunan hesaplar: %{read} / %{total}"
+  of_mailboxes:
+    one: "%{count} hesap"
+    other: "%{count} hesap"
+  ago: "%{time} önce"
+  just_now: "az önce"
+  oldest: "en eski denetim: %{time} önce"
+  reading_old: "Eski iletiler yükleniyor"
+  judging: "Yerler güncelleniyor"
+  oldest_short: "denetim %{time} önce"
+  missing:
+    one: "%{count} ileti kaldı"
+    other: "%{count} ileti kaldı"
+due:
+  none: "tarih yok"
+  unsure: "tarih belirsiz"
+  this_day: "bugün"
+  passed: "%{time} geçti"
+  minutes:
+    one: "%{count} dk."
+    other: "%{count} dk."
+  hours:
+    one: "%{count} sa."
+    other: "%{count} sa."
+  days:
+    one: "%{count} gün"
+    other: "%{count} gün"
+  today: "Bugün, %{date}"
+  yesterday: "Dün, %{date}"
+  at_today: "saat %{time}"
+  at_tomorrow: "yarın, %{time}"
+  said: "%{time} önce"
+  year: "%{year}"
+moved:
+  inbox: "Gelen Kutusu'na taşındı"
+  archive: "Arşivlendi"
+  spam: "Spam klasörüne taşındı"
+  trash: "Çöp Kutusu'na taşındı"

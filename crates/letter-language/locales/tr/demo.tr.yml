@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Sonbahar sayısının sayfa düzeni"
+    fair: "Baskı fuarında bir akşam"
+    place: "Stüdyo, birinci kat"
+    invitation: "Davet: %{title}"
+    called_off: "İptal edildi: %{title}"
+  cover:
+    subject: "Kapak, üçüncü sürüm"
+    body: "Merhaba Mira,\n\nBaşlığı yukarı aldım, deniz fenerine biraz daha boşluk bıraktım. Mavi artık afişteki mavi, ikisi rafta yan yana güzel duracak.\n\nMatbaaya göndermeden önce sırtına bir bakar mısın? Prova şurada: https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Cumartesi"
+    body: "Tren 8:12'de 4 numaralı perondan kalkıyor. İki bilet de bende, sen yalnızca termosu getir."
+  review-1:
+    subject: "Sonbahar sayısı üzerine notlar"
+    body: "Söyleşi güçlü. Ben ikinci sayfayı üçte bir kısaltır, fırtınayla başlardım: metin orada canlanıyor."
+  review-2:
+    subject: "Ynt: Sonbahar sayısı üzerine notlar"
+    body: "Fırtına konusunda haklısın. Liman paragrafını da çıkarırsak fotoğraf bütün sayfayı kaplayabilir.\n\n> Ben ikinci sayfayı üçte bir kısaltır, fırtınayla başlardım"
+  review-3:
+    subject: "Ynt: Sonbahar sayısı üzerine notlar"
+    body: "Evet, öyle yap. Yeni sayfa düzenini perşembeye kadar gönderebilir misin? Cuma günü uçakta olacağım."
+  news:
+    subject: "Kütüphanede ocak ayı"
+    button: "Tüm etkinlikler"
+    body: "Uzun akşamlar okumak içindir. Yeni yıl için hazırladıklarımız:\n\nDeniz Feneri Bekçisinin Defteri\nTomas Lind kitaptan okuyor ve soruları yanıtlıyor. 16 Ocak, 19:00, büyük salon.\n\nElle çizilen haritalar\nBir gün keyifle kaybolmuş herkes için bir atölye. 21 Ocak, 18:00, ikinci kat.\n\nKütüphanede bir gece\nSabaha kadar battaniye, çay ve hayalet hikâyeleri. 30 Ocak, el fenerinizi yanınızda getirin."
+  library:
+    subject: "Kitabınız sizi bekliyor"
+    body: "“Deniz Feneri Bekçisinin Defteri” 14 Ocak'a kadar danışma masasında sizin için ayrıldı."
+  print:
+    subject: "Teklif 1187"
+    body: "İyi günler,\n\n120 g kuşesiz kâğıda 500 adet baskı, teslimat dahil 1.140 tutuyor. Fiyat iki hafta geçerli. Teklif ektedir.\n\nHarbour Print"
+  tent-1:
+    subject: "Çadır"
+    body: "Yeşil çadır hâlâ sende mi? Benimki ağustosu çıkaramadı."
+  tent-2:
+    subject: "Ynt: Çadır"
+    body: "Bende, bütün kazıklarıyla birlikte. Cumartesi getiririm."
+  palette-1:
+    subject: "Kış sayısının renkleri"
+    body: "Kırmızı vurgulu soğuk mavi ile sıcak kraft kâğıdı arasında kaldım. Sana hangisi kışı hatırlatıyor?"
+  palette-2:
+    subject: "Ynt: Kış sayısının renkleri"
+    body: "Kırmızılı mavi. Bana uçak postası zarflarını hatırlatıyor."
+  lottery:
+    subject: "Kazandınız, 24 saat içinde ödülünüzü alın"
+    body: "Tebrikler! Adresiniz seçildi. Ödülü almak için kart bilgilerinizi gönderin."
+  weekly:
+    tools:
+      subject: "Sayı %{number}: küçük bir atölye için aletler"
+      body: "Üç rendenin karşılaştırması, keskiyi bir yıl keskin tutmanın yolu ve katlanıp kaldırılabilen bir tezgâh."
+    prints:
+      subject: "Bu haftanın yeni baskıları, no. %{number}"
+      body: "Kıyıdan ağaç baskılar, eski vapurların haritası ve ilkbaharda tükenen çerçeveler."
+    fonts:
+      subject: "Yazı karakteri notları %{number}"
+      body: "Küçük harfler neden büyüdü, uzun metinler için ücretsiz tırnaklı bir yazı karakteri ve okurların fotoğrafladığı beş tabela."
+    trains:
+      subject: "Hafta sonu biletleri, hafta %{number}"
+      body: "Denize giden gece trenlerinde fiyatlar 29'dan başlıyor. Nehir boyundaki yavaş hat pazar günleri yeniden çalışıyor."
+    books:
+      subject: "Raftan seçmeler, no. %{number}"
+      body: "Deniz feneri üzerine bir roman, ekmeğin tarihi ve okurlarımızın geri gönderdiği iki kitap."
+    talks:
+      subject: "Akşam Konuşmaları özeti %{number}"
+      body: "Altı yeni kayıt: çatı bahçeleri, radyo onarımı ve örgünün matematiği."

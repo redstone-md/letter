@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Gönderme"
+  undo: "İletiyi geri çekme süresi"
+  undo_hint: "“Gönder” dedikten sonra ileti bu kadar bekler. Letter'ı kapatırsanız ileti gitmez, bir sonraki açılışta size sorulur."
+  at_once: "Yok"
+  seconds: "%{count} sn."
+  awaits: "Sorulara yanıt bekle"
+  awaits_hint: "İletinizde bir soru varsa Letter, kimse yanıt vermezse onu geri getirmeyi önerir. Bunu her ileti için değiştirebilirsiniz."
+  signs: "Yanıtların altında imza"
+  signs_hint: "Yeni iletide her zaman adresinin imzası bulunur."

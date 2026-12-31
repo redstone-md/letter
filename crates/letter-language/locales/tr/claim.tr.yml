@@ -1,0 +1,47 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} posta kutusu"
+    other: "%{count} posta kutusu"
+  some_never_checked:
+    one: "%{count} posta kutusu okunmuyor ve hiç okunmadı."
+    other: "%{count} posta kutusu okunmuyor, bazıları hiç okunmadı."
+  no_mailbox: "Henüz posta kutusu yok"
+  no_mailbox_hint: "Letter posta kutularınızı okur ve yanıt ya da karar bekleyenleri burada gösterir."
+  add_mailbox: "Posta kutusu ekle"
+  open_accounts: "Hesapları aç"
+  unexamined:
+    one: "%{count} ileti geldi ve henüz incelenmedi."
+    other: "%{count} ileti geldi ve henüz incelenmedi."
+  unexamined_hint: "Letter kendiliğinden yeniden dener."
+  catching_up: "Letter kapalıydı: %{from} – %{to}. Denetlenen: %{read} / %{total}."
+  not_read:
+    one: "%{count} posta kutusunda hiçbir şey yok."
+    other: "%{count} posta kutusunda hiçbir şey yok."
+  none_read: "Hiçbir posta kutusu okunmuyor."
+  never_checked: "%{account} hiç okunmadı."
+  not_found_yet: "Şimdiye kadar bir şey bulunmadı."
+  history: "İletilerin %%{percent} kadarı okundu."
+  history_unknown: "Bazı posta kutuları henüz denetlenmedi."
+  not_certain: "Kesin bir şey yok."
+  pressing:
+    one: "Kesin bir şey yok, ama %{count} acil ileti belirsiz."
+    other: "Kesin bir şey yok, ama %{count} acil ileti belirsiz."
+  unclear:
+    one: "%{count} belirsiz ileti."
+    other: "%{count} belirsiz ileti."
+  proved: "Yanıt ya da karar bekleyen bir şey yok."
+  checked:
+    one: "%{count} posta kutusu denetlendi, %{age}."
+    other: "%{count} posta kutusunun tümü denetlendi, %{age}."
+  next: "Sıradaki: %{date}, %{title}."
+  unreadable: "Sizi neyin beklediği bilinmiyor."
+  loading: "Sizi bekleyenler okunuyor…"
+  all_checked_at:
+    one: "%{count} posta kutusunun son denetimi: %{time}."
+    other: "%{count} posta kutusunun son denetimi: %{time}."
+  all_checked_on:
+    one: "%{count} posta kutusunun son denetimi: %{date}."
+    other: "%{count} posta kutusunun son denetimi: %{date}."
+  last_checked_at: "%{account} için son denetim: %{time}."
+  last_checked_on: "%{account} için son denetim: %{date}."
