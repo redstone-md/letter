@@ -1,0 +1,56 @@
+_version: 1
+claim:
+  mailboxes:
+    one: "%{count} sandučić"
+    few: "%{count} sandučića"
+    other: "%{count} sandučića"
+  some_never_checked:
+    one: "%{count} sandučić se ne provjerava, a nikad i nije provjeren."
+    few: "%{count} sandučića se ne provjeravaju, a neki nikad nisu ni provjereni."
+    other: "%{count} sandučića se ne provjerava, a neki nikad nisu ni provjereni."
+  no_mailbox: "Još nema sandučića"
+  no_mailbox_hint: "Letter čita vaše sandučiće i ovdje pokazuje što traži odgovor ili odluku."
+  add_mailbox: "Dodaj sandučić"
+  open_accounts: "Otvori sandučiće"
+  unexamined:
+    one: "Stigla je %{count} poruka koja još nije pregledana."
+    few: "Stigle su %{count} poruke koje još nisu pregledane."
+    other: "Stiglo je %{count} poruka koje još nisu pregledane."
+  unexamined_hint: "Letter će sam pokušati ponovno."
+  catching_up: "Letter je bio zatvoren od %{from} do %{to}. Provjereno: %{read} od %{total}."
+  not_read:
+    one: "Ništa u %{count} sandučiću."
+    few: "Ništa u %{count} sandučića."
+    other: "Ništa u %{count} sandučića."
+  none_read: "Nijedan se sandučić ne provjerava."
+  never_checked: "%{account} nikad nije provjeren."
+  not_found_yet: "Zasad ništa nije pronađeno."
+  history: "Pregledano je %{percent} % pošte."
+  history_unknown: "Neki sandučići još nisu provjereni."
+  not_certain: "Ništa pouzdano."
+  pressing:
+    one: "Ništa pouzdano, ali %{count} hitna poruka je nejasna."
+    few: "Ništa pouzdano, ali %{count} hitne poruke su nejasne."
+    other: "Ništa pouzdano, ali %{count} hitnih poruka je nejasno."
+  unclear:
+    one: "Nejasno: %{count}."
+    few: "Nejasno: %{count}."
+    other: "Nejasno: %{count}."
+  proved: "Ništa ne traži odgovor ni odluku."
+  checked:
+    one: "Provjeren %{count} sandučić, %{age}."
+    few: "Provjerena sva %{count} sandučića, %{age}."
+    other: "Provjereno svih %{count} sandučića, %{age}."
+  next: "Sljedeće: %{date}, %{title}."
+  unreadable: "Ne zna se što vas čeka."
+  loading: "Gledam što vas čeka…"
+  all_checked_at:
+    one: "%{count} sandučić, posljednja provjera u %{time}."
+    few: "%{count} sandučića, posljednja provjera u %{time}."
+    other: "%{count} sandučića, posljednja provjera u %{time}."
+  all_checked_on:
+    one: "%{count} sandučić, posljednja provjera: %{date}."
+    few: "%{count} sandučića, posljednja provjera: %{date}."
+    other: "%{count} sandučića, posljednja provjera: %{date}."
+  last_checked_at: "%{account}, posljednja provjera u %{time}."
+  last_checked_on: "%{account}, posljednja provjera: %{date}."

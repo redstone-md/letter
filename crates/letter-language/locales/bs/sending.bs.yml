@@ -1,0 +1,11 @@
+_version: 1
+sending:
+  title: "Slanje"
+  undo: "Vrijeme za povlačenje poruke"
+  undo_hint: "Toliko poruka čeka nakon „Pošalji”. Ako zatvorite Letter, poruka se ne šalje, a pri sljedećem pokretanju će vas pitati."
+  at_once: "Odmah"
+  seconds: "%{count} s"
+  awaits: "Čekaj odgovor na pitanje"
+  awaits_hint: "Kad u poruci nešto pitate, Letter predlaže da je vrati ako niko ne odgovori. To možete promijeniti za svaku poruku."
+  signs: "Potpis ispod odgovora"
+  signs_hint: "Nova poruka uvijek ima potpis svoje adrese."

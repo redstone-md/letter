@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Prijelom jesenjeg broja"
+    fair: "Veče na sajmu grafike"
+    place: "Studio, prvi sprat"
+    invitation: "Pozivnica: %{title}"
+    called_off: "Otkazano: %{title}"
+  cover:
+    subject: "Korice, treća verzija"
+    body: "Zdravo, Mira,\n\npomjerila sam naslov nagore i dala svjetioniku više zraka. Plava je sada ista kao na plakatu, pa će lijepo stajati jedno pored drugog na polici.\n\nMožeš li pogledati hrbat prije nego što pošaljem u štampariju? Proba je na https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Subota"
+    body: "Voz polazi u 8:12 s četvrtog perona. Obje karte su kod mene, ti samo ponesi termosicu."
+  review-1:
+    subject: "Bilješke o jesenjem broju"
+    body: "Intervju je odličan. Drugu stranicu bih skratio za trećinu i počeo od oluje, tu tekst oživi."
+  review-2:
+    subject: "Re: Bilješke o jesenjem broju"
+    body: "Za oluju se slažem. Ako izbacimo i pasus o luci, fotografija može preko cijele stranice.\n\n> Drugu stranicu bih skratio za trećinu i počeo od oluje"
+  review-3:
+    subject: "Re: Bilješke o jesenjem broju"
+    body: "Da, uradi tako. Možeš li mi poslati novi prijelom do četvrtka? U petak sam u avionu."
+  news:
+    subject: "Januar u biblioteci"
+    button: "Svi događaji"
+    body: "Duge večeri su stvorene za čitanje. Evo šta smo pripremili za početak godine.\n\nDnevnik čuvara svjetionika\nTomas Lind čita iz knjige i odgovara na pitanja. 16. januar, 19:00, velika sala.\n\nKarte crtane rukom\nRadionica za sve koji su se bar jednom sa zadovoljstvom izgubili. 21. januar, 18:00, drugi sprat.\n\nNoć u biblioteci\nDeke, čaj i priče o duhovima do jutra. 30. januar, ponesite svoju baterijsku lampu."
+  library:
+    subject: "Vaša knjiga vas čeka"
+    body: "„Dnevnik čuvara svjetionika” se čuva za vas do 14. januara na pultu kod ulaza."
+  print:
+    subject: "Ponuda 1187"
+    body: "Dobar dan,\n\n500 primjeraka na nepremazanom papiru od 120 g košta 1.140, s dostavom. Cijena važi dvije sedmice. Ponuda je u prilogu.\n\nHarbour Print"
+  tent-1:
+    subject: "Šator"
+    body: "Imaš li još onaj zeleni šator? Moj nije preživio august."
+  tent-2:
+    subject: "Re: Šator"
+    body: "Imam, i svi klinovi su tu. Donijet ću ga u subotu."
+  palette-1:
+    subject: "Boje za zimski broj"
+    body: "Dvoumim se između hladne plave s crvenim detaljem i toplog kraft papira. Šta ti više liči na zimu?"
+  palette-2:
+    subject: "Re: Boje za zimski broj"
+    body: "Plava s crvenom. Podsjeća me na koverte za avionsku poštu."
+  lottery:
+    subject: "Dobitnik ste, preuzmite nagradu u roku od 24 sata"
+    body: "Čestitamo! Vaša adresa je izvučena. Pošaljite podatke s kartice da primite nagradu."
+  weekly:
+    tools:
+      subject: "Broj %{number}: alati za malu radionicu"
+      body: "Poređenje tri blanje, kako da dlijeto ostane oštro godinu dana i radni sto koji se sklapa."
+    prints:
+      subject: "Nove grafike ove sedmice, br. %{number}"
+      body: "Drvorezi s obale, karta starih trajekata i okviri koji su se u proljeće rasprodali."
+    fonts:
+      subject: "Bilješke o slovima %{number}"
+      body: "Zašto su mala slova porasla, besplatan serifni font za duge tekstove i pet natpisa koje su snimili čitaoci."
+    trains:
+      subject: "Vikend karte, sedmica %{number}"
+      body: "Noćni vozovi do mora već od 29. Spora pruga uz rijeku ponovo vozi nedjeljom."
+    books:
+      subject: "S police, br. %{number}"
+      body: "Roman o svjetioniku, historija hljeba i dvije knjige koje su nam čitaoci vratili."
+    talks:
+      subject: "Večernja predavanja, pregled %{number}"
+      body: "Šest novih snimaka: bašte na krovovima, popravka radija i matematika pletenja."
