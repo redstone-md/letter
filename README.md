@@ -241,6 +241,7 @@ Letter has no telemetry and no server of its own. It connects to:
 |---|---|
 | Your mail servers | To read, send and carry out what you do. Opening a message marks it as read there. [All changes on the server](docs/domains/mail.md#changes) |
 | Microsoft or Google | When you sign in on their page, and to renew that sign-in |
+| GitHub | Once a day for a [new version](docs/domains/updates.md), and to download it when you agree. The settings switch it off |
 | DNS | To recognise the mail service of a domain. For keys of senders, when you switch on the check of signatures or unsubscribe |
 | Servers named in a message | For pictures, styles and fonts after you allow the pictures, and to unsubscribe when you press it |
 | The address of the AI | Only when the assistant is on. By default this is a model on your computer |
