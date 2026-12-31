@@ -5,6 +5,7 @@ rail:
   sync: "Seiceáil an post"
 sidebar:
   fold: "Fill an barra taoibh"
+  unfold: "Oscail an barra taoibh"
   syncing:
     one: "%{count} chuntas á sheiceáil"
     two: "%{count} chuntas á seiceáil"

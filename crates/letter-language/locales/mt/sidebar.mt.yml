@@ -5,6 +5,7 @@ rail:
   sync: "Iċċekkja għal posta ġdida"
 sidebar:
   fold: "Ċekken il-kolonna tal-ġenb"
+  unfold: "Kabbar il-kolonna tal-ġenb"
   syncing:
     one: "Qed jiġi ċċekkjat kont wieħed"
     two: "Qed jiġu ċċekkjati żewġ kontijiet"

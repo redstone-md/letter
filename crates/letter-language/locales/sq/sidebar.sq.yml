@@ -5,6 +5,7 @@ rail:
   sync: "Kontrollo postën"
 sidebar:
   fold: "Palos shtyllën anësore"
+  unfold: "Shpalos shtyllën anësore"
   syncing:
     one: "Po kontrollohet %{count} llogari"
     other: "Po kontrollohen %{count} llogari"

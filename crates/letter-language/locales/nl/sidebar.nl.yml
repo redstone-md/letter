@@ -5,6 +5,7 @@ rail:
   sync: "Mail ophalen"
 sidebar:
   fold: "Zijbalk inklappen"
+  unfold: "Zijbalk uitklappen"
   syncing:
     one: "%{count} account wordt opgehaald"
     other: "%{count} accounts worden opgehaald"

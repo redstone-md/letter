@@ -5,6 +5,7 @@ rail:
   sync: "Sprawdź pocztę"
 sidebar:
   fold: "Zwiń pasek boczny"
+  unfold: "Rozwiń pasek boczny"
   syncing:
     one: "Sprawdzanie %{count} skrzynki"
     few: "Sprawdzanie %{count} skrzynek"

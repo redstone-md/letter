@@ -5,6 +5,7 @@ rail:
   sync: "Relever le courrier"
 sidebar:
   fold: "Replier la barre latérale"
+  unfold: "Déplier la barre latérale"
   syncing:
     one: "Relève de %{count} compte"
     other: "Relève de %{count} comptes"

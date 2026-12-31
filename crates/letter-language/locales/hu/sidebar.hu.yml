@@ -5,6 +5,7 @@ rail:
   sync: "Levelek lekérése"
 sidebar:
   fold: "Oldalsáv összecsukása"
+  unfold: "Oldalsáv kinyitása"
   syncing:
     one: "%{count} postafiók ellenőrzése"
     other: "%{count} postafiók ellenőrzése"

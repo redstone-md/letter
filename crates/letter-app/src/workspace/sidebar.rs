@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{borrow::Cow, collections::HashMap};
 
 use gpui::{
     AnimationExt, Context, Div, Entity, SharedString, Stateful, Window, div, prelude::*, px, white,
@@ -71,11 +71,15 @@ impl Sidebar {
         cx.notify();
     }
 
-    fn brand(is_rail: bool, cx: &Context<Self>) -> Div {
-        let fold = IconButton::new("fold-sidebar", IconName::Panel, t!("sidebar.fold"))
+    fn fold_button(label: Cow<'static, str>) -> Div {
+        let button = IconButton::new("fold-sidebar", IconName::Panel, label)
             .key(shortcut("B"))
             .on_desk()
             .on_click(|_, window, cx| window.dispatch_action(Box::new(ToggleSidebar), cx));
+        div().debug_selector(|| "fold-sidebar".into()).child(button)
+    }
+
+    fn brand(is_rail: bool, cx: &Context<Self>) -> Div {
         let row = draggable(div())
             .h(dp(TITLE_BAR))
             .flex()
@@ -98,7 +102,7 @@ impl Sidebar {
                     .child("Letter"),
             )
             // The strip below moves the window.
-            .child(div().occlude().child(fold))
+            .child(Self::fold_button(t!("sidebar.fold")).occlude())
     }
 
     /// Opens the command field.
@@ -235,6 +239,9 @@ impl Render for Sidebar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let session = self.session.read(cx);
         let is_rail = session.has_rail();
+        // A window without room for more would ignore it.
+        let unfold =
+            (is_rail && !session.is_cramped).then(|| Self::fold_button(t!("sidebar.unfold")));
         let finder = div()
             .flex()
             .flex_none()
@@ -248,6 +255,7 @@ impl Render for Sidebar {
                     .on_click(|_, window, cx| window.dispatch_action(Box::new(OpenCommand), cx));
                 this.flex_col()
                     .items_center()
+                    .children(unfold)
                     .child(marked(Target::Search, open, cx))
             })
             .when(!is_rail, |this| this.child(Self::search_button(cx)))

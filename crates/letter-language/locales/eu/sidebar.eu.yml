@@ -5,6 +5,7 @@ rail:
   sync: "Eguneratu posta"
 sidebar:
   fold: "Tolestu alboko barra"
+  unfold: "Zabaldu alboko barra"
   syncing:
     one: "Kontu bat egiaztatzen"
     other: "%{count} kontu egiaztatzen"

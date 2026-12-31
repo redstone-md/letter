@@ -5,6 +5,7 @@ rail:
   sync: "Hent nye mails"
 sidebar:
   fold: "Fold sidepanelet sammen"
+  unfold: "Fold sidepanelet ud"
   syncing:
     one: "Tjekker %{count} konto"
     other: "Tjekker %{count} konti"

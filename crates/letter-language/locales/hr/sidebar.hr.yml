@@ -5,6 +5,7 @@ rail:
   sync: "Provjeri poštu"
 sidebar:
   fold: "Sažmi bočnu traku"
+  unfold: "Proširi bočnu traku"
   syncing:
     one: "Provjeravam %{count} sandučić"
     few: "Provjeravam %{count} sandučića"

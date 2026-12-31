@@ -5,6 +5,7 @@ rail:
   sync: "Preveri pošto"
 sidebar:
   fold: "Strni stransko vrstico"
+  unfold: "Razširi stransko vrstico"
   syncing:
     one: "Preverjanje: %{count} predal"
     two: "Preverjanje: %{count} predala"

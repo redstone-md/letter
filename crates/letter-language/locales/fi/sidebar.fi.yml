@@ -5,6 +5,7 @@ rail:
   sync: "Nouda viestit"
 sidebar:
   fold: "Piilota sivupalkki"
+  unfold: "Näytä sivupalkki"
   syncing:
     one: "Tarkistetaan %{count} tiliä"
     other: "Tarkistetaan %{count} tiliä"

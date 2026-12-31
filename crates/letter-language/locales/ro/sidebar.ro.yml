@@ -5,6 +5,7 @@ rail:
   sync: "Verifică dacă ai mesaje noi"
 sidebar:
   fold: "Restrânge bara laterală"
+  unfold: "Extinde bara laterală"
   syncing:
     one: "Se verifică %{count} cont"
     few: "Se verifică %{count} conturi"

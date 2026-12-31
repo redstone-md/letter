@@ -5,6 +5,7 @@ rail:
   sync: "Check for mail"
 sidebar:
   fold: "Fold the sidebar"
+  unfold: "Unfold the sidebar"
   syncing:
     one: "Checking %{count} account"
     other: "Checking %{count} accounts"

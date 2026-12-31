@@ -5,6 +5,7 @@ rail:
   sync: "E-Mailen ofruffen"
 sidebar:
   fold: "Säiteläischt zouklappen"
+  unfold: "Säiteläischt opklappen"
   syncing:
     one: "%{count} Kont gëtt ofgeruff"
     other: "%{count} Konte ginn ofgeruff"

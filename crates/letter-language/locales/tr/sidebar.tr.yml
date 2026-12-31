@@ -5,6 +5,7 @@ rail:
   sync: "Yeni iletileri denetle"
 sidebar:
   fold: "Kenar çubuğunu daralt"
+  unfold: "Kenar çubuğunu genişlet"
   syncing:
     one: "%{count} hesap denetleniyor"
     other: "%{count} hesap denetleniyor"

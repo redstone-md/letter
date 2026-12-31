@@ -5,6 +5,7 @@ rail:
   sync: "Comprobar o correo"
 sidebar:
   fold: "Pregar a barra lateral"
+  unfold: "Despregar a barra lateral"
   syncing:
     one: "Comprobando %{count} conta"
     other: "Comprobando %{count} contas"

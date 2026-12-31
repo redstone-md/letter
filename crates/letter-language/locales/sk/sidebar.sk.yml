@@ -5,6 +5,7 @@ rail:
   sync: "Skontrolovať poštu"
 sidebar:
   fold: "Zbaliť bočný panel"
+  unfold: "Rozbaliť bočný panel"
   syncing:
     one: "Kontroluje sa %{count} schránka"
     few: "Kontrolujú sa %{count} schránky"

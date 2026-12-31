@@ -5,6 +5,7 @@ rail:
   sync: "Hämta ny e-post"
 sidebar:
   fold: "Fäll ihop sidofältet"
+  unfold: "Fäll ut sidofältet"
   syncing:
     one: "Kontrollerar %{count} konto"
     other: "Kontrollerar %{count} konton"

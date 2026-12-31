@@ -5,6 +5,7 @@ rail:
   sync: "Nachrichten abrufen"
 sidebar:
   fold: "Seitenleiste einklappen"
+  unfold: "Seitenleiste ausklappen"
   syncing:
     one: "%{count} Konto wird abgerufen"
     other: "%{count} Konten werden abgerufen"

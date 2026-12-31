@@ -5,6 +5,7 @@ rail:
   sync: "Tikrinti paštą"
 sidebar:
   fold: "Suskleisti šoninę juostą"
+  unfold: "Išskleisti šoninę juostą"
   syncing:
     one: "Tikrinama %{count} paskyra"
     few: "Tikrinamos %{count} paskyros"

@@ -5,6 +5,7 @@ rail:
   sync: "Проверить почту"
 sidebar:
   fold: "Свернуть панель"
+  unfold: "Развернуть панель"
   syncing:
     one: "Проверяю %{count} ящик"
     few: "Проверяю %{count} ящика"

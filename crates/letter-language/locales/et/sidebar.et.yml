@@ -5,6 +5,7 @@ rail:
   sync: "Kontrolli kirju"
 sidebar:
   fold: "Peida külgriba"
+  unfold: "Näita külgriba"
   syncing:
     one: "Kontrollitakse %{count} kontot"
     other: "Kontrollitakse %{count} kontot"

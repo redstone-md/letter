@@ -5,6 +5,7 @@ rail:
   sync: "Gwirio am negeseuon"
 sidebar:
   fold: "Plygu’r bar ochr"
+  unfold: "Agor y bar ochr"
   syncing:
     zero: "Yn gwirio %{count} cyfrif"
     one: "Yn gwirio %{count} cyfrif"

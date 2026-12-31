@@ -5,6 +5,7 @@ rail:
   sync: "Pārbaudīt pastu"
 sidebar:
   fold: "Sakļaut sānjoslu"
+  unfold: "Izvērst sānjoslu"
   syncing:
     zero: "Pārbauda %{count} kontu"
     one: "Pārbauda %{count} kontu"

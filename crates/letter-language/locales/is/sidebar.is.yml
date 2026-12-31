@@ -5,6 +5,7 @@ rail:
   sync: "Sækja póst"
 sidebar:
   fold: "Fella hliðarstikuna saman"
+  unfold: "Opna hliðarstikuna"
   syncing:
     one: "Sæki póst í %{count} pósthólf"
     other: "Sæki póst í %{count} pósthólf"
