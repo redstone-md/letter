@@ -37,7 +37,11 @@ as well and compare.
 
 The setup asks Letter to close first if it runs. Letter then sends what is on its way, which may
 take a minute, and nothing stops it by force. 0.0.1 does not know this question, so the setup asks
-you: right click on the icon beside the clock, **Quit**, then **Retry**.
+you: right click on the icon beside the clock, **Quit**, then **Retry**. A setup for all users that
+runs with the password of another administrator does not see your open Letter, so quit it before.
+
+An AI program that reads mail through `letter mcp` loses that connection during an update; start
+it again afterwards.
 
 The setup speaks 23 languages: those that both Letter and Inno Setup, which makes it, know. In the
 others it is in English.
@@ -132,7 +136,9 @@ the data of a newer one.
 
 On Windows remove Letter in the settings, **Apps**, **Installed apps**. Mail, decisions, settings
 and passwords stay on the computer unless you tick the box for them. An administrator who removes
-a Letter of all users reaches only the data of their own account. For the portable version, and on
+a Letter of all users reaches only the data of their own account. Where `LETTER_HOME` names
+another folder, the removal deletes no data and does not offer it: run `letter-cli
+forget-passwords` and delete that folder yourself. For the portable version, and on
 macOS and Linux, switch off its start with the computer in the settings, quit it, and delete the
 program and the folders. Passwords stand as `md.redstone.letter` in the keychain of the system;
 `letter-cli forget-passwords` deletes them, so run it before you delete the folders.

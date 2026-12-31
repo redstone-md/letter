@@ -73,7 +73,8 @@ The buttons at the top of the page start the download. Then:
 
 1. Open the downloaded file.
 2. "Windows protected your PC" appears: press **More info**, then **Run anyway**.
-3. Press **Next** until **Finish**. Letter starts and [welcomes you](#first-start). From then on it stands in the Start menu.
+3. Choose **Install for me only**; it needs no administrator.
+4. Press **Next** until **Finish**. Letter starts and [welcomes you](#first-start). From then on it stands in the Start menu.
 
 A newer version goes over the old one in the same way; mail and settings stay. You remove Letter in the Windows settings under **Apps**.
 
@@ -136,7 +137,7 @@ Folders and threads, or one chat for each person. Both show the date of a case.
 - **Letters with a time.** Send later, while Letter is running. Answer invitations from their card, or start from a saved reply. Each letter waits 10 seconds and can be taken back.
 - **One field for everything.** <kbd>Ctrl</kbd>+<kbd>K</kbd> finds mail, files, people and commands, on any keyboard layout and despite typing mistakes.
 - **HTML mail without a browser.** Scripts do not run, and pictures from the internet load only when you allow them.
-- **All accounts together.** One inbox for every mailbox, or one at a time. Accounts come over from Mailspring with their passwords, and from Thunderbird without them.
+- **All accounts together.** One inbox for every mailbox, or one at a time. Accounts come over from Mailspring and Thunderbird with their passwords.
 - **Modules, AI and MCP.** A [module](docs/domains/modules.md) is a folder and a switch. The AI assistant is off by default and uses a local model unless you name another. Over MCP other programs can read the accounts you tick, and only read.
 
 <details>
@@ -183,7 +184,7 @@ The demo opens with invented mail and writes no mail to disk. `cargo run --relea
 
 Letter greets you and helps to set up your mail, one question per page:
 
-1. **Mail.** Letter finds the accounts of Mailspring and Thunderbird on this computer and takes over those you tick. From Mailspring the passwords come along where they can be read, on Linux only seldom. For Thunderbird, and for accounts that sign in with Google or Microsoft, you sign in again.
+1. **Mail.** Letter finds the accounts of Mailspring and Thunderbird on this computer and takes over those you tick. The passwords come along where they can be read; from Mailspring on Linux only seldom. Accounts that sign in with Google or Microsoft need a new sign-in.
 2. **Old mail.** Count unread mail from today, from another day, or all of it.
 3. **Alerts.** What a notice shows, and when it is quiet.
 4. **In the background.** Whether Letter watches your mail without its window.
