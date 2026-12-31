@@ -181,5 +181,5 @@ record = [
 renew = [
   "nové", "nového", "nový", "obnov*", "obnoven*", "reset*", "změn*", "zvolte", "zvolit", "zvolíte",
   "vybrat", "vyberte", "vyberete", "nastavit", "nastavte", "nastavíte", "nastavení", "zapomn*",
-  "zapomen*", "vytvoř*", "bez",
+  "zapomen*", "vytvoř*", "bez", "změň*",
 ]

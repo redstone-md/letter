@@ -141,6 +141,14 @@ fn a_number_of_a_user_is_no_code() {
     let renewed =
         "New password\nTo choose a new password, copy the digits 58310729 to the open page.";
     assert_eq!(copied(renewed).as_deref(), Some("58310729"));
+    // A warning to change the password belongs to nearly every mail about a new device.
+    for warned in [
+        "New device\nWas it you who signed in to your account? Then enter 239457 on the page. If not, change your password now.",
+        "Novo aparelho na sua conta\nSe foi você, use 239457 para entrar na conta. Se não foi, troque sua senha agora.",
+        "Nové zařízení ve tvém účtu\nPokud jsi to ty, pro přihlášení napiš 239457. Pokud ne, změň si heslo.",
+    ] {
+        assert_eq!(copied(warned).as_deref(), Some("239457"), "{warned}");
+    }
     let brief = "Sign in\nTo sign in to your account, enter 482913 on the page. It expires in 10 minutes. We never ask for your password.";
     assert_eq!(copied(brief).as_deref(), Some("482913"));
 }

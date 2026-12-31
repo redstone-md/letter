@@ -165,5 +165,5 @@ record = [
 ]
 renew = [
   "novo", "novega", "ponastavi", "nastaviti", "nastavite", "nastavitev", "sprem*", "menja*",
-  "izber*", "izbrati", "nastavi", "pozab*", "obnov*", "ustvar*", "brez",
+  "izber*", "izbrati", "nastavi", "pozab*", "obnov*", "ustvar*", "brez", "zamenj*",
 ]

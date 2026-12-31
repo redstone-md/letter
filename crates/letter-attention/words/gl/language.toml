@@ -186,5 +186,5 @@ record = [
 ]
 renew = [
   "novo", "nova", "restablec*", "cambi*", "elixir", "elixa", "elixe", "crear", "crea", "esquec*",
-  "recuper*", "definir", "sen",
+  "recuper*", "definir", "sen", "modifi*",
 ]

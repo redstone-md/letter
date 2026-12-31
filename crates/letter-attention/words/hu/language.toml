@@ -179,5 +179,5 @@ record = [
 renew = [
   "új", "visszaállít*", "módosít*", "változtat*", "megváltoztat*", "válassz*", "választani",
   "választásához", "beállítani", "beállításához", "beállíthat*", "elfelejt*", "helyreállít*",
-  "létrehoz*", "nélkül",
+  "létrehoz*", "nélkül", "cserél*",
 ]
