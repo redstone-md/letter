@@ -1,0 +1,17 @@
+_version: 1
+recipients:
+  remove: "Odstrani: %{name}"
+  broken: "To ni naslov"
+  more_later: "Med branjem stare pošte se bo prikazalo več ljudi."
+  name: "Ime"
+  rename: "Shrani ime"
+  renamed: "%{address} ima zdaj ime %{name}"
+  as_before: "Imenik je spet tak, kot je bil"
+  same_as: "Ista oseba kot …"
+  merged: "%{name} in %{other} sta ena oseba"
+  separate: "Loči"
+  separated: "%{address} je spet samostojna oseba"
+  forget: "Ne predlagaj več"
+  forgotten: "%{address} ni več med predlogi"
+  take_out: "Odstrani iz sporočila"
+  new: "Na ta naslov še niste pisali"

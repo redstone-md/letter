@@ -1,0 +1,67 @@
+_version: 1
+demo:
+  meeting:
+    layout: "Postavitev jesenske številke"
+    fair: "Večer na sejmu grafike"
+    place: "Studio, prvo nadstropje"
+    invitation: "Vabilo: %{title}"
+    called_off: "Odpovedano: %{title}"
+  cover:
+    subject: "Naslovnica, tretja različica"
+    body: "Živjo, Mira,\n\nnaslov sem dala višje in svetilniku pustila več zraka. Modra je zdaj ista kot na plakatu, tako da se bosta na polici lepo ujemala.\n\nLahko pogledaš še hrbet, preden pošljem v tiskarno? Poskusni odtis je na https://studio.example/proofs/cover-v3\n\nAigul"
+  trip:
+    subject: "Sobota"
+    body: "Vlak odpelje ob 8.12 s 4. tira. Karti imam jaz, ti prinesi samo termovko."
+  review-1:
+    subject: "Opombe k jesenski številki"
+    body: "Intervju je močan. Drugo stran bi skrajšal za tretjino in začel z nevihto, tam besedilo zares zaživi."
+  review-2:
+    subject: "Re: Opombe k jesenski številki"
+    body: "Glede nevihte se strinjam. Če črtamo še odstavek o pristanišču, lahko fotografija zavzame celo stran.\n\n> Drugo stran bi skrajšal za tretjino in začel z nevihto"
+  review-3:
+    subject: "Re: Opombe k jesenski številki"
+    body: "Ja, naredi tako. Mi lahko novo postavitev pošlješ do četrtka? V petek bom na letalu."
+  news:
+    subject: "Januar v knjižnici"
+    button: "Vsi dogodki"
+    body: "Dolgi večeri so kot nalašč za branje. Poglejte, kaj smo pripravili za novo leto.\n\nDnevnik svetilničarja\nTomas Lind bere iz knjige in odgovarja na vprašanja. 16. januar ob 19.00, velika dvorana.\n\nRočno risani zemljevidi\nDelavnica za vse, ki so se kdaj z veseljem izgubili. 21. januar ob 18.00, drugo nadstropje.\n\nNoč v knjižnici\nOdeje, čaj in zgodbe o duhovih do jutra. 30. januar, svetilko prinesite s seboj."
+  library:
+    subject: "Vaša knjiga je pripravljena za prevzem"
+    body: "Knjiga „Dnevnik svetilničarja“ vas čaka pri izposojevalnem pultu do 14. januarja."
+  print:
+    subject: "Ponudba 1187"
+    body: "Pozdravljeni,\n\n500 izvodov na nepremazanem 120-gramskem papirju stane 1.140, dostava je vključena. Cena velja dva tedna. Ponudba je v prilogi.\n\nHarbour Print"
+  tent-1:
+    subject: "Šotor"
+    body: "Imaš še tisti zeleni šotor? Moj ni preživel avgusta."
+  tent-2:
+    subject: "Re: Šotor"
+    body: "Imam, pa vse kline tudi. V soboto ga prinesem."
+  palette-1:
+    subject: "Barve za zimsko številko"
+    body: "Odločam se med hladno modro z rdečim poudarkom in toplim ovojnim papirjem. Kaj se tebi zdi bolj zimsko?"
+  palette-2:
+    subject: "Re: Barve za zimsko številko"
+    body: "Modra z rdečo. Spominja me na kuverte za letalsko pošto."
+  lottery:
+    subject: "Zadeli ste, nagrado prevzemite v 24 urah"
+    body: "Čestitamo! Vaš naslov je bil izžreban. Za prejem nagrade pošljite podatke svoje kartice."
+  weekly:
+    tools:
+      subject: "Številka %{number}: orodje za majhno delavnico"
+      body: "Primerjava treh obličev, nasvet, kako dleto ostane ostro celo leto, in delovna miza, ki jo lahko zložite."
+    prints:
+      subject: "Nove grafike tega tedna, št. %{number}"
+      body: "Lesorezi z obale, zemljevid starih trajektov in okvirji, ki so spomladi pošli."
+    fonts:
+      subject: "Zapiski o tipografiji %{number}"
+      body: "Zakaj so male črke zrasle, brezplačna serifna pisava za dolga besedila in pet napisov, ki so jih fotografirali bralci."
+    trains:
+      subject: "Vozovnice za konec tedna, %{number}. teden"
+      body: "Nočni vlaki na morje že za 29 evrov. Počasna proga ob reki spet vozi ob nedeljah."
+    books:
+      subject: "S police, št. %{number}"
+      body: "Roman o svetilniku, zgodovina kruha in dve knjigi, ki so nam ju bralci vrnili."
+    talks:
+      subject: "Večerni pogovori, pregled %{number}"
+      body: "Šest novih posnetkov: vrtovi na strehah, popravljanje radiev in matematika pletenja."
