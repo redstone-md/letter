@@ -2,8 +2,15 @@
 # Usage: measure.ps1 <letter.exe> <name of the variant> <measures for LETTER_TRIAL>
 param([string]$Program, [string]$Variant, [string]$Trial = '', [int]$Boxes = 12, [int]$Mails = 2000)
 $ErrorActionPreference = 'Stop'
-Add-Type -Path "$PSScriptRoot/Probe.cs" -ReferencedAssemblies System.Diagnostics.Process, System.Linq, System.Collections, System.ComponentModel.Primitives, System.Runtime.InteropServices
+Add-Type -Path "$PSScriptRoot/Probe.cs"
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+if (-not $Program) {
+    # Only a trial of this script.
+    $self = Get-Process -Id $PID
+    [Probe]::Read($self) | Format-List | Out-String | Write-Host
+    Write-Host ([Probe]::Map($self))
+    exit 0
+}
 $env:LETTER_TRIAL = $Trial
 $env:LETTER_LOG = 'info'
 $rows = [System.Collections.Generic.List[string]]::new()

@@ -27,9 +27,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --no-self-update
+      - name: Try the script itself
+        run: packaging/memory/measure.ps1
+      - name: Keep the programs while only the script changes
+        id: programs
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: dist
+          key: windows-memory-${{ hashFiles('crates/**', 'Cargo.*', 'packaging/memory/segment.manifest') }}
+      - if: steps.programs.outputs.cache-hit != 'true'
+        run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --no-self-update
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.programs.outputs.cache-hit != 'true'
       - name: Build
+        if: steps.programs.outputs.cache-hit != 'true'
         run: |
           cargo build --release --locked -p letter-app
           if ($LASTEXITCODE) { exit 1 }
@@ -40,6 +51,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           Copy-Item target/release/*.exe dist/mimalloc
       - name: Ask for the segment heap in the manifest
+        if: steps.programs.outputs.cache-hit != 'true'
         run: |
           $mt = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\mt.exe' | Select-Object -Last 1
           $program = "$PWD\dist\segment\letter.exe"
