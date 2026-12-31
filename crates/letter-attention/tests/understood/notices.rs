@@ -112,3 +112,16 @@ fn granted_days_count_and_not_the_day_of_the_change() {
         assert!(due.is_some_and(|hours| hours <= 72), "{sooner}: {due:?}");
     }
 }
+
+/// "Shop" alone is something else than an account, and in a name it is not.
+#[test]
+fn a_project_may_be_called_like_any_other_thing() {
+    for name in ["birch-shop", "budget-app", "\"menu-bot\""] {
+        let text = format!("Your project {name} will be paused in 3 days.");
+        assert_eq!(
+            placed("Your project", &text),
+            (Place::NeedsMe, Some(72)),
+            "{name}"
+        );
+    }
+}

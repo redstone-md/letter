@@ -9,8 +9,8 @@ mod memory;
 
 pub use ends::FullStops;
 use ends::{
-    address_end, begins_with_month, is_day_and_month, is_greek, is_link, is_short_line, joins,
-    line_ended, word_end,
+    address_end, begins_with_month, is_day_and_month, is_greek, is_link, is_short_line, is_tied,
+    joins, line_ended, word_end,
 };
 use memory::Memory;
 
@@ -30,6 +30,8 @@ pub struct Token {
     /// It begins a line that the writer broke himself, or a bracket. That ends
     /// no sentence, because dates and addresses are written so as well.
     pub is_apart: bool,
+    /// Only a hyphen or an underscore stands between it and the word before.
+    pub is_tied: bool,
 }
 
 /// Words `first..=last` of a `Text`, inside one sentence.
@@ -53,6 +55,7 @@ pub struct Text {
     sentences: Vec<Range<usize>>,
     open: usize,
     is_apart: bool,
+    is_tied: bool,
     memory: Memory,
     order: DateOrder,
 }
@@ -149,6 +152,7 @@ impl Text {
             } else if next.is_alphanumeric() {
                 let end = word_end(piece, at);
                 let mut start = at;
+                self.is_tied = is_tied(piece, at);
                 for word in parts(&piece[at..end]) {
                     self.add_word(word, offset + start..offset + start + word.len());
                     start += word.len();
@@ -182,6 +186,7 @@ impl Text {
             folded_end: self.folded.len(),
             sentence: self.sentences.len(),
             is_apart: std::mem::take(&mut self.is_apart),
+            is_tied: std::mem::take(&mut self.is_tied),
         });
     }
 

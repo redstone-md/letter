@@ -28,6 +28,8 @@ after the first start, which takes a few minutes in a large mailbox.
   its review, and code in such notices counts for nobody. A failed deployment and a request for your
   review stay in sight.
 - Quotes show the words of a mail without its markup: "B's cart" and not `B&apos;s <code>cart</code>`.
+- "Your project birch-shop will be paused" is a case. The word "shop" in the name was taken for a
+  thing that is not yours, and so were "bot", "budget" and others behind a hyphen.
 - A date or a loss that older rules misread goes from a case when its mail is judged again. A date
   that you set, or that another mail of the case named, stays.
 - The note that the middle of a long mail was not read leaves its case when the mail is read whole,

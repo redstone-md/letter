@@ -47,7 +47,7 @@ impl Refusals {
             // "obchod.example" is a site and no shop.
             let is_site = |span: Span| text.word(span.first).is_some_and(|it| it.contains('.'));
             for span in lexicon.find(topic, text) {
-                if thing == Thing::Other && is_site(span) {
+                if thing == Thing::Other && (is_site(span) || is_in_name(lexicon, text, span)) {
                     continue;
                 }
                 // "The attack on the server" is an attack, and only what
@@ -258,6 +258,27 @@ impl Refusals {
             None => loss == Loss::Expires && earlier() == Some(Thing::Other),
         }
     }
+}
+
+/// "Your project birch-shop": a shop in the name of a thing is no shop.
+fn is_in_name(lexicon: &Lexicon, text: &Text, span: Span) -> bool {
+    let is_tied = |index: usize| text.tokens().get(index).is_some_and(|word| word.is_tied);
+    if !is_tied(span.first) && !is_tied(span.last + 1) {
+        return false;
+    }
+    let first = (0..=span.first).rev().find(|index| !is_tied(*index));
+    let thing = first
+        .and_then(|first| first.checked_sub(1))
+        .map(|index| Span {
+            first: index,
+            last: index,
+        });
+    thing.is_some_and(|thing| {
+        lexicon
+            .find(Topic::Service, text)
+            .iter()
+            .any(|it| it.last == thing.last)
+    })
 }
 
 /// For each sentence, whether the topic occurs in it.
