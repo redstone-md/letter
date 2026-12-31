@@ -13,14 +13,15 @@ inno=7.1.1
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-curl -fsSL --retry 3 -o "$work/inno.exe" \
+# The bash of Git takes a folder "inno" beside "inno.exe" for that program.
+curl -fsSL --retry 3 -o "$work/fetched.exe" \
     "https://github.com/jrsoftware/issrc/releases/download/is-${inno//./_}/innosetup-$inno-x64.exe"
-echo "8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0  $work/inno.exe" |
+echo "8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0  $work/fetched.exe" |
     sha256sum --check --quiet
 
 # The shell of Git would take an option with a slash for a path.
 export MSYS2_ARG_CONV_EXCL='*'
-"$work/inno.exe" /PORTABLE=1 /CURRENTUSER /VERYSILENT /SUPPRESSMSGBOXES /NORESTART \
+"$work/fetched.exe" /PORTABLE=1 /CURRENTUSER /VERYSILENT /SUPPRESSMSGBOXES /NORESTART \
     "/DIR=$(cygpath -w "$work/inno")"
 "$work/inno/ISCC.exe" /Qp "/DVersion=$version" "/DPrograms=$(cygpath -w "$programs")" \
     "/O$(cygpath -w "$out")" "$(cygpath -w "$here/setup.iss")"
