@@ -1,7 +1,7 @@
 //! Leaving a newsletter from one of its mails, and what became of it.
 
 use gpui::{AnyElement, App, Context, Div, Entity, actions, div, prelude::*};
-use letter_mail::{Message, UnsubscribeOffers, UnsubscribeResult};
+use letter_mail::{Message, UnsubscribeOffers, UnsubscribeResult, UnsubscribeState};
 use rust_i18n::t;
 
 use super::{Reader, dossier::Trust};
@@ -10,7 +10,7 @@ use crate::{
     session::{Session, writing::wish_words},
     shared::{
         palette::Palette,
-        ui::{Button, FaultLine, IconName, dp, icon},
+        ui::{Button, FaultLine, IconName, Working, dp, icon},
         web_page::open_page,
     },
     workspace::Workspace,
@@ -62,12 +62,17 @@ impl Reader {
                 .on_click(move |_, _, cx| open_page(page.as_str(), cx))
         });
         let palette = Palette::of(cx);
+        let is_working = wish.state == UnsubscribeState::Working && wish.result.is_none();
+        let id = ("leaving", message.id.0.unsigned_abs());
+        let sign = Working::new(id, t!("newsletters.working")).silent_words();
+        let paper = icon(IconName::Newspaper, dp(16.), palette.muted);
+        let sign = sign.of_a_server().in_place_of(is_working, paper);
         let line = div()
             .flex()
             .items_center()
             .gap(dp(8.))
             .text_color(palette.muted)
-            .child(icon(IconName::Newspaper, dp(16.), palette.muted))
+            .child(sign)
             .child(div().min_w_0().child(wish_words(wish)))
             .children(open);
         Some(line.into_any_element())

@@ -25,7 +25,7 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{Chip, IconName, SmoothScroll, TypeScale, dp, empty_state},
+        ui::{Chip, IconName, SmoothScroll, TypeScale, dp, empty_state, waiting_state},
     },
 };
 
@@ -237,11 +237,12 @@ impl GroupsPage {
 
     fn content(&self, state: &GroupsState, cx: &mut Context<Self>) -> AnyElement {
         let Some(groups) = &state.groups else {
-            let (symbol, words) = match &state.fault {
-                Some(reason) => (IconName::Alert, t!("groups.failed", reason = reason)),
-                None => (IconName::Hourglass, t!("groups.reading")),
+            let Some(reason) = &state.fault else {
+                let words = t!("groups.reading").into_owned();
+                return waiting_state("groups-reading", words).into_any_element();
             };
-            return empty_state(symbol, words.into_owned(), cx).into_any_element();
+            let words = t!("groups.failed", reason = reason).into_owned();
+            return empty_state(IconName::Alert, words, cx).into_any_element();
         };
         let (tab, count) = (state.tab, state.count(state.tab));
         let is_cramped = self.session.read(cx).is_cramped;

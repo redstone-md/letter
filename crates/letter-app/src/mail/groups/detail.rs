@@ -19,7 +19,7 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{Button, IconName, Segmented, TypeScale, dp, icon, inner_ring},
+        ui::{Button, IconName, Segmented, TypeScale, Working, dp, icon, inner_ring},
     },
     workspace::StayVisible,
 };
@@ -96,7 +96,8 @@ impl GroupsPage {
             .bg(palette.surface);
         let Some(mails) = self.mails.clone() else {
             let words = t!("groups.reading_mails").into_owned();
-            return list.p(dp(12.)).text_color(palette.muted).child(words);
+            let sign = Working::new("group-mails-reading", words).patient();
+            return list.p(dp(12.)).child(sign);
         };
         let session = self.session.clone();
         let rows = uniform_list("group-mails", mails.len(), move |range, _, cx| {

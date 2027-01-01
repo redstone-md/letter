@@ -6,7 +6,7 @@ use crate::{
     mail::link_walk::LINKS,
     shared::{
         palette::Palette,
-        ui::{Button, IconName, TypeScale, dp, icon},
+        ui::{Button, IconName, TypeScale, Working, dp, icon},
     },
 };
 
@@ -66,6 +66,10 @@ impl Render for DesignedLetter {
             .w_full()
             .h(px(self.height))
             .child(self.canvas(cx))
+            .when(self.is_coming(), |this| {
+                let sign = Working::new("page-loading", t!("letter.loading"));
+                this.child(div().absolute().top_0().left_0().child(sign.patient()))
+            })
             .children(nodes.into_iter().flatten());
         div()
             .w_full()

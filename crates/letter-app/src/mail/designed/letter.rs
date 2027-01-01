@@ -52,6 +52,8 @@ pub struct DesignedLetter {
     pub(super) reading: Reading,
     pub(super) words: PageWords,
     pub(super) height: f32,
+    /// Its height is known, and its strips are drawn when they come in sight.
+    is_laid_out: bool,
     pub(super) is_designed: bool,
     pub(super) blocked: usize,
     pub can_trust: bool,
@@ -90,6 +92,7 @@ impl DesignedLetter {
             reading: Reading::default(),
             words: PageWords::default(),
             height: EXPECTED_HEIGHT,
+            is_laid_out: false,
             is_designed: false,
             blocked: 0,
             can_trust: false,
@@ -150,6 +153,13 @@ impl DesignedLetter {
         });
     }
 
+    /// Whether something is on its way to the screen. Out of sight nothing is
+    /// drawn, so nothing is waited for.
+    pub(super) fn is_coming(&self) -> bool {
+        let is_in_sight = !self.is_laid_out || !self.visible.is_empty();
+        self.state == State::Opening && is_in_sight
+    }
+
     /// The text version has to be shown instead.
     pub fn has_failed(&self) -> bool {
         self.state == State::Failed
@@ -168,6 +178,7 @@ impl DesignedLetter {
                 blocked,
             } => {
                 self.height = height;
+                self.is_laid_out = true;
                 self.is_designed = is_designed;
                 self.blocked = blocked;
                 let count = (height / Page::TILE).ceil() as usize;

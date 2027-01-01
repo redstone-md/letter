@@ -20,7 +20,9 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
-        ui::{Button, FaultLine, IconName, SmoothScroll, TypeScale, dp, empty_state},
+        ui::{
+            Button, FaultLine, IconName, SmoothScroll, TypeScale, dp, empty_state, waiting_state,
+        },
     },
 };
 
@@ -76,11 +78,8 @@ impl JournalPage {
             return div().p(dp(12.)).child(line).into_any_element();
         }
         let Some((state, journal)) = state.and_then(|it| Some((it, it.journal.clone()?))) else {
-            return div()
-                .p(dp(24.))
-                .text_color(Palette::of(cx).muted)
-                .child(t!("journal.reading").into_owned())
-                .into_any_element();
+            let words = t!("journal.reading").into_owned();
+            return waiting_state("journal-reading", words).into_any_element();
         };
         let lines = state.lines();
         if lines.is_empty() {

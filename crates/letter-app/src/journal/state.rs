@@ -48,7 +48,7 @@ pub struct JournalState {
     reading: usize,
     /// Servers answer faster than a year can be read. What they changed
     /// meanwhile is read when this one is on the screen.
-    is_reading: bool,
+    pub is_reading: bool,
 }
 
 impl JournalState {

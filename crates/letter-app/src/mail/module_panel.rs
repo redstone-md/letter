@@ -5,7 +5,7 @@ use crate::{
     session::{ModuleOutput, Session},
     shared::{
         palette::Palette,
-        ui::{Button, IconButton, IconName, TypeScale, dp, icon},
+        ui::{Button, IconButton, IconName, TypeScale, Working, dp, icon},
     },
 };
 
@@ -90,9 +90,7 @@ pub fn module_panel(session: &Entity<Session>, cx: &App) -> Option<gpui::Div> {
             )
             .child(match text {
                 Some(text) => div().child(text),
-                None => div()
-                    .text_color(palette.muted)
-                    .child(t!("modules.running").into_owned()),
+                None => div().child(Working::new("module-runs", t!("modules.running")).patient()),
             }),
     )
 }

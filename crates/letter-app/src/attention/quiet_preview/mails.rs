@@ -21,7 +21,7 @@ use crate::{
         figures::parting,
         palette::Palette,
         plural::plural,
-        ui::{IconButton, IconName, TypeScale, dp, inner_ring},
+        ui::{IconButton, IconName, TypeScale, Working, dp, inner_ring},
     },
 };
 
@@ -94,7 +94,7 @@ impl QuietSheet {
                 (subject(mail), DateLabel::new(mail.at).exact())
             });
         let text = match &opened.excerpt {
-            None => t!("quiet.reading_mail").into_owned(),
+            None => String::new(),
             Some(excerpt) if excerpt.text.is_empty() => t!("quiet.no_text").into_owned(),
             Some(excerpt) => excerpt.text.clone(),
         };
@@ -138,6 +138,10 @@ impl QuietSheet {
                             .font_weight(FontWeight::SEMIBOLD)
                             .child(subject),
                     )
+                    .children(opened.excerpt.is_none().then(|| {
+                        let words = t!("quiet.reading_mail");
+                        Working::new("quiet-mail-reading", words).patient()
+                    }))
                     .child(div().flex_none().child(text)),
             )
     }

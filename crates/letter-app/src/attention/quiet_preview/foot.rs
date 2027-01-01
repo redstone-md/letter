@@ -16,7 +16,7 @@ use crate::{
         dates::DateLabel,
         palette::Palette,
         plural::{grouped, plural},
-        ui::{Button, IconName, TypeScale, dp, empty_state},
+        ui::{Button, IconName, TypeScale, dp, empty_state, waiting_state},
     },
 };
 
@@ -86,7 +86,9 @@ impl QuietSheet {
     /// Everything but the choice itself.
     pub(super) fn message(&self, cx: &Context<Self>) -> Div {
         let (symbol, words) = match &self.stage {
-            Stage::Reading(_) => (IconName::Hourglass, t!("quiet.reading").into_owned()),
+            Stage::Reading(_) => {
+                return waiting_state("quiet-reading", t!("quiet.reading").into_owned());
+            }
             Stage::Failed(reason) => {
                 let words = t!("quiet.failed", reason = reason);
                 (IconName::Alert, words.into_owned())

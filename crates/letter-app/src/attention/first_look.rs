@@ -29,7 +29,7 @@ use crate::{
         dates::DateLabel,
         palette::Palette,
         plural::{grouped, plural},
-        ui::{SmoothScroll, TypeScale, dp},
+        ui::{SmoothScroll, TypeScale, Working, dp},
     },
 };
 
@@ -136,6 +136,15 @@ impl FirstLookPage {
             .pt(dp(12.))
             .gap(dp(12.))
             .child(div().flex_none().type_title().child(title.into_owned()))
+            // Without a number there is no bar that would move.
+            .children((is_reading && progress.is_none()).then(|| {
+                let words = t!("welcome.reading.title");
+                let sign = Working::new("first-look-reading", words).silent_words();
+                let is_silent = session.check.is_silent();
+                div()
+                    .self_center()
+                    .children((!is_silent).then(|| sign.patient()))
+            }))
             .children((found > 0).then(|| {
                 div()
                     .flex_none()

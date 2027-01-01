@@ -10,7 +10,9 @@ use crate::{
     shared::{
         palette::Palette,
         plural::plural,
-        ui::{Button, IconName, Menu, MenuClosed, MenuEntry, Segmented, TypeScale, dp, icon},
+        ui::{
+            Button, IconName, Menu, MenuClosed, MenuEntry, Segmented, TypeScale, Working, dp, icon,
+        },
     },
 };
 
@@ -48,7 +50,12 @@ impl JournalPage {
         let account = state.and_then(|state| state.account.as_ref());
         let account = account.and_then(|id| session.account(id));
         let account = account.map_or_else(|| t!("tree.all").into_owned(), |it| it.address.clone());
+        // The old lines stay until the new ones are here.
+        let is_coming = state.is_some_and(|it| it.is_reading && it.journal.is_some());
+        let sign = Working::new("journal-coming", t!("journal.reading")).silent_words();
         let mut filters = vec![
+            sign.in_place_of(is_coming, div().size(dp(16.)))
+                .into_any_element(),
             periods.into_any_element(),
             self.filter(Filter::By, t!(by_key(by)).into_owned(), cx),
         ];

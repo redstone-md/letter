@@ -11,7 +11,7 @@ use crate::{
         dates::DateLabel,
         palette::Palette,
         plural::plural,
-        ui::{IconName, TypeScale, dp, empty_state},
+        ui::{TypeScale, dp, waiting_state},
     },
 };
 
@@ -54,7 +54,7 @@ impl QuietSheet {
                 div()
                     .flex_1()
                     .min_w_0()
-                    .child(empty_state(IconName::Hourglass, words, cx)),
+                    .child(waiting_state("quiet-trying-on", words)),
             )
     }
 }

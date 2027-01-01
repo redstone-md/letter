@@ -15,7 +15,7 @@ use crate::{
         due::span,
         palette::Palette,
         plural::{grouped, plural, plural_with},
-        ui::{Button, TypeScale, dp},
+        ui::{Button, TypeScale, Working, dp},
     },
 };
 
@@ -33,6 +33,7 @@ pub fn claim_block(session: &Entity<Session>, cx: &App) -> Div {
     let unshown = state.unshown();
     let has_cases = !state.attention.board.needs_me.is_empty();
     let way = way_out(session, claim.as_ref());
+    let is_loading = claim.is_none() && !state.attention.is_unreadable && !has_cases;
     let words = match claim {
         // They came while the page said that there are none.
         None if has_cases && unshown > 0 => Words {
@@ -65,7 +66,18 @@ pub fn claim_block(session: &Entity<Session>, cx: &App) -> Div {
                 .min_w_0()
                 .max_w(dp(680.))
                 .whitespace_normal()
-                .child(div().type_heading().child(words.title))
+                .child(
+                    div()
+                        .type_heading()
+                        .flex()
+                        .items_center()
+                        .gap(dp(12.))
+                        .child(div().min_w_0().child(words.title))
+                        .children(is_loading.then(|| {
+                            let sign = Working::new("claim-loading", t!("claim.loading"));
+                            sign.silent_words().patient()
+                        })),
+                )
                 .when(!words.detail.is_empty(), |this| {
                     this.child(
                         div()
