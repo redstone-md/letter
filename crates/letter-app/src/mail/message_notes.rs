@@ -47,7 +47,7 @@ impl Reader {
             let from = sender_domain(&message.from.email);
             at_hand_line(message.id, offer, from, &self.session)
         });
-        let lacking = lost_letters_line(message, &self.session, cx);
+        let lacking = lost_letters_line(message, letter.lacks_letters, &self.session, cx);
         let lacking = lacking.map(IntoElement::into_any_element);
         // Below every doubt: a translation must not cover one.
         let translation = translation_line(message, &self.session, cx);

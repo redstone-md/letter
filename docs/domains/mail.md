@@ -335,6 +335,8 @@ where it changes. Spam, trash and drafts are left out of both.
   beyond ASCII left, Slovak without an "ň", and all other languages get the line alone.
 - **Marked.** Filled in words have dots below, in the text, in chats and in the design. In a text and
   a chat the pointer shows what came. Subjects have no dots.
+- **The line does not push the text.** That letters are missing is known with the text (`Letter` in
+  `mail/dossier.rs`). The words follow, so the line has the height of the longest it may say from the start.
 - **Never touched** are addresses, sums, codes, what follows a word for a password, short words before
   a number ("?t 5. 1."), names inside a sentence and a sign that may end one.
   The list, cases, spam, search and answers keep what came. "Show original" shows it, and copying

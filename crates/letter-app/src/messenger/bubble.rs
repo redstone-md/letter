@@ -113,7 +113,7 @@ pub(super) fn bubble(
             this.child(linked_text(("bubble", index), text, &filled, cx))
         })
         .children(received_files(message, session, open, cx))
-        .children(lost_letters_line(message, session, cx))
+        .children(lost_letters_line(message, false, session, cx))
         .children(translation)
         .children(case_line(message, session, cx))
         .child(

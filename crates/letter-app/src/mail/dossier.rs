@@ -39,6 +39,9 @@ pub struct Letter {
     pub is_outgoing: bool,
     /// The server does not have it any more.
     pub is_lost: bool,
+    /// Its sender's program lost letters. Known together with the text, so
+    /// that the line about it never comes later and pushes the text down.
+    pub lacks_letters: bool,
     /// A code or a link that is good at the moment of reading.
     pub at_hand: Option<AtHand>,
 }

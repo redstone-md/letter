@@ -4,6 +4,7 @@ use std::{cell::RefCell, sync::Arc};
 
 use gpui::{AppContext, Context};
 use letter_attention::WordRules;
+use letter_core::MessageContent;
 use letter_language::{LostLetters, Vocabulary, lacks_letters};
 use letter_mail::{MailStore, MessageId};
 
@@ -103,6 +104,23 @@ impl Session {
     }
 }
 
+/// Whether a line above this mail has to say that letters are missing.
+pub fn lacks_some(content: &MessageContent) -> bool {
+    let versions = content.alternatives.iter().map(|it| &it.text);
+    damaged_version(&content.subject, versions).is_some()
+}
+
+/// The first version of the text that lacks letters, below the subject.
+fn damaged_version<'a>(
+    subject: &str,
+    versions: impl IntoIterator<Item = &'a String>,
+) -> Option<String> {
+    let mut whole = versions
+        .into_iter()
+        .map(|text| [subject, "\n", text].concat());
+    whole.find(|text| lacks_letters(text))
+}
+
 /// A mail that lacks letters.
 struct Damaged {
     /// The subject, and after it every version of the text.
@@ -119,11 +137,7 @@ impl Damaged {
         });
         let versions = content.ok()?.alternatives.into_iter().map(|it| it.text);
         let texts: Vec<_> = std::iter::once(subject).chain(versions).collect();
-        let mut whole = texts
-            .iter()
-            .skip(1)
-            .map(|text| [&texts[0], "\n", text].concat());
-        let whole = whole.find(|text| lacks_letters(text))?;
+        let whole = damaged_version(&texts[0], &texts[1..])?;
         let language = hear(store, &WordRules::new(), id);
         let letters = language.and_then(|language| {
             let letters = LostLetters::of(&whole, &language)?;

@@ -51,6 +51,12 @@ impl Restorations {
         }
     }
 
+    /// Whether it is known to have all its letters.
+    pub(super) fn is_intact(&self, message: MessageId) -> bool {
+        let seen = self.seen.get(&message);
+        seen.is_some_and(|seen| matches!(seen.state, State::Intact))
+    }
+
     /// Whether more may be known in a moment.
     pub fn is_looking(&self, message: MessageId) -> bool {
         self.seen

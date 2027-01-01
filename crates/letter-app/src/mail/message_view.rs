@@ -122,7 +122,7 @@ impl Reader {
                         .children(notes),
                 )
             })
-            .children(body)
+            .children(body.map(|it| it.debug_selector(|| format!("text {}", message.id.0))))
             .children(kept_line(message.id, &self.session, cx))
             .children(files)
             .when(!rows.is_empty(), |this| {

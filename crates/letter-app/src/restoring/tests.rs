@@ -1,12 +1,14 @@
 //! A mail that lost its letters, beside mail that has them.
 
-use gpui::TestAppContext;
+use std::{thread::sleep, time::Duration};
+
+use gpui::{TestAppContext, px, size};
 use letter_mail::{FolderRole, MessageId, MessageState, MimeParser, ReadStage};
 
 use super::Restorations;
 use crate::{
     session::{Page, Session},
-    workspace::tests::{open, wait_for},
+    workspace::tests::{open, settle_board, wait_for},
 };
 
 const WHOLE: &str = "Vaše objednávka je připravena, zboží můžeme doručit ve čtvrtek.";
@@ -61,4 +63,44 @@ fn words_of_own_mail_fill_the_gaps_and_the_mail_stays_as_it_came(cx: &mut TestAp
         session.toggle_filled_in(id, cx);
         assert_eq!(shown(session), None, "what came is back");
     });
+}
+
+/// The words are found later than the text is shown. Seen with German words,
+/// which need a second line sooner.
+#[gpui::test]
+fn the_text_stands_still_while_its_words_are_looked_for(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    let widths = (560..1300).step_by(80);
+    let mails: Vec<_> = session.update(cx, |session, cx| {
+        receive(session, 90_001, WHOLE);
+        receive(session, 90_002, &format!("{WHOLE} Děkujeme."));
+        let mails = (91_000..).zip(widths);
+        let mails = mails.map(|(uid, width)| (receive(session, uid, CAME), width));
+        let mails = mails.collect();
+        session.go_to(Page::Mail, cx);
+        mails
+    });
+    // A mail that is judged while it is open gets its card then.
+    settle_board(&session, cx);
+    for (id, width) in mails {
+        cx.simulate_resize(size(px(width as f32), px(900.)));
+        cx.run_until_parked();
+        session.update(cx, |session, cx| session.open_message(id, cx));
+        let text: &'static str = format!("text {}", id.0).leak();
+        let mut places = Vec::new();
+        for _ in 0..20 {
+            while cx.executor().tick() {
+                places.extend(cx.debug_bounds(text));
+            }
+            sleep(Duration::from_millis(5));
+        }
+        let is_filled = session.read_with(cx, |session, _| {
+            let all = session.area::<Restorations>();
+            all.and_then(|all| all.damage(id))
+                .is_some_and(|it| it.count > 0)
+        });
+        assert!(is_filled, "no words at {width}");
+        places.dedup();
+        assert_eq!(places.len(), 1, "the text moved at {width}: {places:?}");
+    }
 }

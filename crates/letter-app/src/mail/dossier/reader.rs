@@ -13,6 +13,7 @@ use super::{CaseFile, Dossier, Earlier, Letter};
 use crate::{
     app::{presence::reminders_of, services::Services, triage::Fault},
     at_hand::AtHand,
+    restoring::lacks_some,
 };
 
 /// Reads dossiers from both stores. Never on the interface thread.
@@ -91,8 +92,10 @@ impl DossierReader {
             let facts = read_records(&self.store.facts(id)?).facts;
             let received = facts.as_ref().filter(|_| !is_outgoing);
             let at_hand = received.map(|facts| AtHand::read(&self.store, id, place, facts));
+            let content = self.store.content(id)?;
             Ok(Letter {
-                content: self.store.content(id)?,
+                lacks_letters: !is_outgoing && lacks_some(&content),
+                content,
                 at_hand: at_hand.transpose()?.flatten(),
                 facts,
                 is_outgoing,

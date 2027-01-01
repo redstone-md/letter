@@ -48,7 +48,7 @@ pub(crate) fn settle(session: &Entity<Session>, cx: &mut VisualTestContext) {
 }
 
 /// Once the caretaker has judged everything and the board shows it.
-fn settle_board(session: &Entity<Session>, cx: &mut VisualTestContext) {
+pub(crate) fn settle_board(session: &Entity<Session>, cx: &mut VisualTestContext) {
     let shown = |session: &Session| {
         let board = &session.attention.board;
         let cases = board.needs_me.iter().map(|case| case.id);
