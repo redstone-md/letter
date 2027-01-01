@@ -63,7 +63,7 @@ export class Studio {
 
 async function readPublic(pathname) {
   try {
-    return await readFile(new URL(`public${pathname.replace(/^\/letter/, "")}`, site));
+    return await readFile(new URL(`public${pathname}`, site));
   } catch {
     return undefined;
   }

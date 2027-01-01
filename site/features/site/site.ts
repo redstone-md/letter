@@ -2,9 +2,9 @@ import type { Locale } from "@/features/i18n/words";
 
 export const REPOSITORY = "https://github.com/redstone-md/letter";
 
-/** The same path as base_path in volt.toml. */
-export const BASE_PATH = "/letter";
-export const ORIGIN = "https://redstone-md.github.io";
+/** The same path as base_path in volt.toml: empty at the root of the domain. */
+export const BASE_PATH = "";
+export const ORIGIN = "https://letter.but.red";
 
 const DOCS = `${REPOSITORY}/blob/main`;
 

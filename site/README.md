@@ -1,20 +1,20 @@
 # Website of Letter
 
-The page at https://redstone-md.github.io/letter/ (English) and https://redstone-md.github.io/letter/ru/ (Russian), built with [volt.rs](https://github.com/redstone-md/volt.rs) and exported as static files. It loads nothing from other servers, sets no cookies and counts nobody. `privacy/` holds the privacy policy; Google wants its address for the sign-in with Google.
+The page at https://letter.but.red/ (English) and https://letter.but.red/ru/ (Russian), built with [volt.rs](https://github.com/redstone-md/volt.rs) and exported as static files. It loads nothing from other servers, sets no cookies and counts nobody. `privacy/` holds the privacy policy; Google wants its address for the sign-in with Google.
 
 ```bash
 cd site
 npm ci
-npm run dev           # http://localhost:3000/letter/
+npm run dev           # http://localhost:3000/
 npm run build         # static site in out/
-npm run preview       # out/ below /letter/, as GitHub Pages serves it: http://localhost:8080/letter/
+npm run preview       # out/ as GitHub Pages serves it: http://localhost:8080/
 ```
 
-| Check                  | What it proves                                                                                                                                                  |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run lint`         | Format and rules of Biome; `npm run format` repairs                                                                                                             |
-| `npm run typecheck`    | Types, and that every English text has a Russian one                                                                                                            |
-| `npm run check:export` | Every link, picture, font and anchor of `out/` answers below `/letter/`, in both languages and on the 404 page; canonical, `hreflang` and the sitemap are right |
+| Check                  | What it proves                                                                                                                                 |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run lint`         | Format and rules of Biome; `npm run format` repairs                                                                                            |
+| `npm run typecheck`    | Types, and that every English text has a Russian one                                                                                           |
+| `npm run check:export` | Every link, picture, font and anchor of `out/` answers, in both languages and on the 404 page; canonical, `hreflang` and the sitemap are right |
 
 ## Where things are
 
