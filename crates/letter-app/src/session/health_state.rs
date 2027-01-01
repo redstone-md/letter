@@ -80,6 +80,12 @@ impl HealthState {
             .all(|mailbox| mailbox.is_read() && mailbox.last_read().is_some())
     }
 
+    /// How many inboxes answered lately, also while their older mail is read.
+    pub fn inboxes_read(&self, now: DateTime<Utc>) -> usize {
+        let mailboxes = self.mailboxes.values();
+        mailboxes.filter(|it| it.is_inbox_read(now)).count()
+    }
+
     /// Whether mail cannot be stored for want of room.
     pub fn is_disk_full(&self) -> bool {
         self.mailboxes
@@ -228,6 +234,21 @@ mod tests {
         let refused = (FailureKind::PasswordRefused, vec![ids[1].clone()]);
         assert_eq!(summary.faults, [refused]);
         assert_eq!(summary.common_reason(), None);
+        // A line that broke a moment ago is no alarm yet, and no answer either.
+        let broken = FolderHealth {
+            failing_since: Some(now),
+            failure: Some(Failure {
+                kind: FailureKind::Timeout,
+                detail: String::new(),
+            }),
+            next_try: Some(now + TimeDelta::seconds(10)),
+            ..inbox(&ids[0], now)
+        };
+        let mut waiting = HealthState::default();
+        let mailbox = Mailbox::new(vec![broken], now);
+        waiting.mailboxes.insert(ids[0].clone(), mailbox);
+        assert!(waiting.summary().not_read.is_empty());
+        assert_eq!(waiting.inboxes_read(now), 0);
         // The computer slept.
         assert!(health.refresh(now + TimeDelta::hours(3)));
         assert_eq!(health.summary().read, 0);

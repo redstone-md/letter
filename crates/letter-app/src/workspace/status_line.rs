@@ -162,10 +162,13 @@ impl Sidebar {
     /// The same words as a sign, always there, so that the buttons below it
     /// never move.
     fn rail_sign(&self, is_working: bool, words: String, cx: &Context<Self>) -> AnyElement {
-        let health = &self.session.read(cx).health;
-        let symbol = if !health.summary().not_read.is_empty() {
+        let session = self.session.read(cx);
+        let health = session.health.summary();
+        // A server that did not answer for a moment is asked again by itself.
+        let is_behind = session.health.inboxes_read(session.health_time()) < health.total;
+        let symbol = if !health.not_read.is_empty() {
             IconName::Warning
-        } else if is_working {
+        } else if is_working || is_behind {
             IconName::Postmark
         } else {
             IconName::Check

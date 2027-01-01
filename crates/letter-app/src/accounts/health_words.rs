@@ -248,9 +248,7 @@ fn parts(session: &Session, some_read: &str) -> (String, Option<String>) {
         return (t!("status.no_accounts").into_owned(), None);
     }
     let health = session.health.summary();
-    let now = session.health_time();
-    let mailboxes = session.health.mailboxes.values();
-    let read = mailboxes.filter(|it| it.is_inbox_read(now)).count() as u64;
+    let read = session.health.inboxes_read(session.health_time()) as u64;
     let count = if read == total {
         plural("status.all_read", total)
     } else {
