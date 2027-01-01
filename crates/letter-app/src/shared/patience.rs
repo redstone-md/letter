@@ -27,6 +27,21 @@ enum Stage {
     Shown(Instant),
 }
 
+/// Draws once `at` is over. A timer of the system may be a little early, and
+/// nobody would ask again.
+fn wake_at<V: 'static>(at: Instant, cx: &Context<V>) -> Task<()> {
+    let clock = cx.background_executor().clone();
+    cx.spawn(async move |view, cx| {
+        while let Some(rest) = at.checked_duration_since(clock.now()) {
+            if rest.is_zero() {
+                break;
+            }
+            clock.timer(rest).await;
+        }
+        view.update(cx, |_, cx| cx.notify()).ok();
+    })
+}
+
 /// A wait that a state has to know of, and not only the view that draws it. It
 /// ends with its work.
 pub struct LongWait {
@@ -38,15 +53,11 @@ pub struct LongWait {
 impl LongWait {
     pub fn begin<V: 'static>(cx: &mut Context<V>) -> Self {
         let clock = cx.background_executor().clone();
-        let timer = clock.timer(PATIENCE);
-        let waking = cx.spawn(async move |state, cx| {
-            timer.await;
-            state.update(cx, |_, cx| cx.notify()).ok();
-        });
+        let since = clock.now();
         Self {
-            since: clock.now(),
+            since,
             clock,
-            _waking: waking,
+            _waking: wake_at(since + PATIENCE, cx),
         }
     }
 
@@ -93,14 +104,7 @@ impl Patience {
         match until {
             None => self.waking = None,
             Some(at) if self.waking.as_ref().is_some_and(|(due, _)| *due == at) => {}
-            Some(at) => {
-                let rest = at.saturating_duration_since(now);
-                let waking = cx.spawn(async move |view, cx| {
-                    cx.background_executor().timer(rest).await;
-                    view.update(cx, |_, cx| cx.notify()).ok();
-                });
-                self.waking = Some((at, waking));
-            }
+            Some(at) => self.waking = Some((at, wake_at(at, cx))),
         }
         sign
     }
