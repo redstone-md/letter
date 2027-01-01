@@ -56,9 +56,7 @@ impl LocalSignatureCheck {
     /// where `Intake` runs. A thread that drives the runtime panics.
     pub fn of(&self, message: &PendingMessage) -> Option<Vec<SignatureCheck>> {
         let checks = self.ask(message)?;
-        if message.signatures.as_ref() != Some(&checks) {
-            self.keep(&[(message.id, checks.as_slice())]);
-        }
+        self.keep_new(message, &checks);
         Some(checks)
     }
 
@@ -76,6 +74,13 @@ impl LocalSignatureCheck {
         }
         keep_known(&mut checks, known.unwrap_or_default());
         Some(checks)
+    }
+
+    /// `keep` for one message, unless it says the same already.
+    pub fn keep_new(&self, message: &PendingMessage, checks: &[SignatureCheck]) {
+        if message.signatures.as_deref() != Some(checks) {
+            self.keep(&[(message.id, checks)]);
+        }
     }
 
     /// Keeps answers with their messages. What cannot be kept is asked again.

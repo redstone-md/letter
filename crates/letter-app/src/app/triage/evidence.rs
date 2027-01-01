@@ -79,8 +79,15 @@ impl EvidenceMaker {
         if !self.is_wanted(message) {
             return None;
         }
-        let known = self.looked_up().remove(&message.id);
-        known.unwrap_or_else(|| self.signatures.of(message))
+        let looked_up = self.looked_up().remove(&message.id);
+        let Some(found) = looked_up else {
+            return self.signatures.of(message);
+        };
+        // New mail is judged alone, without `keep_looked_up` before it.
+        if let Some(checks) = &found {
+            self.signatures.keep_new(message, checks);
+        }
+        found
     }
 
     /// Asks the DNS now, so that the next `of` for this message need not.

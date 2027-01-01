@@ -60,7 +60,10 @@ impl Session {
                     session.sync_tasks.refreshing.last = Some(Instant::now());
                     return session.refresh(cx);
                 }
-                if !session.presence.has_no_window {
+                // The window may have closed since the change was told.
+                if session.presence.has_no_window {
+                    session.presence.has_missed = true;
+                } else {
                     session.reload(cx);
                 }
                 session.reload_board(cx);
