@@ -7,6 +7,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Fewer false cases, and no important mail less. The program judges the mail of the last 90 days again
 after the first start, which takes a few minutes in a large mailbox.
 
+### Added
+
+- Spam stands under Spam from the first day, without any training: shops with two pictures for somebody
+  else, gifts of money, prizes, blackmail, traps for your mailbox. Letter looks at who it is written
+  to, at the address of the sender, at how it is built and at what it offers, in 39 languages, and
+  says which signs it found. Only signs that honest mail does not have together count. Mail of people
+  you know and answers to you are never spam by signs.
+- "Not spam" speaks for the sender: the next mail from this address stays in sight, too.
+- One mark as spam catches the campaign: pictures with the same name or subject go too, from any
+  address, also what waits already. Undo gives them back.
+- A case of somebody you know names blackmail with a wallet and traps for your mailbox: the account
+  may be in other hands.
+
+### Changed
+
+- Words of earlier spam put a mail under Spam only when the address or the build of the mail speaks
+  for it, too. Alone they also hit honest mail about money and prizes.
+- "Spam" about mail whose answers go elsewhere, such as that of a web form, reaches mail like it and not
+  everything from the address.
+- A code from a stranger who offers games or a prize does not ring.
+
 ### Fixed
 
 - "Failed in 3 minutes" says how long the work took and is no deadline, in 20 languages. Such builds
@@ -33,7 +54,8 @@ after the first start, which takes a few minutes in a large mailbox.
   payment, a changed address or a locked account still opens one. A new app password or key does too,
   but without an hour that has passed on arrival, in 17 languages.
 - A comment of a program on a pull request ("reviewer[bot]") opens no case for the losses and dates in
-  its review, and code in such notices counts for nobody. A notice that a person pastes there counts. A failed deployment and a request for your
+  its review, and code in such notices counts for nobody. One about something of yours with a day does:
+  "Your access token expires on 30 December". A notice that a person pastes there counts. A failed deployment and a request for your
   review stay in sight.
 - Quotes show the words of a mail without its markup: "B's cart" and not `B&apos;s <code>cart</code>`.
 - "Your project birch-shop will be paused" is a case. The word "shop" in the name was taken for a

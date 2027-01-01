@@ -64,45 +64,6 @@ pub(super) fn quiet(context: &Context, gate: Option<&GateAnswer>) -> Option<Deci
     Some(Decided::plain(Place::Quiet, reasons))
 }
 
-/// Step 5. The filter alone sets nobody aside.
-pub(super) fn spam(context: &Context) -> Option<Decided> {
-    let says_spam = context.evidence.spam.is_spam || context.is_in_spam_folder();
-    if !says_spam
-        || context.is_known()
-        || context.decisions.says(Act::NotSpam)
-        || context.decisions.changed
-        || context.facts.answers.is_some()
-        || is_worth_reading(context)
-    {
-        return None;
-    }
-    let mut reasons = Vec::new();
-    if !context.evidence.spam.words.is_empty() {
-        let words = context.evidence.spam.words.clone();
-        reasons.push(fact(Rule::Spam, ReasonValue::SpamWords(words)));
-    }
-    if context.is_in_spam_folder() {
-        reasons.push(fact(Rule::Spam, ReasonValue::FoundInSpam));
-    }
-    reasons.extend(doubts(context));
-    if context.is_first_mail || reasons.is_empty() {
-        reasons.push(fact(Rule::Spam, ReasonValue::FirstMail));
-    }
-    Some(Decided::plain(Place::Spam, reasons))
-}
-
-/// Proven, not bulk, and it asks, names a date or is addressed to the user
-/// personally. The folder of the provider is stricter: only a question counts
-/// there (5.9).
-pub(super) fn is_worth_reading(context: &Context) -> bool {
-    let facts = context.facts;
-    context.is_proven()
-        && !facts.is_bulk
-        && (context.question().is_some()
-            || context.deadlines().next().is_some()
-            || (facts.is_addressed_to_me && !context.is_in_spam_folder()))
-}
-
 /// Step 6. The caller made sure that no rule fired.
 pub(super) fn ordinary(context: &Context) -> Option<Decided> {
     if context.has_gap() || context.decisions.changed || context.is_contradicted() {
@@ -225,7 +186,7 @@ pub(super) fn unclear(context: &Context, hits: &Hits) -> Decided {
 }
 
 /// What is missing about the sender. A confirmed one is not praised.
-fn doubts(context: &Context) -> Vec<Reason> {
+pub(super) fn doubts(context: &Context) -> Vec<Reason> {
     let sender = &context.facts.sender;
     let mut doubts = Vec::new();
     match sender.standing {

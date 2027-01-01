@@ -22,4 +22,5 @@ pub mod reason;
 pub mod records;
 pub mod returns;
 pub mod sender;
+pub mod spam;
 pub mod text;

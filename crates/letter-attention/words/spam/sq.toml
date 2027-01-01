@@ -1,0 +1,40 @@
+advance_fee = [
+    "burri im i ndjere + milion", "e veja + milion + bamires", "e veja + milion + kancer",
+    "milion + person i besueshem", "ju ka dhuruar", "dhurim + shumen + euro",
+    "transaksion + pa rrezik + milion", "dhuroj + 000 000", "dhurimi + 000 000", "dhuroj + milion",
+    "dhurimi + milion",
+]
+prize = [
+    "keni fituar + cmim", "urime + fituar", "fituesi i dites", "merrni cmimin tuaj",
+    "terhiqni cmimin", "jeni zgjedhur fitues",
+]
+inheritance = [
+    "trashegimi + avokat + milion", "klient i ndjere + milion", "pa trashegimtar + milion",
+    "trashëgimi + 000 000", "trashëgimi + milion",
+]
+loan = [
+    "kredi + pa garant", "hua + pa garant", "para ne llogari sot", "kredi + pa kontroll",
+    "hua + pa kontroll",
+]
+easy_gain = [
+    "dyfishoni investimin", "robot tregtimi", "te ardhura pasive + ne muaj", "fitim i garantuar",
+    "kripto + pa rrezik", "bitcoin + pa rrezik",
+]
+blackmail = ["kamera + bitcoin", "video + bitcoin", "qasje ne pajisjen tuaj", "akses ne pajisjen tuaj"]
+account_trap = [
+    "fjalekalimi + skadon sot", "ruani fjalekalimin", "mbani fjalekalimin",
+    "kutia + plot + verifiko", "kutia + caktivizo + konfirmo", "llogari + verifiko + bllokua",
+]
+parcel_fee = ["pako + nuk mund te dorezohej + pagua", "pako + dogan + pagua", "dergesa + pezullua + pagua"]
+invoice = ["fatura + bashkengjitur", "faturen + bashkengjitur", "fature e papaguar"]
+ranking = [
+    "faqen e pare te google + seo", "faqen e pare te google + garant",
+    "faqja e pare e google + seo", "faqja e pare e google + garant", "backlinks + faqe",
+]
+medicine = ["viagra", "cialis", "pa diete + kile", "dobesoni + kg", "ereksion"]
+dating = ["femra prane teje", "femra afer teje", "seks pa detyrime", "foto intime", "foto nudo"]
+gambling = ["rrotullime falas", "kazino + bonus", "bonus pa depozite"]
+sale = [
+    "vetem sot", "porosisni tani", "porosit tani", "copat e fundit", "50 zbritje", "60 zbritje",
+    "70 zbritje", "zbritje 50", "transport falas + porosi",
+]

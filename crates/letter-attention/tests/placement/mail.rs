@@ -143,6 +143,7 @@ impl Mail {
             receiver: Receiver {
                 own_addresses: vec![AddressPattern::from(ME.to_owned())],
                 forwarders: Vec::new(),
+                reached_under: Vec::new(),
                 imap_host: "imap.me.example".into(),
                 result_servers: Vec::new(),
                 has_no_results: self.has_no_results,
@@ -160,6 +161,7 @@ impl Mail {
             spam: SpamOpinion {
                 is_spam: self.is_spam,
                 words: vec!["bonus".into()],
+                is_like_marked: false,
             },
         }
     }

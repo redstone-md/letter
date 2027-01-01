@@ -74,6 +74,7 @@ pub fn evidence(content: MessageContent) -> Evidence {
         receiver: Receiver {
             own_addresses: Vec::new(),
             forwarders: Vec::new(),
+            reached_under: Vec::new(),
             imap_host: "imap.example.org".into(),
             result_servers: Vec::new(),
             has_no_results: false,

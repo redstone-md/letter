@@ -21,6 +21,7 @@ mod reminders;
 mod row_frame;
 pub mod sheet;
 pub mod sheet_frame;
+mod spam_words;
 mod statements;
 mod summary_lines;
 pub(crate) mod times;

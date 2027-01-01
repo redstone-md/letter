@@ -17,7 +17,7 @@ static WORDS: LazyLock<HashSet<String>> = LazyLock::new(|| {
 });
 
 /// Whether a word of it means whoever reads it.
-pub(super) fn speaks_to(sentence: &str) -> bool {
+pub(crate) fn speaks_to(sentence: &str) -> bool {
     let mut words = sentence.split(|sign: char| !sign.is_alphanumeric());
     words.any(|word| is_you(&plain(word)))
 }

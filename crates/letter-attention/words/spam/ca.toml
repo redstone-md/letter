@@ -1,0 +1,47 @@
+advance_fee = [
+    "difunt marit + milio", "vidua + milio + caritat", "vidua + milio + cancer",
+    "milio + persona de confianca", "li ha donat + eur", "donacio de + eur",
+    "adreca de correu + seleccionad + dona", "transaccio + sense risc + milio", "donar + 000 000",
+    "donació + 000 000", "donar + milion", "donació + milion",
+]
+prize = [
+    "ha guanyat + premi", "felicitats + ha guanyat", "guanyador davui", "reculli el seu premi",
+    "seleccionat com a guanyador", "loteria internacional",
+]
+inheritance = [
+    "herencia + advocat + milio", "lherencia + milio", "client difunt + milio",
+    "sense hereus + milio", "herència + 000 000", "herència + milion",
+]
+loan = [
+    "prestec + sense aval", "prestec + sense comprovacio", "diners al compte avui",
+    "credit + sense aval", "préstec + sense aval",
+]
+easy_gain = [
+    "dobli la seva inversio", "robot de trading", "ingressos passius + al mes", "guany garantit",
+    "guanys garantits", "cripto + sense risc", "bitcoin + sense risc", "rendiment garantit",
+]
+blackmail = ["camera web + bitcoin", "webcam + bitcoin", "video + bitcoin", "acces al seu dispositiu"]
+account_trap = [
+    "contrasenya + caduca avui", "mantenir la contrasenya", "conservar la contrasenya",
+    "bustia + plena + verifi", "bustia + desactivada + confirm", "compte + verifi + bloque",
+]
+parcel_fee = [
+    "paquet + no sha pogut lliurar + pag", "paquet + duana + pag", "enviament + suspes + pag",
+    "paquet + despeses denviament",
+]
+invoice = ["factura + adjunt", "factura pendent", "factura vencuda", "factura impagada"]
+ranking = [
+    "primera pagina de google + seo", "primera pagina de google + garant",
+    "primera pagina de google + preu", "posicionament web + preu", "enllacos entrants",
+    "seo + seu lloc web + preu",
+]
+medicine = ["viagra", "cialis", "sense dieta + quilos", "perdi + quilos", "ereccio"]
+dating = ["dones a prop teu", "sexe sense compromis", "fotos intimes", "dona sola + busco un home"]
+gambling = [
+    "tirades gratis", "girs gratis", "casino + bonus", "casino + bo de benvinguda",
+    "tirades gratuïtes",
+]
+sale = [
+    "nomes avui", "compri ara", "compra ara", "demani ara", "ultimes unitats", "50 de descompte",
+    "60 de descompte", "70 de descompte", "enviament gratuit + compr",
+]

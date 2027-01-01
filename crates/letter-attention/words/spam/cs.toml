@@ -1,0 +1,78 @@
+advance_fee = [
+    "vase e mailova adresa byla vybrana", "e mailova adresa + vybran + dar", "obdrzel jste dar",
+    "rozhodl jsem se darovat", "nahodne vybran + dar", "jmeni rozdav", "transakce + bez rizika",
+    "atm karta", "zesnul + manzel + milion", "vdova + milion + charit", "vdova + milion + rakovin",
+    "milion + duveryhodn + osob", "daroval vam + eur", "dar ve vysi + eur",
+    "prevzit + zasilk + milion + dolar", "fond + odskodnen + milion", "vybran + daroval + milion",
+    "kompenzac + milion + dolar", "darovat + 000 000", "věnovat + 000 000", "darovat + milion",
+    "věnovat + milion",
+]
+prize = [
+    "e mailova adresa vyhrala", "byl jste vybran jako vyherce", "vyzvednete si + vyhru + dnes",
+    "mezinarodni loterii + vyhr", "vybrani jako + vyherce", "vybran jako + vyherce",
+    "dnesni vyherce", "vyhrali jste + prevezmete", "prevezmete si cenu", "vyhravate novy",
+    "vyhral jste + poplatek", "gratulujeme + vyhrali jste",
+]
+inheritance = [
+    "zesnul + klient + milion", "nejblizsi pribuzny + milion", "bez dedice + milion",
+    "stejne prijmeni + milion", "dedictvi + advokat + milion", "zesnul + milion + dedic",
+    "dědictví + 000 000", "dědictví + milion",
+]
+loan = [
+    "pujck + bez registru", "pujck + bez rucitele", "uver + bez registru", "pujck + bez nahlizeni",
+    "penize na uctu jeste dnes", "pujck + i pro dluzniky", "uver + i pro dluzniky",
+    "dluzniky + exekuc + zadost", "schvaleno + kc + exekuc", "pujck + ihned + bez dokladani",
+    "půjčk + bez registru", "půjčk + bez doložení", "úvěr + bez registru",
+]
+easy_gain = [
+    "obchodni robot", "zaruceny + zisk + vlozte", "vydelava + denne + robot", "zaruceny vydelek",
+    "zdvojnasobte svou investici", "zdvojnasobte + bitcoin", "pasivni prijem + mesicne",
+    "zaruceny vynos", "vydelavejte + denne + z domova", "kryptomen + bez rizika",
+    "btc + ceka na vyber", "bitcoin + bez rizika", "krypto + bez rizika", "garantovaný výnos",
+    "garantovaným výnosem", "zaručený výnos",
+]
+blackmail = [
+    "nahral jsem vas", "pres webkameru + bitcoin", "stranky pro dospele + bitcoin",
+    "webkamer + bitcoin", "mam video + bitcoin", "nakazil + virem + bitcoin",
+    "pristup k vasemu zarizeni", "rozeslu + kontakt + bitcoin", "vas pocitac + hack + bitcoin",
+]
+account_trap = [
+    "schranka + plna + overte", "schranka + prekroc + limit", "heslo + vyprsi + ponech",
+    "zprav + zadrzel + uvoln", "ucet + overte + zablokovan", "heslo + dnes vyprsi",
+    "ponechat heslo", "ponechat stavajici heslo", "schranka + deaktivov + potvrd",
+    "schranka + bude zrusena + potvrd", "overte svou schranku", "nedorucene zpravy + uvoln",
+    "schrank + vyprsi + overte",
+]
+parcel_fee = [
+    "balik + uhradte + poplatek", "zasilk + uhradte + poplatek", "balik + doplat + dorucen",
+    "zasilk + doplat + dorucen", "balik + nelze dorucit + poplat", "celni poplatek + zaplat",
+    "balik + celni + uhrad", "zasilka + pozastaven + uhrad", "potvrdte adresu + uhrad",
+    "zasilk + zaplatte + poplat", "doplatek + zasilk + vracen",
+]
+invoice = ["faktur + v priloze", "faktur + po splatnosti", "prilohu + faktur"]
+ranking = [
+    "na prvni stran + google + seo", "na prvni stran + google + garant",
+    "na prvni stran + google + cenik", "prvni misto + vyhledav", "zpetne odkazy + nabiz",
+    "zpetne odkazy + cen", "prvni strance google + seo", "prvni strance google + garant",
+    "prvni strance google + cenik", "na prvni misto + google + seo",
+    "na prvni misto + google + garant", "na prvni misto + google + cenik", "seo + vas web + cenik",
+    "zpetnych odkazu",
+]
+medicine = [
+    "viagr", "kamagra", "cialis", "bez diety + kg", "zhubnete + kg", "zhubnout + kg + bez",
+    "na potenci", "erekc", "bez cviceni + kg", "zazracn + hubnuti",
+]
+dating = [
+    "nezavazny sex", "nahe fotky", "zeny ve tvem okoli", "nadrzen", "osamela + hledam muze",
+    "intimni fotky", "moje fotky + osamel", "hledam muze + vazne", "sex bez zavazku",
+    "seznamka + noc",
+]
+gambling = [
+    "volnych zatoceni", "zatoceni zdarma", "casino + bonus", "kasino + bonus",
+    "vstupni bonus + casino", "bonus za registraci + casino", "bonus bez vkladu",
+    "volných zatočení",
+]
+sale = [
+    "pouze dnes", "jen dnes", "objednejte nyni", "objednejte ihned", "posledni kusy", "sleva 50",
+    "sleva 60", "sleva 70", "doprava zdarma + objedn", "slev + skladem + poslednich",
+]

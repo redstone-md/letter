@@ -1,7 +1,7 @@
 //! Urgent mail by proof and relation (5.6), and spam (5.2 step 5).
 
 use letter_attention::{
-    AlertCause, AlertSort, CaseChange, Place, Relation, Standing, UnclearGroup,
+    Address, AlertCause, AlertSort, CaseChange, Place, Relation, Standing, UnclearGroup,
 };
 
 use crate::{
@@ -78,7 +78,9 @@ fn the_filter_sets_aside_only_strangers_who_ask_for_nothing() {
     let place = |standing, relation, text: &str| {
         let world = World::new();
         world.knows(STRANGER, standing, relation);
+        // Words alone are no proof, so it names no recipient either.
         let mut mail = Mail::new(STRANGER, hour(0), "Hello", text);
+        mail.content.to = vec![Address::new("Recipients", STRANGER)];
         mail.is_spam = true;
         world.deliver(&mail).place
     };

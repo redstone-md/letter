@@ -129,6 +129,7 @@ dry_run:
     you_decided: "вие одлучивте така"
     changed_text: "текстот е поинаков од оној за кој одлучивте"
     spam_words: "зборови од поранешен спам"
+    spam_signs: "знаци на спам"
     newsletter: "билтен"
     known_organisation: "позната организација"
     asks_nothing: "не бара ништо"

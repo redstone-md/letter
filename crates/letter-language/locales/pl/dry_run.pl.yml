@@ -137,6 +137,7 @@ dry_run:
     you_decided: "to twoja decyzja"
     changed_text: "tekst różni się od tego, o którym już zdecydowano"
     spam_words: "słowa z wcześniejszego spamu"
+    spam_signs: "oznaki spamu"
     newsletter: "newsletter"
     known_organisation: "znana instytucja"
     asks_nothing: "o nic nie prosi"

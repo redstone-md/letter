@@ -1,0 +1,58 @@
+advance_fee = [
+    "pokojni suprug + milijun", "pokojni muz + milijun", "udovica + milijun + dobrotvor",
+    "udovica + milijun + rak", "milijun + osob + povjerenja", "vam je donirao",
+    "donacij + eur + odabran", "e mail adresa + odabrana + donacij",
+    "transakcij + bez rizika + milijun", "donirati + 000 000", "darovati + 000 000",
+    "donirati + milijun", "donirati + milijon", "darovati + milijun", "darovati + milijon",
+]
+prize = [
+    "osvojili ste + nagrad", "cestitamo + osvojili", "danasnji dobitnik", "preuzmite svoju nagradu",
+    "medunarodnoj lutriji", "odabrani ste kao dobitnik",
+]
+inheritance = [
+    "nasljedstv + odvjetnik + milijun", "preminul + klijent + milijun", "najblizi rodak + milijun",
+    "bez nasljednika + milijun", "nasljedstv + 000 000", "naslijeđe + 000 000",
+    "nasljedstv + milijun", "nasljedstv + milijon", "naslijeđe + milijun", "naslijeđe + milijon",
+]
+loan = [
+    "zajam + bez provjere", "kredit + bez jamca", "novac na racunu jos danas",
+    "kredit + za blokirane", "pozajmic + bez jamca", "kredit + bez provjere",
+]
+easy_gain = [
+    "udvostrucite svoje ulaganje", "robot za trgovanje", "pasivni prihod + mjesecno",
+    "zajamcena dobit", "zajamcena zarada", "kripto + bez rizika", "bitcoin + bez rizika",
+    "zajamčen prinos", "zajamčena zarada",
+]
+blackmail = ["web kamer + bitcoin", "snimk + bitcoin", "pristup vasem uredaju", "video + bitcoin"]
+account_trap = [
+    "lozinka + istjece danas", "zadrzite lozinku", "zadrzi lozinku", "sanducic + pun + potvrdite",
+    "pretinac + pun + potvrdite", "sanducic + deaktiviran + potvrdite",
+    "racun + potvrdite + blokiran",
+]
+parcel_fee = [
+    "paket + nije moguce dostaviti + plati", "paket + carin + plati", "posiljk + zadrzan + plati",
+    "paket + postarin + plati",
+]
+invoice = ["racun + u prilogu", "neplaceni racun", "dospjeli racun"]
+ranking = [
+    "prvu stranicu googlea + seo", "prvu stranicu googlea + garant",
+    "prvu stranicu googlea + cijen", "prvoj stranici googlea + seo",
+    "prvoj stranici googlea + garant", "prvoj stranici googlea + cijen", "povratne veze",
+    "seo + vasu web stranicu + cijen",
+]
+medicine = [
+    "viagra", "kamagra", "cialis", "bez dijete + kilogram", "smrsavite + kg", "erekcij",
+    "za potenciju",
+]
+dating = [
+    "zene u tvojoj blizini", "seks bez obveza", "gole fotografije", "intimne fotografije",
+    "usamljena + trazim muskarca",
+]
+gambling = [
+    "besplatne vrtnje", "besplatni okretaji", "kasino + bonus", "casino + bonus",
+    "bonus bez depozita", "besplatnih vrtnji",
+]
+sale = [
+    "samo danas", "naručite odmah", "narucite sada", "posljednji komadi", "zadnji komadi",
+    "50 popust", "60 popust", "70 popust", "popust 50", "besplatna dostava + naruc",
+]

@@ -161,6 +161,7 @@ dry_run:
     you_decided: "chi benderfynodd hyn"
     changed_text: "mae’r testun yn wahanol i’r un y gwnaethoch chi benderfynu amdano"
     spam_words: "geiriau o sbam cynharach"
+    spam_signs: "arwyddion o sbam"
     newsletter: "cylchlythyr"
     known_organisation: "sefydliad cyfarwydd"
     asks_nothing: "ddim yn gofyn am ddim"

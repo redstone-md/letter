@@ -129,6 +129,7 @@ dry_run:
     you_decided: "ho has decidit tu"
     changed_text: "el text és diferent d’aquell sobre el qual vas decidir"
     spam_words: "paraules de correu brossa anterior"
+    spam_signs: "senyals de correu brossa"
     newsletter: "butlletí"
     known_organisation: "organització coneguda"
     asks_nothing: "no demana res"

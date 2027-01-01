@@ -1,0 +1,46 @@
+advance_fee = [
+    "senar zena + milioi", "alargun + milioi + ongintza", "alargun + milioi + minbizi",
+    "milioi + konfiantzazko pertsona", "eman dizu + milioi", "dohaintza + euro + hautatu",
+    "transakzio + arriskurik gabe + milioi", "dohaintzan + 000 000", "dohaintzan + milioi",
+]
+prize = [
+    "irabazi duzu + sari", "zorionak + irabazi", "gaurko irabazlea", "jaso zure saria",
+    "irabazle hautatu",
+]
+inheritance = [
+    "herentzia + abokatu + milioi", "hildako bezero + milioi", "oinordekorik gabe + milioi",
+    "herentzia + 000 000", "herentzia + milioi",
+]
+loan = [
+    "mailegu + abalik gabe", "dirua zure kontuan gaur", "kreditu + abalik gabe",
+    "mailegu + egiaztapenik gabe",
+]
+easy_gain = [
+    "bikoiztu zure inbertsioa", "trading robota", "diru sarrera pasiboak + hilean",
+    "irabazi bermatuak", "etekin bermatua", "kripto + arriskurik gabe", "bitcoin + arriskurik gabe",
+    "errentagarritasun bermatua",
+]
+blackmail = ["web kamera + bitcoin", "bideo + bitcoin", "zure gailurako sarbidea"]
+account_trap = [
+    "pasahitza + gaur iraungi", "mantendu pasahitza", "gorde pasahitza",
+    "postontzi + beteta + egiaztatu", "postontzi + desaktibatu + berretsi",
+    "kontua + egiaztatu + blokeatu",
+]
+parcel_fee = [
+    "paketea + ezin izan da entregatu + ordain", "pakete + aduana + ordain",
+    "bidalketa + etenda + ordain",
+]
+invoice = ["faktura + erantsi", "ordaindu gabeko faktura"]
+ranking = [
+    "googleren lehen orria + seo", "googleren lehen orria + garant",
+    "googleren lehen orria + prezio", "googleren lehen orrialde + seo",
+    "googleren lehen orrialde + garant", "googleren lehen orrialde + prezio",
+    "seo + zure webgunea + prezio",
+]
+medicine = ["viagra", "cialis", "dietarik gabe + kilo", "galdu + kilo", "errezetarik gabe"]
+dating = ["zure inguruko emakume", "sexua konpromisorik gabe", "argazki intimoak", "argazki biluziak"]
+gambling = ["doako jira", "doako birak", "kasino + bonus", "kasinoa + hobari"]
+sale = [
+    "gaur bakarrik", "erosi orain", "eskatu orain", "azken unitateak", "50 deskontu", "60 deskontu",
+    "70 deskontu", "bidalketa doan + eros",
+]

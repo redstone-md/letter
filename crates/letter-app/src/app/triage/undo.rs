@@ -166,6 +166,7 @@ impl Decisions {
             let message = self.store.message(*id)?;
             if !message.outgoing {
                 self.spam.forget(&message, verdict)?;
+                self.judge_alike(key)?;
             }
         }
         Ok(())

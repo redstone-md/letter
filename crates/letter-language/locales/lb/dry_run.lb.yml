@@ -129,6 +129,7 @@ dry_run:
     you_decided: "Dir hutt et esou decidéiert"
     changed_text: "den Text ass anescht wéi deen, iwwer deen Dir decidéiert hutt"
     spam_words: "Wierder aus fréierem Spam"
+    spam_signs: "Zeeche vu Spam"
     newsletter: "Newsletter"
     known_organisation: "bekannt Organisatioun"
     asks_nothing: "verlaangt näischt"

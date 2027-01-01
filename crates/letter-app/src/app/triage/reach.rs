@@ -39,8 +39,8 @@ impl Reach {
         }
     }
 
-    /// Somebody with earlier normal mail, or an important organisation, never
-    /// becomes spam as a whole.
+    /// Somebody with earlier normal mail, an important organisation, or whoever
+    /// passes on the mail of others never becomes spam as a whole.
     pub fn spam(&self, work: &WorkStore) -> Result<Option<Target>, PortError> {
         let sender = &self.0.sender;
         let is_important = match &sender.party {
@@ -49,7 +49,10 @@ impl Reach {
                 .is_some_and(|organisation| organisation.is_important),
             Party::Person(_) => false,
         };
-        if is_important || sender.relation.is_known() {
+        // A form on a web site sends the words of everybody from one address, and
+        // the answers go to whoever wrote them.
+        let passes_on = sender.answers_go_elsewhere && !self.0.is_bulk;
+        if is_important || passes_on || sender.relation.is_known() {
             return Ok(self.text());
         }
         if self.0.is_bulk
@@ -78,6 +81,10 @@ impl Reach {
 
     pub fn is_bulk(&self) -> bool {
         self.0.is_bulk
+    }
+
+    pub fn has_spam_signs(&self) -> bool {
+        !self.0.spam_signs.is_empty()
     }
 
     pub fn address(&self) -> Option<Target> {
@@ -154,6 +161,7 @@ mod tests {
             appointment: None,
             failure: None,
             gaps: Vec::new(),
+            spam_signs: Vec::new(),
             state: None,
             has_unclear_state: false,
             figures: Vec::new(),
@@ -171,5 +179,16 @@ mod tests {
         assert_eq!(mail(person(), Standing::NotConfirmed).visible(), text);
         let everything = Some(Target::Sender(ADDRESS.into()));
         assert_eq!(mail(person(), Standing::Proven).visible(), everything);
+    }
+
+    /// The next customer who writes through the form is not to blame.
+    #[test]
+    fn spam_through_a_form_says_nothing_about_its_address() {
+        let work = WorkStore::in_memory().expect("a work store");
+        let mut form = mail(Party::Person(ADDRESS.into()), Standing::Proven);
+        let spam = |form: &Reach| form.spam(&work).expect("a target");
+        assert_eq!(spam(&form), Some(Target::Sender(ADDRESS.into())));
+        form.0.sender.answers_go_elsewhere = true;
+        assert_eq!(spam(&form), form.text());
     }
 }

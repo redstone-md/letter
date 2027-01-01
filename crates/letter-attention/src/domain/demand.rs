@@ -31,7 +31,7 @@ mod withdrawn;
 mod zones;
 
 pub use check::Mistake;
-pub use fold::{is_dropped, plain};
+pub use fold::{is_apostrophe, is_dropped, plain};
 pub use head::{CodeWords, DateOrder, Head, Trust};
 pub use hits::Hits;
 pub use index::WordIndex;

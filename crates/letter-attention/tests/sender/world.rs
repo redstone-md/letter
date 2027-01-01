@@ -66,6 +66,7 @@ pub fn mail(from: &str, imap_host: &str, trace: Vec<TraceLine>) -> Evidence {
         receiver: Receiver {
             own_addresses: vec![AddressPattern::Exact("me@example.org".into())],
             forwarders: Vec::new(),
+            reached_under: Vec::new(),
             imap_host: imap_host.into(),
             result_servers: Vec::new(),
             has_no_results: false,

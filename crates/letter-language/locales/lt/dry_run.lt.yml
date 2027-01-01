@@ -137,6 +137,7 @@ dry_run:
     you_decided: "taip nusprendėte jūs"
     changed_text: "tekstas skiriasi nuo to, dėl kurio sprendėte"
     spam_words: "ankstesnio šlamšto žodžiai"
+    spam_signs: "šlamšto požymiai"
     newsletter: "naujienlaiškis"
     known_organisation: "žinoma organizacija"
     asks_nothing: "nieko neprašo"

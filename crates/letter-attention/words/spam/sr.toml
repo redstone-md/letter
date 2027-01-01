@@ -1,0 +1,69 @@
+advance_fee = [
+    "pokojni muz + milion", "udovica + milion + dobrotvor", "udovica + milion + rak",
+    "milion + osob + poverenja", "vam je donirao", "e mail adresa + izabrana + donacij",
+    "transakcij + bez rizika + milion", "покојни муж + милион", "удовица + милион + добротвор",
+    "милион + особ + поверења", "вам је донирао", "donirati + 000 000", "pokloniti + 000 000",
+    "донирати + 000 000", "поклонити + 000 000", "donirati + milion", "donirati + милион",
+    "pokloniti + milion", "pokloniti + милион", "донирати + milion", "донирати + милион",
+    "поклонити + milion", "поклонити + милион",
+]
+prize = [
+    "osvojili ste + nagrad", "cestitamo + osvojili", "danasnji dobitnik", "preuzmite svoju nagradu",
+    "освојили сте + наград", "честитамо + освојили", "преузмите своју награду",
+]
+inheritance = [
+    "nasled + advokat + milion", "preminul + klijent + milion", "bez naslednika + milion",
+    "наслед + адвокат + милион", "без наследника + милион", "nasledstv + 000 000",
+    "наследств + 000 000", "nasledstv + milion", "nasledstv + милион", "наследств + milion",
+    "наследств + милион",
+]
+loan = [
+    "kredit + bez ziranta", "novac na racunu jos danas", "kredit + bez provere",
+    "pozajmic + bez ziranta", "кредит + без жиранта", "новац на рачуну још данас",
+    "кредит + без провере",
+]
+easy_gain = [
+    "udvostrucite svoje ulaganje", "robot za trgovanje", "pasivni prihod + mesecno",
+    "zagarantovana dobit", "garantovana zarada", "удвостручите своје улагање", "гарантована зарада",
+    "kripto + bez rizika", "kripto + без ризика", "bitcoin + bez rizika", "bitcoin + без ризика",
+    "крипто + bez rizika", "крипто + без ризика",
+]
+blackmail = [
+    "veb kamer + bitkoin", "web kamer + bitcoin", "snimak + bitcoin", "pristup vasem uredaju",
+    "камер + биткоин", "приступ вашем уређају",
+]
+account_trap = [
+    "lozinka + istice danas", "zadrzite lozinku", "sanduce + puno + potvrdite",
+    "sanduce + deaktivir + potvrdite", "nalog + potvrdite + blokiran", "лозинка + истиче данас",
+    "задржите лозинку", "сандуче + пуно + потврдите",
+]
+parcel_fee = [
+    "paket + nije moguce isporuciti + plati", "paket + carin + plati", "posiljk + zadrzan + plati",
+    "пакет + царин + плати", "пошиљк + задржан + плати",
+]
+invoice = [
+    "faktur + u prilogu", "racun + u prilogu", "neplacena faktura", "фактур + у прилогу",
+    "неплаћена фактура",
+]
+ranking = [
+    "prvu stranu google + seo", "prvu stranu google + garant", "prvu stranu google + cen",
+    "prvoj strani google + seo", "prvoj strani google + garant", "prvoj strani google + cen",
+    "povratni linkovi", "seo + vas sajt + cen", "прву страну google + seo",
+    "прву страну google + garant", "прву страну google + cen",
+]
+medicine = [
+    "viagra", "вијагра", "kamagra", "cialis", "bez dijete + kilogram", "smrsajte + kg", "erekcij",
+    "за потенцију",
+]
+dating = [
+    "zene u tvojoj blizini", "seks bez obaveza", "gole slike", "intimne slike",
+    "жене у твојој близини", "секс без обавеза",
+]
+gambling = [
+    "besplatni spinovi", "kazino + bonus", "casino + bonus", "bonus bez depozita", "казино + бонус",
+    "besplatnih spinova", "бесплатних спинова",
+]
+sale = [
+    "samo danas", "porucite odmah", "porucite sada", "poslednji komadi", "50 popust", "60 popust",
+    "70 popust", "popust 50", "само данас", "поручите одмах", "besplatna dostava + poruc",
+]

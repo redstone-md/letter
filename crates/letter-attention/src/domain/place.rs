@@ -11,6 +11,7 @@ pub(crate) mod context;
 pub(crate) mod decisions;
 mod grouping;
 mod in_case;
+mod junk;
 pub(crate) mod kind;
 pub(crate) mod marks;
 pub(crate) mod newsletter;
@@ -85,6 +86,8 @@ pub(crate) fn decide(context: &Context, ledger: &dyn Ledger) -> Result<Decided, 
         chosen
     } else if let Some(joined) = &context.case {
         in_case::place(context, joined, &hits, ledger)?
+    } else if let Some(spam) = junk::by_signs(context) {
+        spam
     } else if hits.needs_me() {
         open_case(context, &hits, ledger)?
     } else {
@@ -171,10 +174,13 @@ fn open_case(context: &Context, hits: &Hits, ledger: &dyn Ledger) -> Result<Deci
     if let Some(joined) = Joined::find_copy(context.evidence, since, ledger)? {
         return in_case::place(context, &joined, hits, ledger);
     }
+    let mut draft = cases::draft(context, hits);
+    draft.reasons.extend(junk::warnings(context));
+    let reasons = draft.reasons.clone();
     Ok(Decided {
-        case: CaseChange::Open(Box::new(cases::draft(context, hits))),
+        case: CaseChange::Open(Box::new(draft)),
         alert: Some(alert::for_case(context, hits, context.is_awaited)),
-        ..Decided::plain(Place::NeedsMe, hits.reasons())
+        ..Decided::plain(Place::NeedsMe, reasons)
     })
 }
 
@@ -186,7 +192,7 @@ fn without_case(context: &Context, hits: &Hits, gate: Option<&GateAnswer>) -> De
         return quiet;
     }
     unraised::by_decision(context)
-        .or_else(|| (!hits.has_urgent_bulk).then(|| unraised::spam(context))?)
+        .or_else(|| (!hits.has_urgent_bulk).then(|| junk::by_words(context))?)
         .or_else(|| (!hits.has_urgent_bulk).then(|| unraised::ordinary(context))?)
         .unwrap_or_else(|| unraised::unclear(context, hits))
 }

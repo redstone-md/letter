@@ -227,6 +227,7 @@ impl Intake for TriageIntake {
         self.settling()
             .note(&message.key, placement.place, origin)?;
         self.change_cases(&evidence, &placement, now)?;
+        self.evidence.learn(&evidence, &facts)?;
         self.troubles.heard(&evidence, &facts, now)?;
         self.learn_people(message, &evidence, now);
         if message.outgoing {

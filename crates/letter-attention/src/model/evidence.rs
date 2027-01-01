@@ -57,6 +57,9 @@ pub struct Receiver {
     pub own_addresses: Vec<AddressPattern>,
     /// Addresses that forward the owner's mail, lowercase.
     pub forwarders: Vec<String>,
+    /// Other addresses that mail of people the user knows came in under,
+    /// lowercase. They are his, though he never said so.
+    pub reached_under: Vec<String>,
     /// The IMAP host, which tells the provider.
     pub imap_host: String,
     /// Names under which the server of this mailbox signs its results, as far
@@ -90,10 +93,14 @@ pub struct SentMail {
     pub sent_at: DateTime<Utc>,
 }
 
-/// The verdict of the trained filter. It can never lower raised mail.
+/// The verdict of the trained filter. Its words are a weak witness: they never
+/// decide without a sign of another kind.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SpamOpinion {
     pub is_spam: bool,
     /// The words that weighed most, for "looks like earlier spam".
     pub words: Vec<String>,
+    /// The user called a mail with this name of the sender or this subject
+    /// spam.
+    pub is_like_marked: bool,
 }

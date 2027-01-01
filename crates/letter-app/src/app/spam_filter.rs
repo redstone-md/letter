@@ -63,16 +63,26 @@ impl SpamFilter {
             .into_iter()
             .find_map(|kind| content.alternative(kind))
             .map_or("", |text| text.text.as_str());
-        let opinion = self.classifier().judge(&SpamEvidence {
-            sender: &content.sender().email,
+        let sender = content.sender();
+        let evidence = SpamEvidence {
+            sender: &sender.email,
+            name: &sender.name,
             subject: &content.subject,
             body,
             flagged_by_server: content.flagged_as_spam,
-        });
+        };
+        let classifier = self.classifier();
+        let opinion = classifier.judge(&evidence);
         SpamOpinion {
             is_spam: opinion.score >= self.threshold,
             words: opinion.words,
+            is_like_marked: classifier.is_like_marked(&evidence),
         }
+    }
+
+    /// Whether the user called mail with this name or subject spam.
+    pub fn is_like_marked(&self, message: &Message) -> bool {
+        self.classifier().is_like_marked(&seen_by_filter(message))
     }
 
     fn classifier(&self) -> MutexGuard<'_, SpamClassifier> {
@@ -92,6 +102,7 @@ impl SpamFilter {
 fn seen_by_filter(message: &Message) -> SpamEvidence<'_> {
     SpamEvidence {
         sender: &message.from.email,
+        name: &message.from.name,
         subject: &message.subject,
         body: &message.body,
         flagged_by_server: false,

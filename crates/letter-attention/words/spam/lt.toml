@@ -1,0 +1,48 @@
+advance_fee = [
+    "velionis vyras + milijon", "mires vyras + milijon", "nasle + milijon + labdar",
+    "nasle + milijon + vez", "milijon + patikim + asmen", "jums paaukojo", "auka + eur + atrinkt",
+    "el pasto adresas + atrinkt + auk", "sandoris + be rizikos + milijon", "paaukoti + 000 000",
+    "dovanoti + 000 000", "paaukoti + milijon", "dovanoti + milijon",
+]
+prize = [
+    "jus laimejote", "sveikiname + laimejote", "siandienos nugaletojas", "atsiimkite savo priza",
+    "isrinktas nugaletoju",
+]
+inheritance = [
+    "palikim + advokat + milijon", "mir + klient + milijon + pavelde", "be paveldetojo + milijon",
+    "palikim + 000 000", "palikim + milijon",
+]
+loan = [
+    "paskol + be laiduotojo", "kredit + be patikros", "pinigai i saskaita siandien",
+    "paskol + bloga kredito istorija", "paskola + be patikr", "paskola + be pajam",
+]
+easy_gain = [
+    "padvigubinkite savo investicija", "prekybos robotas", "pasyvios pajamos + per menesi",
+    "garantuotas pelnas", "garantuota graza", "kripto + be rizikos", "bitcoin + be rizikos",
+    "garantuota grąža",
+]
+blackmail = ["kamer + bitcoin", "kamer + bitkoin", "vaizdo irasas + bitcoin", "prieiga prie jusu irenginio"]
+account_trap = [
+    "slaptazod + baigiasi siandien", "issaugoti slaptazodi", "pasto dezut + pilna + patvirtin",
+    "dezute + isjungta + patvirtin", "paskyra + patvirtin + uzblokuot",
+]
+parcel_fee = [
+    "siunt + nepavyko pristatyti + sumoke", "siunt + muitin + sumoke",
+    "siunta + sulaikyta + sumoke",
+]
+invoice = ["saskaita + priede", "neapmoketa saskaita", "pradelsta saskaita"]
+ranking = [
+    "google pirmame puslapyje + seo", "google pirmame puslapyje + garant",
+    "google pirmame puslapyje + kain", "google pirma puslapi + seo",
+    "google pirma puslapi + garant", "google pirma puslapi + kain", "seo + jusu svetain + kain",
+]
+medicine = ["viagra", "cialis", "be dietos + kilogram", "numeskite + kg", "erekcij"]
+dating = ["moterys netoli taves", "seksas be isipareigojimu", "nuogos nuotraukos", "intymios nuotraukos"]
+gambling = [
+    "nemokami sukimai", "kazino + premija", "kazino + bonus", "bonusas be depozito",
+    "nemokamų sukimų",
+]
+sale = [
+    "tik siandien", "uzsisakykite dabar", "uzsakykite dabar", "paskutiniai vienetai", "50 nuolaida",
+    "60 nuolaida", "70 nuolaida", "nuolaida 50", "nemokamas pristatymas + uzsak",
+]

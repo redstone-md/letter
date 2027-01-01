@@ -1,0 +1,45 @@
+advance_fee = [
+    "defunto marido + millon", "viuva + millon + caridade", "viuva + millon + cancro",
+    "millon + persoa de confianza", "doou lle + eur", "doazon de + eur",
+    "enderezo de correo + seleccionad + doazon", "transaccion + sen risco + millon",
+    "doar + 000 000", "doazón + 000 000", "doar + millon", "doazón + millon",
+]
+prize = [
+    "gañou + premio", "parabens + gañou", "gañador de hoxe", "recolla o seu premio",
+    "seleccionado como gañador",
+]
+inheritance = [
+    "herdanza + avogado + millon", "cliente falecido + millon", "sen herdeiros + millon",
+    "herdanza + 000 000", "herdanza + millon",
+]
+loan = [
+    "prestamo + sen aval", "cartos na sua conta hoxe", "credito + sen aval",
+    "prestamo + sen comprobacion", "préstamo + sen aval",
+]
+easy_gain = [
+    "duplique o seu investimento", "robot de trading", "ingresos pasivos + ao mes",
+    "ganancias garantidas", "cripto + sen risco", "bitcoin + sen risco", "rendibilidade garantida",
+]
+blackmail = ["camara web + bitcoin", "webcam + bitcoin", "video + bitcoin", "acceso ao seu dispositivo"]
+account_trap = [
+    "contrasinal + caduca hoxe", "manter o contrasinal", "conservar o contrasinal",
+    "caixa de correo + chea + verifi", "caixa de correo + desactivada + confirm",
+    "conta + verifi + bloque",
+]
+parcel_fee = [
+    "paquete + non se puido entregar + pag", "paquete + alfandeg + pag",
+    "envio + suspendido + pag + hoxe",
+]
+invoice = ["factura + achegad", "factura + anexa", "factura pendente", "factura sen pagar"]
+ranking = [
+    "primeira paxina de google + seo", "primeira paxina de google + garant",
+    "primeira paxina de google + prezo", "posicionamento web + prezo",
+    "seo + seu sitio web + prezo",
+]
+medicine = ["viagra", "cialis", "sen dieta + quilos", "perda + quilos", "sen receita + potencia"]
+dating = ["mulleres preto de ti", "sexo sen compromiso", "fotos intimas", "muller soa + busco un home"]
+gambling = ["xiros gratis", "tiradas gratis", "casino + bono", "casino + bonus"]
+sale = [
+    "so hoxe", "compre agora", "compra agora", "ultimas unidades", "50 de desconto",
+    "60 de desconto", "70 de desconto", "envio gratuito + compr", "envio de balde + compr",
+]

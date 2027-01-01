@@ -56,6 +56,7 @@ fn another_computer_gets_the_same_state() {
     fs::write(themes.join("mine.toml"), theme).expect("a theme");
     let mut spam = SpamClassifier::new(SpamModel::default());
     let advert = SpamEvidence {
+        name: "Winning Offers",
         sender: "win@example.net",
         subject: "You won",
         body: "Click here",

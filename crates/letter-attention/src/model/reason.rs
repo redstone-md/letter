@@ -2,7 +2,7 @@ use chrono::{DateTime, Utc};
 use letter_core::{Gap, SectionKind, SourceRange, TextPart};
 use serde::{Deserialize, Serialize};
 
-use super::{decision::Act, parties::OwnObject};
+use super::{decision::Act, parties::OwnObject, spam::SpamSign};
 
 /// One fact that explains a place. The interface turns it into a sentence in
 /// the user's language; the rules never write text for the screen.
@@ -158,6 +158,8 @@ pub enum ReasonValue {
     ChangedText,
     /// Words of earlier spam.
     SpamWords(Vec<String>),
+    /// A sign that needs no training.
+    SpamSign(SpamSign),
     Newsletter,
     KnownOrganisation,
     /// Asks for nothing and names no date.

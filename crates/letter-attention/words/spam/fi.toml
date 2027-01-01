@@ -1,0 +1,53 @@
+advance_fee = [
+    "edesmennyt aviomieheni + miljoona", "leski + miljoona + hyvantekevaisyy",
+    "leski + miljoona + syopa", "miljoona + luotettava + henkilo", "on lahjoittanut sinulle",
+    "lahjoitus + euroa + valittu", "sahkopostiosoitteesi + valittu + lahjoitu",
+    "liiketoimi + riskiton + miljoona", "lahjoitta + 000 000", "lahjoitta + miljoona",
+]
+prize = [
+    "olet voittanut + palkin", "onnittelut + voittanut", "paivan voittaja", "lunasta palkintosi",
+    "valittu voittajaksi",
+]
+inheritance = [
+    "perinto + asianajaja + miljoona", "kuollut asiakas + miljoona", "lahin omainen + miljoona",
+    "ilman perillista + miljoona", "perintö + 000 000", "perintö + miljoona",
+]
+loan = [
+    "laina + ilman luottotietoja", "lainaa + ilman takaaja", "rahat tilille tanaan",
+    "laina + maksuhairio", "lainaa + ilman luottotietoja",
+]
+easy_gain = [
+    "tuplaa sijoituksesi", "kaksinkertaista sijoituksesi", "kaupankayntirobotti",
+    "passiivinen tulo + kuukaudessa", "passiivista tuloa + kuukaudessa", "taattu voitto",
+    "taattu tuotto", "krypto + ilman riskia", "bitcoin + ilman riskiä", "bitcoin + riskittömä",
+    "krypto + ilman riskiä", "krypto + riskittömä", "taattua tuottoa",
+]
+blackmail = ["verkkokamera + bitcoin", "video + bitcoin", "paasy laitteeseesi"]
+account_trap = [
+    "salasana + vanhenee tanaan", "sailyta salasana", "pida nykyinen salasana",
+    "postilaatikko + taynna + vahvista", "postilaatikko + poistetaan + vahvista",
+    "tili + vahvista + lukittu",
+]
+parcel_fee = [
+    "paketti + ei voitu toimittaa + maks", "paketti + tullimaksu", "paketti + toimitusmaksu",
+    "lahetys + pysaytetty + maks",
+]
+invoice = ["lasku + liitteena", "maksamaton lasku", "eraantynyt lasku", "oheinen lasku"]
+ranking = [
+    "googlen ensimmaiselle sivulle + seo", "googlen ensimmaiselle sivulle + garant",
+    "googlen ensimmaisella sivulla + seo", "googlen ensimmaisella sivulla + garant",
+    "hakukoneoptimointi + hinta", "takalinkit",
+]
+medicine = [
+    "viagra", "cialis", "ilman dieettia + kilo", "laihdu + kilo", "erektio",
+    "ilman reseptia + potenssi",
+]
+dating = [
+    "naisia lahellasi", "seksia ilman sitoumuksia", "alastonkuvia", "intiimikuvia",
+    "yksinainen + etsin miesta",
+]
+gambling = ["kasino + bonus", "talletusvapaa bonus", "ilmaiskierrosta", "ilmaiskierrok"]
+sale = [
+    "vain tanaan", "tilaa nyt", "osta nyt", "viimeiset kappaleet", "50 alennus", "60 alennus",
+    "70 alennus", "ilmainen toimitus + tilaa",
+]

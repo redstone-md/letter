@@ -1,0 +1,58 @@
+advance_fee = [
+    "size bagis", "e posta adresiniz + secil + bagis", "islem + risksiz", "merhum kocam + milyon",
+    "dul + milyon + hayir", "dul + milyon + kanser", "milyon + guvenilir + kisi",
+    "bagis + tutar + eur", "tazminat + fonu + milyon", "bağışla + 000 000", "bağışla + milyon",
+]
+prize = [
+    "e posta adresiniz + kazand", "odulunuzu alin", "odulunu + al", "kazandiniz + odul",
+    "tebrikler + kazandiniz", "gunun kazanani", "odulunuzu + hemen", "kazanan olarak secil",
+]
+inheritance = [
+    "vefat + muvekkil + milyon", "olen + muvekkil + milyon", "varis + milyon",
+    "miras + avukat + milyon", "miras + 000 000", "miras + milyon",
+]
+loan = [
+    "kefilsiz kredi", "kredi + kefilsiz", "para bugun hesabinizda", "kredi + kara liste",
+    "kredi + belgesiz", "kredi + sicili bozuk", "gelir belgesiz kredi",
+]
+easy_gain = [
+    "ticaret robotu", "garantili kazanc", "garantili kar", "yatiriminizi ikiye katlayin",
+    "pasif gelir + aylik", "garantili getiri", "kripto + risksiz", "bitcoin + risksiz",
+    "garantili kazanç", "garantili gelir",
+]
+blackmail = [
+    "web kamera + bitcoin", "yetiskin site + bitcoin", "kamera + bitcoin", "video + bitcoin",
+    "cihaziniza erisim", "cihaziniz + ele gecir",
+]
+account_trap = [
+    "posta kutu + dolu + dogrula", "posta kutu + sinir", "parola + dolacak + koru",
+    "hesab + dogrula + askiya", "parola + bugun doluyor", "sifre + bugun sona", "sifrenizi koruyun",
+    "parolayi koru", "posta kutu + kapatil + onayla", "posta kutu + dogrulayin",
+]
+parcel_fee = [
+    "kargo + gumruk ucreti", "paket + gumruk ucreti", "kargo + ucretini ode",
+    "kargo + teslim edilemedi + ode", "paket + teslim edilemedi + ucret", "gonderi + askiya + ode",
+    "gumruk vergisi + ode + paket",
+]
+invoice = ["fatura + ekte", "odenmemis fatura", "gecikmis fatura"]
+ranking = [
+    "google + ilk sayfa", "backlink", "google birinci sayfa + seo", "google birinci sayfa + garant",
+    "google birinci sayfa + fiyat", "googleda ilk sayfa + seo", "googleda ilk sayfa + garant",
+    "googleda ilk sayfa + fiyat", "web site + seo + fiyat",
+]
+medicine = [
+    "diyetsiz + kilo", "viagra", "cialis", "kilo verin + diyet", "haftada + kilo + verin",
+    "sertlesme", "spor yapmadan + kilo",
+]
+dating = [
+    "yakininda + kadin", "taahhutsuz seks", "ciplak foto", "yalniz + erkek ariyorum",
+    "ozel fotograflarim", "intim foto",
+]
+gambling = [
+    "bedava spin", "casino + bonus", "bahis + bonus", "casino + yatirim", "yatirimsiz bonus",
+    "bahis + bonus + uyelik", "bedava dönüş",
+]
+sale = [
+    "sadece bugun", "hemen siparis", "simdi siparis", "son urunler", "50 indirim", "60 indirim",
+    "70 indirim", "ucretsiz kargo + siparis",
+]

@@ -153,6 +153,7 @@ dry_run:
     you_decided: "is tusa a shocraigh é"
     changed_text: "tá an téacs éagsúil leis an gceann a ndearna tú cinneadh faoi"
     spam_words: "focail ó thurscar roimhe seo"
+    spam_signs: "comharthaí turscair"
     newsletter: "nuachtlitir"
     known_organisation: "eagraíocht aitheanta"
     asks_nothing: "ní iarrann aon rud"

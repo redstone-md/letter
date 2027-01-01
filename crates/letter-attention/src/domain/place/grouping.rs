@@ -1,6 +1,6 @@
 //! Which rows of Unclear share a line.
 
-use super::{context::Context, newsletter, unraised::is_worth_reading};
+use super::{context::Context, junk::is_worth_reading, newsletter};
 use crate::{
     domain::{habit::Manner, rules::Hits},
     model::{

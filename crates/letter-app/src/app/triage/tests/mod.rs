@@ -17,6 +17,7 @@ use tokio::runtime::Runtime;
 use super::{Balance, Command, Decisions, Desk, Fault, Receipt};
 use crate::app::spam_filter::SpamFilter;
 
+mod campaign;
 mod commands;
 mod crash;
 mod forward;
@@ -112,6 +113,18 @@ impl Bench {
         text: &str,
         ago: TimeDelta,
     ) -> MessageId {
+        self.store_to(ME, is_news, from, subject, text, ago)
+    }
+
+    fn store_to(
+        &self,
+        to: &str,
+        is_news: bool,
+        from: &str,
+        subject: &str,
+        text: &str,
+        ago: TimeDelta,
+    ) -> MessageId {
         let at = Utc::now() - ago;
         let date = at.to_rfc2822();
         let address = from.trim_end_matches('>');
@@ -120,7 +133,7 @@ impl Bench {
             "Received: from out.{domain} (out.{domain} [198.51.100.9])\r\n\
              \tby mx.me.example with ESMTPS id 4XyZ; {date}\r\n\
              Authentication-Results: mx.me.example; dkim=pass header.d={domain}\r\n\
-             From: {from}\r\nTo: {ME}\r\nDate: {date}\r\n\
+             From: {from}\r\nTo: {to}\r\nDate: {date}\r\n\
              Message-ID: <{}@{domain}>\r\nSubject: {subject}\r\n\
              Content-Type: text/plain; charset=utf-8\r\n\r\n{text}\r\n",
             ago.num_seconds(),

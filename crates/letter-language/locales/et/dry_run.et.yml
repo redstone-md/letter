@@ -129,6 +129,7 @@ dry_run:
     you_decided: "teie otsustasite nii"
     changed_text: "tekst erineb sellest, mille kohta otsustasite"
     spam_words: "varasema rämpsposti sõnad"
+    spam_signs: "rämpsposti tunnused"
     newsletter: "uudiskiri"
     known_organisation: "tuntud asutus"
     asks_nothing: "ei palu midagi"

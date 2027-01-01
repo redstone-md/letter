@@ -129,6 +129,7 @@ dry_run:
     you_decided: "zuk horrela erabaki duzu"
     changed_text: "testua ez da zuk erabaki zenuenaren berdina"
     spam_words: "lehengo zaborraren hitzak"
+    spam_signs: "zabor-postaren zantzuak"
     newsletter: "buletina"
     known_organisation: "erakunde ezaguna"
     asks_nothing: "ez du ezer eskatzen"

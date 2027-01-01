@@ -1,0 +1,54 @@
+advance_fee = [
+    "overleden man + miljoen", "weduwe + miljoen + liefdadig", "weduwe + miljoen + kanker",
+    "miljoen + betrouwbaar + persoon", "aan u gedoneerd", "donatie van + eur + u",
+    "e mailadres + geselecteerd + donatie", "transactie + risicovrij", "doneren + 000 000",
+    "schenken + 000 000", "doneren + miljoen", "schenken + miljoen",
+]
+prize = [
+    "u heeft gewonnen + claim", "gefeliciteerd + gewonnen", "winnaar van vandaag", "claim uw prijs",
+    "haal uw prijs op", "internationale loterij + gewonnen", "als winnaar geselecteerd",
+]
+inheritance = [
+    "erfenis + advocaat + miljoen", "overleden client + miljoen", "naaste familielid + miljoen",
+    "zonder erfgenaam + miljoen", "erfenis + 000 000", "nalatenschap + 000 000",
+    "erfenis + miljoen", "nalatenschap + miljoen",
+]
+loan = [
+    "lening + zonder bkr", "geld lenen + zonder bkr", "vandaag nog geld op uw rekening",
+    "lening + zonder toetsing", "lening + zonder onderpand", "lening + zonder controle",
+]
+easy_gain = [
+    "verdubbel uw investering", "verdubbel je investering", "handelsrobot", "trading robot",
+    "passief inkomen + per maand", "gegarandeerde winst", "gegarandeerd rendement",
+    "crypto + zonder risico", "bitcoin + zonder risico", "gegarandeerd inkomen",
+]
+blackmail = ["webcam + bitcoin", "video + bitcoin", "toegang tot uw apparaat", "gehackt + bitcoin"]
+account_trap = [
+    "wachtwoord + verloopt vandaag", "wachtwoord behouden", "mailbox + vol + verifi",
+    "mailbox + gedeactiveerd + bevestig", "postvak + vol + bevestig",
+    "account + verifi + geblokkeerd",
+]
+parcel_fee = [
+    "pakket + kon niet worden bezorgd + betaal", "pakket + douanekosten",
+    "pakket + invoerrechten + betaal", "pakket + verzendkosten + betaal",
+    "zending + aangehouden + betaal",
+]
+invoice = ["factuur + bijlage", "bijgevoegd + factuur", "openstaande factuur", "onbetaalde factuur"]
+ranking = [
+    "eerste pagina van google + seo", "eerste pagina van google + garant",
+    "eerste pagina van google + prijs", "bovenaan in google + garantie", "backlinks + website",
+    "seo + uw website + prijs",
+]
+medicine = [
+    "viagra", "cialis", "kamagra", "zonder dieet + kilo", "kilo afvallen", "erectie",
+    "zonder recept + potentie",
+]
+dating = [
+    "vrouwen bij jou in de buurt", "seks zonder verplichtingen", "naaktfoto",
+    "eenzame + zoek een man", "intieme foto",
+]
+gambling = ["gratis spins", "casino + bonus", "bonus zonder storting"]
+sale = [
+    "alleen vandaag", "bestel nu", "laatste stuks", "50 korting", "60 korting", "70 korting",
+    "gratis verzending + bestel",
+]

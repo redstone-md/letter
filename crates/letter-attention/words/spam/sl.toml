@@ -1,0 +1,54 @@
+advance_fee = [
+    "pokojni moz + milijon", "vdova + milijon + dobrodeln", "vdova + milijon + rakom",
+    "milijon + zaupanja vredn + oseb", "vam je podaril", "donacij + eur + izbran",
+    "elektronski naslov + izbran + donacij", "transakcij + brez tveganja + milijon",
+    "podariti + 000 000", "darovati + 000 000", "podariti + milijon", "darovati + milijon",
+]
+prize = [
+    "zadeli ste + nagrad", "cestitamo + zadeli", "danasnji zmagovalec", "prevzemite nagrado",
+    "mednarodni loteriji", "izbrani za zmagovalca",
+]
+inheritance = [
+    "dediscin + odvetnik + milijon", "pokojn + strank + milijon", "najblizji sorodnik + milijon",
+    "brez dedic + milijon", "dediščin + 000 000", "dediščin + milijon",
+]
+loan = [
+    "posojil + brez preverjanja", "posojil + brez poroka", "denar na racunu se danes",
+    "kredit + brez poroka",
+]
+easy_gain = [
+    "podvojite svojo nalozbo", "trgovalni robot", "pasivni dohodek + na mesec", "zajamcen dobicek",
+    "zajamcen zasluzek", "kripto + brez tveganja", "bitcoin + brez tveganja", "zajamčen donos",
+    "zajamčen dobiček",
+]
+blackmail = ["spletn + kamer + bitcoin", "posnetek + bitcoin", "dostop do vase naprave"]
+account_trap = [
+    "geslo + poteče danes", "ohranite geslo", "obdrzite geslo", "nabiralnik + poln + potrdite",
+    "nabiralnik + deaktiviran + potrdite", "racun + potrdite + blokiran",
+]
+parcel_fee = [
+    "paket + ni bilo mogoce dostaviti + placa", "paket + carin + placa",
+    "posiljk + zadrzan + placa", "paket + postnin + placa",
+]
+invoice = ["racun + v prilogi", "neplacan racun", "zapadli racun"]
+ranking = [
+    "prvo stran googla + seo", "prvo stran googla + garant", "prvo stran googla + cen",
+    "prvi strani googla + seo", "prvi strani googla + garant", "prvi strani googla + cen",
+    "povratne povezave", "seo + vaso spletno stran + cen",
+]
+medicine = [
+    "viagra", "kamagra", "cialis", "brez diete + kilogram", "shujsajte + kg", "erekcij",
+    "za potenco",
+]
+dating = [
+    "zenske v tvoji blizini", "seks brez obveznosti", "gole fotografije", "intimne fotografije",
+    "osamljena + iscem moskega",
+]
+gambling = [
+    "brezplacni vrtljaji", "igralnic + bonus", "casino + bonus", "bonus brez pologa",
+    "brezplačnih vrtljajev",
+]
+sale = [
+    "samo danes", "le danes", "narocite zdaj", "zadnji kosi", "50 popust", "60 popust", "70 popust",
+    "popust 50", "brezplacna dostava + naroc",
+]

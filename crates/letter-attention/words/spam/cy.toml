@@ -1,0 +1,47 @@
+advance_fee = [
+    "fy niweddar wr + miliwn", "gweddw + miliwn + elusen", "gweddw + miliwn + canser",
+    "miliwn + person dibynadwy", "wedi rhoi i chi + ewro", "trafodyn + di risg + miliwn",
+    "rhoi rhodd + 000 000", "cyfrannu + 000 000", "rhoi rhodd + miliwn", "rhoi rhodd + filiwn",
+    "cyfrannu + miliwn", "cyfrannu + filiwn",
+]
+prize = [
+    "rydych wedi ennill + gwobr", "llongyfarchiadau + ennill", "enillydd heddiw",
+    "hawliwch eich gwobr", "casglwch eich gwobr",
+]
+inheritance = [
+    "etifeddiaeth + cyfreithiwr + miliwn", "cleient + farw + miliwn", "heb etifedd + miliwn",
+    "etifeddiaeth + 000 000", "etifeddiaeth + miliwn", "etifeddiaeth + filiwn",
+]
+loan = [
+    "benthyciad + heb wiriad credyd", "arian yn eich cyfrif heddiw", "benthyciad + heb warant",
+    "benthyciad + heb wiriad",
+]
+easy_gain = [
+    "dyblwch eich buddsoddiad", "robot masnachu", "incwm goddefol + y mis", "elw gwarantedig",
+    "crypto + heb risg", "bitcoin + heb risg", "enillion gwarantedig",
+]
+blackmail = ["gwe gamera + bitcoin", "fideo + bitcoin", "mynediad i ch dyfais"]
+account_trap = [
+    "cyfrinair + dod i ben heddiw", "cadwch eich cyfrinair", "blwch + llawn + cadarnhewch",
+    "cyfrif + cadarnhewch + rhwystro",
+]
+parcel_fee = [
+    "parsel + methu danfon + talu", "parsel + ffi tollau", "pecyn + tollau + talwch",
+    "parsel + talwch + ffi",
+]
+invoice = ["anfoneb + atodi", "anfoneb heb ei thalu", "anfoneb hwyr"]
+ranking = [
+    "tudalen gyntaf google + seo", "tudalen gyntaf google + garant", "tudalen gyntaf google + pris",
+    "dudalen gyntaf google + seo", "dudalen gyntaf google + garant", "dudalen gyntaf google + pris",
+    "seo + eich gwefan + pris",
+]
+medicine = [
+    "viagra", "cialis", "heb ddeiet + cilo", "colli + pwysau + wythnos + gwyrth",
+    "heb bresgripsiwn",
+]
+dating = ["menywod yn agos atoch", "merched yn agos atat", "rhyw heb ymrwymiad", "lluniau noeth"]
+gambling = ["troelliadau am ddim", "casino + bonws", "bonws heb adneuo"]
+sale = [
+    "heddiw yn unig", "archebwch nawr", "prynwch nawr", "yr olaf mewn stoc", "50 oddi ar",
+    "70 oddi ar", "gostyngiad 50", "danfon am ddim + archeb",
+]

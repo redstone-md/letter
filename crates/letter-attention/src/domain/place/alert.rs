@@ -18,6 +18,7 @@ use crate::{
         decision::Act,
         parties::Party,
         reason::Rule,
+        spam::{Offer, SpamSign},
     },
 };
 
@@ -118,8 +119,17 @@ pub(super) fn for_guess(context: &Context) -> AlertRequest {
 pub(super) fn for_code(context: &Context, place: Place) -> Option<AlertRequest> {
     let is_shown = !matches!(place, Place::Spam | Place::Quiet) && !context.is_in_spam_folder();
     let is_new = context.decisions.mail.is_none() && context.case.is_none();
-    (is_shown && is_new && super::unraised::brings_code(context))
+    (is_shown && is_new && !is_bait(context) && super::unraised::brings_code(context))
         .then(|| request(context, AlertSort::AtOnce, AlertCause::Code, Same::Mail))
+}
+
+/// A stranger who offers games or a prize wants the alert, not the code read.
+/// Parcels and mailboxes have real codes, so their mail rings.
+fn is_bait(context: &Context) -> bool {
+    !context.is_known()
+        && context.facts.spam_signs.iter().any(|sign| {
+            matches!(sign, SpamSign::Offer(offer) if offer.is_grave() && *offer != Offer::AccountTrap)
+        })
 }
 
 pub(super) fn is_quiet(request: &AlertRequest) -> bool {

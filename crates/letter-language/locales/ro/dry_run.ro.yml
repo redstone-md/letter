@@ -137,6 +137,7 @@ dry_run:
     you_decided: "tu ai decis așa"
     changed_text: "textul diferă de cel despre care ai decis"
     spam_words: "cuvinte din spam mai vechi"
+    spam_signs: "semne de spam"
     newsletter: "newsletter"
     known_organisation: "organizație cunoscută"
     asks_nothing: "nu cere nimic"

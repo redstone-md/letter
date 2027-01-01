@@ -129,6 +129,7 @@ dry_run:
     you_decided: "kështu vendosët ju"
     changed_text: "teksti ndryshon nga ai për të cilin vendosët"
     spam_words: "fjalë nga spami i mëparshëm"
+    spam_signs: "shenja spam-i"
     newsletter: "buletin"
     known_organisation: "organizatë e njohur"
     asks_nothing: "nuk kërkon asgjë"

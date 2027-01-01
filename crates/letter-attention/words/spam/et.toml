@@ -1,0 +1,45 @@
+advance_fee = [
+    "kadunud abikaasa + miljon", "lesk + miljon + heategev", "lesk + miljon + vahk",
+    "miljon + usaldusvaar + isik", "annetas teile", "annetus + summas + eur",
+    "e posti aadress + valitud + annetus", "tehing + riskivaba + miljon", "annetada + 000 000",
+    "annetan + 000 000", "annetada + miljon", "annetan + miljon",
+]
+prize = [
+    "olete voitnud + auhin", "palju onne + voitnud", "tanane voitja", "lunastage oma auhind",
+    "valitud voitjaks",
+]
+inheritance = [
+    "parandus + advokaat + miljon", "surnud klient + miljon", "parijata + miljon",
+    "pärandus + 000 000", "pärandi + 000 000", "pärandus + miljon", "pärandi + miljon",
+]
+loan = [
+    "laen + ilma tagatiseta", "laen + maksehaire", "raha kontole juba tana",
+    "laen + ilma kontrollita",
+]
+easy_gain = [
+    "kahekordistage oma investeering", "kauplemisrobot", "passiivne sissetulek + kuus",
+    "garanteeritud kasum", "garanteeritud tulu", "krupto + riskita", "bitcoin + riskivaba",
+    "bitcoin + ilma riskita", "krüpto + riskivaba", "krüpto + ilma riskita",
+]
+blackmail = ["veebikaamera + bitcoin", "video + bitcoin", "ligipaas teie seadmele"]
+account_trap = [
+    "parool + aegub tana", "sailitage parool", "postkast + tais + kinnitage",
+    "postkast + suletakse + kinnitage", "konto + kinnitage + blokeeritud",
+]
+parcel_fee = [
+    "pakk + ei saanud kohale toimetada + maks", "pakk + tollimaks", "saadetis + peatatud + maks",
+    "pakk + saatmistasu",
+]
+invoice = ["arve + manuses", "arve + lisatud", "tasumata arve", "maksmata arve"]
+ranking = [
+    "google esimesele lehele + seo", "google esimesele lehele + garant",
+    "google esimesele lehele + hind", "google esimesel lehel + seo",
+    "google esimesel lehel + garant", "google esimesel lehel + hind", "seo + teie veebileht + hind",
+]
+medicine = ["viagra", "cialis", "ilma dieedita + kilo", "kaotage + kilo", "erektsioon"]
+dating = ["naised sinu lahedal", "seks ilma kohustusteta", "alastifotod", "intiimsed fotod"]
+gambling = ["tasuta spinnid", "kasiino + boonus", "sissemakseta boonus", "tasuta keerutus"]
+sale = [
+    "ainult tana", "tellige kohe", "telli kohe", "viimased tukid", "50 allahindlus",
+    "60 allahindlus", "70 allahindlus", "tasuta tarne + telli",
+]

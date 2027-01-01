@@ -63,6 +63,7 @@ fn analysis() -> (Facts, Placement) {
         gaps: Vec::new(),
         state: None,
         has_unclear_state: false,
+        spam_signs: Vec::new(),
         figures: Vec::new(),
         marks: vec![ContentMark::Code],
     };

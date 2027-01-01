@@ -137,6 +137,7 @@ dry_run:
     you_decided: "так вырашылі вы"
     changed_text: "тэкст адрозніваецца ад таго, пра які вы вырашылі"
     spam_words: "словы з ранейшага спаму"
+    spam_signs: "прыкметы спаму"
     newsletter: "рассылка"
     known_organisation: "вядомая арганізацыя"
     asks_nothing: "нічога не просіць"
