@@ -107,9 +107,6 @@ impl Session {
             let mut items = others;
             items.push(item.clone());
             session.attention.decided += 1;
-            for id in listed {
-                session.mail.moves.finish(id);
-            }
             let summary = together.as_ref().map(|all| all.finish_one(done.is_none()));
             // Lists that are read anew for each of many decisions hold up the
             // decisions themselves.
@@ -117,6 +114,7 @@ impl Session {
             let Some((receipt, written, groups)) = done else {
                 session.attention.stays(&items);
                 session.attention.returning = Some(item);
+                session.finish_moves(&listed);
                 if is_over {
                     session.carry(None, cx);
                 }
@@ -125,6 +123,7 @@ impl Session {
             session.show_groups_after(groups);
             if given.change(|course| course.is_recalled) {
                 session.attention.stays(&items);
+                session.finish_moves(&listed);
             } else {
                 session.attention.reached.extend(receipt.touched());
                 session.keep_out(&receipt.reached, cx);
@@ -136,7 +135,7 @@ impl Session {
                         }
                     }
                 }
-                session.follow_command(receipt, items, cx);
+                session.follow_command(receipt, items, listed, cx);
             }
             let written = written.map_err(|error| session.report(error)).ok();
             if is_over {
@@ -149,15 +148,32 @@ impl Session {
     }
 
     /// The command stands. What it changes is judged now, and until then the
-    /// board would still show it.
-    fn follow_command(&mut self, receipt: Receipt, items: Vec<ReturnItem>, cx: &mut Context<Self>) {
+    /// board would still show it, and the list of its old place `listed`.
+    fn follow_command(
+        &mut self,
+        receipt: Receipt,
+        items: Vec<ReturnItem>,
+        listed: Vec<MessageId>,
+        cx: &mut Context<Self>,
+    ) {
         let desk = self.services.desk.clone();
         let follow = move || desk.decisions.follow_up(&receipt);
         let work = async move { Ok(spawn_blocking(follow).await?) };
         self.run(work, cx, move |session, _: Option<()>, cx| {
             session.attention.stays(&items);
+            session.finish_moves(&listed);
+            // With the last of many, for a list in which they still stand.
+            if !listed.is_empty() && session.mail.moves.is_empty() {
+                session.reload(cx);
+            }
             session.reload_board(cx);
         });
+    }
+
+    fn finish_moves(&mut self, listed: &[MessageId]) {
+        for id in listed {
+            self.mail.moves.finish(*id);
+        }
     }
 
     /// What "stay visible" speaks of besides the item: the other texts of its

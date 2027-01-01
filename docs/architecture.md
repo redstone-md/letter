@@ -142,7 +142,8 @@ floats, or it waits until the page is opened again, G T is pressed or mail is as
   were read, or the gravest fault with what helps. More faults open over the list.
 - **Lists of mail and chats.** `session/list_hold.rs` changes the order that was read: new mail at or
   above the last row in sight waits for "Show 2 new", mail that left the folder keeps its row, and
-  chats keep their order. Own acts show at once.
+  chats keep their order. Own acts show at once, and a mail that the user decided about stays out of
+  the list until it was judged again.
 - **The journal** is read again after an act of the user and with each visit, not when mail comes.
   **Groups** are read again, but keep their order; new ones stand at the end until the next visit.
 - **The lower edge of the sheet.** Offers and questions wait for the next page
@@ -157,7 +158,9 @@ itself belongs there.
 `Session::decide` hands a `Command` to `Decisions`. It appends to the journal in
 `work.db`, judges the mail again that the decision reaches, and returns a
 `Receipt`. Taking a receipt back restores the journal entry, the state of the
-case, the lesson of the spam filter and the move on the server. Plain moves and
+case, the lesson of the spam filter and the move on the server. Judgements are stored in groups, so a
+command and its undo read and write inside `WorkStore::together`: what they read is never older than
+the last group. Judging runs on a thread of its own that writes too and must not be waited for in there. Plain moves and
 decisions share one list of steps in `session/notices.rs`; `Session::undo` takes
 back the last one that still has something to restore.
 

@@ -1,8 +1,8 @@
 //! What the user does and takes back, through the whole session.
 
-use std::sync::mpsc;
+use std::{cell::Cell, rc::Rc, sync::mpsc};
 
-use letter_attention::Ledger;
+use letter_attention::{Ledger, Place};
 use letter_mail::{Address, Draft, FolderRole, MailChange, MailScope, MessageId, OutboxLog};
 
 use super::*;
@@ -197,5 +197,46 @@ fn a_plan_leaves_open_cases_alone(cx: &mut TestAppContext) {
         let (left, _) = inbox(session);
         assert!(left.len() < all.len());
         assert!(cases.iter().all(|case| left.contains(case)));
+    });
+}
+
+/// The list was read before the mail was judged again, and showed it once more.
+#[gpui::test]
+fn a_mail_that_is_no_spam_stays_away_from_spam(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle(&session, cx);
+    let (account, place) = (None, Place::Spam);
+    let spam = MailScope::Place { account, place };
+    let id = session.update(cx, |session, cx| {
+        let rows = session.services.store.list(&spam, 1).expect("the spam");
+        session.go_to(Page::Mail, cx);
+        session.open_scope(spam, cx);
+        rows[0].id
+    });
+    settle(&session, cx);
+    let early = Rc::new(Cell::new(false));
+    // Whoever judges on his own would often be quicker than the list.
+    let desk = session.read_with(cx, |session, _| session.services.desk.clone());
+    let _way = desk.affected.make_way();
+    let seen = early.clone();
+    let _watch = cx.update(|_, cx| {
+        cx.observe(&session, move |session, cx| {
+            let session = session.read(cx);
+            let place = session.services.store.place_of(id).expect("a place");
+            let is_listed = !session.mail.moves.hides(id);
+            if session.mail.moves.is_own(id) && is_listed && place == Place::Spam {
+                seen.set(true);
+            }
+        })
+    });
+    session.update(cx, |session, cx| {
+        assert!(session.position(id).is_some());
+        session.open_message(id, cx);
+        session.decide_current(Command::NotSpam, cx);
+    });
+    settle(&session, cx);
+    session.read_with(cx, |session, _| {
+        assert!(!early.get(), "listed before it was judged");
+        assert_eq!(session.position(id), None);
     });
 }
