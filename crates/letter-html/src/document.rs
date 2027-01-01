@@ -15,7 +15,7 @@ use crate::{
     engine::PageEngine,
     extent::{self, WIDEST, viewport},
     limits::{PageError, check_markup, check_siblings, check_tree, sibling_rules_within},
-    links,
+    links, long_words,
     look::{Look, is_designed},
     marks::{Overlay, Pens, Strong},
     outline::Outline,
@@ -68,7 +68,7 @@ impl PageDocument {
         };
         let is_designed = is_designed(&source.markup);
         let config = DocumentConfig {
-            viewport: Some(viewport(&look, 1.)),
+            viewport: Some(viewport(&look, look.width, 1.)),
             ua_stylesheets: vec![
                 UserAgentStylesheet::default_sheet(),
                 UserAgentStylesheet::parse(&look.stylesheet(is_designed, source.hides_quotes)),
@@ -81,6 +81,7 @@ impl PageDocument {
         };
         let mut document = HtmlDocument::from_html(&source.markup, config).into_inner();
         let sibling_cubes = check_tree(&document)?;
+        long_words::mark(&mut document);
         if source.hides_quotes {
             quotes::mark(&mut document);
         }

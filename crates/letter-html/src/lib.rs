@@ -9,6 +9,7 @@ mod hidden;
 mod limits;
 mod lines;
 mod links;
+mod long_words;
 mod look;
 mod marks;
 mod outline;

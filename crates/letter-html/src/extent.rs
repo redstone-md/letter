@@ -2,16 +2,19 @@
 //! to itself that its content is wider, so the width of the page alone would cut
 //! most designed mail.
 
-use blitz_dom::{BaseDocument, Node, NodeId, local_name};
+use blitz_dom::{BaseDocument, CopyStyleGetters, Node, NodeId, local_name};
 use blitz_traits::shell::{ColorScheme, Viewport};
-use style::{computed_values::position::T as Position, values::computed::Overflow};
+use style::{
+    computed_values::{direction::T as Direction, position::T as Position},
+    values::computed::Overflow,
+};
 
 use crate::{look::Look, shown::SMALLEST_PICTURE, surroundings::Surroundings};
 
 /// Wide messages shrink to fit, but not below this.
 const SMALLEST_ZOOM: f32 = 0.45;
-/// How often a page is laid out again to find its zoom.
-const MOST_TRIES: usize = 3;
+/// Each layout of a page with more boxes takes a second and longer.
+const MANY_BOXES: usize = 20_000;
 /// Percentages of the window height would stretch short messages.
 const WINDOW_HEIGHT: u32 = 1;
 /// The canvas counts pixels with 16 bits, also across.
@@ -24,20 +27,30 @@ const FAR: f32 = 4.;
 
 /// Lays the page out so that it fits into the window, and returns its zoom.
 pub(crate) fn fit(document: &mut BaseDocument, look: &Look) -> f32 {
-    let mut zoom = 1.;
-    for tries in 0.. {
-        document.set_viewport(viewport(look, zoom));
-        document.resolve_at_frame_time();
-        // For its styles a page with a zoom stands in a wider window, which may
-        // choose another design. So it is measured again.
-        let window = look.width / zoom;
-        let natural = width_of(document, window);
-        if tries == MOST_TRIES || natural <= window + 1. || zoom <= SMALLEST_ZOOM {
-            break;
-        }
-        zoom = (look.width / natural).max(SMALLEST_ZOOM);
+    let window = look.width;
+    lay_out(document, look, window, 1.);
+    let natural = Extent::of(document, window);
+    if natural.width <= window + 1. {
+        return 1.;
     }
+    let zoom = (window / natural.width).max(SMALLEST_ZOOM);
+    if natural.boxes <= MANY_BOXES {
+        // A design of a fixed width stands right in a window of that width.
+        let wider = window / zoom;
+        lay_out(document, look, wider, zoom);
+        if zoom <= SMALLEST_ZOOM || Extent::of(document, wider).width <= wider + 1. {
+            return zoom;
+        }
+    }
+    // A share of the window grows with it and would never fit. So the page stays
+    // as it was and only its picture shrinks.
+    lay_out(document, look, window, zoom);
     zoom
+}
+
+fn lay_out(document: &mut BaseDocument, look: &Look, window: f32, zoom: f32) {
+    document.set_viewport(viewport(look, window * zoom, zoom));
+    document.resolve_at_frame_time();
 }
 
 pub(crate) fn height_of(document: &BaseDocument) -> f32 {
@@ -46,70 +59,88 @@ pub(crate) fn height_of(document: &BaseDocument) -> f32 {
     })
 }
 
-pub(crate) fn viewport(look: &Look, zoom: f32) -> Viewport {
-    let width = (look.width.min(WIDEST) * look.scale).round() as u32;
+/// A window of this width on the screen.
+pub(crate) fn viewport(look: &Look, width: f32, zoom: f32) -> Viewport {
+    let width = (width.min(WIDEST) * look.scale).round() as u32;
     let mut viewport = Viewport::new(width, WINDOW_HEIGHT, look.scale, ColorScheme::Light);
     viewport.set_zoom(zoom);
     viewport
 }
 
-/// The right edge of what can be seen, in pixels of the page.
-fn width_of(document: &BaseDocument, window: f32) -> f32 {
-    let Some(root) = document.try_root_element() else {
-        return 0.;
-    };
-    let mut around = Surroundings::new(document);
-    let mut widest = root.final_layout().size.width.max(root.scroll_width());
-    // Without recursion, because the sender chooses the depth.
-    let mut open = vec![Place::beginning(root.id)];
-    while let Some(Place {
-        id,
-        left,
-        edge,
-        frame,
-    }) = open.pop()
-    {
-        let Some(node) = document.get_node(id) else {
-            continue;
+/// What can be seen of a page, in its own pixels.
+struct Extent {
+    width: f32,
+    boxes: usize,
+}
+
+impl Extent {
+    fn of(document: &BaseDocument, window: f32) -> Self {
+        let mut extent = Self {
+            width: 0.,
+            boxes: 0,
         };
-        let layout = node.final_layout();
-        let left = left + layout.location.x;
-        let right = left + layout.size.width;
-        if left >= window && is_lifted_out(node) {
-            continue;
-        }
-        let is_near = right < window * FAR;
-        let frame = if is_near && is_painted(node) {
-            frame.max(right.min(edge))
-        } else {
-            frame
+        let Some(root) = document.try_root_element() else {
+            return extent;
         };
-        let reached = right.min(edge).max(frame);
-        if reached > widest && is_near && has_content(node) && around.standing(id).is_shown() {
-            widest = reached;
+        let mut around = Surroundings::new(document);
+        let mut widest = root.final_layout().size.width.max(root.scroll_width());
+        let mut leftmost = 0_f32;
+        // Without recursion, because the sender chooses the depth.
+        let mut open = vec![Place::beginning(root.id)];
+        while let Some(place) = open.pop() {
+            let Some(node) = document.get_node(place.id) else {
+                continue;
+            };
+            extent.boxes += 1;
+            let layout = node.final_layout();
+            let left = place.left + layout.location.x;
+            let right = left + layout.size.width;
+            if (left >= window || right <= 0.) && is_lifted_out(node) {
+                continue;
+            }
+            let is_near = right < window * FAR && left > -window * FAR;
+            let (begins, ends) = (left.max(place.edges.0), right.min(place.edges.1));
+            let frame = if is_near && is_painted(node) {
+                (place.frame.0.min(begins), place.frame.1.max(ends))
+            } else {
+                place.frame
+            };
+            let reached = ends.max(frame.1);
+            let begins_at = begins.min(frame.0);
+            // Only in such a page is there anything to the left of its beginning.
+            let is_before = begins_at < leftmost && is_written_from_the_right(node);
+            if (reached > widest || is_before)
+                && is_near
+                && has_content(node)
+                && around.standing(place.id).is_shown()
+            {
+                widest = widest.max(reached);
+                leftmost = if is_before { begins_at } else { leftmost };
+            }
+            let is_cut = is_cut(node) && layout.size.width < window * FRAME;
+            let edges = if is_cut { (begins, ends) } else { place.edges };
+            let children = node.layout_children.borrow();
+            let children = children.iter().flatten();
+            open.extend(children.map(|id| Place {
+                id: *id,
+                left,
+                edges,
+                frame,
+            }));
         }
-        let is_cut = is_cut(node) && layout.size.width < window * FRAME;
-        let edge = if is_cut { edge.min(right) } else { edge };
-        let children = node.layout_children.borrow();
-        let children = children.iter().flatten();
-        open.extend(children.map(|id| Place {
-            id: *id,
-            left,
-            edge,
-            frame,
-        }));
+        extent.width = widest - leftmost;
+        extent
     }
-    widest
 }
 
 /// A box that is still to be measured, and what those around it are like.
 struct Place {
     id: NodeId,
     left: f32,
-    /// Where what is further right is cut off.
-    edge: f32,
-    /// The right edge of the widest box whose border or colour is seen.
-    frame: f32,
+    /// Where what is further left or right is cut off.
+    edges: (f32, f32),
+    /// From where to where the boxes reach whose border or colour is seen.
+    frame: (f32, f32),
 }
 
 impl Place {
@@ -117,18 +148,24 @@ impl Place {
         Self {
             id,
             left: 0.,
-            edge: f32::MAX,
-            frame: 0.,
+            edges: (f32::MIN, f32::MAX),
+            frame: (0., 0.),
         }
     }
 }
 
-/// Whether the right edge of a box can be seen without anything in it.
+fn is_written_from_the_right(node: &Node) -> bool {
+    let styles = node.primary_styles();
+    styles.is_some_and(|styles| styles.clone_direction() == Direction::Rtl)
+}
+
+/// Whether the edges of a box can be seen without anything in it.
 fn is_painted(node: &Node) -> bool {
     node.primary_styles().is_some_and(|styles| {
         let color = &styles.get_background().background_color;
         let color = color.resolve_to_absolute(&styles.get_inherited_text().color);
-        color.alpha > 0. || node.final_layout().border.right > 0.
+        let border = node.final_layout().border;
+        color.alpha > 0. || border.right > 0. || border.left > 0.
     })
 }
 

@@ -54,3 +54,31 @@ fn what_the_sender_put_out_of_sight_shrinks_nothing() {
         assert_eq!(width_of_edge(&drawn(&markup)), 40, "{hidden}");
     }
 }
+
+/// Seventy signs of a link fill a window, and nobody reads them.
+#[test]
+fn a_long_address_breaks_and_leaves_the_size_of_the_words() {
+    let edge = "<div style='height:60px;border-right:40px solid #f00'>Reset</div>";
+    let link = format!("https://shop.example/reset?token={}", "a7f".repeat(60));
+    let markup = format!(
+        "<table width='100%' cellspacing=0 cellpadding=0><tr><td>{edge}<a href='{link}'>{link}</a>"
+    );
+    assert_eq!(width_of_edge(&drawn(&markup)), 40);
+}
+
+#[test]
+fn a_box_as_wide_as_the_window_and_its_padding_shrinks_once() {
+    let markup = "<table width='100%' cellspacing=0 cellpadding=0><tr><td>\
+        <div style='width:100%;height:60px;padding:0 20px;border-right:40px solid #f00'>Offer";
+    let edge = width_of_edge(&drawn(markup));
+    // 680 pixels in a window of 600.
+    assert!((34..37).contains(&edge), "{edge}");
+}
+
+#[test]
+fn a_design_from_right_to_left_is_shown_to_its_left_edge() {
+    let markup = "<div dir=rtl><table width='100%' cellspacing=0 cellpadding=0><tr><td>\
+        <div style='width:700px;height:60px;border-left:40px solid #f00'>\u{5e9}\u{5dc}</div>";
+    let edge = width_of_edge(&drawn(markup));
+    assert!((30..38).contains(&edge), "{edge}");
+}
