@@ -2,9 +2,11 @@
 //! the store.
 
 use gpui::Keystroke;
+use letter_attention::ReturnItem;
 use letter_mail::MessageId;
 
 use super::*;
+use crate::app::presence::Target;
 
 /// The mails of the list, as if nobody had read them.
 fn unread(session: &Entity<Session>, cx: &mut VisualTestContext) -> Vec<MessageId> {
@@ -186,4 +188,37 @@ fn a_text_stays_on_the_way_to_another_mail_of_its_conversation(cx: &mut TestAppC
     });
     settle(&session, cx);
     assert_eq!(answer_of(cx).1, "At ten.");
+}
+
+/// The store may be busy for a second when somebody clicks a notification.
+#[gpui::test]
+fn a_notification_opens_its_page_at_once_and_then_its_mail(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle_board(&session, cx);
+    let case = session.update(cx, |session, cx| {
+        session.go_to(Page::Mail, cx);
+        session.attention.board.needs_me[0].id
+    });
+    let click = |cx: &mut VisualTestContext| {
+        session.update(cx, |session, cx| {
+            session.open_target(&Target::Case(case), cx)
+        });
+    };
+    click(cx);
+    session.read_with(cx, |session, _| {
+        assert_eq!(session.page, Page::Now);
+        assert!(!session.mail.is_reading);
+    });
+    settle(&session, cx);
+    session.read_with(cx, |session, _| {
+        assert!(session.mail.is_reading && !session.mail.thread.is_empty());
+        assert_eq!(session.attention.cursor, Some(ReturnItem::Case(case)));
+    });
+
+    click(cx);
+    session.update(cx, |session, cx| session.go_to(Page::Mail, cx));
+    settle(&session, cx);
+    session.read_with(cx, |session, _| {
+        assert!(!session.mail.is_reading, "the user has gone on");
+    });
 }

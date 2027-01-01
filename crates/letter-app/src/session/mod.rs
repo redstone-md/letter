@@ -36,6 +36,7 @@ mod refreshing;
 mod refusal;
 mod row_facts;
 pub mod seeing;
+mod seeking;
 mod standpoint;
 mod start;
 mod state;

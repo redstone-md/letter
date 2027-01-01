@@ -1,16 +1,15 @@
 //! What the window asks of the part of Letter that works without it.
 
-use gpui::{AppContext as _, Context, Window};
-use letter_attention::{Ledger as _, ReturnItem};
+use gpui::{AppContext as _, Context, Task, Window};
 use letter_settings::SetupStep;
 
 use super::{Page, Session};
 use crate::app::{
     presence::{
-        FileTrouble, Target, ToastFault, Way, Wish, Wishes,
+        FileTrouble, ToastFault, Way, Wish, Wishes,
         autostart::{self, Autostart},
     },
-    triage::{Fault, Unexamined},
+    triage::Unexamined,
 };
 
 /// `Session::presence`.
@@ -36,6 +35,8 @@ pub struct PresenceState {
     pub(super) has_no_window: bool,
     /// Lists changed that nobody could see.
     pub(super) has_missed: bool,
+    /// Looks for the mail of the notification that was clicked last.
+    pub(super) seeking: Option<Task<()>>,
 }
 
 /// One line at the lower edge of Now, one at a time.
@@ -245,43 +246,6 @@ impl Session {
         if self.presence.has_rung != has_rung {
             self.presence.has_rung = has_rung;
             cx.notify();
-        }
-    }
-
-    /// Shows what a notification spoke of as it is now: a settled case opens as
-    /// well, and what is gone leads to the open cases.
-    pub fn open_target(&mut self, target: &Target, cx: &mut Context<Self>) {
-        let keys = match target {
-            Target::Accounts => return self.show(Page::Accounts, cx),
-            Target::Now => Vec::new(),
-            Target::Mail(key) => vec![key.clone()],
-            Target::Case(id) => match self.services.work.case(*id) {
-                Ok(case) => case.map(|case| case.messages).unwrap_or_default(),
-                Err(error) => {
-                    self.report(Fault::from(error));
-                    Vec::new()
-                }
-            },
-        };
-        let store = &self.services.store;
-        let newest = keys
-            .iter()
-            .rev()
-            .find_map(|key| store.ids_of(key).ok()?.first().copied());
-        // The page below the mail shall be the one it stands on.
-        let item = match target {
-            Target::Case(id) => Some(ReturnItem::Case(*id)),
-            _ => keys.last().map(|key| match self.attention.case_of(key) {
-                Some(case) => ReturnItem::Case(case.id),
-                None => ReturnItem::Mail(key.clone()),
-            }),
-        };
-        let unclear = |item: &ReturnItem| self.attention.unclear_entry(item).is_some();
-        let is_unclear = item.as_ref().is_some_and(unclear);
-        self.go_to(if is_unclear { Page::Unclear } else { Page::Now }, cx);
-        if let Some(message) = newest {
-            self.attention.cursor = item;
-            self.open_message(message, cx);
         }
     }
 }
