@@ -200,7 +200,8 @@ impl Workspace {
         if let Some(area) = areas::of(session.page).filter(|_| !session.mail.is_reading) {
             return self.update(cx, |session, cx| area.open_current(session, cx));
         }
-        let has_list = session.page == Page::Mail && !session.is_messenger();
+        let has_list =
+            session.page == Page::Mail && !session.is_messenger() && !session.are_rows_gone();
         match session.mail.cursor {
             Some(id) if has_list => {
                 self.update(cx, |session, cx| session.open_listed(id, cx));

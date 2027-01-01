@@ -20,6 +20,7 @@ pub mod health_state;
 mod holdings;
 mod list_hold;
 mod list_request;
+mod list_wait;
 mod listing;
 mod mail_rows;
 mod mail_state;

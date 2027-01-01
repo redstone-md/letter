@@ -91,6 +91,7 @@ impl ListPane {
                 })
         });
         div()
+            .debug_selector(|| "list-head".into())
             .flex_none()
             .pl(dp(if is_wide { 24. } else { 16. }))
             .pr(dp(if is_wide { 24. } else { 12. }))

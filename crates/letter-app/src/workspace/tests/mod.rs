@@ -11,6 +11,7 @@ mod arriving;
 mod asking;
 mod foot;
 mod letters;
+mod list_waits;
 mod meetings;
 mod newsletters;
 mod planned;

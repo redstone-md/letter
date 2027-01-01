@@ -63,7 +63,8 @@ impl Session {
         if self.page.is_attention() {
             return self.message_of(self.attention.cursor.as_ref()?);
         }
-        self.mail.cursor.filter(|id| self.position(*id).is_some())
+        let cursor = self.mail.cursor.filter(|_| !self.are_rows_gone());
+        cursor.filter(|id| self.position(*id).is_some())
     }
 
     /// The next message takes the place of one that leaves.

@@ -6,7 +6,7 @@ use letter_settings::Density;
 
 use super::{
     lines::{Anchor, Line, Lines},
-    row_parts::RowStyle,
+    row_parts::{RowStyle, placeholder_rows},
     scale::Grip,
 };
 use crate::{
@@ -27,6 +27,9 @@ pub struct ListPane {
     /// What stood at the top of the screen in the last frame.
     anchor: Option<Anchor>,
     shown: Option<ListKey>,
+    /// Whether the rows say of which account they are. Like the days above them
+    /// it belongs to the list that is here, not to the one on its way.
+    shows_account: bool,
     cursor: Option<MessageId>,
     visit: u64,
     /// The button that says yes to a question about many messages.
@@ -49,6 +52,7 @@ impl ListPane {
             arranged: None,
             anchor: None,
             shown: None,
+            shows_account: false,
             cursor: None,
             visit: 0,
             has_bar: false,
@@ -61,8 +65,14 @@ impl ListPane {
 
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
         self.arrange(session.read(cx));
+        if session.read(cx).is_list_coming() {
+            // The list begins at its top in the frame that brings its rows.
+            return cx.notify();
+        }
         let mail = &session.read(cx).mail;
         let visits = session.read(cx).visits;
+        self.shows_account = session.read(cx).accounts.len() > 1
+            && (mail.account_filter.is_none() || session.read(cx).is_search());
         if mail.listed != self.shown || visits != self.visit {
             self.visit = visits;
             self.shown = mail.listed.clone();
@@ -93,7 +103,10 @@ impl ListPane {
     /// in sight stays there, whatever came above.
     fn arrange(&mut self, session: &Session) {
         let rows = &session.mail.rows;
-        let notes = session.end_notes();
+        let notes = match session.is_list_coming() {
+            true => self.lines.notes().to_vec(),
+            false => session.end_notes(),
+        };
         if session.is_messenger() {
             self.arranged = None;
             self.lines = Lines::plain(session.mail.chats.len(), notes);
@@ -120,6 +133,14 @@ impl ListPane {
     }
 
     fn list(&self, cx: &mut Context<Self>) -> AnyElement {
+        let session = self.session.read(cx);
+        if session.are_rows_gone() {
+            return placeholder_rows(self.style(cx), cx).into_any_element();
+        }
+        if self.lines.is_empty() && session.is_list_coming() {
+            // Nobody knows yet whether it is empty.
+            return div().into_any_element();
+        }
         if self.lines.is_empty() {
             // What the end of the list says counts all the more here.
             let style = self.style(cx);
@@ -130,7 +151,11 @@ impl ListPane {
                 .flex()
                 .flex_col()
                 .children(notes)
-                .child(self.nothing(cx).flex_1())
+                .child(
+                    self.nothing(cx)
+                        .debug_selector(|| "nothing".into())
+                        .flex_1(),
+                )
                 .into_any_element();
         }
         let style = self.style(cx);
@@ -163,8 +188,7 @@ impl ListPane {
         RowStyle {
             is_wide: session.is_wide(),
             is_compact: session.settings.appearance.density == Density::Compact,
-            shows_account: session.accounts.len() > 1
-                && (session.mail.account_filter.is_none() || session.is_search()),
+            shows_account: self.shows_account,
             is_under_day: has_days(session),
             is_cramped: session.is_cramped,
             has_boxes: session.selection().is_some(),
@@ -195,7 +219,8 @@ impl ListPane {
 /// Days stand above the rows where there is room for them. The results of a
 /// search are few, and their dates are part of the answer.
 pub(super) fn has_days(session: &Session) -> bool {
-    session.is_wide() && session.mail.query.is_empty()
+    let listed = session.mail.listed.as_ref();
+    session.is_wide() && !listed.is_some_and(|listed| listed.is_search)
 }
 
 impl Render for ListPane {

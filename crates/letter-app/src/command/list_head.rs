@@ -13,7 +13,7 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
-        ui::{IconButton, IconName, TypeScale, dp, icon, inner_ring},
+        ui::{IconButton, IconName, TypeScale, Working, dp, icon, inner_ring},
     },
 };
 
@@ -39,6 +39,8 @@ pub fn search_line(session: &Entity<Session>, cx: &App) -> Div {
         .collect::<Vec<_>>();
     let (editing, ending) = (session.clone(), session.clone());
     let below = server_line(session, cx);
+    // Where nothing stands in the list, the place of the rows says it.
+    let is_coming = state.is_list_coming() && !state.are_rows_gone();
     let line = div()
         .flex()
         .flex_wrap()
@@ -62,7 +64,11 @@ pub fn search_line(session: &Entity<Session>, cx: &App) -> Div {
                 .tab_index(0)
                 .focus_visible(|style| style.shadow(inner_ring(palette.accent)))
                 .on_click(move |_, _, cx| editing.update(cx, Session::search_here))
-                .child(icon(IconName::Search, dp(16.), palette.muted))
+                .child(
+                    Working::new("list-searching", t!("command.searching"))
+                        .silent_words()
+                        .in_place_of(is_coming, icon(IconName::Search, dp(16.), palette.muted)),
+                )
                 .child(
                     div()
                         .min_w_0()

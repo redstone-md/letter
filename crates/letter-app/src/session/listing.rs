@@ -119,12 +119,14 @@ impl Session {
             let (request, result) = reading.await;
             this.update(cx, |session, cx| {
                 session.apply(request, result, is_by_itself);
+                (session.mail.reloading, session.mail.waiting) = (None, None);
                 session.complete_selected(cx);
                 session.read_missing(cx);
                 cx.notify();
             })
             .ok();
         }));
+        self.wait_for_list(cx);
         cx.notify();
     }
 
@@ -146,15 +148,16 @@ impl Session {
         cx: &mut Context<Self>,
     ) {
         match result {
-            Ok(listed) => self.show_listed(request.key, listed, false),
+            Ok(listed) => self.show_listed(&request, listed, false),
             // The whole reading fails as well, and says so.
             Err(error) => tracing::warn!(%error, "the first page was not read"),
         }
         cx.notify();
     }
 
-    fn show_listed(&mut self, key: ListKey, mut listed: Listed, is_by_itself: bool) {
-        let is_same = self.mail.listed.as_ref() == Some(&key);
+    fn show_listed(&mut self, request: &Request, mut listed: Listed, is_by_itself: bool) {
+        let key = &request.key;
+        let is_same = self.mail.listed.as_ref() == Some(key);
         // Among unread mail the one that is open stays until the next one is,
         // or the list would jump under the pointer.
         let open = self
@@ -168,13 +171,14 @@ impl Session {
             self.mail.view = 0..0;
             self.mail.listed = Some(key.clone());
         }
+        self.mail.listed_query.clone_from(&request.query);
         if !self.mail.moves.is_empty() {
             listed.order.leave_out(|id| self.mail.moves.hides(id));
         }
         if let Some(open) = open {
             listed.order.keep(open);
         }
-        self.hold_order(&key, &mut listed.order, is_by_itself);
+        self.hold_order(key, &mut listed.order, is_by_itself);
         self.mail.rows.set_order(listed.order);
         self.mail.rows.take(listed.rows);
     }
@@ -187,7 +191,7 @@ impl Session {
         self.mail.readings += 1;
         // First the chats: the hold of a list that was opened begins with it.
         self.mail.chats = self.hold_chats(&request.key, snapshot.chats, is_by_itself);
-        self.show_listed(request.key, snapshot.listed, is_by_itself);
+        self.show_listed(&request, snapshot.listed, is_by_itself);
         self.mail.rows.trim(&self.mail.view, self.mail.cursor);
         self.mail.folders = snapshot.folders;
         self.mail.holdings = snapshot.stock.accounts;

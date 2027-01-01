@@ -177,6 +177,17 @@ impl Session {
         cx.notify();
     }
 
+    /// The chat that was chosen and is not read yet.
+    pub fn chat_on_its_way(&self) -> Option<&Chat> {
+        self.mail.opening.as_ref().map(|(chat, _)| chat)
+    }
+
+    /// The chat that the user chose last.
+    pub fn chosen_chat(&self) -> Option<&Chat> {
+        let open = self.mail.open_chat.as_ref().map(|open| &open.chat);
+        self.chat_on_its_way().or(open)
+    }
+
     /// Opens the neighbour of the current message or chat.
     pub fn step(&mut self, forward: bool, cx: &mut Context<Self>) {
         if self.page.is_attention() {
@@ -186,7 +197,7 @@ impl Session {
             return area.step(forward, self, cx);
         }
         // Other pages have no list, and opening a message marks it as read.
-        if self.page != Page::Mail {
+        if self.page != Page::Mail || self.are_rows_gone() {
             return;
         }
         let neighbour = |current: Option<usize>, length: usize| match (current, forward) {
@@ -195,9 +206,7 @@ impl Session {
             (Some(index), false) => index.checked_sub(1),
         };
         if self.is_messenger() {
-            let opening = self.mail.opening.as_ref().map(|(chat, _)| chat);
-            let open = opening.or(self.mail.open_chat.as_ref().map(|open| &open.chat));
-            let current = open.and_then(|open| {
+            let current = self.chosen_chat().and_then(|open| {
                 let mut chats = self.mail.chats.iter();
                 chats.position(|chat| chat.key == open.key && chat.account == open.account)
             });

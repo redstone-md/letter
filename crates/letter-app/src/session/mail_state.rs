@@ -14,6 +14,7 @@ use super::{
     Arriving, Holdings, ListChips, ListKey, MailRows, list_hold::ListHold, moves::Moves,
     standpoint::Standpoint,
 };
+use crate::shared::patience::LongWait;
 
 pub struct OpenChat {
     pub chat: Chat,
@@ -46,6 +47,8 @@ pub struct MailState {
     pub drafts: Arc<Vec<ListedDraft>>,
     /// The list `rows` or `chats` belong to.
     pub listed: Option<ListKey>,
+    /// The words that it was searched with. The key only says that it was.
+    pub(super) listed_query: String,
     /// The highlighted row, which keyboard shortcuts act on.
     pub cursor: Option<MessageId>,
     pub selected: Option<MessageId>,
@@ -71,7 +74,10 @@ pub struct MailState {
     pub(super) completed: HashSet<MessageId>,
     /// Messages already gone from the lists while the server still moves them.
     pub moves: Moves,
+    /// Set while the lists are read.
     pub(super) reloading: Option<Task<()>>,
+    /// How long another list than the one that is here is waited for.
+    pub(super) waiting: Option<LongWait>,
     /// Reads more rows of the list.
     pub(super) paging: Option<Task<()>>,
     /// Waits until the open mail counts as read.
@@ -107,6 +113,7 @@ impl Default for MailState {
             chats: Vec::new(),
             drafts: Arc::default(),
             listed: None,
+            listed_query: String::new(),
             cursor: None,
             selected: None,
             arriving: None,
@@ -120,6 +127,7 @@ impl Default for MailState {
             completed: HashSet::new(),
             moves: Moves::default(),
             reloading: None,
+            waiting: None,
             paging: None,
             looking: None,
         }

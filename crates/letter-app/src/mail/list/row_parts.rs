@@ -15,7 +15,7 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{IconName, TypeScale, dp, icon, placeholder_bar},
+        ui::{IconName, TypeScale, Working, dp, icon, placeholder_bar},
     },
 };
 
@@ -164,11 +164,39 @@ impl MessageRow {
 
 /// A row whose message is still being read. Its place and its time are known.
 pub(super) fn blank_row(id: MessageId, style: RowStyle, cx: &App) -> AnyElement {
-    let palette = Palette::of(cx);
     let time = div()
         .flex_none()
-        .text_color(palette.muted)
+        .text_color(Palette::of(cx).muted)
         .child(style.time(id));
+    bare_row(style, cx).child(time).into_any_element()
+}
+
+/// More than any list shows at once would say that there is so much.
+const PLACES: usize = 12;
+
+/// Where the rows of a list will stand that is on its way.
+pub(super) fn placeholder_rows(style: RowStyle, cx: &App) -> Div {
+    let words = t!("groups.reading_mails").into_owned();
+    let head = div()
+        .h(dp(style.height()))
+        .flex()
+        .flex_none()
+        .items_center()
+        .pl(dp(if style.is_wide { 24. } else { 28. }))
+        .child(Working::new("list-loading", words));
+    div()
+        .debug_selector(|| "placeholders".into())
+        .size_full()
+        .overflow_hidden()
+        .flex()
+        .flex_col()
+        .child(head)
+        .children((0..PLACES).map(|_| bare_row(style, cx).flex_none()))
+}
+
+/// A row without its words.
+fn bare_row(style: RowStyle, cx: &App) -> Div {
+    let palette = Palette::of(cx);
     div()
         .w_full()
         .h(dp(style.height()))
@@ -187,8 +215,6 @@ pub(super) fn blank_row(id: MessageId, style: RowStyle, cx: &App) -> AnyElement 
                 .child(placeholder_bar(dp(110.), cx)),
         )
         .child(div().flex_1().child(placeholder_bar(dp(260.), cx)))
-        .child(time)
-        .into_any_element()
 }
 
 /// Own mail stands beside a sheet of paper on its way.

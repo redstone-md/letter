@@ -39,7 +39,8 @@ impl Session {
     pub fn selection(&self) -> Option<&Selection> {
         let state = self.area::<ListState>()?;
         let is_here = self.page == Page::Mail && state.of == self.mail.listed;
-        (is_here && !state.selection.is_empty()).then_some(&state.selection)
+        let is_seen = is_here && !self.are_rows_gone();
+        (is_seen && !state.selection.is_empty()).then_some(&state.selection)
     }
 
     /// The ticked messages that are still in the list, newest first.
@@ -61,7 +62,7 @@ impl Session {
     }
 
     fn change_selection(&mut self, cx: &mut Context<Self>, change: impl FnOnce(&mut Selection)) {
-        if self.page != Page::Mail || self.is_messenger() {
+        if self.page != Page::Mail || self.is_messenger() || self.are_rows_gone() {
             return;
         }
         let listed = self.mail.listed.clone();
@@ -101,6 +102,9 @@ impl Session {
         let Some(from) = self.mail.cursor.filter(|id| self.position(*id).is_some()) else {
             return self.step(forward, cx);
         };
+        if self.are_rows_gone() {
+            return;
+        }
         let position = self.position(from).unwrap_or_default();
         let next = if forward {
             Some(position + 1)
@@ -120,7 +124,7 @@ impl Session {
         if self.page != Page::Mail || self.is_messenger() || self.is_list_covered() {
             return;
         }
-        if !self.mail.rows.order().is_whole() {
+        if !self.mail.rows.order().is_whole() || self.are_rows_gone() {
             // It is a matter of a moment.
             return self.inform(t!("list.still_reading"), cx);
         }

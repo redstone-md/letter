@@ -104,6 +104,7 @@ impl Session {
         let has_list = self.page == Page::Mail
             && !self.is_messenger()
             && !self.is_list_covered()
+            && !self.are_rows_gone()
             && !(is_beside && matches!(leap, Leap::Screen { .. }));
         let last = self.mail.rows.len().checked_sub(1);
         let (Some(last), true) = (last, has_list) else {
