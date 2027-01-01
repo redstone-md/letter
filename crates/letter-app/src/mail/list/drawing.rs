@@ -57,11 +57,10 @@ impl ListPane {
         let Some(chat) = session.mail.chats.get(index).cloned() else {
             return div().into_any_element();
         };
-        let open = session.mail.open_chat.as_ref();
+        let open = session.chosen_chat();
         let row = ChatRow {
             session: self.session.clone(),
-            is_open: open
-                .is_some_and(|open| open.chat.key == chat.key && open.chat.account == chat.account),
+            is_open: open.is_some_and(|open| open.key == chat.key && open.account == chat.account),
             chat,
             is_compact,
         };

@@ -1,4 +1,8 @@
-use std::{cell::RefCell, collections::HashMap, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    collections::HashMap,
+    rc::Rc,
+};
 
 use gpui::{
     AnyElement, App, Bounds, Context, Entity, FontWeight, ListAlignment, ListOffset, ListState,
@@ -7,7 +11,12 @@ use gpui::{
 use letter_mail::MessageId;
 use rust_i18n::t;
 
-use super::{bubble::bubble, pending::pending_bubble, timeline::BubbleContext};
+use super::{
+    bubble::bubble,
+    opening::{answer_frame, chat_head},
+    pending::pending_bubble,
+    timeline::BubbleContext,
+};
 use crate::{
     attention::changed,
     mail::{Answer, Place, accept_files, module_actions, module_panel},
@@ -15,7 +24,8 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{Avatar, IconName, SmoothScroll, TypeScale, dp, empty_state},
+        patience::Patience,
+        ui::{IconName, SmoothScroll, TypeScale, dp, empty_state},
     },
 };
 
@@ -24,7 +34,7 @@ const OVERDRAW: gpui::Pixels = px(400.);
 
 /// The open chat with a message field below it.
 pub struct ChatView {
-    session: Entity<Session>,
+    pub(super) session: Entity<Session>,
     answer: Entity<Answer>,
     timeline: ListState,
     /// Account and key of the chat on screen, and its number of messages.
@@ -39,6 +49,9 @@ pub struct ChatView {
     looked_at: Option<(LookedAt, Task<()>)>,
     /// Where the bubbles of the last frame are, also those beyond its edges.
     places: Places,
+    pub(super) patience: Patience,
+    /// How high the field for an answer was when it was last drawn.
+    pub(super) field_height: Rc<Cell<Option<Pixels>>>,
 }
 
 type Places = Rc<RefCell<HashMap<MessageId, Bounds<Pixels>>>>;
@@ -63,11 +76,17 @@ impl ChatView {
             reading: Task::ready(()),
             looked_at: None,
             places: Places::default(),
+            patience: Patience::default().replaced(),
+            field_height: Rc::default(),
         }
     }
 
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
         let state = session.read(cx);
+        if state.chat_on_its_way().is_none() {
+            // A wait that was broken off must not count for the next one.
+            self.patience = Patience::default().replaced();
+        }
         let shown = state.mail.open_chat.as_ref().map(|open| {
             let key = format!("{} {}", open.chat.account.as_str(), open.chat.key);
             (key, open.messages.len())
@@ -217,56 +236,29 @@ impl ChatView {
             )
             .into_any_element()
     }
-
-    fn header(&self, title: String, key: String, cx: &Context<Self>) -> gpui::Div {
-        let palette = Palette::of(cx);
-        div()
-            .h(dp(52.))
-            .px(dp(24.))
-            .flex()
-            .flex_none()
-            .items_center()
-            .gap(dp(12.))
-            .border_b_1()
-            .border_color(palette.border)
-            .child(Avatar::new(title.clone(), 32.))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .child(
-                        div()
-                            .truncate()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(title),
-                    )
-                    .child(
-                        div()
-                            .truncate()
-                            .type_note()
-                            .text_color(palette.muted)
-                            .child(key),
-                    ),
-            )
-            .children(module_actions(&self.session, cx))
-    }
 }
 
 impl Render for ChatView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.watch_reader(window, cx);
         self.places.borrow_mut().clear();
-        let palette = Palette::of(cx);
+        if let Some(opening) = self.opening(cx) {
+            return opening;
+        }
         let Some(open) = &self.session.read(cx).mail.open_chat else {
             return empty_state(IconName::Messages, t!("chat.choose").into_owned(), cx);
         };
-        let (title, key) = (open.chat.title.clone(), open.chat.key.clone());
+        let head = chat_head(&open.chat, cx).children(module_actions(&self.session, cx));
+        let height = self.field_height.clone();
+        let measure = move |bounds: Bounds<Pixels>, _: &mut Window, _: &mut App| {
+            height.set(Some(bounds.size.height));
+        };
         accept_files(div(), self.answer.read(cx).tray(), cx)
             .size_full()
             .flex()
             .flex_col()
             .type_body()
-            .child(self.header(title, key, cx))
+            .child(head)
             .children(module_panel(&self.session, cx))
             .child(
                 div().flex_1().min_h_0().py(dp(8.)).child(
@@ -280,14 +272,14 @@ impl Render for ChatView {
                 ),
             )
             .child(
-                div()
-                    .flex_none()
-                    .mx(dp(24.))
-                    .mb(dp(16.))
-                    .p(dp(8.))
-                    .rounded(px(10.))
-                    .border_1()
-                    .border_color(palette.bar)
+                answer_frame(cx)
+                    .relative()
+                    .child(
+                        canvas(measure, |_, (), _, _| {})
+                            .absolute()
+                            .inset_0()
+                            .size_full(),
+                    )
                     .child(self.answer.clone()),
             )
     }

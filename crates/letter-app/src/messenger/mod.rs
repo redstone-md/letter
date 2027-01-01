@@ -3,6 +3,7 @@
 mod bubble;
 mod chat_row;
 mod chat_view;
+mod opening;
 mod pending;
 #[cfg(test)]
 mod tests;
