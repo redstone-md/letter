@@ -2,6 +2,8 @@
 
 use std::ops::Range;
 
+use super::secrets;
+
 /// Between two spaces.
 pub struct Chunk<'a> {
     pub start: usize,
@@ -21,9 +23,36 @@ pub fn is_sign(sign: char) -> bool {
     matches!(sign, '?' | '\u{fffd}')
 }
 
-/// Addresses of pages and mail, where a question mark means itself.
-pub fn is_address(chunk: &str) -> bool {
-    chunk.contains(['/', '=', '&', '@', '_', '#', '%', '\\'])
+/// Addresses of pages and mail and words of a program, where a question mark
+/// means itself.
+fn is_address(chunk: &str) -> bool {
+    let signs: Vec<char> = chunk.chars().collect();
+    let is_program = signs.windows(3).any(|three| {
+        three[0].is_alphanumeric() && ":;|<>{}()".contains(three[1]) && three[2].is_alphanumeric()
+    });
+    is_program || chunk.contains(['/', '=', '&', '@', '_', '#', '%', '\\'])
+}
+
+/// How many signs stand between two letters, outside of addresses. A line that
+/// asks as people do in Spain has its question marks for that.
+pub fn count_inside(line: &str) -> usize {
+    if line.contains('¿') {
+        return 0;
+    }
+    let words = chunks(line).filter(|chunk| !is_address(chunk.text));
+    let signs = words.flat_map(|chunk| {
+        let mut parts = chunk.text.split(is_sign).peekable();
+        let mut is_after_letter = false;
+        std::iter::from_fn(move || {
+            let part = parts.next()?;
+            if !part.is_empty() {
+                is_after_letter = part.ends_with(char::is_alphabetic);
+            }
+            let next = parts.peek()?;
+            Some(is_after_letter && next.starts_with(char::is_alphabetic))
+        })
+    });
+    signs.filter(|is_inside| *is_inside).count()
 }
 
 /// Sums, codes and names of files: what must stay as it was sent.
@@ -46,6 +75,7 @@ pub fn chunks(text: &str) -> impl Iterator<Item = Chunk<'_>> {
 
 pub fn damaged(text: &str) -> impl Iterator<Item = Damaged<'_>> {
     let chunks = chunks(text).filter(|it| it.text.contains(is_sign) && !is_exact(it.text));
+    let chunks = chunks.filter(|it| !secrets::may_follow(&text[..it.start]));
     let runs = chunks.flat_map(|chunk| {
         pieces(chunk.text, chunk.start, |sign| {
             sign.is_alphabetic() || is_sign(sign)

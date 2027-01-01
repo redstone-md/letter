@@ -46,8 +46,44 @@ const ALPHABETS: [Alphabet; 6] = [
     },
 ];
 
-/// Of the letters above, those that the Chinese GBK has.
-const IN_GBK: &str = "áéěíňóúńü";
+/// Alphabets that programs write by mistake. Each has the letters that it
+/// answers for, and gives a question mark for all others.
+const MISTAKES: [fn(char) -> bool; 4] = [
+    |_| false,
+    |letter| u32::from(letter) <= 0xff,
+    |letter| u32::from(letter) <= 0xff || "ŠŽšžŒœŸ".contains(letter),
+    // The Chinese GBK knows the letters of Pinyin, and no capitals.
+    |letter| "àáèéêìíòóùúüěńňāīōūǎǐǒǔ".contains(letter),
+];
+/// Old ones of Central Europe lack only the letters with a comma of Romanian.
+const CENTRAL: &str = "ăâîĂÂÎ";
+
+/// Whether a program that made this text could not write some letters at all.
+pub fn may_lack_some(text: &str) -> bool {
+    let has = |letter: fn(char) -> bool| {
+        let mut letters = text
+            .chars()
+            .filter(|it| !it.is_ascii() && it.is_alphabetic());
+        letters.all(letter)
+    };
+    MISTAKES.into_iter().any(has) || has(|letter| CENTRAL.contains(letter))
+}
+
+/// The letters that a program did not write, all of them in small letters.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Lost {
+    pub small: BTreeSet<char>,
+    /// Those whose capitals it did not write.
+    pub capitals: BTreeSet<char>,
+}
+
+impl Lost {
+    /// Whether a sign may stand for a letter at this place of a word.
+    pub fn may_be(&self, at: usize, letter: char) -> bool {
+        self.small.contains(&letter) || (at == 0 && self.capitals.contains(&letter))
+    }
+}
+
 /// How many of a hundred letters beyond ASCII may belong to other languages,
 /// as in a name.
 const FOREIGN: usize = 3;
@@ -58,29 +94,36 @@ impl Alphabet {
     }
 
     /// What a text lost, judged by what it still has, and whether that is sure.
-    pub fn lost_from(&self, text: &str) -> (BTreeSet<char>, bool) {
-        let all: BTreeSet<char> = self.letters.chars().collect();
-        let left: BTreeSet<char> = self
-            .beyond_ascii(text)
-            .filter(|it| all.contains(it))
-            .collect();
-        let survives: [fn(char) -> bool; 3] = [
-            |_| false,
-            |letter| u32::from(letter) <= 0xff,
-            |letter| IN_GBK.contains(letter),
-        ];
-        let mut lost = BTreeSet::new();
-        for survives in survives {
-            if left.iter().all(|letter| survives(*letter)) {
-                lost.extend(all.iter().filter(|letter| !survives(**letter)));
+    /// `None` when whoever wrote its letters could write all of them.
+    pub fn lost_from(&self, text: &str) -> Option<(Lost, bool)> {
+        let letters = text.chars().filter(|it| !it.is_ascii());
+        let own = |letter: &char| self.letters.contains(self.letter(*letter));
+        let left: BTreeSet<char> = letters.filter(own).collect();
+        let mut lost = Lost::default();
+        for writes in MISTAKES {
+            if left.iter().all(|letter| writes(*letter)) {
+                let lacks = |letter: &char| !writes(*letter);
+                lost.small.extend(self.letters.chars().filter(lacks));
+                let capital = |letter: &char| letter.to_uppercase().next();
+                let lacks = |letter: &char| capital(letter).is_some_and(|it| !writes(it));
+                lost.capitals.extend(self.letters.chars().filter(lacks));
             }
         }
-        if lost.is_empty() {
-            lost = all;
+        if self.language == "ro" && left.iter().all(|it| CENTRAL.contains(*it)) {
+            lost.small.extend("șț".chars());
+            lost.capitals.extend("șț".chars());
         }
-        lost.retain(|letter| !left.contains(letter));
+        for letter in &left {
+            let known = if letter.is_uppercase() {
+                &mut lost.capitals
+            } else {
+                &mut lost.small
+            };
+            known.remove(&self.letter(*letter));
+        }
         let is_proved = self.proof.is_none_or(|proof| left.contains(&proof));
-        (lost, !left.is_empty() && is_proved)
+        let is_any = !lost.small.is_empty() || !lost.capitals.is_empty();
+        is_any.then_some((lost, !left.is_empty() && is_proved))
     }
 
     /// Whether a text is in this language, by its letters alone.

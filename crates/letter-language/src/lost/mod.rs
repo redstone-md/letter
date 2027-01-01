@@ -8,43 +8,48 @@ mod alphabet;
 mod guess;
 mod mended;
 mod scan;
+mod secrets;
 mod vocabulary;
 mod words;
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 
 use self::{
-    alphabet::Alphabet,
-    scan::{chunks, is_address, is_sign, pieces},
+    alphabet::{Alphabet, Lost, may_lack_some},
+    scan::{chunks, count_inside, is_sign, pieces},
 };
 pub use self::{mended::Mended, vocabulary::Vocabulary};
 
 /// Fewer signs between letters may be a slip of the hand.
 const ENOUGH: usize = 3;
 
+/// So many cannot be one, whoever wrote the other letters of the line.
+const SURELY: usize = 12;
+
 /// Whether question marks stand in the place of letters.
 pub fn lacks_letters(text: &str) -> bool {
-    let words = chunks(text).filter(|chunk| !is_address(chunk.text));
-    let signs = words.flat_map(|chunk| {
-        let mut parts = chunk.text.split(is_sign).peekable();
-        let mut is_after_letter = false;
-        std::iter::from_fn(move || {
-            let part = parts.next()?;
-            if !part.is_empty() {
-                is_after_letter = part.ends_with(char::is_alphabetic);
-            }
-            let next = parts.peek()?;
-            Some(is_after_letter && next.starts_with(char::is_alphabetic))
-        })
-    });
-    signs.filter(|is_inside| *is_inside).take(ENOUGH).count() == ENOUGH
+    let (mut inside, mut doubtful) = (0, 0);
+    for line in lines(text) {
+        let count = count_inside(line);
+        doubtful += count;
+        if line.contains('\u{fffd}') || may_lack_some(line) {
+            inside += count;
+        }
+    }
+    inside >= ENOUGH || doubtful >= SURELY
+}
+
+/// The lines with signs in them. Another line may be by somebody else, who
+/// quotes this one.
+fn lines(text: &str) -> impl Iterator<Item = &str> {
+    text.lines().filter(|line| line.contains(is_sign))
 }
 
 /// The letters that a mail in a known language lacks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LostLetters {
     alphabet: &'static Alphabet,
-    lost: BTreeSet<char>,
+    lost: Lost,
     is_sure: bool,
 }
 
@@ -53,13 +58,21 @@ impl LostLetters {
     /// language whose words Letter does not put back.
     pub fn of(text: &str, language: &str) -> Option<Self> {
         let alphabet = Alphabet::of(language)?;
-        lacks_letters(text).then(|| {
-            let (lost, is_sure) = alphabet.lost_from(text);
-            Self {
-                alphabet,
-                lost,
-                is_sure,
-            }
+        if !lacks_letters(text) {
+            return None;
+        }
+        let damaged = |parts: &mut dyn Iterator<Item = &str>| {
+            let parts = parts.filter(|part| count_inside(part) > 0);
+            alphabet.lost_from(&parts.collect::<Vec<_>>().join("\n"))
+        };
+        // In one line with words that somebody else wrote, only the damaged
+        // ones tell.
+        let (lost, is_sure) = damaged(&mut lines(text))
+            .or_else(|| damaged(&mut chunks(text).map(|chunk| chunk.text)))?;
+        Some(Self {
+            alphabet,
+            lost,
+            is_sure,
         })
     }
 

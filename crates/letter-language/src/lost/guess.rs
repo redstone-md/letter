@@ -1,15 +1,12 @@
 //! Guesses a word from the groups of letters that its language uses.
 
-use std::{
-    collections::{BTreeSet, HashMap},
-    ops::Range,
-};
+use std::{collections::HashMap, ops::Range};
 
 use super::{
-    alphabet::small,
+    alphabet::{Lost, small},
     scan::{Beginning, beginning, damaged, is_sign},
     vocabulary::Vocabulary,
-    words::with_case,
+    words::{may_end_whole, with_case},
 };
 
 /// Letters in the longest group.
@@ -76,11 +73,11 @@ impl Groups {
         NEVER.ln()
     }
 
-    fn word(&self, signs: &[char], lost: &BTreeSet<char>) -> Option<String> {
+    fn word(&self, signs: &[char], lost: &Lost) -> Option<String> {
         let mut beams = vec![(Vec::new(), 0.)];
         for sign in with_edges(signs.iter().copied()) {
             let choices: Vec<char> = if is_sign(sign) {
-                lost.iter().copied().collect()
+                lost.small.iter().copied().collect()
             } else {
                 vec![small(sign)]
             };
@@ -106,7 +103,7 @@ impl Groups {
 /// "K?" after a sum must not become another currency.
 pub fn others(
     text: &str,
-    lost: &BTreeSet<char>,
+    lost: &Lost,
     known: &Vocabulary,
     done: &[(Range<usize>, String)],
 ) -> Vec<(Range<usize>, String)> {
@@ -118,7 +115,8 @@ pub fn others(
         .filter(|word| !is_done(&word.range))
         .filter_map(|word| {
             let signs: Vec<char> = word.text.chars().collect();
-            if signs.iter().filter(|it| !is_sign(**it)).count() < 2 {
+            if signs.iter().filter(|it| !is_sign(**it)).count() < 2 || may_end_whole(&signs, known)
+            {
                 return None;
             }
             let new = known.groups.word(&signs, lost)?;
