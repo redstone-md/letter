@@ -4,6 +4,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The foot of the sidebar says what Letter is doing and how far it is: mailboxes that are checked, older
+  mail, mail that is judged again. A click shows all of it, with what was asked of a server that does
+  not answer. At rest the line says how long ago the mailboxes were read, and nothing moves.
+- One sign for work whose end is not known, a postmark with a turning arc, always beside words. It
+  appears after 0.3 seconds, so what is quick does not flash, and it stops turning when a server has
+  said nothing for 20 seconds. It stands at a file that is fetched, at the rest of a large mail, at the
+  provider of a new address, at a draft of another program, at translations, the journal, the groups,
+  imports and copies. One bar, in one look, stands wherever the number is known: searches on servers,
+  older mail for each mailbox, connecting several mailboxes, languages, updates and large jobs.
+- After the time to take a letter back, the title bar says that it is being sent, until it is out or for
+  one minute. The same place says that a mail is read to be passed on, or its original fetched.
+- A translation of several paragraphs says how many of them are here.
+- A start that takes longer than 0.8 seconds opens a small window that says so.
+
+### Changed
+
+- A mail, a conversation and the mail of a notification are read beside the window, which answers keys
+  meanwhile. The head stands at once; after 0.3 seconds bars stand where the text will be.
+- Another folder or the first search keeps the old rows for 0.3 seconds and then shows the places of the
+  new ones. The results of one search stay until those of the next are here. No key acts on a row that
+  is not on the screen.
+- A chat that was clicked is marked at once.
+
+### Fixed
+
+- A list, a search or a chat said that it was empty while it was still being read.
+- A second click on a file that is being fetched opened it twice.
+
 ## [0.0.5] - 2027-01-01
 
 Spam found from the first day, mail without broken letters, tables that stand still, less memory, and

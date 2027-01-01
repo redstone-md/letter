@@ -209,6 +209,29 @@ own. Springs keep their speed when the target changes midway, so quick clicks
 do not cause jumps. `SmoothScroll` turns wheel steps into a glide and leaves
 touchpads alone. With `appearance.animations` off, GPUI jumps to the final state.
 
+### Waiting
+
+Everything in Letter that moves without an end is one loop, `motion::waiting`, and only
+`shared/ui/working.rs` uses it; a test holds that. The loop turns the scene that is there already at
+most 15 times a second and draws no view. It stands still without animations and where no graphics
+card draws, and it only fades in a window in the background.
+
+- **Mark** (`Working`): the end is not known. It never stands without words, for the eye or beside
+  them for a screen reader.
+- **Bar** (`ProgressBar`): both numbers are known and true.
+- **Places** (`placeholder_rows` in `mail/list/row_parts.rs`, and the bars of a text): instead of
+  content that will stand there, never over content that is right.
+
+`shared/patience.rs` decides when: nothing in the first 300 ms, then at least 400 ms, and after 20 s
+without an answer of a server nothing turns. `Working` keeps this clock itself: `patient()` for a mark
+whose place the content takes, `in_place_of()` for one that takes the place of an icon. `LongWait` is
+the same for a state that has to know it, such as `session/list_wait.rs`, where no key may act on rows
+that left the screen.
+
+A sign is drawn from the state of the work, `mail.downloading`, `writing.adopting` or a phase, and never
+from a flag of its own that somebody has to clear. What has no place on the page is said where the
+notices stand (`session/under_way.rs`). `session/doing/` puts together what the foot of the sidebar says.
+
 ### Figures
 
 `shared/figures/` draws pictures made of numbers with quads and projected faces;
