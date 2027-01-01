@@ -6,8 +6,11 @@ use letter_core::{AlternativeKind, MessageContent, SourceRange, TextPart};
 use regex::Regex;
 
 use crate::{
-    domain::{mask::one_line, structure::fault},
-    model::finding::{Finding, Loss, What},
+    domain::{mask::one_line, place::reader::speaks_to, structure::fault},
+    model::{
+        deadline::DeadlineBasis,
+        finding::{Finding, Loss, What},
+    },
 };
 
 /// The forge names the reason in Cc: `author@noreply.forge.example`. Reports of
@@ -41,6 +44,10 @@ static CODE: LazyLock<Regex> = LazyLock::new(|| {
 /// Shorter lines stand in a text by chance as well.
 const LEAST_LINE: usize = 8;
 const SIGNS_OF_CODE: [char; 11] = ['(', ')', '{', '}', '[', ']', '=', ';', '<', '>', '"'];
+/// What a program puts around words that it talks about.
+const SIGNS_OF_QUOTES: [char; 12] = [
+    '`', '"', '{', '}', '=', ';', '\u{201C}', '\u{201D}', '\u{201E}', '«', '»', '|',
+];
 const LEAST_WORDS: usize = 4;
 
 /// Takes out of `findings` what only code or a reviewing program says.
@@ -50,13 +57,19 @@ const LEAST_WORDS: usize = 4;
 /// stands. A program that comments ("reviewer[bot]")
 /// writes about the changed program, so its losses are none of the reader and
 /// its days no dates; they only keep the mail in sight. A failed run or
-/// deployment that it reports is one all the same, and so is what it asks for.
+/// deployment that it reports is one all the same, and so are what it asks for
+/// and a warning about something the reader has himself.
 pub fn without_code(content: &MessageContent, findings: &mut Vec<Finding>) {
     if !is_talk(content) {
         return;
     }
     let code = Code::of(content);
     let is_by_program = is_by_program(content);
+    let warnings = if is_by_program {
+        warnings(content, &code, findings)
+    } else {
+        Vec::new()
+    };
     let days: Vec<_> = findings
         .iter()
         .filter(|found| matches!(found.what, What::Deadline(_)))
@@ -78,7 +91,7 @@ pub fn without_code(content: &MessageContent, findings: &mut Vec<Finding>) {
             }
             return !(is_said || is_of_mail(&found.what));
         }
-        if !is_by_program {
+        if !is_by_program || warnings.iter().any(|it| holds(*it, found.source)) {
             return true;
         }
         if is_loss && !is_failure(content, found) {
@@ -86,6 +99,65 @@ pub fn without_code(content: &MessageContent, findings: &mut Vec<Finding>) {
         }
         !matches!(found.what, What::Deadline(_))
     });
+}
+
+/// The sentences of a program that warn of an end on a day of the calendar and
+/// call it the reader's: "Your access token expires on 30 December". "Tokens
+/// expire in 15 minutes" and "your pull request will be closed" are talk.
+fn warnings(content: &MessageContent, code: &Code, findings: &[Finding]) -> Vec<SourceRange> {
+    let is_in = |place: SourceRange, is: fn(&What) -> bool| {
+        let mut others = findings.iter();
+        others.any(|other| other.counts && is(&other.what) && holds(place, other.source))
+    };
+    let is_warning = |place: &SourceRange| {
+        let text = content.text_of(place.part).unwrap_or_default();
+        let words = text.get(place.start..place.end).unwrap_or_default();
+        let line = one_line(words);
+        let is_cited = words.contains(SIGNS_OF_QUOTES)
+            || code.holds(content, *place)
+            || code.lines.iter().any(|code| line.contains(code));
+        let is_end = is_in(*place, |what| {
+            matches!(what, What::Loss(Loss::Expires | Loss::PaymentFailed))
+        }) || is_in(*place, |what| matches!(what, What::Loss(_)))
+            && is_in(*place, |what| {
+                matches!(what, What::ExistingService | What::Names(_))
+            });
+        !is_cited && is_end && speaks_to(words)
+    };
+    let days = findings.iter().filter(|found| found.counts);
+    let days = days.filter(|found| match &found.what {
+        What::Deadline(deadline) => matches!(
+            deadline.basis,
+            DeadlineBasis::By | DeadlineBasis::Ends | DeadlineBasis::On
+        ),
+        _ => false,
+    });
+    days.map(|day| sentence_around(content, day.source))
+        .filter(is_warning)
+        .collect()
+}
+
+fn holds(place: SourceRange, words: SourceRange) -> bool {
+    place.part == words.part && place.start <= words.start && words.end <= place.end
+}
+
+/// The sentence in its line. "30. December" ends none.
+fn sentence_around(content: &MessageContent, words: SourceRange) -> SourceRange {
+    let line = Line::around(content, words);
+    let is_end = |at: usize| {
+        let (before, sign) = line.text.split_at(at);
+        sign[1..].starts_with(' ') && !before.ends_with(|last: char| last.is_ascii_digit())
+    };
+    let ends = line.text.match_indices(['.', '!', '?']).map(|(at, _)| at);
+    let ends = ends.filter(|at| is_end(*at));
+    let ends: Vec<_> = ends.map(|at| line.place.start + at + 1).collect();
+    let before = ends.iter().rfind(|end| **end <= words.start);
+    let after = ends.iter().find(|end| **end >= words.end);
+    SourceRange {
+        part: words.part,
+        start: before.copied().unwrap_or(line.place.start),
+        end: after.copied().unwrap_or(line.place.end),
+    }
 }
 
 fn is_asked(what: &What) -> bool {
@@ -129,12 +201,7 @@ impl<'a> Line<'a> {
 
     /// "Your domain expires on 30 December": what a registrar wrote.
     fn is_notice(&self, days: &[SourceRange]) -> bool {
-        let is_here = |day: &SourceRange| {
-            day.part == self.place.part
-                && self.place.start <= day.start
-                && day.end <= self.place.end
-        };
-        self.is_prose() && days.iter().any(is_here)
+        self.is_prose() && days.iter().any(|day| holds(self.place, *day))
     }
 }
 

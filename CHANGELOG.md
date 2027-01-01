@@ -33,7 +33,8 @@ after the first start, which takes a few minutes in a large mailbox.
   payment, a changed address or a locked account still opens one. A new app password or key does too,
   but without an hour that has passed on arrival, in 17 languages.
 - A comment of a program on a pull request ("reviewer[bot]") opens no case for the losses and dates in
-  its review, and code in such notices counts for nobody. A notice that a person pastes there counts. A failed deployment and a request for your
+  its review, and code in such notices counts for nobody. One about something of yours with a day does:
+  "Your access token expires on 30 December". A notice that a person pastes there counts. A failed deployment and a request for your
   review stay in sight.
 - Quotes show the words of a mail without its markup: "B's cart" and not `B&apos;s <code>cart</code>`.
 - "Your project birch-shop will be paused" is a case. The word "shop" in the name was taken for a

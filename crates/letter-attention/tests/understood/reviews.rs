@@ -143,3 +143,29 @@ fn a_date_is_quoted_without_markup() {
     let loss = case.content.consequence.expect("a loss").text;
     assert!(words.contains(&loss), "{loss}");
 }
+
+/// A program may also speak of what the reader himself has. What it tells him
+/// about the changed program stays talk.
+#[test]
+fn a_warning_about_something_of_the_reader_is_a_case() {
+    for words in [
+        "Your access token expires on 20 February 2027.",
+        "All checks passed. Your certificate for birch.example will expire on 20 February 2027.",
+        "Your domain birch.example expires on 20 February 2027. Renew it in the panel.",
+        "Your subscription ends on 20 February 2027 because the payment failed.",
+    ] {
+        let mail = notice("reviewer[bot]", "author", &format!("{HEAD}{words}"));
+        assert_eq!(deliver(&mail).place, Place::NeedsMe, "{words}");
+    }
+    for words in [
+        "Your access token expires in 15 minutes, so refresh it.",
+        "Your pull request will be closed on 20 February 2027.",
+        "The certificate in this test expires on 20 February 2027.",
+        "The text “Your token expires on 20 February 2027” is not translated.",
+        "Use `Your token expires on 20 February 2027` as the title.",
+        "```\nYour access token expires on 20 February 2027.\n```",
+    ] {
+        let mail = notice("reviewer[bot]", "author", &format!("{HEAD}{words}"));
+        assert_ne!(deliver(&mail).place, Place::NeedsMe, "{words}");
+    }
+}

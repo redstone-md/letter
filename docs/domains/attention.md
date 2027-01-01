@@ -168,7 +168,9 @@ A notice about a talk is known by the copy that names its reason (`author@norepl
 (closed fences, back quotes, `<code>`) gives no loss, date or request. A sentence there may be a pasted
 notice: with a day it counts when a person wrote the comment, otherwise it keeps the mail in sight. When a program wrote the comment (its
 name ends with `[bot]`), the losses in its text only keep the mail in sight, and its dates do not
-count. A failed run or deployment that it reports is a loss as ever. Notices about runs
+count. A sentence that calls something yours and says that it ends on a day of the calendar counts all the
+same: "Your access token expires on 30 December". "Tokens expire in 15 minutes", "your pull request will
+be closed" and words in quotes are talk. A failed run or deployment that it reports is a loss as ever. Notices about runs
 (`ci_activity`) and about weak spots (`security_alert`) are read like any other mail.
 
 ## Cases
