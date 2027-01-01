@@ -6,7 +6,7 @@ use futures::{
     StreamExt as _,
     channel::mpsc::{self, UnboundedReceiver},
 };
-use gpui::{App, AsyncApp, Entity};
+use gpui::{AnyWindowHandle, App, AsyncApp, Entity, WindowHandle};
 
 #[cfg(target_os = "macos")]
 use super::gpui_toast::Toasts;
@@ -22,14 +22,23 @@ use super::{
 use crate::{
     app::launch::{self, open_window},
     session::{Session, writing::Rest},
+    workspace::Workspace,
 };
 
-/// Answers wishes until the user quits. Without a window at first when Letter
-/// started together with the computer.
+/// Whether the start opens the main window.
+pub enum FirstWindow {
+    /// Letter started together with the computer.
+    Unwanted,
+    /// With the small window that says so, if one stands there. It goes when
+    /// the main one has come, so the program never stands without any.
+    Wanted(Option<AnyWindowHandle>),
+}
+
+/// Answers wishes until the user quits.
 pub fn watch(
     session: Entity<Session>,
     (wishes, wished): (Wishes, UnboundedReceiver<Wish>),
-    in_background: bool,
+    first: FirstWindow,
     cx: &mut App,
 ) {
     let (errands, errands_given) = mpsc::unbounded();
@@ -56,7 +65,7 @@ pub fn watch(
             errands,
             state: TrayState::default(),
         };
-        desk.serve(wishes, wished, in_background, cx).await;
+        desk.serve(wishes, wished, first, cx).await;
     })
     .detach();
 }
@@ -79,20 +88,19 @@ impl Desk {
         mut self,
         wishes: Wishes,
         mut wished: UnboundedReceiver<Wish>,
-        in_background: bool,
+        first: FirstWindow,
         cx: &mut AsyncApp,
     ) {
         let mut tray = Tray::new(&wishes)
             .inspect_err(|error| tracing::warn!(%error, "no icon beside the clock"))
             .ok();
-        if !in_background {
-            self.open(None, cx).await;
-            if cx.update(|cx| cx.windows().is_empty()) {
-                // Somebody waits for this window. A process that nobody sees
-                // would only keep the next start from trying again.
-                launch::fail();
-                return cx.update(|cx| cx.quit());
-            }
+        if let FirstWindow::Wanted(small) = first
+            && !self.open_first(small, cx).await
+        {
+            // Somebody waits for this window. A process that nobody sees
+            // would only keep the next start from trying again.
+            launch::fail(launch::no_window());
+            return cx.update(|cx| cx.quit());
         }
         while let Some(wish) = wished.next().await {
             match wish {
@@ -175,6 +183,19 @@ impl Desk {
         .detach();
     }
 
+    /// False when it did not open.
+    async fn open_first(&self, small: Option<AnyWindowHandle>, cx: &mut AsyncApp) -> bool {
+        self.open(None, cx).await;
+        cx.update(|cx| {
+            let is_there = main_window(cx).is_some();
+            if let Some(small) = small.filter(|_| is_there) {
+                // An error says that the user has closed it already.
+                let _gone = small.update(cx, |_, window, _| window.remove_window());
+            }
+            is_there
+        })
+    }
+
     /// Waits for the window, so that the next wish finds it instead of opening
     /// another one.
     async fn open(&self, target: Option<Target>, cx: &mut AsyncApp) {
@@ -184,7 +205,7 @@ impl Desk {
                     .update(cx, |session, cx| session.open_target(&target, cx));
             });
         }
-        let opening = cx.update(|cx| match cx.windows().first().copied() {
+        let opening = cx.update(|cx| match main_window(cx) {
             Some(window) => {
                 let raised = window.update(cx, |_, window, _| window.activate_window());
                 if let Err(error) = raised {
@@ -216,5 +237,47 @@ impl Desk {
                 }
             }
         });
+    }
+}
+
+fn main_window(cx: &App) -> Option<WindowHandle<Workspace>> {
+    let windows = cx.windows();
+    windows.iter().find_map(AnyWindowHandle::downcast)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use gpui::{Empty, TestAppContext, WindowOptions, prelude::*};
+    use letter_settings::Settings;
+
+    use super::*;
+    use crate::app::services::Services;
+
+    #[gpui::test]
+    async fn one_main_window_takes_the_place_of_the_small_one(cx: &mut TestAppContext) {
+        cx.executor().allow_parking();
+        let small =
+            cx.update(|cx| cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| Empty)));
+        let small = small.await.expect("a window");
+        let settings = Settings::default();
+        let services = Services::demo(&settings).expect("sample mail");
+        let session = cx.new(|cx| Session::new(Arc::new(services), settings, cx));
+        let desk = Desk {
+            session,
+            errands: mpsc::unbounded().0,
+            state: TrayState::default(),
+        };
+        assert!(
+            desk.open_first(Some(small.into()), &mut cx.to_async())
+                .await
+        );
+        // A wish that waited meanwhile finds it.
+        desk.open(None, &mut cx.to_async()).await;
+        cx.run_until_parked();
+        let windows = cx.windows();
+        assert_eq!(windows.len(), 1);
+        assert!(windows[0].downcast::<Workspace>().is_some());
     }
 }

@@ -11,7 +11,7 @@ const FRAME: Duration = Duration::from_millis(12);
 /// Yellow (`sun`) means "waits for me" and nothing else. Blue (`accent`) is
 /// what can be acted on, red (`signal`) is what is lost or in danger. None of
 /// them stands without a shape or a word beside it.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Palette {
     /// Pages and cards: the sheet of paper on the desk.
     pub surface: Hsla,
@@ -135,7 +135,7 @@ impl Palette {
     /// Recolours the whole window over a moment. Dropping the task stops it.
     pub fn change_to(self, cx: &mut App) -> Option<Task<()>> {
         let from = cx.try_global::<Self>().copied();
-        let Some(from) = from.filter(|_| !cx.reduce_motion()) else {
+        let Some(from) = from.filter(|from| *from != self && !cx.reduce_motion()) else {
             cx.set_global(self);
             cx.refresh_windows();
             return None;

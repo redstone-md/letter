@@ -56,7 +56,7 @@ pub use self::{
     toast::{ToastFault, Way},
     trouble::FileTrouble,
     unheard::tell_unheard,
-    watch::watch,
+    watch::{FirstWindow, watch},
 };
 
 /// The name under which desktops know Letter.

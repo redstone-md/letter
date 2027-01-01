@@ -86,3 +86,5 @@ page:
   copy: "Copy the link"
   copied: "The link is copied"
   again: "Try again"
+start:
+  opening: "Opening your mail…"

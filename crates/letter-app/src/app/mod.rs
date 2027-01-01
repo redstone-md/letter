@@ -12,6 +12,7 @@ pub mod launch;
 pub mod leaving;
 pub mod mcp;
 pub mod memory;
+mod opening;
 pub mod presence;
 pub mod registrations;
 mod screenless;

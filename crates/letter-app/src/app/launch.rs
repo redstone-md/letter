@@ -1,9 +1,6 @@
-use std::sync::{
-    Arc,
-    atomic::{AtomicBool, Ordering},
-};
+use std::sync::{Arc, Mutex, PoisonError};
 
-use anyhow::bail;
+use anyhow::anyhow;
 use futures::channel::mpsc;
 use gpui::{
     App, Bounds, Entity, QuitMode, Task, TitlebarOptions, WindowBounds, WindowDecorations,
@@ -15,8 +12,9 @@ use letter_settings::{Settings, ThemeCatalog};
 
 use super::{
     keys::bind_keys,
+    opening,
     presence::{
-        self, APP_ID, APP_NAME, FileTrouble, Wish,
+        self, APP_ID, APP_NAME, FileTrouble, FirstWindow, Wish, Wishes,
         instance::{Claim, claim},
     },
     screenless,
@@ -59,7 +57,7 @@ pub fn run_demo(
         cx.spawn(async move |cx| {
             if let Err(error) = opened.await {
                 tracing::error!(%error, "cannot open a window");
-                fail();
+                fail(no_window());
                 cx.update(|cx| cx.quit());
             }
         })
@@ -77,52 +75,69 @@ pub fn run(in_background: bool, link: Option<String>) -> anyhow::Result<()> {
     set_language(settings.appearance.language.as_deref());
     let (wishes, wished) = mpsc::unbounded();
     let wish = link.map_or(Wish::Open(None), Wish::Write);
-    // Held until the end of the process.
     let owner = match claim(paths.data_dir(), &wish, &wishes)? {
-        Claim::First(owner) => owner,
+        Claim::First(owner) => Arc::new(owner),
         Claim::Passed => return Ok(()),
         Claim::Unheard(error) => {
             tracing::error!(%error, "Letter is running but does not answer");
-            if !in_background {
-                let themes = ThemeCatalog::load(&paths.themes_dir());
-                let theme = themes.get(&settings.appearance.theme);
-                if let Some(theme) = theme.or(themes.all().first()) {
-                    presence::tell_unheard(Palette::from(theme));
-                }
+            if !in_background && let Some(palette) = palette_of(&paths, &settings) {
+                presence::tell_unheard(palette);
             }
             return Ok(());
         }
     };
-    let services = Arc::new(Services::online(paths, &settings, &owner)?);
-    start(in_background, move |cx| {
-        let session = cx.new(|cx| {
-            let mut session = Session::new(services, settings, cx);
-            session.presence.wishes = Some(wishes.clone());
-            if let Some(fault) = fault {
-                session.tell_trouble(fault, cx);
-            }
-            if in_background {
-                session.lose_window();
-            }
-            session
+    // It holds the data folder until the end of the process.
+    let held = owner.clone();
+    let ended = start(in_background, move |cx| {
+        let palette = (!in_background).then(|| {
+            let (paths, settings) = (paths.clone(), settings.clone());
+            move || palette_of(&paths, &settings)
         });
-        let (watched, quits) = (session.clone(), wishes.clone());
-        cx.on_window_closed(move |cx, _| {
-            if !cx.windows().is_empty() {
-                return;
+        let wanted = settings.clone();
+        // A new version may have to change the files first, which takes long.
+        let services = cx.background_spawn(async move { Services::online(paths, &wanted, &held) });
+        opening::prepare(services, palette, cx, move |services, small, cx| {
+            let session = cx.new(|cx| {
+                let mut session = Session::new(Arc::new(services), settings, cx);
+                session.presence.wishes = Some(wishes.clone());
+                if let Some(fault) = fault {
+                    session.tell_trouble(fault, cx);
+                }
+                if in_background {
+                    session.lose_window();
+                }
+                session
+            });
+            end_with_window(&session, &wishes, cx);
+            if matches!(wish, Wish::Write(_)) {
+                let _closed = wishes.unbounded_send(wish);
             }
-            if watched.read(cx).is_watching_on() {
-                screenless::rest(&watched, cx);
+            let first = if in_background {
+                FirstWindow::Unwanted
             } else {
-                let _closed = quits.unbounded_send(Wish::Quit);
-            }
-        })
-        .detach();
-        if matches!(wish, Wish::Write(_)) {
-            let _closed = wishes.unbounded_send(wish);
+                FirstWindow::Wanted(small)
+            };
+            presence::watch(session, (wishes, wished), first, cx);
+        });
+    });
+    drop(owner);
+    ended
+}
+
+/// Letter ends with its last window, or goes on without one.
+fn end_with_window(session: &Entity<Session>, wishes: &Wishes, cx: &mut App) {
+    let (watched, quits) = (session.clone(), wishes.clone());
+    cx.on_window_closed(move |cx, _| {
+        if !cx.windows().is_empty() {
+            return;
         }
-        presence::watch(session, (wishes, wished), in_background, cx);
+        if watched.read(cx).is_watching_on() {
+            screenless::rest(&watched, cx);
+        } else {
+            let _closed = quits.unbounded_send(Wish::Quit);
+        }
     })
+    .detach();
 }
 
 /// A mistake in the file must not end the watch, so Letter goes on with what
@@ -138,12 +153,29 @@ fn settings_of(paths: &AppPaths) -> (Settings, Option<FileTrouble>) {
     (settings, Some(FileTrouble::unreadable(&error, has_copy)))
 }
 
-/// Set when the interface could not start.
-static HAS_FAILED: AtomicBool = AtomicBool::new(false);
+/// The colours that the user has chosen.
+fn palette_of(paths: &AppPaths, settings: &Settings) -> Option<Palette> {
+    let themes = ThemeCatalog::load(&paths.themes_dir());
+    let theme = themes.get(&settings.appearance.theme);
+    theme.or(themes.all().first()).map(Palette::from)
+}
 
-/// Notes that the window did not open, which the exit code then tells.
-pub fn fail() {
-    HAS_FAILED.store(true, Ordering::Relaxed);
+/// Why the interface could not start.
+static FAULT: Mutex<Option<anyhow::Error>> = Mutex::new(None);
+
+/// Keeps what the exit code and the last words of the program tell.
+pub fn fail(fault: anyhow::Error) {
+    *FAULT.lock().unwrap_or_else(PoisonError::into_inner) = Some(fault);
+}
+
+pub fn no_window() -> anyhow::Error {
+    anyhow!("the window did not open")
+}
+
+/// How the interface ended.
+pub(super) fn outcome() -> anyhow::Result<()> {
+    let fault = FAULT.lock().unwrap_or_else(PoisonError::into_inner).take();
+    fault.map_or(Ok(()), Err)
 }
 
 /// Runs the interface until something quits it.
@@ -163,10 +195,7 @@ fn start(in_background: bool, open: impl FnOnce(&mut App) + 'static) -> anyhow::
         bind_keys(cx);
         open(cx);
     });
-    if HAS_FAILED.load(Ordering::Relaxed) {
-        bail!("the window did not open");
-    }
-    Ok(())
+    outcome()
 }
 
 /// Opens the main window. The session goes on when it is closed.
