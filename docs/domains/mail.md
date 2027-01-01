@@ -285,21 +285,30 @@ where it changes. Spam, trash and drafts are left out of both.
 ## Alphabets
 
 - **Named wrongly or not at all.** Many programs call every text Latin-1, ASCII or gb2312. Letter
-  compares the letters that the name gives with those of the other alphabets (`parsing/latin.rs`),
-  for the text, the headers and names of files, and takes another one only when it is clearly better.
-  UTF-8 that is valid always wins. Of 10,620 invented texts under all names 600 stay wrong (4,296
-  before): mostly Estonian, and texts with fewer than five letters beyond ASCII.
+  compares the letters that the name gives with those of 25 alphabets (`parsing/latin.rs`,
+  `parsing/sense.rs`), for the text, the headers and names of files. It takes another one only when
+  the named one gives words that no language writes, so "Schůzka s Müller" stays. UTF-8 that is valid
+  always wins. Of 10,620 invented texts under all names 576 stay wrong (4,296 before): mostly Estonian
+  and Turkish ones that are short. None with the right name was among them. Half-width Japanese
+  letters with few of them in a text can still be taken for Latin ones.
+- **Stored already.** Mail of older versions with doubtful letters is repaired at the first start, and
+  marked until its source is read again: what the source says then replaces the repaired subject.
 - **Lost before sending.** Some programs write "?" for a letter that their alphabet lacks. Three of
-  them between letters, outside of addresses, and a line above the mail says so.
-  `letter-language/src/lost` works out from the surviving letters which ones are lost. It puts a word
-  back when one word fits, or is 30 times as common as the next, and two texts have it. The words
+  them between letters, and a line above the mail says so. Addresses, code, questions as in Spanish
+  and lines whose writer could write all letters do not count, unless there are twelve.
+  `letter-language/src/lost` works out from the surviving letters which ones are lost, capitals apart
+  from small ones. It puts a word back when one word fits, or is 30 times as common as the next, and
+  two texts have it; ten for a word with fewer than three letters left or a sign at its end. The words
   come from the newest 1,500 mails and the texts of Letter, are learned when the first such mail is
   opened, and stay in memory only.
 - **Filled in** are Czech, Slovak, Polish, Hungarian, Romanian and Turkish, where 98 to 100 of 100
-  changed words were right in invented mail. That is a fifth to two fifths of the lost words; the
-  others keep their sign. Mail that has no letter beyond ASCII left, Slovak without an "ň", and all
-  other languages get the line alone.
-- **Never touched** are addresses, sums, codes, names inside a sentence and a sign that may end one.
+  changed words were right in invented mail; the wrong ones were mostly a capital. That is a tenth to
+  a fifth of the lost words, and half of them in Czech after 600 mails; the others keep their sign. Mail that has no letter
+  beyond ASCII left, Slovak without an "ň", and all other languages get the line alone.
+- **Marked.** Filled in words have dots below, in the text, in chats and in the design. In a text and
+  a chat the pointer shows what came. Subjects have no dots.
+- **Never touched** are addresses, sums, codes, what follows a word for a password, short words before
+  a number ("?t 5. 1."), names inside a sentence and a sign that may end one.
   The list, cases, spam, search and answers keep what came. "Show original" shows it, and copying
   takes what is shown.
 
@@ -328,6 +337,9 @@ Chats always show text.
 - **Width.** Messages wider than the window shrink to fit, to 45 % at most. Measured are
   the pictures, the words and the boxes around them that have a border or a colour, because a cell
   of a table does not tell that its content is wider. What the sender put out of sight does not count.
+  An address or another long word breaks instead of making the page small. The page is laid out at most
+  three times, so a box of 100 % with a padding shrinks once, and designs that begin on the right keep
+  their left side.
 - **Quotes.** In a thread, repeated earlier messages are behind a "•••" button.
 
 - **Time.** A page with more than 50,000 elements, with styles that compare

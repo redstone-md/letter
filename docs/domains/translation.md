@@ -91,7 +91,7 @@ When another width of the window shows other parts of a mail, those stay in its 
 
 A "?" inside a word ends no sentence. A mail whose sender
 [lost letters](mail.md#alphabets) goes to the translator with the words that Letter knows and a guess
-for the others from groups of letters, of which 80 to 95 of 100 are right. The line above the mail says that the
+for the others from groups of letters, of which 73 to 95 of 100 are right. The line above the mail says that the
 translation may be wrong. A sentence that stays untranslated shows its words as they came, without the
 guess. One letter and a sign, such as "K?" after a sum, is not guessed.
 

@@ -56,10 +56,11 @@ after the first start, which takes a few minutes in a large mailbox.
   repaired by itself; only such mail is loaded again.
 - A mail that arrives with "?" in place of letters says so in one line: its sender's program lost
   them. In Czech, Slovak, Polish, Hungarian, Romanian and Turkish Letter fills in words that your own
-  mail knows and that are certain; many stay as they came. "Show original" shows the mail as it was sent.
+  mail knows and that are certain, with dots below; many stay as they came. "Show original" shows the mail as it was sent.
 - The translation of such a mail no longer breaks a sentence at every "?", gets whole words, and says
   that it may be wrong.
-- Designed mail is no longer cut at the right edge of a narrow column.
+- Designed mail is no longer cut at the right edge of a narrow column, and a long address in it
+  breaks instead of making all letters small.
 
 ## [0.0.4] - 2026-12-31
 
