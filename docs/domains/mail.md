@@ -46,6 +46,20 @@ read only the store, so they work offline.
   | At rest after a start in the background, private | 140 MB | 98 MB |
   | At rest after a start in the background, all | 202 MB | 166 MB |
 
+- Measured on a Windows Server 2025 runner with 12 mailboxes, 24,000 invented mails and no real
+  graphics card, two runs each. A driver of a real card needs memory of its own on top. Committed
+  memory counts here, because Windows takes unused pages out of the working set by itself:
+
+  | | Before | Now |
+  |---|---|---|
+  | First reading, most memory | 248 to 259 MB | 208 to 211 MB |
+  | First reading, written | 3.2 to 3.5 GB | 2.5 GB |
+  | At rest with a window | 83 MB | 83 MB |
+  | At rest, three minutes after closing it | 87 MB | 55 MB |
+  | At rest after a start in the background | 54 MB | 53 MB |
+  | Processor at rest with a window, of one core | 0.5 to 1.0 % | 0.3 to 0.4 % |
+  | Window back after the card was let go of | 26 to 42 ms | 30 to 32 ms |
+
 ## Search
 
 `SearchQuery::parse` reads what was typed, `MailStore::find` answers it.

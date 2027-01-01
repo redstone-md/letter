@@ -24,3 +24,16 @@ fn signatures_are_checked_only_for_a_mailbox_whose_owner_agreed() {
     assert_eq!(checked(), Some(Vec::new()));
     assert!(!unproven().contains(&mail));
 }
+
+#[test]
+fn what_was_found_out_about_new_mail_stays_with_it() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    let mut account = Account::from_address("Ops", ME).expect("an account");
+    account.checks_signatures = true;
+    desk.evidence.set_accounts(vec![account]);
+    let mail = bench.receive(HOST, "Statement", TICKET, TimeDelta::hours(1));
+    desk.catch_up().expect("caught up");
+    let checked = bench.store.pending(mail).expect("the mail").signatures;
+    assert_eq!(checked, Some(Vec::new()));
+}

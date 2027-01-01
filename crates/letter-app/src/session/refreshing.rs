@@ -87,3 +87,30 @@ impl Session {
         tasks.any(|task| !task.is_ready())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use gpui::TestAppContext;
+
+    use super::*;
+    use crate::workspace::tests::{open, settle};
+
+    #[gpui::test]
+    fn a_change_just_before_the_window_closed_is_read_when_one_opens(cx: &mut TestAppContext) {
+        let (session, cx) = open(cx);
+        settle(&session, cx);
+        session.update(cx, |session, cx| {
+            session.sync_tasks.refreshing.last = Some(Instant::now());
+            session.refresh(cx);
+            assert!(!session.presence.has_missed, "the window is there");
+            session.lose_window();
+        });
+        cx.executor().advance_clock(OLDEST);
+        settle(&session, cx);
+        session.update(cx, |session, cx| {
+            assert!(session.presence.has_missed);
+            session.find_window(cx);
+            assert!(!session.presence.has_missed);
+        });
+    }
+}

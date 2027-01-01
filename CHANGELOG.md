@@ -35,7 +35,7 @@ takes a few minutes in a large mailbox.
   start in the background.
 - It writes less to the disk, above all while it fetches copies of undecided mail every hour.
 - Without a window no list is read again, and on Windows the graphics card is let go of after two
-  minutes.
+  minutes: Letter then holds 55 instead of 87 MB, and its window comes back as fast as before.
 
 ### Fixed
 
