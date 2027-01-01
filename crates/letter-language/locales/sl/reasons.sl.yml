@@ -117,6 +117,7 @@ reason:
     to_somebody_else: "napisano nekomu drugemu"
     to_nobody: "prejemnik ni naveden"
     random_address: "naslov pošiljatelja iz naključnih črk"
+    unrelated_name: "ime pošiljatelja se ne ujema z naslovom"
     answers_elsewhere: "odgovori gredo na drug naslov"
     poses_as_you: "izdaja se za vas ali vaš nabiralnik"
     private_mailbox: "poslovna ponudba z zasebnega naslova"

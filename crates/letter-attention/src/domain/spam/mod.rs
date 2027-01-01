@@ -1,16 +1,17 @@
-//! Signs of spam that nobody had to teach. Each is weak alone; the order of
-//! decision asks for several families of them.
+//! Signs of spam that nobody had to teach. Each is weak alone; only some of them
+//! together say spam.
 
 use crate::model::{
     evidence::Evidence,
     facts::{Facts, SenderFacts},
     finding::What,
     parties::ObjectKind,
-    spam::{Family, SpamSign, are_enough},
+    spam::{SpamSign, are_enough},
 };
 
 mod address;
 mod letters;
+mod names;
 mod offer;
 mod phrases;
 mod structure;
@@ -21,8 +22,20 @@ pub(crate) fn signs(evidence: &Evidence, sender: &SenderFacts) -> Vec<SpamSign> 
         return Vec::new();
     }
     let mut signs = address::signs(evidence, sender);
-    let is_from_nowhere = signs.contains(&SpamSign::RandomAddress);
-    signs.extend(structure::signs(evidence, is_from_nowhere));
+    signs.extend(structure::signs(
+        evidence,
+        address::is_drawn_by_lot(evidence),
+    ));
+    let has = |sign: SpamSign| signs.contains(&sign);
+    if has(SpamSign::ToSomebodyElse) && has(SpamSign::OnlyPictures) {
+        let is_random = has(SpamSign::RandomAddress);
+        if !is_random && address::is_odd(evidence) {
+            signs.push(SpamSign::RandomAddress);
+        }
+        if !evidence.content.is_bulk() && !names::is_named(&evidence.content.sender()) {
+            signs.push(SpamSign::UnrelatedName);
+        }
+    }
     let offer = offer::of(evidence, &signs);
     if offer.is_some_and(|it| it.is_business()) && address::is_private(evidence) {
         signs.push(SpamSign::PrivateMailbox);
@@ -50,9 +63,4 @@ pub(crate) fn is_plain_spam(facts: &Facts) -> bool {
         && facts.failure.is_none()
         && facts.answers.is_none()
         && !facts.sender.relation.is_known()
-}
-
-/// Whether anything beside its words speaks for spam.
-pub(crate) fn has_other_than_words(signs: &[SpamSign]) -> bool {
-    signs.iter().any(|sign| sign.family() != Family::Content)
 }

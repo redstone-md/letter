@@ -11,7 +11,8 @@ fn sign_key(sign: SpamSign) -> &'static str {
     match sign {
         SpamSign::ToSomebodyElse => "reason.spam_sign.to_somebody_else",
         SpamSign::ToNobody => "reason.spam_sign.to_nobody",
-        SpamSign::RandomAddress | SpamSign::OddAddress => "reason.spam_sign.random_address",
+        SpamSign::RandomAddress => "reason.spam_sign.random_address",
+        SpamSign::UnrelatedName => "reason.spam_sign.unrelated_name",
         SpamSign::AnswersElsewhere => "reason.spam_sign.answers_elsewhere",
         SpamSign::PosesAsYou => "reason.spam_sign.poses_as_you",
         SpamSign::PrivateMailbox => "reason.spam_sign.private_mailbox",
@@ -60,7 +61,7 @@ mod tests {
             ToSomebodyElse,
             ToNobody,
             RandomAddress,
-            OddAddress,
+            UnrelatedName,
             AnswersElsewhere,
             PosesAsYou,
             PrivateMailbox,

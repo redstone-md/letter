@@ -10,11 +10,11 @@ use super::{
     unraised::doubts,
 };
 use crate::{
-    domain::spam::{has_other_than_words, is_plain_spam},
+    domain::spam::is_plain_spam,
     model::{
         decision::Act,
-        reason::{ReasonValue, Rule},
-        spam::SpamSign,
+        reason::{Reason, ReasonValue, Rule},
+        spam::{Offer, SpamSign, bear_out_words},
     },
 };
 
@@ -43,11 +43,33 @@ pub(super) fn by_signs(context: &Context) -> Option<Decided> {
     Some(Decided::plain(Place::Spam, reasons))
 }
 
+/// Fraud in the name of somebody whom the user knows: his account may be in
+/// other hands. The mail stands where it stood, and says so.
+pub(super) fn warnings(context: &Context) -> Vec<Reason> {
+    let signs = &context.facts.spam_signs;
+    let has = |sign: SpamSign| signs.contains(&sign);
+    let threat = has(SpamSign::Offer(Offer::Blackmail)) && has(SpamSign::Wallet);
+    let trap = has(SpamSign::Offer(Offer::AccountTrap)) && has(SpamSign::LinkElsewhere);
+    let named = [
+        SpamSign::Offer(Offer::Blackmail),
+        SpamSign::Wallet,
+        SpamSign::Offer(Offer::AccountTrap),
+        SpamSign::LinkElsewhere,
+    ];
+    let named = named
+        .into_iter()
+        .filter(|sign| (threat || trap) && has(*sign));
+    named
+        .map(|sign| fact(Rule::Spam, ReasonValue::SpamSign(sign)))
+        .collect()
+}
+
 /// The user knows the sender, wrote to him, or decided something about him.
 fn is_vouched_for(context: &Context) -> bool {
     let decisions = &context.decisions;
     context.is_known()
         || decisions.says(Act::NotSpam)
+        || decisions.is_wanted
         || decisions.changed
         || decisions.lowering().is_some()
         || context.is_awaited
@@ -57,8 +79,11 @@ fn is_vouched_for(context: &Context) -> bool {
 /// sign beside them: honest mail about money and prizes has the same ones.
 pub(super) fn by_words(context: &Context) -> Option<Decided> {
     let is_flagged = context.evidence.content.flagged_as_spam;
-    let is_borne_out = is_flagged || has_other_than_words(&context.facts.spam_signs);
-    let says_spam = (context.evidence.spam.is_spam && is_borne_out) || context.is_in_spam_folder();
+    let is_borne_out = is_flagged || bear_out_words(&context.facts.spam_signs);
+    // A forged address must not profit from what the user said about the real one.
+    let is_wanted = context.decisions.is_wanted;
+    let says_spam = (context.evidence.spam.is_spam && is_borne_out && !is_wanted)
+        || (context.is_in_spam_folder() && !(is_wanted && context.is_proven()));
     if !says_spam
         || context.is_known()
         || context.decisions.says(Act::NotSpam)

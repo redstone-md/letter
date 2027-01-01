@@ -111,6 +111,7 @@ reason:
     to_somebody_else: "adresováno někomu jinému"
     to_nobody: "příjemce není uveden"
     random_address: "adresa odesílatele z náhodných písmen"
+    unrelated_name: "jméno odesílatele nesedí k adrese"
     answers_elsewhere: "odpovědi jdou na jinou adresu"
     poses_as_you: "vydává se za vás nebo vaši schránku"
     private_mailbox: "obchodní nabídka ze soukromé adresy"

@@ -28,18 +28,17 @@ static WALLET: LazyLock<Expression> = LazyLock::new(|| {
 /// A question mark within a word. U+FFFD is no sign: the mistake may be ours.
 static HOLE: LazyLock<Expression> =
     LazyLock::new(|| Expression::new(r"\p{L}+\?\p{Ll}[\p{L}?]*").expect("constant pattern"));
-/// Files that show a page of their own, run or unpack one.
+/// Files that show a page of their own or run. An archive is how many firms send
+/// their bills and drawings.
 static OPENS: LazyLock<Expression> = LazyLock::new(|| {
-    Expression::new(
-        r"(?i)\.(?:s?html?|xhtml|svg|js|vbs|wsf|hta|lnk|exe|scr|iso|img|zip|rar|7z|ace)$",
-    )
-    .expect("constant pattern")
+    Expression::new(r"(?i)\.(?:s?html?|xhtml|svg|js|vbs|wsf|hta|lnk|exe|scr|iso|img)$")
+        .expect("constant pattern")
 });
 /// Where firms and schools let their people sign in.
 const SIGN_IN: [&str; 3] = ["microsoftonline.com", "windowsazure.com", "okta.com"];
 
-/// `is_from_nowhere`: the address of the sender is a row of chance letters.
-pub(super) fn signs(evidence: &Evidence, is_from_nowhere: bool) -> Vec<SpamSign> {
+/// `is_drawn_by_lot`: the address of the sender can be no abbreviation.
+pub(super) fn signs(evidence: &Evidence, is_drawn_by_lot: bool) -> Vec<SpamSign> {
     let content = &evidence.content;
     let mut signs = Vec::new();
     let shows_only_pictures = shows_only_pictures(evidence);
@@ -48,8 +47,9 @@ pub(super) fn signs(evidence: &Evidence, is_from_nowhere: bool) -> Vec<SpamSign>
     }
     if !shows_only_pictures && leads_elsewhere(evidence) {
         signs.push(SpamSign::LinkElsewhere);
-    } else if !shows_only_pictures && is_from_nowhere && hosts(evidence).next().is_some() {
-        // Nearly every mail has a link. Only beside such an address it tells.
+    }
+    // Nearly every mail has a link. Only beside such an address it tells.
+    if !shows_only_pictures && is_drawn_by_lot && hosts(evidence).next().is_some() {
         signs.push(SpamSign::LinkToOpen);
     }
     let texts = || {
@@ -107,8 +107,16 @@ fn hosts(evidence: &Evidence) -> impl Iterator<Item = String> + '_ {
     let parts = evidence.content.alternatives.iter();
     parts
         .flat_map(|part| &part.links)
-        .filter(|link| link.target.starts_with("http"))
-        .map(|link| link_domain(&link.target))
+        .filter_map(|link| {
+            // "//shop.example/a" takes the scheme of the page it stands in.
+            let target = link.target.trim().to_lowercase();
+            let target = if target.starts_with("//") {
+                format!("https:{target}")
+            } else {
+                target
+            };
+            target.starts_with("http").then(|| link_domain(&target))
+        })
         .filter(|host| !host.is_empty())
 }
 

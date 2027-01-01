@@ -221,15 +221,18 @@ impl Repair {
         all(|below, limit| self.store.list_below(&scope, Some(below), limit))
     }
 
-    /// The newest rows of a place, of every account.
-    pub(super) fn newest_in(
+    /// The rows of a place that are meant, of every account.
+    pub(super) fn those_in(
         &self,
         place: Place,
-        limit: usize,
-    ) -> Result<Vec<MessageSummary>, Fault> {
+        is_meant: impl Fn(&MessageSummary) -> bool,
+    ) -> Result<Vec<MessageKey>, Fault> {
         let account = None;
         let scope = MailScope::Place { account, place };
-        Ok(self.store.list_below(&scope, None, limit)?)
+        rows(
+            |below, limit| self.store.list_below(&scope, Some(below), limit),
+            is_meant,
+        )
     }
 
     /// Takes a message where it was left off, as a new one when it was new.
@@ -243,8 +246,15 @@ impl Repair {
 }
 
 /// The keys of a whole list. Half a list would make the rest look lost.
-fn all(
+pub(super) fn all(
     page: impl Fn(ListCursor, usize) -> Result<Vec<MessageSummary>, MailError>,
+) -> Result<Vec<MessageKey>, Fault> {
+    rows(page, |_| true)
+}
+
+fn rows(
+    page: impl Fn(ListCursor, usize) -> Result<Vec<MessageSummary>, MailError>,
+    is_meant: impl Fn(&MessageSummary) -> bool,
 ) -> Result<Vec<MessageKey>, Fault> {
     let mut keys = Vec::new();
     let mut below = ListCursor::TOP;
@@ -254,7 +264,7 @@ fn all(
         if let Some(row) = rows.last() {
             below = ListCursor::below(row);
         }
-        keys.extend(rows.into_iter().map(|row| row.key));
+        keys.extend(rows.into_iter().filter(&is_meant).map(|row| row.key));
         if is_last {
             return Ok(keys);
         }

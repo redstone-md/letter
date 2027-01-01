@@ -105,6 +105,7 @@ reason:
     to_somebody_else: "escrito para outra pessoa"
     to_nobody: "não indica destinatário"
     random_address: "endereço do remetente com letras ao acaso"
+    unrelated_name: "o nome do remetente não condiz com o endereço"
     answers_elsewhere: "as respostas vão para outro endereço"
     poses_as_you: "faz-se passar por si ou pela sua caixa"
     private_mailbox: "oferta comercial de um endereço privado"

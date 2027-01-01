@@ -174,10 +174,13 @@ fn open_case(context: &Context, hits: &Hits, ledger: &dyn Ledger) -> Result<Deci
     if let Some(joined) = Joined::find_copy(context.evidence, since, ledger)? {
         return in_case::place(context, &joined, hits, ledger);
     }
+    let mut draft = cases::draft(context, hits);
+    draft.reasons.extend(junk::warnings(context));
+    let reasons = draft.reasons.clone();
     Ok(Decided {
-        case: CaseChange::Open(Box::new(cases::draft(context, hits))),
+        case: CaseChange::Open(Box::new(draft)),
         alert: Some(alert::for_case(context, hits, context.is_awaited)),
-        ..Decided::plain(Place::NeedsMe, hits.reasons())
+        ..Decided::plain(Place::NeedsMe, reasons)
     })
 }
 

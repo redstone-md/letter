@@ -38,13 +38,13 @@ The first step that has an answer wins.
 2. What you decided about exactly this message.
 3. An open or earlier case that it belongs to: same thread, same case number with the same
    organisation, same invitation, or the same message in another mailbox.
-4. Plain spam: a sender you do not know, and [signs of several kinds](spam.md). What such mail
+4. Plain spam: a sender you do not know, and [signs that only spam has together](spam.md). What such mail
    threatens or asks is part of the bait, so it opens no case and rings never.
 5. The raise rules below. A rule that is sure opens a case; one that is not leaves the message
    in Unclear.
 6. What you decided about this text or its sender.
-7. Spam: the server says so, or the words of earlier spam and one more sign; the sender is new, no rule fired, and it is not
-   confirmed personal mail with a question.
+7. Spam: the server says so, or the words of earlier spam and a sign of who sent it or how it is
+   built; the sender is new, no rule fired, and it is not confirmed personal mail with a question.
 8. Ordinary mail unless a guess speaks against it: a number or an address unlike all earlier
    ones of this sender, or a sentence that the small reader takes for important. Such mail is
    Unclear and never a case. Without a guess: everything was read, in a language that Letter knows, and it is an answer
@@ -223,7 +223,7 @@ The bar at the bottom names the reach of each decision and takes it back.
 | Done, Later | this case or mail |
 | Needs me | this mail; "always" adds mail with the same text |
 | Stay visible | mail with the same text; for a confirmed person, the address |
-| Spam | a new sender: the address, or the domain of bulk mail. Anybody who wrote normal mail before: this text only |
+| Spam | a new sender: the address, or the domain of bulk mail. Anybody who wrote normal mail before, or whose answers go elsewhere: this text only |
 | Not a case | mail with the same text opens no case |
 
 "The same text" means equal after numbers, dates and names were masked. A text that only

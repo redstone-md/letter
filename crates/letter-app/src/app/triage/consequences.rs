@@ -67,6 +67,9 @@ impl Decisions {
     /// decision about a text may reach thousands of mails.
     pub(super) fn follow(&self, receipt: &Receipt) -> Result<(), Fault> {
         self.repair.place_again(&receipt.before.messages)?;
+        if let Some((key, _)) = &receipt.before.lesson {
+            self.judge_alike(key)?;
+        }
         if receipt.command == Command::AlwaysForward {
             // It speaks of mail to come. Old copies would all open cases.
             return Ok(());
@@ -204,7 +207,7 @@ impl Decisions {
                 continue;
             }
             if receipt.message.as_ref() == Some(&key) {
-                self.learn(&message, verdict)?;
+                self.spam.learn(&message, verdict)?;
                 receipt.before.lesson = Some((key.clone(), verdict));
             }
             let folder = self.store.folder(message.folder)?;
@@ -232,5 +235,12 @@ impl Decisions {
             }
         }
         Ok(targets)
+    }
+
+    /// The address of this mail, when something in it speaks for spam and the
+    /// user said that it is none. The next mail from there has the same signs.
+    pub(super) fn wanted_sender(&self, receipt: &Receipt) -> Result<Option<Target>, Fault> {
+        let reach = self.reach(receipt)?.filter(Reach::has_spam_signs);
+        Ok(reach.and_then(|reach| reach.address()))
     }
 }

@@ -111,6 +111,7 @@ reason:
     to_somebody_else: "scris altcuiva"
     to_nobody: "nu numește destinatarul"
     random_address: "adresa expeditorului are litere la întâmplare"
+    unrelated_name: "numele expeditorului nu se potrivește cu adresa"
     answers_elsewhere: "răspunsurile merg la altă adresă"
     poses_as_you: "se dă drept tine sau căsuța ta"
     private_mailbox: "ofertă comercială de la o adresă privată"

@@ -111,6 +111,7 @@ reason:
     to_somebody_else: "napisane do kogoś innego"
     to_nobody: "nie podano odbiorcy"
     random_address: "adres nadawcy z przypadkowych liter"
+    unrelated_name: "nazwa nadawcy nie pasuje do adresu"
     answers_elsewhere: "odpowiedzi idą na inny adres"
     poses_as_you: "podszywa się pod ciebie lub twoją skrzynkę"
     private_mailbox: "oferta handlowa z prywatnego adresu"

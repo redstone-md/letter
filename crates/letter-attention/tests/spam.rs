@@ -8,7 +8,7 @@ mod ledger;
 #[path = "spam/mailbox.rs"]
 mod mailbox;
 
-use letter_attention::{Act, AlertSort, Place, ReasonValue, Rule, SpamSign};
+use letter_attention::{Act, AlertSort, Offer, Place, ReasonValue, Rule, SpamSign};
 
 use mailbox::{Mail, Mailbox};
 
@@ -50,6 +50,11 @@ fn spam_stands_under_spam_from_the_first_day() {
             html: "<a href='https://green-yard.example/x'><img src='https://green-yard.example/1.png'></a>",
             ..mail()
         },
+        // A plain address, but the name has nothing to do with it.
+        Mail {
+            from: "Premium 3-Piece KnifeSet <info@some-panel.example>",
+            ..campaign()
+        },
         Mail {
             from: "ops.example Mail Support <admin@tiny-host.example>",
             subject: "Your mailbox is full",
@@ -66,7 +71,7 @@ fn spam_stands_under_spam_from_the_first_day() {
         },
         Mail {
             from: "Growth Team <rank@gmail.com>",
-            to: "undisclosed@list-of-many.example",
+            to: "Recipients <rank@gmail.com>",
             subject: "First page of Google",
             text: "We can put your website on the first page of Google. Reply for our SEO packages.",
             ..mail()
@@ -126,6 +131,42 @@ fn honest_mail_that_looks_like_it_stays_in_sight() {
             text: "Hi, could you lend me the projector on Friday? I will bring it back on Monday.",
             ..mail()
         },
+        // An office with its initials for an address.
+        Mail {
+            from: "Regional Health Office <khsjmk@khsbrno.example>",
+            subject: "Your well",
+            text: "The water is not fit for babies. The report: https://www.khsbrno.example/a",
+            ..mail()
+        },
+        // A club that hides its list, with its program in a picture.
+        Mail {
+            from: "Hill Rowing Club <jvlcek@hillrowing.example>",
+            to: "board@valley-club.example",
+            subject: "Our dinner",
+            html: "<a href='https://hillrowing.example/a'><img src='https://hillrowing.example/1.jpg'></a>",
+            ..mail()
+        },
+        // A prize for an address that the user gave up.
+        Mail {
+            from: "Chamber of Crafts <awards@craft-chamber.example>",
+            to: "joinery@old-site.example",
+            subject: "Craftsman of the year",
+            text: "Your workshop was selected as the winner. Will you come on 21 January?",
+            ..mail()
+        },
+        Mail {
+            from: "Vera Stone <vera.stone@gmail.com>",
+            subject: "Aunt Ruth has died",
+            text: "The notary says part of the inheritance is yours, 1.2 million. Call me, please.",
+            ..mail()
+        },
+        // The booking service of a clinic has a domain of its own.
+        Mail {
+            from: "Clinic <desk@clinic-nord.example>",
+            subject: "Your prescription",
+            text: "Your prescription for Viagra is ready: https://patient-portal.example/a",
+            ..mail()
+        },
         Mail {
             from: "Local News <paper@town.example>",
             to: "readers@town.example",
@@ -150,9 +191,36 @@ fn whom_the_user_knows_or_calls_wanted_sends_no_spam() {
     mailbox.wrote_to("ibqyqx@some-panel.example");
     assert_ne!(mailbox.judge(&campaign()).place, Place::Spam);
 
+    let next = Mail {
+        subject: "Your order is on its way",
+        ..campaign()
+    };
     let mailbox = Mailbox::new();
+    assert_eq!(mailbox.judge(&next).place, Place::Spam);
     mailbox.decide(&campaign(), Act::NotSpam);
-    assert_ne!(mailbox.judge(&campaign()).place, Place::Spam);
+    assert_ne!(mailbox.judge(&next).place, Place::Spam);
+}
+
+/// It names games and a code, and wants nothing but the alert.
+#[test]
+fn a_code_from_a_bait_does_not_ring() {
+    let text = "481516 is your login code.";
+    let code = Mail {
+        from: "Luck House <anna@luck-house.example>",
+        subject: "481516 is your code",
+        text,
+        ..mail()
+    };
+    let rings = |mail: &Mail| {
+        let alert = Mailbox::new().judge(mail).alert;
+        alert.is_some_and(|it| it.sort == AlertSort::AtOnce)
+    };
+    assert!(rings(&code));
+    let text = format!("{text} Casino bonus: 100 free spins for you.");
+    assert!(!rings(&Mail {
+        text: &text,
+        ..code
+    }));
 }
 
 #[test]
@@ -205,6 +273,17 @@ fn a_threat_in_spam_opens_no_case_and_one_of_a_provider_does() {
             .alert
             .is_some_and(|it| it.sort != AlertSort::Digest)
     );
+
+    // Somebody else may have his account now.
+    let broken_into = Mail {
+        text: "I recorded you through your webcam. Send 900 EUR in bitcoin within 24 hours to \
+            bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq or your account will be closed.",
+        ..honest
+    };
+    let placement = mailbox.judge(&broken_into);
+    assert_eq!(placement.place, Place::NeedsMe, "{placement:#?}");
+    let warns = ReasonValue::SpamSign(SpamSign::Offer(Offer::Blackmail));
+    assert!(placement.reasons.iter().any(|it| it.value == warns));
 
     let bait = Mail {
         from: "Webmail 2027 <wkzjqvx@free-post.example>",

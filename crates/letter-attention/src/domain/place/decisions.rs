@@ -42,6 +42,9 @@ pub(crate) struct Decisions {
     /// About everything from the address, the newsletter or, for bulk mail, the
     /// domain.
     pub sender: Option<Decision>,
+    /// The user said about this address that it sends no spam, or that its mail
+    /// stays visible. That speaks against signs, not against decisions.
+    pub is_wanted: bool,
     /// The mail says what the sender had not written when that was decided.
     pub is_beyond_sender: bool,
     pub marks_organisation: bool,
@@ -143,6 +146,10 @@ impl Decisions {
             let Some(decision) = ledger.decision(&target)? else {
                 continue;
             };
+            if matches!(target, Target::Sender(_)) {
+                let act = decision.content.act;
+                self.is_wanted = matches!(act, Act::NotSpam | Act::StayVisible);
+            }
             if !is_organisation {
                 keep_newest(&mut latest, decision.clone());
             }

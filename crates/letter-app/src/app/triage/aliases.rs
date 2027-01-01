@@ -2,22 +2,24 @@
 //! old mailbox that sends everything on, an alias of the provider.
 
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     sync::{Arc, PoisonError, RwLock},
 };
 
 use chrono::Utc;
 use letter_accounts::AccountId;
-use letter_attention::{Evidence, Facts, FoundIn, Place, PortError, Relation, SignalLog, Standing};
-use letter_mail::{MailScope, MailStore};
+use letter_attention::{
+    Evidence, Facts, FoundIn, MessageKey, Place, PortError, REASON, Relation, SignalLog, Standing,
+};
+use letter_mail::MailStore;
 use letter_work::WorkStore;
 
-use super::affected::Affected;
+use super::{affected::Affected, repair::all};
 
-/// The notes are "reached/<account>/<address>".
+/// The notes are "reached/<account>/<address> <sender>".
 const NOTES: &str = "reached";
-/// Mail in Spam that is judged again, the newest.
-const LOOKED_THROUGH: usize = 2000;
+/// One friend may have written to somebody else and hidden the user.
+const ENOUGH_SENDERS: usize = 2;
 
 pub struct Aliases {
     store: Arc<MailStore>,
@@ -44,12 +46,17 @@ impl Aliases {
     pub fn of(&self, account: &AccountId) -> Vec<String> {
         let prefix = note(account, "");
         let known = self.known.read().unwrap_or_else(PoisonError::into_inner);
-        let addresses = known.iter().filter_map(|name| name.strip_prefix(&prefix));
-        addresses.map(str::to_owned).collect()
+        let notes = known.iter().filter_map(|name| name.strip_prefix(&prefix));
+        let mut senders: HashMap<&str, usize> = HashMap::new();
+        for (address, _) in notes.filter_map(|note| note.split_once(' ')) {
+            *senders.entry(address).or_default() += 1;
+        }
+        senders.retain(|_, count| *count >= ENOUGH_SENDERS);
+        senders.into_keys().map(str::to_owned).collect()
     }
 
-    /// Somebody the user knows wrote to one address alone, and it came here: it
-    /// is his. Mail to it that stands in Spam is judged again.
+    /// Two people the user knows each wrote to one address alone, and it came
+    /// here: it is his. Mail in Spam for somebody else is judged again then.
     pub fn learn(&self, evidence: &Evidence, facts: &Facts) -> Result<(), PortError> {
         let content = &evidence.content;
         let [to] = content.to.as_slice() else {
@@ -68,22 +75,32 @@ impl Aliases {
         if !is_telling {
             return Ok(());
         }
-        let name = note(evidence.key.account(), &to.email);
-        let mut known = self.known.write().unwrap_or_else(PoisonError::into_inner);
-        if known.contains(&name) {
+        let account = evidence.key.account();
+        let address = to.email.to_lowercase();
+        let name = note(account, &format!("{address} {}", facts.sender.address));
+        let is_noted = |notes: &HashSet<String>| notes.contains(&name);
+        if is_noted(&self.known.read().unwrap_or_else(PoisonError::into_inner)) {
             return Ok(());
         }
+        let was_known = self.of(account).contains(&address);
         self.work.note(&[(name.clone(), Utc::now())])?;
+        let mut known = self.known.write().unwrap_or_else(PoisonError::into_inner);
         known.insert(name);
         drop(known);
-        let spam = MailScope::Place {
-            account: Some(evidence.key.account().clone()),
-            place: Place::Spam,
-        };
-        let rows = self.store.list_below(&spam, None, LOOKED_THROUGH);
-        let rows = rows.map_err(PortError::unavailable)?;
-        self.affected.add(rows.into_iter().map(|row| row.key));
+        if !was_known && self.of(account).contains(&address) {
+            self.affected.add(self.held_for_address()?);
+        }
         Ok(())
+    }
+
+    /// What stands in Spam with the sign that it is for somebody else.
+    fn held_for_address(&self) -> Result<Vec<MessageKey>, PortError> {
+        const WORDS: [&str; 2] = [r#""to_somebody_else""#; 2];
+        let page = |below, limit| {
+            let kind = (REASON, WORDS);
+            self.store.list_saying(Place::Spam, below, kind, limit)
+        };
+        all(page).map_err(PortError::unavailable)
     }
 }
 

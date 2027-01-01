@@ -105,6 +105,7 @@ reason:
     to_somebody_else: "aan iemand anders geschreven"
     to_nobody: "noemt geen ontvanger"
     random_address: "afzenderadres van willekeurige letters"
+    unrelated_name: "naam van de afzender past niet bij het adres"
     answers_elsewhere: "antwoorden gaan naar een ander adres"
     poses_as_you: "doet zich voor als jou of je mailbox"
     private_mailbox: "zakelijk aanbod vanaf een privéadres"

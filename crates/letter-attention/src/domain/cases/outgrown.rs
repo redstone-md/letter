@@ -38,9 +38,24 @@ pub(crate) fn is_outgrown(
     let still_warns = counted.any(|found| matches!(found.what, What::Loss(_) | What::Deadline(_)));
     let numbers = numbers(facts);
     Ok(!still_warns
-        || is_plain_spam(facts)
+        || (is_plain_spam(facts) && !is_decided_about(facts, ledger)?)
         || failed_again(evidence, facts, &numbers, ledger)?.is_some()
         || reminded_of(evidence, facts, &numbers, ledger)?.is_some())
+}
+
+/// Whether the user ever said something about the sender or this text. Signs do
+/// not stand against that.
+fn is_decided_about(facts: &Facts, ledger: &dyn Ledger) -> Result<bool, PortError> {
+    let texts = facts.prints.iter().map(|print| print.key.clone()).collect();
+    for target in [
+        Target::Sender(facts.sender.address.clone()),
+        Target::Text(texts),
+    ] {
+        if ledger.decision(&target)?.is_some() {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// Rules opened it, no other mail ever spoke in it, and the user did nothing
@@ -53,6 +68,7 @@ fn is_untouched(case: &Case, evidence: &Evidence, ledger: &dyn Ledger) -> Result
         Rule::NotReadHere,
         Rule::Sender,
         Rule::NewText,
+        Rule::Spam,
     ];
     let is_by_rules = case.state == CaseState::NeedsMe
         && case.messages == [evidence.key.clone()]

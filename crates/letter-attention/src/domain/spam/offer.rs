@@ -25,14 +25,19 @@ pub(super) fn of(evidence: &Evidence, signs: &[SpamSign]) -> Option<Offer> {
         Offer::AccountTrap => {
             is_nobodys || (has(SpamSign::LinkElsewhere) && !structure::is_named_by_domain(evidence))
         }
-        Offer::Invoice => is_nobodys,
+        Offer::Invoice => {
+            (has(SpamSign::RandomAddress) && has(SpamSign::ToNobody))
+                || (is_nobodys && has(SpamSign::FileToOpen))
+        }
         Offer::Sale => !evidence.content.is_bulk(),
         _ => true,
     };
     let text = new_text(evidence);
     let offers = phrases::offers(within(&text, LONGEST)).into_iter();
-    // Whoever writes to nobody by name has no such sums to give away.
-    let fortune = (is_nobodys && names_fortune(&text)).then_some(Offer::AdvanceFee);
+    // Whoever writes to nobody by name and wants the answer elsewhere has no such
+    // sums to give away.
+    let is_hidden = is_nobodys && has(SpamSign::AnswersElsewhere);
+    let fortune = (is_hidden && names_fortune(&text)).then_some(Offer::AdvanceFee);
     let said = offers.filter(is_meant).max_by_key(|offer| offer.weight());
     said.filter(|it| it.weight() > 2).or(fortune).or(said)
 }

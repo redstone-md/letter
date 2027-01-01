@@ -49,8 +49,9 @@ pub(crate) fn are_against(marked: &[Print], print: &Print) -> bool {
 
 pub(crate) fn add(marked: &mut Vec<Print>, print: Print, verdict: Verdict) {
     let is_empty = print.name.is_empty() && print.subject.is_empty();
-    // Wanted mail only has to be known where something speaks against it.
-    if is_empty || verdict == Verdict::Wanted && !are_against(marked, &print) {
+    // Wanted mail only has to be known beside a mark that it is like.
+    let is_wanted = verdict == Verdict::Wanted;
+    if is_empty || is_wanted && !marked.iter().any(|it| it.is_like(&print)) {
         return;
     }
     marked.push(with(print, verdict));
@@ -105,6 +106,8 @@ mod tests {
         add(&mut marked, first.clone(), Verdict::Spam);
         assert!(are_against(&marked, &next));
         add(&mut marked, next.clone(), Verdict::Wanted);
+        add(&mut marked, next.clone(), Verdict::Wanted);
+        remove(&mut marked, next.clone(), Verdict::Wanted);
         assert!(!are_against(&marked, &first));
         remove(&mut marked, next.clone(), Verdict::Wanted);
         assert!(are_against(&marked, &next));

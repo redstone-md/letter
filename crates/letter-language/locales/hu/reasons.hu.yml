@@ -105,6 +105,7 @@ reason:
     to_somebody_else: "másnak írták"
     to_nobody: "nem nevez meg címzettet"
     random_address: "a feladó címe véletlen betűkből áll"
+    unrelated_name: "a feladó neve nem illik a címhez"
     answers_elsewhere: "a válaszok más címre mennek"
     poses_as_you: "önnek vagy a postafiókjának adja ki magát"
     private_mailbox: "üzleti ajánlat magáncímről"

@@ -105,6 +105,7 @@ reason:
     to_somebody_else: "kirjoitettu jollekulle toiselle"
     to_nobody: "vastaanottajaa ei mainita"
     random_address: "lähettäjän osoite on satunnaisia kirjaimia"
+    unrelated_name: "lähettäjän nimi ei sovi osoitteeseen"
     answers_elsewhere: "vastaukset menevät toiseen osoitteeseen"
     poses_as_you: "esiintyy sinuna tai postilaatikkonasi"
     private_mailbox: "liiketarjous yksityisestä osoitteesta"

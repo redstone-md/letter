@@ -111,6 +111,7 @@ reason:
     to_somebody_else: "parašyta kažkam kitam"
     to_nobody: "gavėjas nenurodytas"
     random_address: "siuntėjo adresas iš atsitiktinių raidžių"
+    unrelated_name: "siuntėjo vardas neatitinka adreso"
     answers_elsewhere: "atsakymai keliauja kitu adresu"
     poses_as_you: "apsimeta jumis arba jūsų pašto dėžute"
     private_mailbox: "verslo pasiūlymas iš asmeninio adreso"

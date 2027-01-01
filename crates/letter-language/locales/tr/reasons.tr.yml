@@ -105,6 +105,7 @@ reason:
     to_somebody_else: "başka birine yazılmış"
     to_nobody: "alıcı belirtilmemiş"
     random_address: "gönderen adresi rastgele harflerden oluşuyor"
+    unrelated_name: "gönderenin adı adresle uyuşmuyor"
     answers_elsewhere: "yanıtlar başka bir adrese gidiyor"
     poses_as_you: "kendini siz ya da posta kutunuz gibi gösteriyor"
     private_mailbox: "özel bir adresten ticari teklif"

@@ -80,6 +80,11 @@ impl SpamFilter {
         }
     }
 
+    /// Whether the user called mail with this name or subject spam.
+    pub fn is_like_marked(&self, message: &Message) -> bool {
+        self.classifier().is_like_marked(&seen_by_filter(message))
+    }
+
     fn classifier(&self) -> MutexGuard<'_, SpamClassifier> {
         self.classifier
             .lock()

@@ -82,7 +82,7 @@ impl Decisions {
         if let Some((key, verdict)) = before.lesson.as_ref().filter(|_| !is_forgotten)
             && let Some(id) = self.store.ids_of(key)?.first()
         {
-            self.forget(&self.store.message(*id)?, *verdict)?;
+            self.spam.forget(&self.store.message(*id)?, *verdict)?;
         }
         Ok(())
     }
@@ -165,7 +165,8 @@ impl Decisions {
         if let Some(id) = self.store.ids_of(key)?.first() {
             let message = self.store.message(*id)?;
             if !message.outgoing {
-                self.forget(&message, verdict)?;
+                self.spam.forget(&message, verdict)?;
+                self.judge_alike(key)?;
             }
         }
         Ok(())

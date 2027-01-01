@@ -130,12 +130,12 @@ impl Mailbox {
         self.history.record(&sent).expect("recorded");
     }
 
+    /// What the user says about the sender of a mail.
     pub fn decide(&self, mail: &Mail, act: Act) {
-        let key = self.evidence(mail, now()).key;
         let decision = NewDecision {
             by: DecidedBy::You,
             act,
-            target: Target::Mail(key),
+            target: Target::Sender(mail.address().into()),
         };
         self.book.decide(now(), &decision).expect("decided");
     }

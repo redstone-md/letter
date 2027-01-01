@@ -105,6 +105,7 @@ reason:
     to_somebody_else: "skrevet til en anden"
     to_nobody: "nævner ingen modtager"
     random_address: "afsenderadresse af tilfældige bogstaver"
+    unrelated_name: "afsenderens navn passer ikke til adressen"
     answers_elsewhere: "svar går til en anden adresse"
     poses_as_you: "udgiver sig for at være dig eller din postkasse"
     private_mailbox: "forretningstilbud fra en privat adresse"

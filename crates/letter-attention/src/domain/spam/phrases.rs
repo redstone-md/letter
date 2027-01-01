@@ -3,6 +3,7 @@
 use std::{collections::BTreeMap, sync::LazyLock};
 
 use aho_corasick::AhoCorasick;
+use unicode_normalization::UnicodeNormalization;
 
 use crate::{
     domain::demand::plain,
@@ -88,9 +89,11 @@ pub(super) fn offers(text: &str) -> Vec<Offer> {
     PHRASES.offers(text)
 }
 
-/// Plain words with one space between them.
+/// Plain words with one space between them, also those in the bold or wide
+/// letters of mathematics and East Asia.
 fn spaced(text: &str) -> String {
-    let text = plain(text);
+    let text: String = text.nfkc().collect();
+    let text = plain(&text);
     let words = text.split(|sign: char| !sign.is_alphanumeric());
     let words: Vec<_> = words.filter(|word| !word.is_empty()).collect();
     words.join(" ")

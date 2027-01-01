@@ -154,6 +154,9 @@ impl Decisions {
                 for target in wide {
                     self.decide_all(receipt, Act::StayVisible, Some(target), now)?;
                 }
+                if let Some(sender) = self.wanted_sender(receipt)? {
+                    self.decide(receipt, Act::NotSpam, sender, now)?;
+                }
                 self.keep_out_of_quiet(receipt, group, now)?;
                 self.teach(receipt, Verdict::Wanted)
             }
@@ -165,7 +168,10 @@ impl Decisions {
                 self.teach(receipt, Verdict::Spam)
             }
             Command::NotSpam => {
-                for target in self.standing_against(receipt)? {
+                let mut targets = self.standing_against(receipt)?;
+                let sender = self.reach(receipt)?.and_then(|reach| reach.address());
+                targets.extend(sender.filter(|it| !targets.contains(it)));
+                for target in targets {
                     self.decide(receipt, Act::NotSpam, target, now)?;
                 }
                 self.teach(receipt, Verdict::Wanted)

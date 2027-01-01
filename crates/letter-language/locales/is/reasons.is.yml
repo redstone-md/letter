@@ -105,6 +105,7 @@ reason:
     to_somebody_else: "skrifað til einhvers annars"
     to_nobody: "nefnir engan viðtakanda"
     random_address: "netfang sendanda úr handahófsstöfum"
+    unrelated_name: "nafn sendanda passar ekki við netfangið"
     answers_elsewhere: "svör fara á annað netfang"
     poses_as_you: "þykist vera þú eða pósthólfið þitt"
     private_mailbox: "viðskiptatilboð frá einkanetfangi"

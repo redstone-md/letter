@@ -123,6 +123,7 @@ reason:
     to_somebody_else: "miktub lil xi ħadd ieħor"
     to_nobody: "ma jsemmi l-ebda riċevitur"
     random_address: "indirizz tal-mittent b’ittri każwali"
+    unrelated_name: "isem il-mittent ma jaqbilx mal-indirizz"
     answers_elsewhere: "ir-risposti jmorru f’indirizz ieħor"
     poses_as_you: "jippreżenta ruħu bħala int jew il-kaxxa tiegħek"
     private_mailbox: "offerta kummerċjali minn indirizz privat"

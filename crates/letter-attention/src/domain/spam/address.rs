@@ -2,7 +2,10 @@
 
 use letter_core::{Address, MessageContent, is_public_provider};
 
-use super::letters::{self, Look};
+use super::{
+    letters::{self, Look},
+    names,
+};
 use crate::{
     domain::{
         demand::plain,
@@ -21,16 +24,20 @@ pub(super) fn signs(evidence: &Evidence, sender: &SenderFacts) -> Vec<SpamSign> 
     } else if is_to_nobody(evidence, from) {
         signs.push(SpamSign::ToNobody);
     }
-    match letters::look(&from.email) {
-        Look::Random if has_own_domain(from) && !role::is_service(from) => {
-            signs.push(SpamSign::RandomAddress);
-        }
-        Look::Random => signs.push(SpamSign::OddAddress),
+    let is_random = match letters::look(&from.email) {
+        Look::Random => true,
         // Firms have odd abbreviations, but write under their name.
-        Look::Odd if !role::is_service(from) => signs.push(SpamSign::OddAddress),
-        Look::Odd | Look::Plain => {}
+        Look::Odd => !role::is_service(from),
+        Look::Rare | Look::Plain => false,
+    };
+    if is_random && has_own_domain(from) {
+        signs.push(SpamSign::RandomAddress);
     }
-    if sender.answers_go_elsewhere {
+    // Somebody at work may want the answer at home. Under both addresses he has
+    // his name; who uses the mailbox of a firm he broke into has not.
+    let is_his = |it: &Address| names::bears(&it.email, &from.name);
+    let is_at_home = is_his(from) && content.reply_to.iter().any(is_his);
+    if sender.answers_go_elsewhere && !is_at_home {
         signs.push(SpamSign::AnswersElsewhere);
     }
     let is_forged = evidence.receiver.is_mine(&from.email) && sender.standing != Standing::Proven;
@@ -38,6 +45,19 @@ pub(super) fn signs(evidence: &Evidence, sender: &SenderFacts) -> Vec<SpamSign> 
         signs.push(SpamSign::PosesAsYou);
     }
     signs
+}
+
+/// Chance letters, perhaps a rare name or the abbreviation of a firm. They hide no
+/// pictures behind the address of somebody else.
+pub(super) fn is_odd(evidence: &Evidence) -> bool {
+    let from = evidence.content.sender();
+    letters::look(&from.email) != Look::Plain && has_own_domain(&from)
+}
+
+/// A row of letters that is not even the abbreviation of an office.
+pub(super) fn is_drawn_by_lot(evidence: &Evidence) -> bool {
+    let from = evidence.content.sender();
+    letters::look(&from.email) == Look::Random && has_own_domain(&from) && !role::is_service(&from)
 }
 
 /// Market places, portals and privacy services pass on the mail of people under

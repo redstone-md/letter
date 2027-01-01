@@ -105,6 +105,7 @@ reason:
     to_somebody_else: "i shkruar dikujt tjetër"
     to_nobody: "nuk përmend marrës"
     random_address: "adresa e dërguesit ka shkronja të rastit"
+    unrelated_name: "emri i dërguesit nuk përputhet me adresën"
     answers_elsewhere: "përgjigjet shkojnë në një adresë tjetër"
     poses_as_you: "shtiret si ju ose kutia juaj"
     private_mailbox: "ofertë biznesi nga një adresë private"

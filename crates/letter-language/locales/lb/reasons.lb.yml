@@ -105,6 +105,7 @@ reason:
     to_somebody_else: "un een aneren geschriwwen"
     to_nobody: "nennt keen Empfänger"
     random_address: "Ofsenderadress aus zoufällege Buschtawen"
+    unrelated_name: "Numm vum Ofsender passt net bei d’Adress"
     answers_elsewhere: "Äntwerte ginn un eng aner Adress"
     poses_as_you: "gëtt sech als Dir oder Är Mailbox aus"
     private_mailbox: "Geschäftsoffer vun enger privater Adress"

@@ -129,6 +129,7 @@ reason:
     to_somebody_else: "wedi’i ysgrifennu at rywun arall"
     to_nobody: "nid yw’n enwi derbynnydd"
     random_address: "cyfeiriad anfonwr o lythrennau ar hap"
+    unrelated_name: "nid yw enw’r anfonwr yn cyd-fynd â’r cyfeiriad"
     answers_elsewhere: "mae atebion yn mynd i gyfeiriad arall"
     poses_as_you: "yn esgus bod yn chi neu’ch blwch post"
     private_mailbox: "cynnig busnes o gyfeiriad preifat"

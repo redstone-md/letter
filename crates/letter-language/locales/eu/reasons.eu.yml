@@ -105,6 +105,7 @@ reason:
     to_somebody_else: "beste norbaiti idatzia"
     to_nobody: "ez du hartzailerik aipatzen"
     random_address: "bidaltzailearen helbidea ausazko letrez egina"
+    unrelated_name: "bidaltzailearen izena ez dator bat helbidearekin"
     answers_elsewhere: "erantzunak beste helbide batera doaz"
     poses_as_you: "zu edo zure postontzia balitz bezala agertzen da"
     private_mailbox: "negozio-eskaintza helbide pribatu batetik"

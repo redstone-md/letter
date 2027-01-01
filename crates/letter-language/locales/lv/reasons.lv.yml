@@ -111,6 +111,7 @@ reason:
     to_somebody_else: "rakstīts kādam citam"
     to_nobody: "saņēmējs nav norādīts"
     random_address: "sūtītāja adrese no nejaušiem burtiem"
+    unrelated_name: "sūtītāja vārds neatbilst adresei"
     answers_elsewhere: "atbildes nonāk citā adresē"
     poses_as_you: "izliekas par jums vai jūsu pastkasti"
     private_mailbox: "darījuma piedāvājums no privātas adreses"
