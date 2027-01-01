@@ -79,4 +79,7 @@ fn a_mail_that_kept_no_letter_is_not_filled_in() {
         whole.contains("vaše zboží je připraveno, můžete přijet."),
         "{whole}"
     );
+    // What a translator left alone is no place for a guess.
+    let left = letters.take_back(text, &czech(), "Hello, můžete přijet.");
+    assert_eq!(left.text, "Hello, můžete p?ijet.");
 }

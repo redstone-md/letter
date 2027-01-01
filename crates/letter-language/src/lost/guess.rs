@@ -102,7 +102,8 @@ impl Groups {
     }
 }
 
-/// Words that are not among the `done` ones.
+/// Words that are not among the `done` ones. A single letter tells nothing:
+/// "K?" after a sum must not become another currency.
 pub fn others(
     text: &str,
     lost: &BTreeSet<char>,
@@ -117,6 +118,9 @@ pub fn others(
         .filter(|word| !is_done(&word.range))
         .filter_map(|word| {
             let signs: Vec<char> = word.text.chars().collect();
+            if signs.iter().filter(|it| !is_sign(**it)).count() < 2 {
+                return None;
+            }
             let new = known.groups.word(&signs, lost)?;
             let is_first = beginning(text, word.range.start) == Beginning::Yes;
             Some((word.range, with_case(&new, &signs, is_first)))

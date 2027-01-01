@@ -11,11 +11,11 @@ mod scan;
 mod vocabulary;
 mod words;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 
 use self::{
     alphabet::Alphabet,
-    scan::{chunks, is_address, is_sign},
+    scan::{chunks, is_address, is_sign, pieces},
 };
 pub use self::{mended::Mended, vocabulary::Vocabulary};
 
@@ -75,12 +75,28 @@ impl LostLetters {
         Mended::new(text, words::restore(text, &self.lost, known))
     }
 
-    /// Puts back every word, right or not. Nobody may see this: it only gives
-    /// a translator whole words.
+    /// Puts back every word, right or not. It gives a translator whole words
+    /// and is not for the user, see `take_back`.
     pub fn guess(&self, text: &str, known: &Vocabulary) -> Mended {
         let mut words = words::restore(text, &self.lost, known);
         words.extend(guess::others(text, &self.lost, known, &words));
         words.sort_by_key(|(range, _)| range.start);
         Mended::new(text, words)
+    }
+
+    /// A translation of a guessed text, in which the words that the translator
+    /// left as they were stand as they came.
+    pub fn take_back(&self, text: &str, known: &Vocabulary, translation: &str) -> Mended {
+        let sure = words::restore(text, &self.lost, known);
+        let guessed = guess::others(text, &self.lost, known, &sure);
+        let came: HashMap<_, _> = guessed
+            .iter()
+            .map(|(range, new)| (new.as_str(), &text[range.clone()]))
+            .collect();
+        let words = pieces(translation, 0, char::is_alphabetic).filter_map(|word| {
+            let old = came.get(word.text)?;
+            Some((word.start..word.start + word.text.len(), (*old).to_owned()))
+        });
+        Mended::new(translation, words.collect())
     }
 }

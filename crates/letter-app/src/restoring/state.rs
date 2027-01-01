@@ -2,6 +2,7 @@ use std::{collections::HashMap, sync::Arc};
 
 use letter_language::{LostLetters, Mended, Vocabulary};
 use letter_mail::MessageId;
+use letter_translate::Translated;
 
 /// `Session::area::<Restorations>`. In memory only, like a translation.
 #[derive(Default)]
@@ -74,9 +75,31 @@ impl Restorations {
     }
 
     /// The best that can be made of a text for a translator, who cannot do
-    /// anything with half a word. Nobody may see it.
+    /// anything with half a word.
     pub fn for_translator(&self, message: MessageId, text: &str) -> Option<Mended> {
         let (letters, words) = self.damage(message)?.known.as_ref()?;
         Some(letters.guess(text, words))
+    }
+
+    /// Shows no guess in the sentences that the translator left as written.
+    pub fn from_translator(
+        &self,
+        message: MessageId,
+        text: &str,
+        translated: Translated,
+    ) -> Translated {
+        let known = self.damage(message).and_then(|it| it.known.as_ref());
+        let Some((letters, words)) = known.filter(|_| translated.kept > 0) else {
+            return translated;
+        };
+        let honest = letters.take_back(text, words, &translated.text);
+        let links = translated.links.iter();
+        Translated {
+            links: links
+                .map(|link| link.as_ref().map(|link| honest.range(link)))
+                .collect(),
+            text: honest.text,
+            ..translated
+        }
     }
 }

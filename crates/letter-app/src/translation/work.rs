@@ -103,9 +103,13 @@ impl Session {
                     arrived.push(next);
                 }
                 let is_there = this.update(cx, |session, cx| {
-                    let translations = session.area_mut::<Translations>();
                     for words in arrived {
                         if let Some(paragraph) = paragraphs.get(words.index) {
+                            let words = match session.area::<Restorations>() {
+                                Some(all) => all.from_translator(id, &paragraph.text, words),
+                                None => words,
+                            };
+                            let translations = session.area_mut::<Translations>();
                             translations.keep(&pair, paragraph.clone(), words);
                         }
                     }
