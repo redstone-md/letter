@@ -222,3 +222,19 @@ fn a_notification_opens_its_page_at_once_and_then_its_mail(cx: &mut TestAppConte
         assert!(!session.mail.is_reading, "the user has gone on");
     });
 }
+
+/// With the window closed the click opens it, which is a visit to its page.
+#[gpui::test]
+fn a_notification_opens_its_mail_in_a_window_that_was_closed(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle_board(&session, cx);
+    session.update(cx, |session, cx| {
+        let case = session.attention.board.needs_me[0].id;
+        session.lose_window();
+        session.open_target(&Target::Case(case), cx);
+        session.find_window(cx);
+        session.look_anew(cx);
+    });
+    settle(&session, cx);
+    session.read_with(cx, |session, _| assert!(session.mail.is_reading));
+}

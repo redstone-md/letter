@@ -25,17 +25,18 @@ impl Session {
         };
         // The page below the mail shall be the one it stands on.
         let is_unclear = self.attention.unclear_entry(&item).is_some();
-        self.go_to(if is_unclear { Page::Unclear } else { Page::Now }, cx);
+        let page = if is_unclear { Page::Unclear } else { Page::Now };
+        self.go_to(page, cx);
         let (store, work) = (self.services.store.clone(), self.services.work.clone());
         let target = target.clone();
         let seeking = cx.background_spawn(async move { newest_of(&target, &store, &work) });
-        let visit = self.visits;
         self.presence.seeking = Some(cx.spawn(async move |this, cx| {
             let found = seeking.await;
             this.update(cx, |session, cx| match found {
                 Ok(Some(message)) => {
-                    // Who went on meanwhile is not called back.
-                    if session.visits == visit && !session.mail.is_reading {
+                    // Who went on meanwhile is not called back. A closed window
+                    // that opens for it is a visit too, so those do not tell.
+                    if session.page == page && !session.mail.is_reading {
                         session.attention.cursor = Some(item);
                         session.open_message(message, cx);
                     }
