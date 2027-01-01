@@ -198,6 +198,7 @@ impl Caretaker {
     pub(super) async fn settle_some(&mut self) {
         let handled = self.crew.blocking(|desk| desk.repair.settle_some()).await;
         self.is_behind = !self.crew.desk.affected.is_idle();
+        self.left.settled_some(handled.is_some());
         self.tell_left();
         if self.crew.desk.affected.is_empty() {
             self.crew.blocking(Desk::all_credited).await;

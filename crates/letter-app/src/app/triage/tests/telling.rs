@@ -113,3 +113,24 @@ fn a_few_mails_are_not_worth_a_word() {
     }
     assert!(told.numbers().is_empty());
 }
+
+/// What cannot be judged waits for something new, and nobody works on it.
+#[test]
+fn what_was_put_back_after_a_fault_is_not_counted() {
+    let home = tempfile::tempdir().expect("a directory");
+    let path = home.path().join("mail.db");
+    let store = MailStore::open(&path).expect("a mail store");
+    let bench = Bench::with(store, WorkStore::in_memory().expect("a work store"));
+    let old = bench.outdated(250);
+    let mut told = bench.caretaker();
+    let affected = told.caretaker.crew.desk.affected.clone();
+    affected.add(old.iter().map(|id| bench.key(*id)));
+    bench.runtime.block_on(told.caretaker.settle_some());
+    assert_eq!(told.numbers(), [150]);
+
+    let other = rusqlite::Connection::open(&path).expect("the same file");
+    let taken = other.execute_batch("ALTER TABLE messages RENAME TO elsewhere");
+    taken.expect("no mail can be read");
+    bench.runtime.block_on(told.caretaker.settle_some());
+    assert_eq!(told.numbers(), [0]);
+}

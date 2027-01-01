@@ -14,6 +14,9 @@ pub(super) struct Left {
     unlearnt: usize,
     /// What `DeskEvent::Judging` said last.
     told: usize,
+    /// The last step over touched mail failed. Nobody goes on with it until
+    /// something new touches mail.
+    is_stuck: bool,
 }
 
 impl Left {
@@ -24,6 +27,11 @@ impl Left {
         } else {
             0
         };
+    }
+
+    /// One more step over mail that something touched is done, or failed.
+    pub fn settled_some(&mut self, is_done: bool) {
+        self.is_stuck = !is_done;
     }
 
     /// What is worth a word now. Few messages are not, but what was spoken of
@@ -76,7 +84,11 @@ impl Caretaker {
     /// Says how much is left. Judging one mail may touch others, so the number
     /// may rise.
     pub(super) fn tell_left(&mut self) {
-        let ready = self.crew.desk.affected.ready();
+        let ready = if self.left.is_stuck {
+            0
+        } else {
+            self.crew.desk.affected.ready()
+        };
         let left = self.walks.left() + self.left.unlearnt + ready;
         if let Some(left) = self.left.next(left) {
             self.crew.tell(DeskEvent::Judging(left));
