@@ -85,7 +85,7 @@ impl Session {
                 state.jobs = jobs;
             }
             if state.large().next().is_some() {
-                session.end_accepting();
+                session.see_large_job();
             }
             session.note_in_journal(cx);
             if is_stale {

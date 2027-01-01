@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
-use gpui::{AppContext, Context};
+use gpui::{AppContext, Context, Task};
 use letter_mail::{MessageId, MessageSummary};
 
 use super::{
@@ -40,6 +40,8 @@ pub struct PlanState {
     asked: Option<Asked>,
     /// Since the yes, until the job has a line of its own.
     accepted: Option<LongWait>,
+    /// Set once the job was given away.
+    handing_over: Option<Task<()>>,
 }
 
 /// So long at most the job may take to come into sight.
@@ -61,7 +63,16 @@ impl Session {
     }
 
     pub(super) fn end_accepting(&mut self) {
-        self.area_mut::<PlanState>().accepted = None;
+        let state = self.area_mut::<PlanState>();
+        (state.accepted, state.handing_over) = (None, None);
+    }
+
+    /// A large job is in sight. Before the one of the last yes was given away
+    /// it is another one.
+    pub(super) fn see_large_job(&mut self) {
+        if self.area_mut::<PlanState>().handing_over.is_some() {
+            self.end_accepting();
+        }
     }
 
     /// The line of a large job follows once it is written down.
@@ -69,15 +80,15 @@ impl Session {
         if count < LARGE as usize {
             return self.end_accepting();
         }
-        cx.spawn(async move |this, cx| {
+        let handing_over = cx.spawn(async move |this, cx| {
             cx.background_executor().timer(HANDING_OVER).await;
             this.update(cx, |session, cx| {
                 session.end_accepting();
                 cx.notify();
             })
             .ok();
-        })
-        .detach();
+        });
+        self.area_mut::<PlanState>().handing_over = Some(handing_over);
     }
 
     /// Shows what an act would do to these mails. Nothing happens before the
@@ -143,6 +154,7 @@ impl Session {
         };
         // The number of ticked rows would go on counting what is done.
         self.forget_selection();
+        self.end_accepting();
         self.area_mut::<PlanState>().accepted = Some(LongWait::begin(cx));
         cx.notify();
         let services = self.services.clone();
