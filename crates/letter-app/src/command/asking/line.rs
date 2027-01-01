@@ -1,6 +1,6 @@
 //! What the servers said to a search, in words.
 
-use gpui::{App, Div, Entity, div, prelude::*};
+use gpui::{App, Div, Entity, SharedString, div, prelude::*};
 use rust_i18n::t;
 
 use super::{Press, Reply};
@@ -9,7 +9,7 @@ use crate::{
     shared::{
         palette::Palette,
         plural::plural,
-        ui::{Button, IconName, TypeScale, dp},
+        ui::{Button, IconName, ProgressBar, TypeScale, dp},
     },
 };
 
@@ -89,11 +89,29 @@ pub fn server_words(session: &Session, text: &str) -> Option<String> {
     Some(words.join(" "))
 }
 
+/// How many servers have answered, while others have not. The words beside it
+/// say the same.
+pub fn asking_bar(session: &Session, text: &str) -> Option<ProgressBar> {
+    let answers = session.answers(text);
+    let is_waiting = answers.iter().any(|it| matches!(it.reply, Reply::Waiting));
+    let found = answers.iter();
+    let found = found
+        .filter(|it| matches!(it.reply, Reply::Found(_)))
+        .count();
+    let (count, total) = (found as u64, answers.len() as u64);
+    is_waiting.then(|| {
+        let words = t!("command.server.asking", count = count, total = total);
+        let id = SharedString::from(format!("asking {text}"));
+        ProgressBar::new(id, words, count, total).width(dp(120.))
+    })
+}
+
 /// Below the words of a search in the list of Mail.
 pub fn server_line(session: &Entity<Session>, cx: &App) -> Option<Div> {
     let state = session.read(cx);
     let text = state.mail.query.clone();
     let words = server_words(state, &text);
+    let bar = asking_bar(state, &text);
     let press = state.server_press(&text);
     if words.is_none() && press.is_none() {
         return None;
@@ -109,6 +127,8 @@ pub fn server_line(session: &Entity<Session>, cx: &App) -> Option<Div> {
     });
     Some(
         div()
+            // As high with the words as with the button, so the list stands.
+            .min_h(dp(36.))
             .pb(dp(8.))
             .flex()
             .flex_wrap()
@@ -117,6 +137,7 @@ pub fn server_line(session: &Entity<Session>, cx: &App) -> Option<Div> {
             .type_note()
             .text_color(Palette::of(cx).muted)
             .children(words.map(|words| div().min_w_0().child(words)))
+            .children(bar)
             .children(button),
     )
 }

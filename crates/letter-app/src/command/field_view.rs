@@ -6,7 +6,7 @@ use rust_i18n::t;
 
 use super::{
     Close, NextLine, PreviousLine, RunLine, SaveLine,
-    asking::server_words,
+    asking::{asking_bar, server_words},
     chip_view::removable_chip,
     chips::{Suggestion, chip_label, suggestions, without},
     field::{COMMANDS_ONLY, CommandField},
@@ -20,7 +20,7 @@ use crate::{
         keys::shortcut,
         palette::Palette,
         plural::{grouped, plural},
-        ui::{Chip as Choice, IconName, TypeScale, dp, float_shadow, icon},
+        ui::{Chip as Choice, IconName, TypeScale, Working, dp, float_shadow, icon},
     },
     welcome::tour,
 };
@@ -44,6 +44,10 @@ impl CommandField {
             .gap(dp(12.))
             .child(icon(IconName::Search, dp(16.), palette.muted))
             .child(div().flex_1().min_w_0().child(self.field.clone()))
+            .children(
+                self.is_first_search()
+                    .then(|| Working::new("command-searching", t!("command.searching")).patient()),
+            )
             .children(self.count_words().map(|words| {
                 div()
                     .flex_none()
@@ -53,11 +57,13 @@ impl CommandField {
             }))
     }
 
+    /// Whether nothing stands here yet that the answer would replace.
+    fn is_first_search(&self) -> bool {
+        self.is_searching && self.found.is_none()
+    }
+
     /// `412 mails, 9 accounts`.
     fn count_words(&self) -> Option<String> {
-        if self.is_searching && self.found.is_none() {
-            return Some(t!("command.searching").into_owned());
-        }
         let results = &self.found.as_ref()?.results;
         if results.total == 0 {
             return None;
@@ -165,7 +171,16 @@ impl CommandField {
                 .type_note()
                 .text_color(palette.muted)
                 .child(reach)
-                .children(servers.map(|words| div().child(words))),
+                .children(servers.map(|words| {
+                    let bar = asking_bar(session, &self.text(cx));
+                    let bar = bar.map(|bar| div().flex_none().child(bar));
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(dp(8.))
+                        .child(div().min_w_0().child(words))
+                        .children(bar)
+                })),
         )
     }
 }
