@@ -8947,6 +8947,7 @@ DEALINGS IN THE SOFTWARE.
 
 MIT License
 
+- chardetng 1.0.0
 - encoding_rs 0.8.44
 - multiversion_no_op 1.0.0
 - utf16_iter 1.1.0
