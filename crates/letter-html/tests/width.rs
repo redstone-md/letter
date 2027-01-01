@@ -33,7 +33,11 @@ fn width_of_edge(tile: &Tile) -> usize {
 fn a_design_wider_than_the_window_is_shown_to_its_right_edge() {
     let cell = format!("<table width='100%' cellspacing=0 cellpadding=0><tr><td>{EDGE}");
     let frame = format!("<div style='overflow:hidden'>{EDGE}</div>");
-    for markup in [EDGE, &cell, &frame] {
+    // The words end long before the border does.
+    let border = "<table width='100%' cellspacing=0 cellpadding=0><tr><td>\
+        <table width=740 cellspacing=0 cellpadding=24 style='border-right:40px solid #f00'>\
+        <tr><td>Offer</table></table>";
+    for markup in [EDGE, &cell, &frame, border] {
         let edge = width_of_edge(&drawn(markup));
         assert!((30..38).contains(&edge), "{edge} in {markup}");
     }

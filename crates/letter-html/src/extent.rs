@@ -61,8 +61,14 @@ fn width_of(document: &BaseDocument, window: f32) -> f32 {
     let mut around = Surroundings::new(document);
     let mut widest = root.final_layout().size.width.max(root.scroll_width());
     // Without recursion, because the sender chooses the depth.
-    let mut open: Vec<(NodeId, f32, f32)> = vec![(root.id, 0., f32::MAX)];
-    while let Some((id, left, edge)) = open.pop() {
+    let mut open = vec![Place::beginning(root.id)];
+    while let Some(Place {
+        id,
+        left,
+        edge,
+        frame,
+    }) = open.pop()
+    {
         let Some(node) = document.get_node(id) else {
             continue;
         };
@@ -72,19 +78,58 @@ fn width_of(document: &BaseDocument, window: f32) -> f32 {
         if left >= window && is_lifted_out(node) {
             continue;
         }
-        if right.min(edge) > widest
-            && right < window * FAR
-            && has_content(node)
-            && around.standing(id).is_shown()
-        {
-            widest = right.min(edge);
+        let is_near = right < window * FAR;
+        let frame = if is_near && is_painted(node) {
+            frame.max(right.min(edge))
+        } else {
+            frame
+        };
+        let reached = right.min(edge).max(frame);
+        if reached > widest && is_near && has_content(node) && around.standing(id).is_shown() {
+            widest = reached;
         }
         let is_cut = is_cut(node) && layout.size.width < window * FRAME;
         let edge = if is_cut { edge.min(right) } else { edge };
         let children = node.layout_children.borrow();
-        open.extend(children.iter().flatten().map(|child| (*child, left, edge)));
+        let children = children.iter().flatten();
+        open.extend(children.map(|id| Place {
+            id: *id,
+            left,
+            edge,
+            frame,
+        }));
     }
     widest
+}
+
+/// A box that is still to be measured, and what those around it are like.
+struct Place {
+    id: NodeId,
+    left: f32,
+    /// Where what is further right is cut off.
+    edge: f32,
+    /// The right edge of the widest box whose border or colour is seen.
+    frame: f32,
+}
+
+impl Place {
+    fn beginning(id: NodeId) -> Self {
+        Self {
+            id,
+            left: 0.,
+            edge: f32::MAX,
+            frame: 0.,
+        }
+    }
+}
+
+/// Whether the right edge of a box can be seen without anything in it.
+fn is_painted(node: &Node) -> bool {
+    node.primary_styles().is_some_and(|styles| {
+        let color = &styles.get_background().background_color;
+        let color = color.resolve_to_absolute(&styles.get_inherited_text().color);
+        color.alpha > 0. || node.final_layout().border.right > 0.
+    })
 }
 
 /// Whether a box shows something itself. Empty boxes only keep a distance.
