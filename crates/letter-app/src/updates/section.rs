@@ -2,7 +2,6 @@ use gpui::{Context, Div, Entity, Window, div, prelude::*};
 use rust_i18n::t;
 
 use super::{
-    line::progress_bar,
     step::{Act, Step},
     words::fault_words,
 };
@@ -75,7 +74,7 @@ impl UpdateSection {
             .flex_none()
             .items_center()
             .gap(dp(8.))
-            .children(step.progress.map(|share| progress_bar(share, cx)))
+            .children(step.bar())
             .children(acts.map(|act| act.button(&self.session, cx)));
         if step.is_fault {
             let line = FaultLine::new(step.text).action(buttons);

@@ -6,7 +6,7 @@ use gpui::Context;
 use letter_accounts::AccountId;
 use letter_mail::JobId;
 
-use super::{act::BulkAct, words::answered};
+use super::act::BulkAct;
 use crate::{
     app::dispatch::{Dispatch, Halt, RunningJob},
     session::Session,
@@ -137,10 +137,4 @@ impl Session {
 pub(super) fn can_take_back(running: &RunningJob) -> bool {
     let job = &running.job;
     job.undo_of.is_none() && job.undone_by.is_none()
-}
-
-/// Between nothing and everything, for a bar.
-pub(super) fn share(running: &RunningJob) -> f32 {
-    let tally = &running.job.tally;
-    answered(tally) as f32 / tally.total.max(1) as f32
 }

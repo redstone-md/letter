@@ -1,7 +1,7 @@
 //! What the first look says while there is little to look at: how far the
 //! reading is, what happens meanwhile, and what one could do.
 
-use gpui::{Context, Div, FontWeight, div, prelude::*, px, relative};
+use gpui::{Context, Div, FontWeight, div, prelude::*};
 use rust_i18n::t;
 
 use super::FirstLookPage;
@@ -10,7 +10,7 @@ use crate::{
     shared::{
         palette::Palette,
         plural::grouped,
-        ui::{Button, IconName, dp, icon},
+        ui::{Button, IconName, ProgressBar, dp, icon},
     },
 };
 
@@ -165,21 +165,8 @@ impl FirstLookPage {
         let here = here.min(total);
         let (read, all) = (grouped(here), grouped(total));
         let words = t!("welcome.reading.count", read = read, total = all).into_owned();
-        let share = (here as f64 / total as f64) as f32;
-        let palette = Palette::of(cx);
-        let bar = div()
-            .mx(dp(24.))
-            .h(dp(4.))
-            .flex_none()
-            .rounded(px(2.))
-            .bg(palette.selected)
-            .child(
-                div()
-                    .h_full()
-                    .w(relative(share))
-                    .rounded(px(2.))
-                    .bg(palette.accent),
-            );
+        let bar = ProgressBar::new("first-reading", words.clone(), here, total);
+        let bar = div().mx(dp(24.)).child(bar);
         Some((words, bar))
     }
 }

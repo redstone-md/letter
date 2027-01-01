@@ -8,7 +8,10 @@ use crate::{
         Session,
         updates::{Placing, UpdateState},
     },
-    shared::{size::size, ui::Button},
+    shared::{
+        size::size,
+        ui::{Button, ProgressBar, dp},
+    },
 };
 
 /// Where the update stands, and what the user can do. The line in the window
@@ -16,8 +19,8 @@ use crate::{
 pub struct Step {
     pub text: String,
     pub is_fault: bool,
-    /// How much of the file is there, from 0 to 1.
-    pub progress: Option<f32>,
+    /// How many bytes of the file are there, and of how many.
+    pub progress: Option<(u64, u64)>,
     pub acts: Vec<Act>,
 }
 
@@ -60,7 +63,7 @@ impl Step {
                 size = size(total)
             );
             return Some(Self {
-                progress: Some(download.received as f32 / total.max(1) as f32),
+                progress: Some((download.received, total)),
                 ..step(words.into_owned(), &[Act::Stop])
             });
         }
@@ -85,6 +88,14 @@ impl Step {
                 step(text.into_owned(), &[Act::News, Act::Later, Act::Download])
             }
         })
+    }
+}
+
+impl Step {
+    pub fn bar(&self) -> Option<ProgressBar> {
+        let (received, total) = self.progress?;
+        let bar = ProgressBar::new("update-bar", self.text.clone(), received, total);
+        Some(bar.width(dp(160.)))
     }
 }
 

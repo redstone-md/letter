@@ -1,4 +1,4 @@
-use gpui::{AnyElement, App, Div, Entity, div, prelude::*, relative};
+use gpui::{AnyElement, App, Div, Entity, div, prelude::*};
 use rust_i18n::t;
 
 use super::step::Step;
@@ -45,9 +45,10 @@ pub fn update_line(session: &Entity<Session>, cx: &App) -> Option<AnyElement> {
         let line = div().px(dp(12.)).py(dp(8.)).flex_none().child(line);
         return Some(line.into_any_element());
     }
+    let bar = step.bar();
     let line = line(cx)
         .child(div().flex_1().min_w_0().child(step.text))
-        .children(step.progress.map(|share| progress_bar(share, cx)))
+        .children(bar)
         .child(buttons);
     Some(line.into_any_element())
 }
@@ -95,21 +96,4 @@ fn line(cx: &App) -> Div {
         .border_t_1()
         .border_color(palette.border)
         .child(icon(IconName::Info, dp(16.), palette.ink))
-}
-
-pub(super) fn progress_bar(share: f32, cx: &App) -> Div {
-    let palette = Palette::of(cx);
-    div()
-        .w(dp(160.))
-        .h(dp(4.))
-        .flex_none()
-        .rounded_full()
-        .bg(palette.border)
-        .child(
-            div()
-                .h_full()
-                .w(relative(share.clamp(0., 1.)))
-                .rounded_full()
-                .bg(palette.accent),
-        )
 }

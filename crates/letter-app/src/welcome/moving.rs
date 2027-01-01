@@ -1,6 +1,6 @@
 //! Mailboxes on their way from another program, and what became of them.
 
-use gpui::{App, Context, Div, Hsla, div, prelude::*, px, relative};
+use gpui::{App, Context, Div, Hsla, div, prelude::*};
 use letter_accounts::Account;
 use letter_settings::SetupStep;
 use rust_i18n::t;
@@ -14,7 +14,7 @@ use crate::{
     shared::{
         palette::Palette,
         plural::{plural, plural_with},
-        ui::{Button, IconName, Stamp, Tooltip, TypeScale, dp, icon},
+        ui::{Button, IconName, ProgressBar, Stamp, Tooltip, TypeScale, dp, icon},
     },
 };
 
@@ -84,9 +84,11 @@ impl Welcome {
         } else {
             t!("welcome.moved.hint_all").into_owned()
         };
-        let over = moved.iter().filter(|it| it.state.is_over()).count();
-        let share = over as f32 / moved.len().max(1) as f32;
-        let bar = is_moving.then(|| progress(share, cx).mt(dp(20.)));
+        let over = moved.iter().filter(|it| it.state.is_over()).count() as u64;
+        let bar = is_moving.then(|| {
+            let bar = ProgressBar::new("moving", title.clone(), over, moved.len() as u64);
+            div().mt(dp(20.)).child(bar)
+        });
         if !is_moving {
             // What waits for the user must not stand below what is done.
             moved.sort_by_key(|it| !it.state.needs_user());
@@ -256,21 +258,4 @@ impl Welcome {
             }
         }
     }
-}
-
-/// A thin bar. It moves only when numbers arrive.
-pub fn progress(share: f32, cx: &App) -> Div {
-    let palette = Palette::of(cx);
-    div()
-        .h(dp(4.))
-        .w_full()
-        .rounded(px(2.))
-        .bg(palette.selected)
-        .child(
-            div()
-                .h_full()
-                .w(relative(share.clamp(0., 1.)))
-                .rounded(px(2.))
-                .bg(palette.accent),
-        )
 }

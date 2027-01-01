@@ -1,14 +1,14 @@
 //! Below every page: how far the servers are with a large job, and what holds
 //! small ones up. It moves only when a server answers.
 
-use gpui::{AnyElement, App, Div, Entity, div, prelude::*, relative};
+use gpui::{AnyElement, App, Div, Entity, div, prelude::*};
 use letter_accounts::AccountId;
 use letter_mail::MailChange;
 use rust_i18n::t;
 
 use super::{
-    running::{Running, can_take_back, share},
-    words::{job_name, progress_words},
+    running::{Running, can_take_back},
+    words::{answered, job_name, progress_words},
 };
 use crate::{
     app::dispatch::{Halt, RunningJob},
@@ -18,7 +18,7 @@ use crate::{
         palette::Palette,
         phrase::colon,
         plural::plural,
-        ui::{Button, IconName, TypeScale, dp, icon},
+        ui::{Button, IconName, ProgressBar, TypeScale, dp, icon},
     },
 };
 
@@ -134,6 +134,8 @@ fn of_job(
     } else {
         IconName::Refresh
     };
+    let (done, total) = (answered(&job.tally).into(), job.tally.total.into());
+    let bar = ProgressBar::new(("job-bar", id.0 as u64), name.clone(), done, total).width(dp(120.));
     line(symbol, cx)
         .child(
             div()
@@ -144,7 +146,7 @@ fn of_job(
                 .items_center()
                 .gap_x(dp(12.))
                 .child(div().child(colon(&name, &progress)))
-                .child(bar(share(running), palette))
+                .child(bar)
                 .children(note.map(|note| div().text_color(palette.muted).child(note))),
         )
         .child(
@@ -168,22 +170,6 @@ fn line(symbol: IconName, cx: &App) -> Div {
         .items_center()
         .gap(dp(8.))
         .child(icon(symbol, dp(16.), Palette::of(cx).muted))
-}
-
-fn bar(share: f32, palette: Palette) -> Div {
-    div()
-        .w(dp(120.))
-        .h(dp(4.))
-        .flex_none()
-        .rounded_full()
-        .bg(palette.border)
-        .child(
-            div()
-                .h_full()
-                .w(relative(share.clamp(0., 1.)))
-                .rounded_full()
-                .bg(palette.accent),
-        )
 }
 
 fn halt_words(session: &Session, account: &AccountId, halt: Halt) -> String {
