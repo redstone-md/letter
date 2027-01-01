@@ -58,6 +58,9 @@ impl DoingPanel {
         let scroll = ScrollHandle::new();
         cx.new(|cx| {
             cx.observe_in(session, window, Self::follow).detach();
+            // A window that is closed asks nobody to close what it shows.
+            cx.on_release(|this: &mut Self, cx| this.let_go(cx))
+                .detach();
             let mut panel = Self {
                 session: session.clone(),
                 rows: Vec::new(),
@@ -92,12 +95,16 @@ impl DoingPanel {
         self.rows.splice(0..0, new.collect::<Vec<_>>());
     }
 
-    pub fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    fn let_go(&self, cx: &mut App) {
         self.session.update(cx, |session, _| {
             if session.held_focus.as_ref() == Some(&self.focus) {
                 session.held_focus = None;
             }
         });
+    }
+
+    pub fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.let_go(cx);
         if self.focus.contains_focused(window, cx)
             && let Some(home) = self.home.take()
         {

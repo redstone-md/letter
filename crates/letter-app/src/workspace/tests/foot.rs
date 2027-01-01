@@ -193,3 +193,21 @@ fn the_panel_keeps_a_row_that_ended_and_gives_the_keyboard_back(cx: &mut TestApp
     let focused = cx.update(|window, cx| window.focused(cx));
     assert!(focused.is_some() && focused != panel);
 }
+
+fn open_panel(cx: &mut VisualTestContext) {
+    let words = cx.debug_bounds("status").expect("the words");
+    cx.simulate_click(words.center(), Modifiers::default());
+    wait(SOON, cx);
+    assert!(cx.debug_bounds("doing-panel").is_some());
+}
+
+/// The session outlives the window, and the next one has to get the keyboard.
+#[gpui::test]
+fn a_window_closed_over_the_panel_holds_no_keys(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle_board(&session, cx);
+    open_panel(cx);
+    cx.update(|window, _| window.remove_window());
+    wait(SOON, cx);
+    session.read_with(cx, |session, _| assert!(session.held_focus.is_none()));
+}
