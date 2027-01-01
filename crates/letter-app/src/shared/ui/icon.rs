@@ -76,6 +76,8 @@ icons! {
     Paperclip => "paperclip",
     Plus => "plus",
     Panel => "panel-left",
+    Postmark => "postmark",
+    PostmarkArc => "postmark-arc",
     Question => "circle-question-mark",
     Quote => "text-quote",
     Refresh => "refresh-cw",

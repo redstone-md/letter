@@ -1,6 +1,6 @@
 //! What both forms of a row are made of.
 
-use gpui::{AnyElement, App, Div, FontWeight, SharedString, div, prelude::*, px};
+use gpui::{AnyElement, App, Div, FontWeight, SharedString, div, prelude::*};
 use letter_attention::MailKind;
 use letter_mail::MessageId;
 use rust_i18n::t;
@@ -15,7 +15,7 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{IconName, TypeScale, dp, icon},
+        ui::{IconName, TypeScale, dp, icon, placeholder_bar},
     },
 };
 
@@ -165,13 +165,6 @@ impl MessageRow {
 /// A row whose message is still being read. Its place and its time are known.
 pub(super) fn blank_row(id: MessageId, style: RowStyle, cx: &App) -> AnyElement {
     let palette = Palette::of(cx);
-    let bar = |width: f32| {
-        div()
-            .h(px(8.))
-            .w(dp(width))
-            .rounded(px(4.))
-            .bg(palette.border)
-    };
     let time = div()
         .flex_none()
         .text_color(palette.muted)
@@ -187,8 +180,13 @@ pub(super) fn blank_row(id: MessageId, style: RowStyle, cx: &App) -> AnyElement 
         .type_body()
         .border_b_1()
         .border_color(palette.border)
-        .child(div().w(dp(162.)).flex_none().child(bar(110.)))
-        .child(div().flex_1().child(bar(260.)))
+        .child(
+            div()
+                .w(dp(162.))
+                .flex_none()
+                .child(placeholder_bar(dp(110.), cx)),
+        )
+        .child(div().flex_1().child(placeholder_bar(dp(260.), cx)))
         .child(time)
         .into_any_element()
 }
