@@ -52,8 +52,9 @@ read only the store, so they work offline.
   | At rest with a window | 83 MB | 83 MB |
   | At rest, three minutes after closing it | 87 MB | 55 MB |
   | At rest after a start in the background | 54 MB | 53 MB |
-  | Processor at rest with a window, of one core | 0.5 to 1.0 % | 0.3 to 0.4 % |
-  | Window back after the card was let go of | 26 to 42 ms | 30 to 32 ms |
+  | Processor at rest with a window, of one core | 0.5 to 1.0 % | 0.3 to 0.5 % |
+  | Window back five minutes after closing it | 26 to 42 ms | 30 to 32 ms |
+  | First window after a start in the background | 33 to 39 ms | 48 to 59 ms |
 
 ## Search
 
