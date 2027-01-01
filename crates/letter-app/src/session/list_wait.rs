@@ -56,3 +56,49 @@ impl Session {
         self.mail.opening = Some((chat, never));
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use gpui::TestAppContext;
+    use letter_mail::{FolderRole, MailScope};
+
+    use super::{super::list_request::FIRST_PAGE, *};
+    use crate::{
+        session::Page,
+        shared::patience::PATIENCE,
+        workspace::tests::{open, settle, settle_board},
+    };
+
+    #[gpui::test]
+    fn each_list_keeps_the_rows_before_it_for_its_own_moment(cx: &mut TestAppContext) {
+        let (session, cx) = open(cx);
+        settle_board(&session, cx);
+        session.update(cx, |session, cx| session.go_to(Page::Mail, cx));
+        settle(&session, cx);
+        let ask = |role, session: &mut Session, cx: &mut Context<Session>| {
+            session.open_scope(
+                MailScope::Role {
+                    account: None,
+                    role,
+                },
+                cx,
+            );
+            session.hold_lists(cx);
+        };
+        session.update(cx, |session, cx| {
+            ask(FolderRole::Sent, session, cx);
+            // Its first page is here, and the rest takes longer.
+            let request = session.request();
+            let listed = request.listed(&session.services.store, Some(FIRST_PAGE));
+            session.show_first(request, listed, cx);
+        });
+        cx.executor().advance_clock(PATIENCE);
+
+        session.update(cx, |session, cx| {
+            ask(FolderRole::Archive, session, cx);
+            assert!(session.is_list_coming() && !session.are_rows_gone());
+        });
+        cx.executor().advance_clock(PATIENCE);
+        session.read_with(cx, |session, _| assert!(session.are_rows_gone()));
+    }
+}

@@ -44,7 +44,7 @@ impl Session {
         is_overview && !is_narrowed && is_alone && !self.settings.appearance.shows_quiet
     }
 
-    fn request(&self) -> Request {
+    pub(super) fn request(&self) -> Request {
         let key = self.list_key();
         let is_same = self.mail.listed.as_ref() == Some(&key);
         let rows = &self.mail.rows;
@@ -141,14 +141,18 @@ impl Session {
         self.apply(request, result, false);
     }
 
-    fn show_first(
+    pub(super) fn show_first(
         &mut self,
         request: Request,
         result: anyhow::Result<Listed>,
         cx: &mut Context<Self>,
     ) {
         match result {
-            Ok(listed) => self.show_listed(&request, listed, false),
+            Ok(listed) => {
+                self.show_listed(&request, listed, false);
+                // The next list that is asked for has a wait of its own.
+                self.mail.waiting = None;
+            }
             // The whole reading fails as well, and says so.
             Err(error) => tracing::warn!(%error, "the first page was not read"),
         }
