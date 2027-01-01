@@ -44,20 +44,13 @@ jobs:
         run: |
           cargo build --release --locked -p letter-app
           if ($LASTEXITCODE) { exit 1 }
-          New-Item -ItemType Directory dist/system, dist/segment, dist/mimalloc
-          Copy-Item target/release/*.exe dist/system
-          Copy-Item target/release/*.exe dist/segment
-          cargo build --release --locked -p letter-app --features trial-mimalloc
+          New-Item -ItemType Directory dist/after, dist/before
+          Copy-Item target/release/*.exe dist/after
+          git fetch --depth 1 origin cbb81d0106222634dd35677c0d103012495b76de
+          git -c advice.detachedHead=false checkout -q -f FETCH_HEAD
+          cargo build --release --locked -p letter-app
           if ($LASTEXITCODE) { exit 1 }
-          Copy-Item target/release/*.exe dist/mimalloc
-      - name: Ask for the segment heap in the manifest
-        if: steps.programs.outputs.cache-hit != 'true'
-        run: |
-          $mt = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\mt.exe' | Select-Object -Last 1
-          $program = "$PWD\dist\segment\letter.exe"
-          & $mt -nologo "-inputresource:$program;#1" -manifest "$PWD\packaging\memory\segment.manifest" "-outputresource:$program;#1"
-          & $mt -nologo "-inputresource:$program;#1" -out:merged.manifest
-          Get-Content merged.manifest
+          Copy-Item target/release/*.exe dist/before
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: programs
@@ -71,12 +64,10 @@ jobs:
       max-parallel: 6
       matrix:
         include:
-          - { variant: as-it-is, build: system, trial: "" }
-          - { variant: mimalloc, build: mimalloc, trial: "" }
-          - { variant: segment-manifest, build: segment, trial: "" }
-          - { variant: segment-registry, build: system, trial: "detach,walk", more: "-SegmentHeap" }
-          - { variant: detach, build: system, trial: "detach,walk" }
-          - { variant: detach-trim, build: system, trial: "detach,trim" }
+          - { variant: before-1, build: before }
+          - { variant: before-2, build: before }
+          - { variant: after-1, build: after }
+          - { variant: after-2, build: after }
     runs-on: windows-2025
     timeout-minutes: 110
     steps:
@@ -87,7 +78,7 @@ jobs:
         with:
           name: programs
           path: dist
-      - run: packaging/memory/measure.ps1 (Resolve-Path dist/${{ matrix.build }}/letter.exe) ${{ matrix.variant }} "${{ matrix.trial }}" ${{ matrix.more }}
+      - run: packaging/memory/measure.ps1 (Resolve-Path dist/${{ matrix.build }}/letter.exe) ${{ matrix.variant }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

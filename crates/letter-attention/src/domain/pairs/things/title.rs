@@ -2,26 +2,25 @@
 
 use std::sync::LazyLock;
 
-use regex::Regex;
-
 use super::{
     Things, joined,
     names::{self, trimmed},
 };
 use crate::domain::{
     demand::Text,
+    expression::Expression,
     pairs::{is_in_subject, sentence::Said, words::StateWords},
 };
 
 /// A longer one is an id, which every notice has anew.
 const LONGEST_NUMBER: usize = 6;
 /// Numbers and versions, which every notice has anew.
-static NUMBER: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(?:v?\d|[#№$€])").expect("constant pattern"));
-static COMMIT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[0-9a-f]*\d[0-9a-f]*$").expect("constant pattern"));
-static COUNT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^([a-z]+):\d+$").expect("constant pattern"));
+static NUMBER: LazyLock<Expression> =
+    LazyLock::new(|| Expression::new(r"^(?:v?\d|[#№$€])").expect("constant pattern"));
+static COMMIT: LazyLock<Expression> =
+    LazyLock::new(|| Expression::new(r"^[0-9a-f]*\d[0-9a-f]*$").expect("constant pattern"));
+static COUNT: LazyLock<Expression> =
+    LazyLock::new(|| Expression::new(r"^([a-z]+):\d+$").expect("constant pattern"));
 const SHORTEST_COMMIT: usize = 7;
 
 impl Things<'_> {
@@ -96,7 +95,7 @@ impl Things<'_> {
     fn telling(&self, piece: &str) -> Option<String> {
         let inner = trimmed(piece).to_lowercase();
         // "[FIRING:2]"
-        let inner = COUNT.replace(&inner, "$1").into_owned();
+        let inner = COUNT.replace_all(&inner, "$1").into_owned();
         if piece.starts_with('#') || inner.contains("://") || inner.contains('@') {
             return None;
         }

@@ -6,9 +6,8 @@ use std::sync::{
 use anyhow::bail;
 use futures::channel::mpsc;
 use gpui::{
-    App, Bounds, Entity, GraphicalEnvironment, QuitMode, Task, TaskExt as _, TitlebarOptions,
-    WindowBounds, WindowDecorations, WindowHandle, WindowOptions, WindowingRequest, point,
-    prelude::*, px, size,
+    App, Bounds, Entity, QuitMode, Task, TitlebarOptions, WindowBounds, WindowDecorations,
+    WindowHandle, WindowOptions, WindowingRequest, point, prelude::*, px, size,
 };
 use letter_core::{AppPaths, Loaded, TomlFile};
 use letter_language::{Language, system_language};
@@ -16,11 +15,11 @@ use letter_settings::{Settings, ThemeCatalog};
 
 use super::{
     keys::bind_keys,
-    memory,
     presence::{
         self, APP_ID, APP_NAME, FileTrouble, Wish,
         instance::{Claim, claim},
     },
+    screenless,
     services::Services,
 };
 use crate::{
@@ -42,7 +41,7 @@ pub fn run_demo(
     }
     set_language(language.map(Language::tag));
     let services = Arc::new(Services::demo(&settings)?);
-    start(move |cx| {
+    start(false, move |cx| {
         let session = cx.new(|cx| Session::new(services, settings, cx));
         if has_tour {
             session.update(cx, Session::begin_tour);
@@ -95,22 +94,27 @@ pub fn run(in_background: bool, link: Option<String>) -> anyhow::Result<()> {
         }
     };
     let services = Arc::new(Services::online(paths, &settings, &owner)?);
-    start(move |cx| {
+    start(in_background, move |cx| {
         let session = cx.new(|cx| {
             let mut session = Session::new(services, settings, cx);
             session.presence.wishes = Some(wishes.clone());
             if let Some(fault) = fault {
                 session.tell_trouble(fault, cx);
             }
+            if in_background {
+                session.lose_window();
+            }
             session
         });
         let (watched, quits) = (session.clone(), wishes.clone());
         cx.on_window_closed(move |cx, _| {
-            let is_watching = watched.read(cx).is_watching_on();
-            if cx.windows().is_empty() && !is_watching {
+            if !cx.windows().is_empty() {
+                return;
+            }
+            if watched.read(cx).is_watching_on() {
+                screenless::rest(&watched, cx);
+            } else {
                 let _closed = quits.unbounded_send(Wish::Quit);
-            } else if cx.windows().is_empty() {
-                rest_without_window(cx);
             }
         })
         .detach();
@@ -143,16 +147,13 @@ pub fn fail() {
 }
 
 /// Runs the interface until something quits it.
-fn start(open: impl FnOnce(&mut App) + 'static) -> anyhow::Result<()> {
-    let application = gpui_platform::application()
+fn start(in_background: bool, open: impl FnOnce(&mut App) + 'static) -> anyhow::Result<()> {
+    let mut application = gpui_platform::application()
         .with_assets(Assets)
         .with_quit_mode(QuitMode::Explicit);
-    let is_hidden = std::env::args().any(|argument| argument == "--background");
-    let application = if is_hidden && memory::tries("detach") {
-        application.with_windowing(WindowingRequest::Headless)
-    } else {
-        application
-    };
+    if in_background && screenless::LETS_GO {
+        application = application.with_windowing(WindowingRequest::Headless);
+    }
     application.run(move |cx| {
         cx.set_app_identity(APP_ID, APP_NAME);
         if let Err(error) = Assets::load_fonts(cx) {
@@ -168,33 +169,13 @@ fn start(open: impl FnOnce(&mut App) + 'static) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Measures for the time without a window, each only when it is tried.
-fn rest_without_window(cx: &mut App) {
-    cx.spawn(async move |cx| {
-        cx.background_executor()
-            .timer(std::time::Duration::from_secs(1))
-            .await;
-        if memory::tries("detach") {
-            let detached = cx.update(|cx| cx.request_windowing(WindowingRequest::Headless));
-            let detached = detached.await;
-            tracing::info!(?detached, "went without the graphics card");
-        }
-        memory::give_back();
-    })
-    .detach();
-}
-
 /// Opens the main window. The session goes on when it is closed.
 pub fn open_window(
     session: &Entity<Session>,
     cx: &mut App,
 ) -> Task<anyhow::Result<WindowHandle<Workspace>>> {
+    screenless::wake(session, cx);
     let session = session.clone();
-    if cfg!(windows) && cx.graphical_environment().is_none() {
-        // On Windows this is done when the call returns.
-        let windowed = WindowingRequest::Windowed(GraphicalEnvironment::detect());
-        cx.request_windowing(windowed).detach_and_log_err(cx);
-    }
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
             None,

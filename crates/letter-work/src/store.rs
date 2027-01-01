@@ -43,13 +43,13 @@ pub struct WorkStore {
     pub(crate) damage: Notify,
 }
 
-/// The log grows to 16 MB before it is written into the file, so that a page
+/// The log grows to 32 MB before it is written into the file, so that a page
 /// which changes again and again is written there once.
 const SETTINGS: &str = "
     PRAGMA busy_timeout = 5000;
     PRAGMA synchronous = FULL;
     PRAGMA temp_store = MEMORY;
-    PRAGMA wal_autocheckpoint = 4000;
+    PRAGMA wal_autocheckpoint = 8000;
     PRAGMA journal_size_limit = 67108864;";
 
 pub(crate) struct Opened {

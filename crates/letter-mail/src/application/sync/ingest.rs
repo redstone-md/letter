@@ -3,10 +3,12 @@
 use std::{
     collections::{HashMap, HashSet},
     sync::Arc,
+    time::Duration,
 };
 
 use letter_accounts::AccountId;
 use letter_core::Place;
+use tokio::time::timeout;
 
 use crate::{
     application::{
@@ -25,6 +27,9 @@ use crate::{
         storage::{MailStore, Novelty},
     },
 };
+
+/// The longest that old mail of an account waits for that of others.
+const PATIENCE: Duration = Duration::from_secs(20);
 
 /// A folder that is here and on the server.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -73,6 +78,11 @@ impl Ingest {
         depth: Depth,
         origin: Origin,
     ) -> Result<Batch, MailError> {
+        // A slow server must not keep the others from reading for long.
+        let _turn = match origin {
+            Origin::History => timeout(PATIENCE, self.store.history_turn()).await.ok(),
+            Origin::New | Origin::Again => None,
+        };
         let messages = connection.fetch(uids, depth).await?;
         let target = folder.clone();
         let novelty = match origin {

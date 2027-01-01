@@ -19,9 +19,6 @@ path = "src/bin/letter-cli.rs"
 [lints]
 workspace = true
 
-[features]
-trial-mimalloc = []
-
 [dependencies]
 anyhow.workspace = true
 arboard.workspace = true
@@ -75,11 +72,9 @@ notify-rust.workspace = true
 wl-clipboard-rs.workspace = true
 
 [target.'cfg(windows)'.dependencies]
-mimalloc.workspace = true
 webbrowser.workspace = true
 windows-registry.workspace = true
 windows.workspace = true
-winsafe = { version = "0.0.29", features = ["kernel", "psapi"] }
 
 [build-dependencies]
 anyhow.workspace = true

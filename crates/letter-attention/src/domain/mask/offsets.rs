@@ -2,7 +2,9 @@
 
 use std::ops::Range;
 
-use regex::{Captures, Regex};
+use regex::Captures;
+
+use crate::domain::expression::Expression;
 
 #[derive(Default)]
 pub(super) struct Masked {
@@ -21,7 +23,7 @@ impl Masked {
     }
 
     /// Puts something shorter in the place of every match.
-    pub fn collapse(mut self, pattern: &Regex, new: fn(&Captures<'_>) -> String) -> Self {
+    pub fn collapse(mut self, pattern: &Expression, new: fn(&Captures<'_>) -> String) -> Self {
         let mut text = String::with_capacity(self.text.len());
         let mut end = 0;
         for captures in pattern.captures_iter(&self.text) {

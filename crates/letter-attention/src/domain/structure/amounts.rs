@@ -2,12 +2,12 @@
 
 use std::{ops::Range, sync::LazyLock};
 
-use regex::Regex;
+use crate::domain::expression::Expression;
 
 /// The rest of a line, or the next cell of a table, that is nothing but zero.
 /// "0 days left" and "0.5" are not.
-static ZERO: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+static ZERO: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(
         r"^[^\n\d:.!?]{0,30}(?::[^\S\n]*\n?|\n)[^\S\n]*(?:\p{Sc}|\p{Lu}{3})?[^\S\n]*0(?:[.,]00?)?[^\S\n]*(?:\p{Sc}|\p{L}{1,4}\.?)?[^\S\n]*(?:\n|$)",
     )
     .expect("constant pattern")

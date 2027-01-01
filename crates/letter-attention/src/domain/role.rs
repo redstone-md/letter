@@ -3,25 +3,24 @@
 use std::sync::LazyLock;
 
 use letter_core::Address;
-use regex::Regex;
 
-use super::{demand::plain, organisation::registrable_or_self};
+use super::{demand::plain, expression::Expression, organisation::registrable_or_self};
 
 /// Programs and the people who answer in their name.
-static ROLE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?:no-?reply|do-?not-?reply|abuse|support|alert|monitor|noc|admin|root|postmaster|mailer|daemon|notif|system|robot|cron|service|info|billing|security|helpdesk|ticket|status)")
+static ROLE: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(r"^(?:no-?reply|do-?not-?reply|abuse|support|alert|monitor|noc|admin|root|postmaster|mailer|daemon|notif|system|robot|cron|service|info|billing|security|helpdesk|ticket|status)")
         .expect("constant pattern")
 });
 
 /// Desks where one mail of the user says nothing about who writes next.
-static DESK: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?:sales|office|contact|kontakt|kancelar|podpora|podderzhka|hello|help|team|account|buchhaltung|rechnung|invoice|faktur|fakturace|uctarna|payment|finance|order|objednav|bestell|shop|obchod|booking|reservation|rezervac|recep|hr|jobs|kariera|press|legal|desk|domain|hosting|customer|kunden|klient|zakaznic|zakaznik|member|news|marketing|mail|webmaster|hostmaster)(?:[^a-z].*|s)?@|^(?:kundenservice|kundendienst|customer-?care|customer-?service)")
+static DESK: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(r"^(?:sales|office|contact|kontakt|kancelar|podpora|podderzhka|hello|help|team|account|buchhaltung|rechnung|invoice|faktur|fakturace|uctarna|payment|finance|order|objednav|bestell|shop|obchod|booking|reservation|rezervac|recep|hr|jobs|kariera|press|legal|desk|domain|hosting|customer|kunden|klient|zakaznic|zakaznik|member|news|marketing|mail|webmaster|hostmaster)(?:[^a-z].*|s)?@|^(?:kundenservice|kundendienst|customer-?care|customer-?service)")
         .expect("constant pattern")
 });
 
 /// Desks that write about the account of a customer. News never comes from one.
-static ACCOUNTS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+static ACCOUNTS: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(
         r"^(?:abuse|billing|legal|support|account|invoice|faktur|payment|domain|hosting|regist)",
     )
     .expect("constant pattern")

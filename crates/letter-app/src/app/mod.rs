@@ -14,6 +14,7 @@ pub mod mcp;
 pub mod memory;
 pub mod presence;
 pub mod registrations;
+mod screenless;
 pub mod server_search;
 pub mod services;
 pub mod spam_filter;

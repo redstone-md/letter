@@ -77,6 +77,10 @@ impl Intake for Meter {
         self.intake.may_wait(message)
     }
 
+    fn look_up(&self, message: &PendingMessage) {
+        self.intake.look_up(message);
+    }
+
     fn pending(
         &self,
         message: &PendingMessage,

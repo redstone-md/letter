@@ -24,7 +24,6 @@ use self::{
 use super::demand::{Entries, Hits, Span, Topic, Vocabulary, Words};
 use crate::model::deadline::DeadlineBasis;
 
-pub use ahead::days_ahead;
 pub use clock::Clock;
 
 /// A deadline without its sentence.
@@ -57,11 +56,29 @@ enum Lead {
     None,
 }
 
-/// Finds the deadlines of one text. Every one of them stands next to a loss,
-/// a demand or a request of `hits`; other dates are left out.
-pub fn deadlines(hits: &Hits<'_>, clock: &Clock) -> Vec<Found> {
-    let marks = Marks::find(hits.lexicon, hits.text);
-    Reader::new(hits, clock, &marks).read_all()
+/// Every word about time in one text. To find them takes longer than anything
+/// else in the reading of a mail, so it is done once.
+pub struct Times {
+    marks: Marks,
+    all: Vec<(Lead, Meaning, Span)>,
+}
+
+impl Times {
+    /// Only the text of `hits` counts here.
+    pub fn read(hits: &Hits<'_>, clock: &Clock) -> Self {
+        let marks = Marks::find(hits.lexicon, hits.text);
+        let mut all = Vec::new();
+        Reader::new(hits, clock, &marks).each(|lead, meaning, words| {
+            all.push((lead, meaning, words));
+        });
+        Self { marks, all }
+    }
+
+    /// The deadlines. Every one of them stands next to a loss, a demand or a
+    /// request of `hits`; other dates are left out.
+    pub fn deadlines(&self, hits: &Hits<'_>, clock: &Clock) -> Vec<Found> {
+        Reader::new(hits, clock, &self.marks).judge_all(&self.all)
+    }
 }
 
 struct Reader<'a> {
@@ -112,12 +129,12 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn read_all(&self) -> Vec<Found> {
+    fn judge_all(&self, times: &[(Lead, Meaning, Span)]) -> Vec<Found> {
         let context = Context::new(self.hits);
-        let mut found = Vec::new();
-        self.each(|lead, meaning, words| {
-            found.extend(self.judge(&context, lead, meaning, words));
-        });
+        let times = times.iter();
+        let mut found: Vec<_> = times
+            .filter_map(|(lead, meaning, words)| self.judge(&context, *lead, *meaning, *words))
+            .collect();
         let now = self.hits.lexicon.find(Topic::Now, self.hits.text);
         found.extend(
             now.into_iter()

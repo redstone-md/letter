@@ -81,6 +81,24 @@ function Start-Letter([string[]]$With) {
     Write-Host "window $($script:window)"
 }
 
+# A second start while Letter runs without a window, until its window stands.
+function Open-Again([string]$State) {
+    $clock = [System.Diagnostics.Stopwatch]::StartNew()
+    $null = Start-Process $Program -PassThru
+    do {
+        Start-Sleep -Milliseconds 5
+        $script:letter.Refresh()
+    } until ($script:letter.MainWindowHandle -ne 0 -or $clock.ElapsedMilliseconds -gt 20000)
+    $took = $clock.ElapsedMilliseconds
+    $script:window = $script:letter.MainWindowHandle
+    Save-Picture "$State-at-once"
+    $rows.Add("| $Variant | opened again, $State`: $took ms until the window | | | | | | | | | |")
+    Write-Host $rows[-1]
+    Start-Sleep -Seconds 3
+    Save-Picture "$State-later"
+    Watch-State "opened again, $State" 60, 180
+}
+
 function Stop-Letter {
     if (-not $script:letter.HasExited) { & "$(Split-Path $Program)/letter-cli.exe" quit; $null = $script:letter.WaitForExit(20000) }
     if (-not $script:letter.HasExited) { Stop-Process -Id $script:letter.Id; $script:letter.WaitForExit() }
@@ -135,6 +153,7 @@ Write-Host '::endgroup::'
 Write-Host '::group::nothing left to do'
 Start-Letter '--background'
 Watch-State 'settled, started in the background' 60, 180, 300 -Map
+Open-Again 'from the background'
 Stop-Letter
 Start-Letter
 Watch-State 'settled, window' 60, 180 -Map
@@ -144,7 +163,11 @@ Watch-State 'settled, minimised' 60, 120 -Map
 $null = [Probe]::ShowWindow($window, 9)
 Start-Sleep -Seconds 3
 $null = [Probe]::PostMessageW($window, 0x10, [UIntPtr]::Zero, [IntPtr]::Zero)
+Start-Sleep -Seconds 10
+Open-Again 'soon after closing'
+$null = [Probe]::PostMessageW($window, 0x10, [UIntPtr]::Zero, [IntPtr]::Zero)
 Watch-State 'settled, closed' 60, 180, 300 -Map
+Open-Again 'long after closing'
 Stop-Letter
 Write-Host '::endgroup::'
 

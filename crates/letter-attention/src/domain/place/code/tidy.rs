@@ -2,23 +2,24 @@
 
 use std::{borrow::Cow, sync::LazyLock};
 
-use regex::Regex;
-
 use super::{typed, words::any};
-use crate::domain::wording::{List, Words};
+use crate::domain::{
+    expression::Expression,
+    wording::{List, Words},
+};
 
 /// What a page draws around or between the digits.
 struct Repair {
     /// A cheap look at the text, as hardly a mail needs any of them.
     may_help: fn(&str) -> bool,
-    pattern: Regex,
+    pattern: Expression,
     /// How it reads without.
     instead: &'static str,
 }
 
 impl Repair {
     fn new(may_help: fn(&str) -> bool, pattern: &str, instead: &'static str) -> Self {
-        let pattern = Regex::new(pattern).expect("constant pattern");
+        let pattern = Expression::new(pattern).expect("constant pattern");
         Self {
             may_help,
             pattern,

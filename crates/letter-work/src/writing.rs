@@ -37,8 +37,19 @@ impl WorkStore {
         &self,
         change: impl FnOnce(&Connection) -> Result<T, WorkError>,
     ) -> Result<T, PortError> {
+        let result = self.write_in_passing(change);
+        self.changes.fetch_add(1, Ordering::Relaxed);
+        result
+    }
+
+    /// `write_repeatable` for what the next look at a server says again, and
+    /// what `change_mark` does not count: how folders answer, all day long.
+    pub(crate) fn write_in_passing<T>(
+        &self,
+        change: impl FnOnce(&Connection) -> Result<T, WorkError>,
+    ) -> Result<T, PortError> {
         if self.is_writing() {
-            return self.write(change);
+            return self.write_unnoticed(change);
         }
         self.refuse_for_newer()?;
         let writer = self.writer.lock();
@@ -46,7 +57,6 @@ impl WorkStore {
         self.heeded(synchronous(&connection, "NORMAL"))?;
         let result = commit(&connection, change);
         self.heeded(synchronous(&connection, "FULL"))?;
-        self.changes.fetch_add(1, Ordering::Relaxed);
         self.heeded(result)
     }
 
