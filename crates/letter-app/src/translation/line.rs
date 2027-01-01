@@ -15,7 +15,7 @@ use crate::{
         palette::Palette,
         plural::plural,
         size::size,
-        ui::{IconName, TypeScale, dp, quiet_line},
+        ui::{IconName, ProgressBar, TypeScale, Working, dp, icon, quiet_line, quiet_line_behind},
     },
 };
 
@@ -37,7 +37,7 @@ pub fn translation_line(message: &Message, session: &Entity<Session>, cx: &App) 
         return Some(line.row(guess(from), to, cx));
     }
     let head = match mail.phase {
-        Phase::Listening => line.row(t!("translation.working"), [], cx),
+        Phase::Listening => line.working(true, t!("translation.working"), [], cx),
         Phase::Unknown => line.row(t!("translation.unknown"), [line.dismiss("cancel")], cx),
         Phase::NoWay => line.no_way(mail, cx),
         Phase::Missing(bytes) => line.download(bytes, translations, state, cx),
@@ -135,6 +135,21 @@ impl Line<'_> {
         quiet_line(IconName::Languages, words, links, cx)
     }
 
+    /// The sign turns while words are on their way. It is there without them
+    /// too, so that it does not vanish at once.
+    fn working(
+        &self,
+        is_working: bool,
+        words: impl Into<SharedString>,
+        links: impl IntoIterator<Item = TextLink>,
+        cx: &App,
+    ) -> Div {
+        let id = ("translating", self.id.0.unsigned_abs());
+        let sign = Working::new(id, t!("translation.working")).silent_words();
+        let still = icon(IconName::Languages, dp(16.), Palette::of(cx).muted);
+        quiet_line_behind(sign.in_place_of(is_working, still), words, links, cx)
+    }
+
     fn offer(&self, language: &str, cx: &App) -> Div {
         let to = super::languages::target(&self.session.read(cx).settings.reading);
         let never = {
@@ -185,7 +200,11 @@ impl Line<'_> {
                     cx.notify();
                 })
             });
-            return self.row(words, stop, cx);
+            let id = ("language-download", download.message.0.unsigned_abs());
+            let (received, total) = (download.received, download.total);
+            let bar = ProgressBar::new(id, words.clone(), received, total).width(dp(160.));
+            let line = self.row(words, stop, cx);
+            return line.child(div().pl(dp(24.)).py(dp(4.)).child(bar));
         }
         let host = session.services.translation.as_ref();
         let host = host.map_or("", |service| service.host());
@@ -199,12 +218,20 @@ impl Line<'_> {
 
     fn open(&self, mail: &MailTranslation, all: &Translations, cx: &App) -> Div {
         if mail.work.is_some() && !all.has_begun(self.id) {
-            return self.row(t!("translation.working"), [self.dismiss("cancel")], cx);
+            let words = t!("translation.working");
+            return self.working(true, words, [self.dismiss("cancel")], cx);
         }
         let from = mail.from.as_deref().unwrap_or_default();
         let done = t!("translation.done", language = name_in("from", from));
         let words = if mail.work.is_some() {
-            format!("{done} {}", t!("translation.working"))
+            let working = t!("translation.working");
+            match all.progress(self.id) {
+                Some((here, asked)) => {
+                    let count = t!("bulk.of", count = here, all = asked);
+                    format!("{done} {working} {count}")
+                }
+                None => format!("{done} {working}"),
+            }
         } else {
             done.into_owned()
         };
@@ -219,7 +246,7 @@ impl Line<'_> {
             Some(self.choose(Choice::To)),
             Some(self.choose(Choice::From)),
         ];
-        self.row(words, links.into_iter().flatten(), cx)
+        self.working(mail.work.is_some(), words, links.into_iter().flatten(), cx)
     }
 
     /// All languages there are, as their speakers call them.

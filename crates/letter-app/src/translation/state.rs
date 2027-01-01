@@ -183,6 +183,15 @@ impl Translations {
         })
     }
 
+    /// How many of the paragraphs that were asked for are here. One alone has
+    /// no progress.
+    pub fn progress(&self, message: MessageId) -> Option<(usize, usize)> {
+        let mail = self.shown(message)?;
+        let done = mail.asked.iter();
+        let done = done.filter(|paragraph| self.words(message, paragraph).is_some());
+        (mail.asked.len() > 1).then(|| (done.count(), mail.asked.len()))
+    }
+
     /// Sentences of a mail that were left as written.
     pub fn kept(&self, message: MessageId) -> usize {
         let Some(mail) = self.shown(message) else {
@@ -213,6 +222,37 @@ impl Translations {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_long_mail_counts_its_paragraphs_and_a_short_one_does_not() {
+        let mut all = Translations::default();
+        let id = MessageId(1);
+        let paragraph = |text: &str| Paragraph {
+            text: text.into(),
+            links: Vec::new(),
+        };
+        let words = |index| Translated {
+            index,
+            text: String::new(),
+            links: Vec::new(),
+            kept: 0,
+        };
+        let mut mail = MailTranslation::new(Some("cs".into()), "ru".into());
+        mail.phase = Phase::Open;
+        mail.ask(paragraph("one"));
+        let pair = mail.pair().expect("both languages");
+        all.mails.insert(id, mail);
+        assert_eq!(all.progress(id), None);
+
+        let mail = all.mails.get_mut(&id).expect("the mail");
+        mail.ask(paragraph("two"));
+        mail.ask(paragraph("three"));
+        for (done, text) in ["one", "two", "three"].into_iter().enumerate() {
+            assert_eq!(all.progress(id), Some((done, 3)));
+            all.keep(&pair, paragraph(text), words(done));
+        }
+        assert_eq!(all.progress(id), Some((3, 3)));
+    }
 
     #[test]
     fn a_long_mail_stops_at_its_portion_and_goes_on_when_asked() {
