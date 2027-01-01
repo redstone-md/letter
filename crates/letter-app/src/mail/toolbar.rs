@@ -1,5 +1,7 @@
 use gpui::{App, Context, Div, SharedString, Window, div, prelude::*, px};
-use letter_mail::{FolderRole, Message};
+use letter_accounts::AccountId;
+use letter_attention::MessageKey;
+use letter_mail::{FolderRole, Message, MessageId};
 use rust_i18n::t;
 
 mod room;
@@ -22,14 +24,32 @@ const ADDRESS: f32 = 750.;
 /// Longer addresses are cut.
 const LONGEST_ADDRESS: f32 = 180.;
 
+/// What the toolbar knows of the open mail. A row of a list knows it before the
+/// mail itself was read.
+pub(super) struct Opened {
+    pub id: MessageId,
+    pub key: Option<MessageKey>,
+    pub account: Option<AccountId>,
+    pub is_flagged: bool,
+    /// The mail is late, and what needs its text is switched off.
+    pub is_late: bool,
+}
+
+impl From<&Message> for Opened {
+    fn from(message: &Message) -> Self {
+        Self {
+            id: message.id,
+            key: Some(message.key.clone()),
+            account: Some(message.account.clone()),
+            is_flagged: message.state.flagged,
+            is_late: false,
+        }
+    }
+}
+
 impl Reader {
     /// Actions on the open message, followed by those of modules.
-    pub(super) fn toolbar(
-        &self,
-        message: &Message,
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) -> Div {
+    pub(super) fn toolbar(&self, mail: &Opened, window: &Window, cx: &mut Context<Self>) -> Div {
         let session = self.session.read(cx);
         let is_spam = session.is_among_spam();
         let back = self.back_label(cx);
@@ -43,11 +63,12 @@ impl Reader {
         } else {
             IconButton::new("spam", IconName::Spam, t!("action.spam"))
         };
-        let tools = self.tools(message, cx);
+        let tools = self.tools(mail, cx);
         let labels: Vec<_> = tools.iter().map(|tool| tool.label.as_str()).collect();
-        let wordy = self.wordy_tools(&labels, message, window, cx);
+        let wordy = self.wordy_tools(&labels, mail, window, cx);
         let tools = tools.into_iter().enumerate();
         let tools = tools.map(|(index, tool)| tool.draw(index < wordy, cx));
+        let modules = module_actions(&self.session, cx).into_iter();
         let actions = div()
             .flex_1()
             .min_w_0()
@@ -65,17 +86,17 @@ impl Reader {
             .child(
                 IconButton::new("star", IconName::Star, t!("action.star"))
                     .key("P")
-                    .active(message.state.flagged)
+                    .active(mail.is_flagged)
                     .on_click(act(Session::star_current)),
             )
-            .children(module_actions(&self.session, cx));
+            .children(modules.map(|action| action.disabled(mail.is_late)));
         // Where the mail came to and the way to the next one always have room.
         let ends = div()
             .flex_none()
             .flex()
             .items_center()
             .gap(dp(4.))
-            .children(self.account_of(message, window, cx))
+            .children(self.account_of(mail, window, cx))
             .child(separator(cx))
             .child(
                 IconButton::new("newer", IconName::ChevronUp, t!("action.previous"))
@@ -103,14 +124,14 @@ impl Reader {
                         .on_click(act(Session::close_reader)),
                 )
             })
-            .children(self.position(message, cx))
+            .children(self.position(mail.id, cx))
             .child(separator(cx))
             .child(actions)
             .child(ends)
     }
 
     /// What can say its name where there is room, the usual ones first.
-    fn tools(&self, message: &Message, cx: &Context<Self>) -> Vec<Tool> {
+    fn tools(&self, mail: &Opened, cx: &Context<Self>) -> Vec<Tool> {
         let session = self.session.read(cx);
         let tool =
             |icon, name: &'static str, key, act: fn(&mut Self, &mut Window, &mut Context<Self>)| {
@@ -119,6 +140,7 @@ impl Reader {
                     icon,
                     label: t!(name).into_owned(),
                     key,
+                    is_off: false,
                     act: Box::new(cx.listener(move |this, _, window, cx| act(this, window, cx))),
                 }
             };
@@ -141,7 +163,8 @@ impl Reader {
                 this.session.update(cx, Session::finish_current);
             }));
         }
-        if session.attention.unclear_row(&message.key).is_some() {
+        let key = mail.key.as_ref();
+        if key.is_some_and(|key| session.attention.unclear_row(key).is_some()) {
             tools.push(tool(
                 IconName::Bookmark,
                 "act.needs_me",
@@ -168,7 +191,7 @@ impl Reader {
         tools.push(tool(IconName::Info, "act.why", "W", |this, _, cx| {
             this.session.update(cx, Session::explain_current);
         }));
-        let translate = if self.is_translated(message.id, cx) {
+        let translate = if self.is_translated(mail.id, cx) {
             "translation.show_original"
         } else {
             "translation.button"
@@ -176,6 +199,10 @@ impl Reader {
         tools.push(tool(IconName::Languages, translate, "T", |this, _, cx| {
             this.session.update(cx, Session::translate_current);
         }));
+        for tool in &mut tools {
+            let needs_text = ["letter.forward", translate].contains(&tool.name);
+            tool.is_off = mail.is_late && needs_text;
+        }
         tools
     }
 
@@ -191,7 +218,7 @@ impl Reader {
     }
 
     /// `1 of 4`, counted in the list that the message was opened from.
-    fn position_words(&self, message: &Message, cx: &App) -> Option<String> {
+    fn position_words(&self, id: MessageId, cx: &App) -> Option<String> {
         let session = self.session.read(cx);
         let (index, count) = if session.shows_attention() {
             let cursor = session.attention.cursor.as_ref()?;
@@ -199,14 +226,14 @@ impl Reader {
             let index = items.iter().position(|item| item == cursor)?;
             (index, items.len())
         } else {
-            (session.position(message.id)?, session.mail.rows.len())
+            (session.position(id)?, session.mail.rows.len())
         };
         let [index, count] = [index + 1, count].map(|number| grouped(number as u64));
         Some(t!("letter.position", index = index, count = count).into_owned())
     }
 
-    fn position(&self, message: &Message, cx: &Context<Self>) -> Option<Div> {
-        let words = self.position_words(message, cx)?;
+    fn position(&self, id: MessageId, cx: &Context<Self>) -> Option<Div> {
+        let words = self.position_words(id, cx)?;
         let color = Palette::of(cx).muted;
         Some(
             div()
@@ -219,13 +246,13 @@ impl Reader {
     }
 
     /// The mailbox it came to.
-    fn account_of(&self, message: &Message, window: &Window, cx: &Context<Self>) -> Option<Div> {
+    fn account_of(&self, mail: &Opened, window: &Window, cx: &Context<Self>) -> Option<Div> {
         let session = self.session.read(cx);
         let is_roomy = !session.is_cramped
             && self
                 .width
                 .is_some_and(|width| width >= dp(ADDRESS).to_pixels(window.rem_size()));
-        let account = session.account(&message.account)?;
+        let account = session.account(mail.account.as_ref()?)?;
         Some(
             div()
                 .min_w_0()
@@ -235,7 +262,7 @@ impl Reader {
                 .gap(dp(8.))
                 .type_note()
                 .text_color(Palette::of(cx).muted)
-                .children(account_stamp(session, &message.account, 16.))
+                .children(account_stamp(session, &account.id, 16.))
                 .when(is_roomy, |this| {
                     let address = account.address.clone();
                     this.child(div().max_w(dp(LONGEST_ADDRESS)).truncate().child(address))

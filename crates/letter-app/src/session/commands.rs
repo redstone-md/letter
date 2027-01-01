@@ -1,7 +1,7 @@
 use gpui::Context;
 use letter_mail::{FolderRole, Message, MessageId};
 
-use super::Session;
+use super::{Session, arriving::Then};
 use crate::areas;
 
 impl Session {
@@ -71,9 +71,7 @@ impl Session {
         self.take_rows_off(&[id], cx);
         if self.mail.selected == Some(id) {
             match self.mail.cursor {
-                Some(next) if !self.is_wide() => {
-                    self.show_message(next, cx);
-                }
+                Some(next) if !self.is_wide() => self.show_message(next, Then::Nothing, cx),
                 _ => self.close_reader(cx),
             }
         }

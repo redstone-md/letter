@@ -15,6 +15,8 @@ pub(super) struct Tool {
     pub(super) icon: IconName,
     pub(super) label: String,
     pub(super) key: &'static str,
+    /// What it needs is not here yet.
+    pub(super) is_off: bool,
     pub(super) act: Act,
 }
 
@@ -34,11 +36,13 @@ impl Tool {
                 .key(self.key)
                 .small()
                 .quiet()
+                .disabled(self.is_off)
                 .on_click(self.act)
                 .into_any_element()
         } else {
             IconButton::new(self.name, self.icon, self.label)
                 .key(self.key)
+                .disabled(self.is_off)
                 .on_click(self.act)
                 .into_any_element()
         }

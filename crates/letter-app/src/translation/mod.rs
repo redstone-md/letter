@@ -76,7 +76,9 @@ impl Session {
             let mut messages = self.open_messages().iter();
             return messages.rfind(|message| !message.outgoing).map(|it| it.id);
         }
-        self.mail.selected.filter(|_| self.mail.is_reading)
+        let mail = &self.mail;
+        let is_here = mail.is_reading && mail.arriving.is_none();
+        mail.selected.filter(|_| is_here)
     }
 
     pub fn translate_current(&mut self, cx: &mut Context<Self>) {

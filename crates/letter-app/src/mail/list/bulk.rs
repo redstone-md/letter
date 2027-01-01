@@ -155,8 +155,7 @@ impl Session {
                 self.close_reader(cx);
                 if is_final {
                     // Nothing is left to slide away or to be read again.
-                    self.mail.selected = None;
-                    self.mail.thread.clear();
+                    self.forget_open();
                 }
             }
         } else {

@@ -1,29 +1,27 @@
 use std::rc::Rc;
 
-use gpui::{AnyElement, ClipboardItem, Context, Div, FontWeight, Window, div, prelude::*};
-use letter_attention::MailKind;
+use gpui::{AnyElement, Context, Div, SharedString, Window, div, prelude::*};
 use letter_core::{Alternative, AlternativeKind, TextPart};
 use letter_mail::{Message, ReplyText};
 use rust_i18n::t;
 
 use super::{
-    Reader, dossier::Letter, link_card::Destination, list::slots::sender_symbol, received_files,
+    Reader, arriving::waiting_text, dossier::Letter, link_card::Destination, message_head::AVATAR,
+    received_files,
 };
 use crate::{
     restoring::with_words,
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{
-            Avatar, FilledIn, IconButton, IconName, TypeScale, dp, icon, inner_ring, linked_text,
-        },
+        patience::Sign,
+        ui::{Avatar, FilledIn, TypeScale, dp, inner_ring, linked_text},
     },
     translation::kept_line,
 };
 
-const AVATAR: f32 = 36.;
 /// Longer lines are tiring to read.
-const TEXT: f32 = 680.;
+pub(super) const TEXT: f32 = 680.;
 
 impl Reader {
     /// An earlier message of the thread on one line.
@@ -35,8 +33,7 @@ impl Reader {
         let palette = Palette::of(cx);
         let id = ("folded", message.id.0 as u64);
         let message_id = message.id;
-        let text = ReplyText::split(&message.body);
-        let preview = text.fresh.lines().find(|line| !line.trim().is_empty());
+        let preview = first_line(&message.body);
         div()
             .id(id)
             .role(gpui::Role::Button)
@@ -74,7 +71,7 @@ impl Reader {
                     .min_w_0()
                     .truncate()
                     .text_color(palette.muted)
-                    .child(preview.unwrap_or_default().to_owned()),
+                    .child(preview),
             )
             .child(
                 div()
@@ -99,9 +96,15 @@ impl Reader {
             Some(words) => Some(words.mt(dp(12.))),
             None => self.message_body(index, message, window, cx),
         };
+        let is_opened = self.session.read(cx).mail.selected == Some(message.id);
+        let is_late = self.sign == Sign::Shown && self.dossier.is_none() && is_opened;
+        let waiting = (is_late && body.is_none()).then(|| waiting_text(cx));
         // The parts of a sealed letter say nothing; its original can be saved.
+        // Files below a text that is not there yet would be pushed down by it.
         let is_sealed = self.letter_of(message.id).is_some_and(Letter::is_encrypted);
-        let files = (!is_sealed).then(|| self.files_of(message, cx)).flatten();
+        let is_known = self.dossier.is_some() || body.is_some();
+        let files = (is_known && !is_sealed).then(|| self.files_of(message, cx));
+        let files = files.flatten();
         let notes = self.message_notes(message, cx);
         let rows = self.link_rows(message.id, cx);
         div()
@@ -123,6 +126,7 @@ impl Reader {
                 )
             })
             .children(body.map(|it| it.debug_selector(|| format!("text {}", message.id.0))))
+            .children(waiting)
             .children(kept_line(message.id, &self.session, cx))
             .children(files)
             .when(!rows.is_empty(), |this| {
@@ -187,106 +191,13 @@ impl Reader {
             ))
         })
     }
+}
 
-    fn message_header(&self, index: usize, message: &Message, cx: &Context<Self>) -> gpui::Div {
-        let palette = Palette::of(cx);
-        let recipients = message
-            .recipients
-            .iter()
-            .map(|person| person.display_name())
-            .collect::<Vec<_>>()
-            .join(", ");
-        let mended = self.mended(message.id, &message.body, cx);
-        let body = mended.map_or_else(|| message.body.clone(), |mended| mended.text.clone());
-        let names = div()
-            .flex_1()
-            .min_w_0()
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .child(
-                        div()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(message.from.display_name().to_owned()),
-                    )
-                    // The address is always visible: a name proves nothing.
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .truncate()
-                            .type_note()
-                            .text_color(palette.muted)
-                            .child(message.from.email.clone()),
-                    ),
-            )
-            .child(
-                div()
-                    .truncate()
-                    .type_note()
-                    .text_color(palette.muted)
-                    .child(t!("mail.to", names = recipients).into_owned()),
-            );
-        div()
-            .flex()
-            .items_center()
-            .gap(dp(12.))
-            .child(self.sender_picture(message, cx))
-            .child(names)
-            .child(
-                div()
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .gap_1()
-                    .child(
-                        div()
-                            .pr_1()
-                            .type_note()
-                            .text_color(palette.muted)
-                            .child(DateLabel::new(message.sent_at).full()),
-                    )
-                    .children(self.leave_button(index, message, cx))
-                    .children(self.version_button(index, message, cx))
-                    .child(
-                        IconButton::new(("copy", index), IconName::Copy, t!("action.copy"))
-                            .on_click(move |_, _, cx| {
-                                cx.write_to_clipboard(ClipboardItem::new_string(body.clone()));
-                            }),
-                    )
-                    .child(self.menu_button(index, message, cx)),
-            )
-    }
-
-    /// People have initials, machines and shops an icon.
-    fn sender_picture(&self, message: &Message, cx: &Context<Self>) -> AnyElement {
-        let facts = self
-            .letter_of(message.id)
-            .and_then(|letter| letter.facts.as_ref());
-        let symbol = facts.and_then(|facts| {
-            let machine = (facts.kind == MailKind::Unknown).then_some(IconName::Mail);
-            sender_symbol(facts.kind).or(machine)
-        });
-        let Some(symbol) = symbol else {
-            let name = message.from.display_name().to_owned();
-            return Avatar::new(name, AVATAR).into_any_element();
-        };
-        let palette = Palette::of(cx);
-        div()
-            .size(dp(AVATAR))
-            .flex()
-            .flex_none()
-            .items_center()
-            .justify_center()
-            .rounded_full()
-            .border_1()
-            .border_color(palette.border_strong)
-            .bg(palette.raised)
-            .child(icon(symbol, dp(16.), palette.ink))
-            .into_any_element()
-    }
+/// What a folded mail shows of its text.
+fn first_line(body: &str) -> SharedString {
+    let text = ReplyText::split(body);
+    let line = text.fresh.lines().find(|line| !line.trim().is_empty());
+    line.unwrap_or_default().to_owned().into()
 }
 
 /// The text version, or what a reader of the design would see.

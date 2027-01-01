@@ -65,6 +65,12 @@ impl Workspace {
             return false;
         }
         let is_letter = stroke.key.chars().count() == 1;
+        // The field that the user has asked for comes with its mail.
+        let is_ahead = !is_in_field && self.reader.read(cx).is_awaiting_answer();
+        if is_ahead && stroke.key == "escape" {
+            return false;
+        }
+        let is_in_field = is_in_field || is_ahead;
         if !is_in_field && is_letter {
             // It may belong to a password whose field lost the focus.
             let is_on_accounts = self.session.read(cx).page.is_about_accounts();
@@ -82,9 +88,18 @@ impl Workspace {
             guard.borrow_mut().press(&stroke.key, text, now, before)
         };
         match verdict {
+            Verdict::Pass if is_ahead => {
+                self.reader
+                    .update(cx, |reader, _| reader.write_ahead(&stroke.key, text));
+                true
+            }
             Verdict::Pass => false,
             Verdict::Stop => true,
-            Verdict::Typed(words) => {
+            Verdict::Typed(mut words) => {
+                if is_ahead {
+                    self.reader.update(cx, |reader, _| reader.forget_answer());
+                    words.written = 0;
+                }
                 self.take_words(words, guard.clone(), window, cx);
                 true
             }

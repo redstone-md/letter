@@ -7,6 +7,7 @@ use rust_i18n::t;
 
 use super::super::{
     NowCase, Page, Session,
+    arriving::Then,
     attention_state::{Asking, AttentionState, UnclearEntry},
 };
 
@@ -161,9 +162,8 @@ impl Session {
         self.focus_item(item.clone(), cx);
         if self.mail.is_reading
             && let Some(id) = self.message_of(&item)
-            && self.show_message(id, cx)
         {
-            self.mark_open_as_seen_soon(cx);
+            self.show_message(id, Then::SeenSoon, cx);
         }
     }
 

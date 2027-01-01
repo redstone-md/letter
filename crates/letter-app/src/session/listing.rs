@@ -199,7 +199,9 @@ impl Session {
         {
             open.messages = snapshot.chat_messages;
         }
-        if self.mail.selected.is_some() && self.mail.selected == request.selected {
+        // A mail that arrives brings its thread itself, or not at all.
+        let is_here = self.mail.selected.is_some() && self.mail.arriving.is_none();
+        if is_here && self.mail.selected == request.selected {
             self.mail.thread = snapshot.thread;
         }
     }

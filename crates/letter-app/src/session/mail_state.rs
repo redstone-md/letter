@@ -11,7 +11,7 @@ use letter_mail::{
 };
 
 use super::{
-    Holdings, ListChips, ListKey, MailRows, list_hold::ListHold, moves::Moves,
+    Arriving, Holdings, ListChips, ListKey, MailRows, list_hold::ListHold, moves::Moves,
     standpoint::Standpoint,
 };
 
@@ -49,6 +49,9 @@ pub struct MailState {
     /// The highlighted row, which keyboard shortcuts act on.
     pub cursor: Option<MessageId>,
     pub selected: Option<MessageId>,
+    /// Set while the selected message is read from the store. Its thread is
+    /// empty then.
+    pub arriving: Option<Arriving>,
     /// False while the reader slides away with the last message still in it.
     pub is_reading: bool,
     /// The thread of the selected message, oldest first.
@@ -106,6 +109,7 @@ impl Default for MailState {
             listed: None,
             cursor: None,
             selected: None,
+            arriving: None,
             is_reading: false,
             thread: Vec::new(),
             readings: 0,

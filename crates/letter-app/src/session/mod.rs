@@ -3,6 +3,7 @@
 mod account_removal;
 mod accounts;
 mod acts;
+mod arriving;
 mod attachments;
 pub mod attention;
 pub mod attention_state;
@@ -52,6 +53,7 @@ mod welcome;
 pub mod writing;
 
 pub use accounts::Outcome;
+pub use arriving::Arriving;
 pub use attachments::is_program;
 pub use browser_sign_in::Visitor;
 pub use chips::{ListChip, ListChips};

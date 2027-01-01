@@ -1,9 +1,8 @@
 //! How many tools of an open mail can say what they do.
 
 use gpui::{App, Pixels, Window, px};
-use letter_mail::Message;
 
-use super::{super::Reader, LONGEST_ADDRESS, module_actions};
+use super::{super::Reader, LONGEST_ADDRESS, Opened, module_actions};
 use crate::shared::ui::{Ruler, wordy};
 
 /// Size of the words on a tool.
@@ -26,13 +25,14 @@ impl Reader {
     pub(super) fn wordy_tools(
         &self,
         labels: &[&str],
-        message: &Message,
+        mail: &Opened,
         window: &Window,
         cx: &App,
     ) -> usize {
         let ruler = Ruler::new(window);
-        let position = self.position_words(message, cx).unwrap_or_default();
-        let account = self.session.read(cx).account(&message.account);
+        let position = self.position_words(mail.id, cx).unwrap_or_default();
+        let session = self.session.read(cx);
+        let account = mail.account.as_ref().and_then(|id| session.account(id));
         let address = account.map_or(px(0.), |it| ruler.words(&it.address, NOTE));
         let modules = module_actions(&self.session, cx).len() as f32;
         let signs = labels.len() as f32 * SIGN;

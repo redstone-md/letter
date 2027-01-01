@@ -8,7 +8,7 @@ mod view;
 
 use std::collections::HashSet;
 
-use gpui::{App, Context, Entity, FocusHandle, Focusable, prelude::*};
+use gpui::{App, Context, Entity, FocusHandle, Focusable, Window, prelude::*};
 use letter_attention::CaseId;
 use letter_mail::{Address, AnswerTo, MessageId, OutgoingId};
 
@@ -102,12 +102,19 @@ impl Answer {
         !self.is_empty(cx) && self.session.read(cx).writing.sending.is_none()
     }
 
+    /// Goes on with what was typed before the field was there.
+    pub fn write(&self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.text
+            .update(cx, |field, cx| field.insert_text(text, window, cx));
+    }
+
     /// Files that are dropped near the field join its letter.
     pub fn tray(&self) -> &Entity<AttachmentTray> {
         &self.tools.files
     }
 
-    fn is_empty(&self, cx: &App) -> bool {
+    /// Nothing is written or attached.
+    pub fn is_empty(&self, cx: &App) -> bool {
         self.tools.files.read(cx).is_empty() && self.text.read(cx).text().trim().is_empty()
     }
 

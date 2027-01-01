@@ -13,6 +13,7 @@ use super::{
     module_panel,
     reader::COLUMN,
     signs::Signs,
+    toolbar::Opened,
 };
 use crate::shared::{
     palette::Palette,
@@ -97,7 +98,7 @@ impl Reader {
     }
 
     /// Before the first frame was measured, the usual columns are assumed.
-    fn is_roomy(&self, window: &Window, cx: &gpui::App) -> bool {
+    pub(super) fn is_roomy(&self, window: &Window, cx: &gpui::App) -> bool {
         let rem = window.rem_size();
         let assumed = || {
             let beside = if self.session.read(cx).is_wide() {
@@ -122,6 +123,7 @@ impl Reader {
         let id = SharedString::from("subject");
         let signs = Signs::plain(&subject);
         self.marked_text(id, selected.id, subject, marks, signs, cx)
+            .debug_selector(|| "subject".into())
             .pb(dp(8.))
             .type_title()
     }
@@ -148,11 +150,7 @@ impl Reader {
                 }
             })
             .collect();
-        div()
-            .w_full()
-            .px(dp(24.))
-            .pt(dp(24.))
-            .pb(dp(16.))
+        column()
             .child(div().track_focus(&self.beginning.clone().tab_index(0).tab_stop(false)))
             .child(self.title(selected, cx))
             .children(above.map(|card| card.max_w(dp(TEXT)).pb(dp(20.))))
@@ -182,30 +180,14 @@ impl Reader {
             (None, short.or(card), doubts)
         };
         let text = self.letter_column(selected, &thread, (above, below), window, cx);
-        let scrolled = div()
+        let scrolled = sheet(text, is_beside)
             .id("letter")
-            .size_full()
             .overflow_y_scroll()
-            .track_scroll(&self.scroll)
-            .flex()
-            .items_start()
-            .when(!is_beside, Styled::justify_center)
-            .child(text.max_w(dp(if is_beside { TEXT } else { COLUMN })));
-        let letter = div()
-            .flex_1()
-            .min_w_0()
-            .h_full()
-            .flex()
-            .flex_col()
-            .child(
-                div()
-                    .relative()
-                    .flex_1()
-                    .min_h_0()
-                    .child(self.smooth.wrap(scrolled))
-                    .children(self.link_target(cx)),
-            )
-            .child(self.reply_box(cx));
+            .track_scroll(&self.scroll);
+        let text = div()
+            .child(self.smooth.wrap(scrolled))
+            .children(self.link_target(cx));
+        let letter = above_answer(text, self.reply_box(cx));
         let beside = beside.zip(column).map(|(card, width)| {
             let (scroll, smooth) = &self.beside;
             let column = div()
@@ -223,29 +205,67 @@ impl Reader {
         });
         let scroll = (self.scroll.clone(), self.smooth.clone());
         let line = self.wire.layer(self.card.active(), column, scroll);
-        // On a wide screen the card stays near the words it speaks of.
-        let whole = column.map(|card| card + dp(TEXT + GAP).to_pixels(window.rem_size()));
-        div().flex_1().min_h_0().flex().justify_center().child(
-            div()
-                .relative()
-                .size_full()
-                .when_some(whole, Styled::max_w)
-                .flex()
-                .child(letter)
-                .children(beside)
-                .child(line),
-        )
+        side_by_side(column, window, |sheet| {
+            sheet.child(letter).children(beside).child(line)
+        })
     }
 
-    fn card_width(&self, window: &Window) -> Pixels {
+    pub(super) fn card_width(&self, window: &Window) -> Pixels {
         let whole = self.width.unwrap_or_else(|| window.viewport_size().width);
         column_width(whole, window.rem_size())
     }
 }
 
+/// The column of the subject and the text.
+pub(super) fn column() -> Div {
+    div().w_full().px(dp(24.)).pt(dp(24.)).pb(dp(16.))
+}
+
+/// The sheet that the column lies on.
+pub(super) fn sheet(column: Div, is_beside: bool) -> Div {
+    div()
+        .size_full()
+        .flex()
+        .items_start()
+        .when(!is_beside, Styled::justify_center)
+        .child(column.max_w(dp(if is_beside { TEXT } else { COLUMN })))
+}
+
+/// The text, and below it the room for an answer.
+pub(super) fn above_answer(text: Div, answer: Div) -> Div {
+    div()
+        .flex_1()
+        .min_w_0()
+        .h_full()
+        .flex()
+        .flex_col()
+        .child(text.relative().flex_1().min_h_0())
+        .child(answer)
+}
+
+/// Lays the letter beside the card, which is `card` wide.
+pub(super) fn side_by_side(
+    card: Option<Pixels>,
+    window: &Window,
+    fill: impl FnOnce(Div) -> Div,
+) -> Div {
+    // On a wide screen the card stays near the words it speaks of.
+    let whole = card.map(|card| card + dp(TEXT + GAP).to_pixels(window.rem_size()));
+    let both = div().relative().size_full().when_some(whole, Styled::max_w);
+    div()
+        .flex_1()
+        .min_h_0()
+        .flex()
+        .justify_center()
+        .child(fill(both.flex()))
+}
+
 impl Render for Reader {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.wire.begin();
+        if let Some(page) = self.arriving_page(window, cx) {
+            return page;
+        }
         let Some(selected) = self.session.read(cx).selected_message().cloned() else {
             return empty_state(IconName::Mail, t!("mail.choose").into_owned(), cx);
         };
@@ -257,7 +277,7 @@ impl Render for Reader {
             .flex_col()
             .type_body()
             .child(watch_width(&cx.entity(), |this| &mut this.width))
-            .child(self.toolbar(&selected, window, cx))
+            .child(self.toolbar(&Opened::from(&selected), window, cx))
             .children(module_panel(&self.session, cx))
             .child(page)
             .children(self.show_link_card(window, cx))

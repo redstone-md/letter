@@ -1,12 +1,11 @@
 use std::collections::HashSet;
 
-use gpui::{
-    Context, Entity, FocusHandle, Focusable, Pixels, ScrollHandle, Task, Window, div, prelude::*,
-};
-use letter_mail::{AnswerTo, MessageId};
+use gpui::{Context, Entity, FocusHandle, Pixels, ScrollHandle, Task, prelude::*};
+use letter_mail::MessageId;
 
 use super::{
     answer::{self, Answer},
+    arriving::{AnswerRoom, WantedAnswer},
     case_card::{CaseCard, Line},
     dossier::Dossier,
     letters::Letters,
@@ -19,8 +18,8 @@ use super::{
 use crate::{
     session::Session,
     shared::{
-        palette::Palette,
-        ui::{SmoothScroll, dp},
+        patience::{Patience, Sign},
+        ui::SmoothScroll,
     },
 };
 
@@ -32,12 +31,20 @@ pub struct Reader {
     pub(super) session: Entity<Session>,
     pub(super) answer: Entity<Answer>,
     /// Thread the reply text belongs to.
-    thread_key: Option<String>,
+    pub(super) thread_key: Option<String>,
     /// Earlier messages the user asked to see.
     pub(super) unfolded: HashSet<MessageId>,
     /// Folded parts of a text the user asked to see.
     pub(super) unfolded_passages: HashSet<(MessageId, usize)>,
     pub(super) letters: Letters,
+    /// The mail that is on its way, as the session said it last.
+    pub(super) arriving: Option<MessageId>,
+    /// An answer that was asked for before its mail is here.
+    pub(super) wanted: Option<WantedAnswer>,
+    /// How long the text of the open mail is waited for, from the click on.
+    pub(super) patience: Patience,
+    pub(super) sign: Sign,
+    pub(super) answer_room: AnswerRoom,
     /// What is known of the thread. `None` for a moment after it was opened.
     pub(super) dossier: Option<Dossier>,
     pub(super) dossier_of: Option<Reading>,
@@ -75,6 +82,11 @@ impl Reader {
             unfolded: HashSet::new(),
             unfolded_passages: HashSet::new(),
             letters: Letters::default(),
+            arriving: None,
+            wanted: None,
+            patience: Patience::default().replaced(),
+            sign: Sign::None,
+            answer_room: AnswerRoom::default(),
             dossier: None,
             dossier_of: None,
             reading: Task::ready(()),
@@ -99,6 +111,9 @@ impl Reader {
     }
 
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
+        if self.follow_arrival(cx) {
+            return;
+        }
         let key = session
             .read(cx)
             .mail
@@ -129,37 +144,5 @@ impl Reader {
         self.follow_translations(cx);
         self.follow_dossier(cx);
         cx.notify();
-    }
-
-    /// Lets the user write an answer to the open mail.
-    pub fn focus_reply(&self, window: &mut Window, cx: &mut Context<Self>) {
-        let is_opened = self.answer.update(cx, |answer, cx| answer.open_stopped(cx));
-        if !is_opened {
-            window.focus(&self.answer.focus_handle(cx), cx);
-        }
-    }
-
-    /// The same, to everybody who got the mail.
-    pub fn focus_reply_to_all(&self, window: &mut Window, cx: &mut Context<Self>) {
-        self.answer
-            .update(cx, |answer, cx| answer.address_to(AnswerTo::All, cx));
-        self.focus_reply(window, cx);
-    }
-
-    pub(super) fn reply_box(&self, cx: &Context<Self>) -> gpui::Div {
-        div()
-            .flex_none()
-            .flex()
-            .justify_center()
-            .border_t_1()
-            .border_color(Palette::of(cx).border)
-            .child(
-                div()
-                    .w_full()
-                    .max_w(dp(COLUMN))
-                    .px(dp(24.))
-                    .py(dp(12.))
-                    .child(self.answer.clone()),
-            )
     }
 }

@@ -31,6 +31,7 @@ impl Answer {
         }
         self.begin_anew(cx);
         self.look_for_draft(cx);
+        self.take_suggestion(cx);
     }
 
     /// Another conversation: nothing is known of its last mail yet.

@@ -1,6 +1,7 @@
 //! The list, the open thread and the composer.
 
 mod answer;
+mod arriving;
 mod attachments;
 mod case_card;
 pub mod composer;
@@ -13,6 +14,7 @@ mod link_row;
 mod link_walk;
 pub mod list;
 mod marked_text;
+mod message_head;
 mod message_menu;
 mod message_notes;
 mod message_view;

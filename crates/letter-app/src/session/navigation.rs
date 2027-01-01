@@ -1,10 +1,10 @@
 use gpui::{AppContext as _, Context};
 use letter_core::Place;
-use letter_mail::{Chat, FolderRole, MailScope, Message, MessageId};
+use letter_mail::{Chat, FolderRole, MailScope};
 use letter_settings::MailMode;
 
-use super::{OpenChat, Page, Session, list_request::load_thread};
-use crate::{areas, shared::motion::leaving_time};
+use super::{OpenChat, Page, Session, arriving::Then};
+use crate::areas;
 
 impl Session {
     /// Goes to a page from anywhere; a mail that is open there closes.
@@ -61,8 +61,7 @@ impl Session {
             self.visits += 1;
             self.ground = page;
             self.mail.is_reading = false;
-            self.mail.selected = None;
-            self.mail.thread.clear();
+            self.forget_open();
         }
         if page.is_attention() {
             self.settle_cursor();
@@ -151,35 +150,6 @@ impl Session {
         self.reload(cx);
     }
 
-    /// Opens a mail over the page the user is on. It is read now.
-    pub fn open_message(&mut self, id: MessageId, cx: &mut Context<Self>) {
-        if self.show_message(id, cx) {
-            self.mark_open_as_seen(cx);
-        }
-    }
-
-    /// `open_message` for a mail that the user did not choose, or only on the
-    /// way to another one. False when it is not here.
-    pub(super) fn show_message(&mut self, id: MessageId, cx: &mut Context<Self>) -> bool {
-        self.mail.looking = None;
-        self.page = self.ground;
-        self.module_output = None;
-        self.mail.cursor = Some(id);
-        cx.notify();
-        match load_thread(&self.services.store, id) {
-            Ok(thread) => {
-                self.mail.selected = Some(asking_in(&thread, id));
-                self.mail.thread = thread;
-                self.mail.is_reading = true;
-                true
-            }
-            Err(error) => {
-                self.report(error);
-                false
-            }
-        }
-    }
-
     /// A chat may hold thousands of mails that nobody saw yet, so those count
     /// as read that `ChatView` had on the screen.
     pub fn open_chat(&mut self, chat: Chat, cx: &mut Context<Self>) {
@@ -242,54 +212,10 @@ impl Session {
                 if self.is_wide() && !self.mail.is_reading {
                     self.mail.cursor = Some(id);
                     cx.notify();
-                } else if self.show_message(id, cx) {
-                    self.mark_open_as_seen_soon(cx);
+                } else {
+                    self.show_message(id, Then::SeenSoon, cx);
                 }
             }
         }
-    }
-
-    /// Returns to the list. The message stays loaded while it slides away.
-    pub fn close_reader(&mut self, cx: &mut Context<Self>) {
-        self.mail.is_reading = false;
-        self.module_output = None;
-        cx.notify();
-        let (closed, time) = (self.mail.selected, leaving_time(cx));
-        cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(time).await;
-            this.update(cx, |session, cx| {
-                if !session.mail.is_reading && session.mail.selected == closed {
-                    session.mail.selected = None;
-                    session.mail.thread.clear();
-                    cx.notify();
-                }
-            })
-            .ok();
-        })
-        .detach();
-    }
-
-    pub fn close_conversation(&mut self) {
-        self.mail.is_reading = false;
-        self.mail.cursor = None;
-        self.mail.selected = None;
-        self.mail.thread.clear();
-        self.mail.open_chat = None;
-        self.mail.opening = None;
-        self.module_output = None;
-    }
-}
-
-/// The message that the card and the keys speak of. The own answer asks for
-/// nothing; the mail that it answers may still wait for a decision.
-fn asking_in(thread: &[Message], opened: MessageId) -> MessageId {
-    let is_own = |message: &Message| message.id == opened && message.outgoing;
-    let waits = |message: &&Message| {
-        !message.outgoing && matches!(message.place, Place::NeedsMe | Place::Unclear)
-    };
-    let asking = thread.iter().rev().find(waits);
-    match asking.filter(|_| thread.iter().any(is_own)) {
-        Some(message) => message.id,
-        None => opened,
     }
 }
