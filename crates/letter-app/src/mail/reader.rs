@@ -1,6 +1,6 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
-use gpui::{Context, Entity, FocusHandle, Pixels, ScrollHandle, Task, prelude::*};
+use gpui::{Context, Entity, FocusHandle, Pixels, ScrollHandle, SharedString, Task, prelude::*};
 use letter_mail::MessageId;
 
 use super::{
@@ -37,6 +37,9 @@ pub struct Reader {
     /// Folded parts of a text the user asked to see.
     pub(super) unfolded_passages: HashSet<(MessageId, usize)>,
     pub(super) letters: Letters,
+    /// The first line of folded messages, and the reading they come from.
+    pub(super) previews: HashMap<MessageId, SharedString>,
+    previews_of: u64,
     /// The mail that is on its way, as the session said it last.
     pub(super) arriving: Option<MessageId>,
     /// An answer that was asked for before its mail is here.
@@ -82,6 +85,8 @@ impl Reader {
             unfolded: HashSet::new(),
             unfolded_passages: HashSet::new(),
             letters: Letters::default(),
+            previews: HashMap::new(),
+            previews_of: 0,
             arriving: None,
             wanted: None,
             patience: Patience::default().replaced(),
@@ -114,6 +119,11 @@ impl Reader {
         if self.follow_arrival(cx) {
             return;
         }
+        let readings = session.read(cx).mail.readings;
+        if self.previews_of != readings {
+            self.previews_of = readings;
+            self.previews.clear();
+        }
         let key = session
             .read(cx)
             .mail
@@ -123,6 +133,7 @@ impl Reader {
         if key != self.thread_key {
             self.thread_key = key;
             self.unfolded.clear();
+            self.previews.clear();
             self.keeps_column = false;
             self.unfolded_passages.clear();
             self.card = CaseCard::default();

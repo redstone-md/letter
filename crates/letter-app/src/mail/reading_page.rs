@@ -146,7 +146,7 @@ impl Reader {
                     self.open_message(index, message, window, cx)
                         .into_any_element()
                 } else {
-                    Self::folded_message(index, message, cx)
+                    self.folded_message(index, message, cx)
                 }
             })
             .collect();

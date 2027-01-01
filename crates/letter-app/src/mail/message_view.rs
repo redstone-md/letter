@@ -26,6 +26,7 @@ pub(super) const TEXT: f32 = 680.;
 impl Reader {
     /// An earlier message of the thread on one line.
     pub(super) fn folded_message(
+        &mut self,
         index: usize,
         message: &Message,
         cx: &mut Context<Self>,
@@ -33,7 +34,9 @@ impl Reader {
         let palette = Palette::of(cx);
         let id = ("folded", message.id.0 as u64);
         let message_id = message.id;
-        let preview = first_line(&message.body);
+        // A long conversation would be split again for every frame.
+        let preview = self.previews.entry(message.id);
+        let preview = preview.or_insert_with(|| first_line(&message.body)).clone();
         div()
             .id(id)
             .role(gpui::Role::Button)

@@ -1,5 +1,7 @@
 //! What an open thread means for the keys that settle something.
 
+use std::{cmp::Reverse, collections::HashMap};
+
 use letter_attention::{MessageKey, ReturnItem};
 
 use super::super::{Session, attention_state::AttentionState};
@@ -8,19 +10,29 @@ impl AttentionState {
     /// The case that a thread speaks of, from its mails with the newest last
     /// and whether each is the opened one. An open case comes before one that
     /// is put away, then the opened mail counts, then the newest: the same
-    /// order in which `DossierReader` picks the card.
+    /// order in which `DossierReader` picks the card. Every frame asks, so each
+    /// case is looked at once however long the thread is.
     fn case_among<'a>(
         &self,
         thread: impl Iterator<Item = (&'a MessageKey, bool)>,
     ) -> Option<ReturnItem> {
-        let cases = thread
-            .enumerate()
-            .filter_map(|(position, (key, is_opened))| {
-                let (is_open, item) = self.standing_of(key)?;
-                let is_case = matches!(item, ReturnItem::Case(_));
-                is_case.then_some(((is_open, is_opened, position), item))
-            });
-        cases.max_by_key(|(rank, _)| *rank).map(|(_, item)| item)
+        let mut ranks = HashMap::new();
+        for (position, (key, is_opened)) in thread.enumerate() {
+            let rank: &mut (bool, usize) = ranks.entry(key).or_default();
+            *rank = (*rank).max((is_opened, position));
+        }
+        let rank = |keys: &[MessageKey]| keys.iter().filter_map(|key| ranks.get(key)).max();
+        let open = self.board.needs_me.iter();
+        let open = open.filter_map(|case| Some((rank(&case.keys)?, case.id)));
+        let case = open.min_by_key(|(rank, _)| Reverse(*rank));
+        if let Some((_, id)) = case {
+            return Some(ReturnItem::Case(id));
+        }
+        let later = self.board.later.iter();
+        let later = later.filter(|row| matches!(row.item, ReturnItem::Case(_)));
+        let later = later.filter_map(|row| Some((rank(&row.keys)?, &row.item)));
+        let case = later.min_by_key(|(rank, _)| Reverse(*rank));
+        case.map(|(_, item)| item.clone())
     }
 }
 
