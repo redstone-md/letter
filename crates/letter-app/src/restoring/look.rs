@@ -6,7 +6,7 @@ use gpui::{AppContext, Context};
 use letter_attention::WordRules;
 use letter_core::MessageContent;
 use letter_language::{LostLetters, Vocabulary, lacks_letters};
-use letter_mail::{MailStore, MessageId};
+use letter_mail::{MailStore, Message, MessageId};
 
 use super::state::{Damage, Restorations, Seen, State};
 use crate::{session::Session, translation::hear};
@@ -108,6 +108,12 @@ impl Session {
 pub fn lacks_some(content: &MessageContent) -> bool {
     let versions = content.alternatives.iter().map(|it| &it.text);
     damaged_version(&content.subject, versions).is_some()
+}
+
+/// The same by what a bubble shows, while nobody has looked at the whole mail.
+pub fn lacks_in_bubble(message: &Message, known: Option<&Restorations>) -> bool {
+    let is_open = !message.outgoing && known.is_none_or(|known| known.is_unknown(message.id));
+    is_open && damaged_version(&message.subject, [&message.body]).is_some()
 }
 
 /// The first version of the text that lacks letters, below the subject.

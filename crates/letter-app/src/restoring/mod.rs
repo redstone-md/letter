@@ -10,5 +10,5 @@ mod state;
 mod tests;
 
 pub use line::lost_letters_line;
-pub use look::lacks_some;
+pub use look::{lacks_in_bubble, lacks_some};
 pub use state::{Restorations, with_words};

@@ -5,7 +5,7 @@ use std::{thread::sleep, time::Duration};
 use gpui::{TestAppContext, px, size};
 use letter_mail::{FolderRole, MessageId, MessageState, MimeParser, ReadStage};
 
-use super::Restorations;
+use super::{Restorations, lacks_in_bubble};
 use crate::{
     session::{Page, Session},
     workspace::tests::{open, settle_board, wait_for},
@@ -103,4 +103,18 @@ fn the_text_stands_still_while_its_words_are_looked_for(cx: &mut TestAppContext)
         places.dedup();
         assert_eq!(places.len(), 1, "the text moved at {width}: {places:?}");
     }
+}
+
+#[gpui::test]
+fn a_bubble_has_its_line_before_anybody_looked_at_the_mail(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    session.update(cx, |session, _| {
+        let lacks = |uid, text| {
+            let id = receive(session, uid, text);
+            let mail = session.services.store.message(id).expect("the mail");
+            lacks_in_bubble(&mail, session.area::<Restorations>())
+        };
+        assert!(lacks(90_001, CAME));
+        assert!(!lacks(90_002, WHOLE));
+    });
 }

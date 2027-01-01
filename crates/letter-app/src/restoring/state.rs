@@ -57,6 +57,12 @@ impl Restorations {
         seen.is_some_and(|seen| matches!(seen.state, State::Intact))
     }
 
+    /// Whether nobody can say yet if it has all its letters.
+    pub(super) fn is_unknown(&self, message: MessageId) -> bool {
+        let seen = self.seen.get(&message);
+        seen.is_none_or(|seen| matches!(seen.state, State::Looking))
+    }
+
     /// Whether more may be known in a moment.
     pub fn is_looking(&self, message: MessageId) -> bool {
         self.seen

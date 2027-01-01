@@ -6,7 +6,7 @@ use letter_mail::{Message, MessageId, ReplyText};
 use crate::{
     attention::Decision,
     mail::received_files,
-    restoring::{Restorations, lost_letters_line},
+    restoring::{Restorations, lacks_in_bubble, lost_letters_line},
     session::Session,
     shared::{
         dates::DateLabel,
@@ -81,6 +81,7 @@ pub(super) fn bubble(
     let is_last = !message.outgoing && last_of_others(state.open_messages()) == Some(message.id);
     let translation = (is_begun || is_last).then(|| translation_line(message, session, cx));
     let translation = translation.flatten();
+    let lacks_letters = lacks_in_bubble(message, state.area::<Restorations>());
     div()
         .max_w(gpui::relative(0.76))
         .px(dp(12.))
@@ -113,7 +114,7 @@ pub(super) fn bubble(
             this.child(linked_text(("bubble", index), text, &filled, cx))
         })
         .children(received_files(message, session, open, cx))
-        .children(lost_letters_line(message, false, session, cx))
+        .children(lost_letters_line(message, lacks_letters, session, cx))
         .children(translation)
         .children(case_line(message, session, cx))
         .child(
