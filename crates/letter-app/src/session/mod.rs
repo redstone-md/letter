@@ -16,6 +16,7 @@ mod first_start;
 mod found_list;
 pub mod health_state;
 mod holdings;
+mod list_hold;
 mod list_request;
 mod listing;
 mod mail_rows;

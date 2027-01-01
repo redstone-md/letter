@@ -3,7 +3,6 @@
 use std::{
     collections::{HashMap, HashSet},
     sync::Arc,
-    time::Instant,
 };
 
 use chrono::{DateTime, NaiveDate, Utc};
@@ -24,6 +23,10 @@ pub struct AttentionState {
     /// Replaced as a whole when something changed. Empty until the first
     /// reading, which `is_read` tells from "nothing needs me".
     pub board: Arc<Board>,
+    /// The board whose rows are on the screen, as it was at `laid_at`. It says
+    /// which rows there are and in what order, `board` what is true.
+    pub laid: Arc<Board>,
+    pub(super) laid_at: DateTime<Utc>,
     pub is_read: bool,
     /// The last reading failed: what stands there may be out of date.
     pub is_unreadable: bool,
@@ -44,11 +47,6 @@ pub struct AttentionState {
     pub(super) returning: Option<ReturnItem>,
     /// The sheet that lies above the page.
     pub asking: Option<Asking>,
-    /// When the pointer last moved over the list, whose rows must not move
-    /// under it.
-    pub(super) pointed_at: Option<Instant>,
-    /// New since then; they wait behind "2 new".
-    pub withheld: HashSet<ReturnItem>,
     /// Items that a command took away before it is written down.
     pub(super) leaving: HashSet<ReturnItem>,
     /// Everything that a decision made here reached. When such an item leaves
@@ -95,6 +93,8 @@ impl Default for AttentionState {
     fn default() -> Self {
         Self {
             board: Arc::default(),
+            laid: Arc::default(),
+            laid_at: Utc::now(),
             is_read: false,
             decided: 0,
             balance: Balance::default(),
@@ -105,9 +105,7 @@ impl Default for AttentionState {
             lost_at: 0,
             returning: None,
             asking: None,
-            pointed_at: None,
             is_unreadable: false,
-            withheld: HashSet::new(),
             leaving: HashSet::new(),
             reached: HashSet::new(),
             shows_all_found: false,

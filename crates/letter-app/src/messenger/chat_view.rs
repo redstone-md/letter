@@ -9,6 +9,7 @@ use rust_i18n::t;
 
 use super::{bubble::bubble, pending::pending_bubble, timeline::BubbleContext};
 use crate::{
+    attention::changed,
     mail::{Answer, Place, accept_files, module_actions, module_panel},
     session::{Page, Session, seeing::LOOKED_AT, writing::Pending},
     shared::{
@@ -28,6 +29,7 @@ pub struct ChatView {
     timeline: ListState,
     /// Account and key of the chat on screen, and its number of messages.
     shown: Option<(String, usize)>,
+    ids: Vec<MessageId>,
     /// Letters to this chat that are not out, below its messages.
     pending: Vec<Pending>,
     reading: Task<()>,
@@ -56,6 +58,7 @@ impl ChatView {
             smooth: SmoothScroll::list(&timeline),
             timeline,
             shown: None,
+            ids: Vec::new(),
             pending: Vec::new(),
             reading: Task::ready(()),
             looked_at: None,
@@ -70,11 +73,19 @@ impl ChatView {
             (key, open.messages.len())
         });
         if shown != self.shown {
-            self.smooth.stop();
-            self.timeline
-                .reset(shown.as_ref().map_or(0, |(_, count)| *count));
+            let ids: Vec<_> = state.open_messages().iter().map(|it| it.id).collect();
+            let key = |shown: &Option<(String, usize)>| shown.as_ref().map(|(key, _)| key.clone());
+            if key(&shown) == key(&self.shown) {
+                // Whoever reads further up stays there.
+                let (range, count) = changed(&self.ids, &ids);
+                self.timeline.splice(range, count);
+            } else {
+                self.smooth.stop();
+                self.timeline.reset(ids.len());
+                self.pending.clear();
+            }
             self.shown = shown;
-            self.pending.clear();
+            self.ids = ids;
         }
         let unsent = session.read(cx).unsent_ids_here();
         if !unsent

@@ -1,6 +1,6 @@
 //! The cases of Now: which rows it shows, and what it folds.
 
-use letter_attention::{CaseId, Party, ReturnItem};
+use letter_attention::{CaseId, Party};
 
 use super::{
     Session,
@@ -54,8 +54,7 @@ pub(super) fn first_words(subject: &str) -> Vec<String> {
 
 impl AttentionState {
     pub fn now_cases(&self) -> Vec<NowCase> {
-        let is_shown = |case: &&CaseRow| !self.withheld.contains(&ReturnItem::Case(case.id));
-        let cases = self.board.needs_me.iter().filter(is_shown);
+        let cases = self.laid.needs_me.iter();
         let (old, fresh): (Vec<_>, Vec<_>) = cases.partition(|case| case.is_old);
         let mut lines = folded(&fresh, &self.unfolded);
         if !old.is_empty() {
@@ -76,7 +75,7 @@ impl AttentionState {
 impl Session {
     pub fn unfold_alike(&mut self, id: CaseId, cx: &mut gpui::Context<Self>) {
         let state = &mut self.attention;
-        let case = state.board.needs_me.iter().find(|case| case.id == id);
+        let case = state.laid.needs_me.iter().find(|case| case.id == id);
         state.unfolded.extend(case.and_then(Kind::of));
         cx.notify();
     }

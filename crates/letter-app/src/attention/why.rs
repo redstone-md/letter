@@ -69,8 +69,8 @@ impl WhySheet {
         let state = session.read(cx);
         let case = state.open_case(&item);
         let board = &state.attention.board;
-        let entry = state.attention.unclear_entry(&item);
-        let mut unclear = entry.into_iter().flat_map(|entry| &entry.rows);
+        let rows = state.attention.unclear_rows();
+        let mut unclear = rows.iter();
         let unclear = unclear.find(|row| ReturnItem::Mail(row.key.clone()) == item);
         let is_later = board.later.iter().any(|row| row.item == item);
         let (place, reasons) = match (case, unclear) {

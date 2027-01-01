@@ -24,6 +24,7 @@ mod title_bar;
 mod toast;
 mod unopened;
 mod view;
+mod waiting_lines;
 mod window_frame;
 
 pub use actions::{

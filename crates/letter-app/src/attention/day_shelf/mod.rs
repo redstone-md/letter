@@ -77,14 +77,18 @@ impl DayShelf {
     pub fn below_sheet(this: &Entity<Self>, window: &Window, cx: &App) -> Option<AnyElement> {
         let shelf = this.read(cx);
         let session = shelf.session.read(cx);
-        let is_there =
-            shelf.is_on_page(cx) && session.attention.is_read && !session.accounts.is_empty();
+        let is_there = shelf.is_on_page(cx) && !session.accounts.is_empty();
+        let is_read = session.attention.is_read;
         let height = if shelf.is_folded(window, cx) {
             LEGEND
         } else {
             OPEN
         };
         is_there.then(|| {
+            if !is_read {
+                // The sheet above has its height from the first frame on.
+                return div().h(dp(height)).flex_none().into_any_element();
+            }
             let style = StyleRefinement::default()
                 .w_full()
                 .h(dp(height))

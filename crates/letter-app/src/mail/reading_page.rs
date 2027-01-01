@@ -168,7 +168,9 @@ impl Reader {
         let card = self.side_card(&thread, cx);
         let doubts = self.doubts(selected, cx);
         let is_any = card.is_some() || doubts.is_some();
-        let is_beside = is_any && self.is_roomy(window, cx);
+        // The text keeps its place when its case is settled somewhere else.
+        self.keeps_column |= is_any;
+        let is_beside = self.keeps_column && self.is_roomy(window, cx);
         let column = is_beside.then(|| self.card_width(window));
         let (beside, above, below) = if is_beside {
             let column = div().flex().flex_col().gap(dp(16.));

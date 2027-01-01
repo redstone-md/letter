@@ -13,6 +13,7 @@ use super::{
     action_bar::Decision,
     group_words::group_words,
     links::TextLink,
+    new_rows::show_new,
     page_top::page_top,
     unclear_group::GroupRow,
     unclear_row::decisions,
@@ -82,7 +83,7 @@ impl UnclearPage {
     /// Reads the text of the current mail and of the next ones. After a change
     /// of the board they are read again, because a text may have arrived.
     fn read_texts(&mut self, again: bool, cx: &mut Context<Self>) {
-        let rows: Vec<_> = rows(&self.board).cloned().collect();
+        let rows = self.session.read(cx).attention.unclear_rows();
         self.texts
             .retain(|id, _| rows.iter().any(|row| row.id == *id));
         let index = self.position(&rows).unwrap_or_default();
@@ -244,19 +245,18 @@ fn position_words(index: usize, total: u64) -> String {
     t!("unclear.position", index = index, total = grouped(total)).into_owned()
 }
 
-fn rows(board: &Board) -> impl Iterator<Item = &UnclearRow> {
-    board.unclear.entries.iter().flat_map(|entry| &entry.rows)
-}
-
 impl Render for UnclearPage {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let state = self.session.read(cx);
         let board = state.attention.board.clone();
-        let total = board.unclear.ready();
+        let total = board
+            .unclear
+            .ready()
+            .max(state.attention.laid.unclear.ready());
         let loading = loading_words(&board.unclear);
         let cursor = state.attention.cursor.clone();
         self.shown.clone_from(&cursor);
-        let rows: Vec<_> = rows(&board).cloned().collect();
+        let rows = state.attention.unclear_rows();
         let position = self.position(&rows);
         let count = position.map(|index| position_words(index, total));
         let sorting = (state.attention.judging > 0).then(|| t!("unclear.sorting").into_owned());
@@ -265,13 +265,15 @@ impl Render for UnclearPage {
         let page = div().size_full().flex().flex_col().type_body().child(
             page_top(&self.session, t!("place.unclear").into_owned(), count, cx)
                 .child(div().flex_1())
+                .children(show_new(&self.session, cx))
                 .children(self.older(board.unclear.older)),
         );
         let (Some(item), Some(index)) = (cursor, position) else {
             let nothing = loading.unwrap_or_else(|| t!("unclear.nothing").into_owned());
             return page.child(empty_state(IconName::Check, nothing, cx));
         };
-        let entry = state.attention.unclear_entry(&item).cloned();
+        let entry = state.attention.unclear_on_screen(&item);
+        let entry = entry.map(|(entry, _)| entry);
         let entry = entry.filter(|entry| entry.rows.len() > 1);
         let body = match entry {
             Some(entry) => self.group(&entry, cx),

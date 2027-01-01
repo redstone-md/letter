@@ -125,6 +125,33 @@ goes through `mail/list/bulk.rs`, which asks when the eye cannot check it.
 An `Area` brings a page, letters, a part of the settings or something that floats
 above the window. It stands in one module, and `areas::ALL` names it once.
 
+## Nothing moves by itself
+
+A row stays where it is while somebody may look at it. What comes or goes by itself does one of
+these: it has room that is always kept, it takes the place of something of the same height, it
+floats, or it waits until the page is opened again, G T is pressed or mail is asked for by hand.
+
+- **Now, the first look, Unclear, Later.** `AttentionState::board` says what is true,
+  `AttentionState::laid` which rows are on the screen and in what order. A board that was read
+  replaces both only when nobody looks at the rows, after an undo, or when the user raised a mail
+  (`session/attention/laying.rs`). Otherwise new rows are counted on the button "Show 2 new" in the
+  head of the page, and a row that somebody else settled stays, dimmed.
+  A case must not be overlooked behind that button: a case makes it blue, an urgent one stands in the
+  title bar too (`workspace/safety_line.rs`), and Now without rows shows a case at once.
+- **The head of Now** has one line of state (`attention/now/state_line.rs`): how far the mailboxes
+  were read, or the gravest fault with what helps. More faults open over the list.
+- **Lists of mail and chats.** `session/list_hold.rs` changes the order that was read: new mail at or
+  above the last row in sight waits for "Show 2 new", mail that left the folder keeps its row, and
+  chats keep their order. Own acts show at once.
+- **The journal** is read again after an act of the user and with each visit, not when mail comes.
+  **Groups** are read again, but keep their order; new ones stand at the end until the next visit.
+- **The lower edge of the sheet.** Offers and questions wait for the next page
+  (`workspace/waiting_lines.rs`). Faults and running jobs come at once; they take their height
+  from the end of the page, so its rows stay.
+
+`workspace/tests/steady.rs` measures rows before and after such events. A new line that comes by
+itself belongs there.
+
 ## Decisions of the user
 
 `Session::decide` hands a `Command` to `Decisions`. It appends to the journal in

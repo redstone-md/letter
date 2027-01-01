@@ -188,7 +188,11 @@ impl RenderOnce for MessageRow {
         let has_dot = !self.message.state.seen && (self.style.is_wide || !has_box);
         let is_marked = self.is_current || self.is_ticked;
         hover
-            .track(div().id(element_id))
+            .track(
+                div()
+                    .id(element_id)
+                    .debug_selector(|| format!("mail {}", id.0)),
+            )
             .role(gpui::Role::ListItem)
             .aria_label(self.sentence(fact))
             .aria_selected(self.is_ticked || self.is_current)

@@ -8,7 +8,7 @@ use crate::{
     shared::{
         keys::shortcut,
         palette::Palette,
-        ui::{IconButton, IconName, TypeScale, dp, inner_ring},
+        ui::{IconButton, IconName, TOOLTIP_DELAY, Tooltip, TypeScale, dp, inner_ring},
     },
 };
 
@@ -57,9 +57,12 @@ impl Sidebar {
                 .id("status")
                 .role(gpui::Role::Button)
                 .aria_label(text.clone())
+                .tooltip_show_delay(TOOLTIP_DELAY)
+                .tooltip(Tooltip::of(text, None))
                 .flex_1()
                 .min_w_0()
-                .min_h(dp(32.))
+                // Three lines of a note, also while fewer are needed.
+                .h(dp(50.))
                 .pl(dp(10.))
                 .flex()
                 .items_center()
@@ -79,7 +82,7 @@ impl Sidebar {
                         .min_w_0()
                         .whitespace_normal()
                         .child(div().line_clamp(2).child(count))
-                        .children(age.map(|age| div().line_clamp(2).child(age))),
+                        .children(age.map(|age| div().truncate().child(age))),
                 ),
         )
         .child(buttons)

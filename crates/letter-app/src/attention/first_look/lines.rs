@@ -27,6 +27,8 @@ pub enum Line {
     Reading(Reading),
     /// What the keys do.
     Hints,
+    /// The room of a line that has nothing to say any more.
+    Blank(u16),
 }
 
 impl Line {
@@ -48,11 +50,12 @@ pub fn height(line: &Line) -> f32 {
         Line::Later => 52.,
         Line::Reading(reading) => reading.height(),
         Line::Note(_) | Line::Found(_) | Line::Hints => 32.,
+        Line::Blank(height) => f32::from(*height),
     }
 }
 
 pub fn lines(session: &Session, is_wide: bool) -> Vec<Line> {
-    let unclear = &session.attention.board.unclear;
+    let unclear = &session.attention.laid.unclear;
     let waiting = session.awaiting_sign_in().count() as u64;
     let sign_in = (waiting > 0).then_some(Line::SignIn(waiting));
     let mut lines: Vec<_> = sign_in.into_iter().collect();
@@ -70,7 +73,7 @@ pub fn lines(session: &Session, is_wide: bool) -> Vec<Line> {
         let first = entries.filter_map(|entry| entry.rows.first());
         lines.extend(first.map(|row| Line::Unclear(row.key.clone())));
     }
-    if !session.attention.board.later.is_empty() {
+    if !session.attention.laid.later.is_empty() {
         lines.push(Line::Later);
     }
     lines.extend(reading.map(Line::Reading));
@@ -78,6 +81,48 @@ pub fn lines(session: &Session, is_wide: bool) -> Vec<Line> {
         lines.push(Line::Hints);
     }
     lines
+}
+
+/// Keeps every line in its place while the finds are the same: a line whose
+/// words are over leaves its room, and a new one waits for the next visit.
+pub fn settled(old: &[Line], new: Vec<Line>) -> Vec<Line> {
+    let finds = |lines: &[Line]| {
+        let finds = lines.iter().filter(|line| {
+            matches!(
+                line,
+                Line::Found(_) | Line::UnclearHead | Line::Unclear(_) | Line::Later
+            )
+        });
+        finds.cloned().collect::<Vec<_>>()
+    };
+    let is_wide = |lines: &[Line]| {
+        lines.iter().find_map(|line| match line {
+            Line::Reading(reading) => Some(reading.is_wide()),
+            _ => None,
+        })
+    };
+    let (before, after) = (is_wide(old), is_wide(&new));
+    let is_resized = before.is_some() && after.is_some() && before != after;
+    let has_finds = old.iter().any(|line| line.item().is_some());
+    if !has_finds || is_resized || finds(old) != finds(&new) {
+        return new;
+    }
+    let mut new: Vec<_> = new.into_iter().map(Some).collect();
+    let mut take = |line: &Line| {
+        let is_it = |other: &Line| {
+            std::mem::discriminant(other) == std::mem::discriminant(line)
+                && height(other) == height(line)
+        };
+        let found = new.iter_mut().find(|it| it.as_ref().is_some_and(is_it));
+        found.and_then(Option::take)
+    };
+    let lines = old.iter().map(|line| match line {
+        Line::Note(_) | Line::SignIn(_) | Line::Reading(_) => {
+            take(line).unwrap_or(Line::Blank(height(line) as u16))
+        }
+        line => line.clone(),
+    });
+    lines.collect()
 }
 
 fn pauses(session: &Session) -> impl Iterator<Item = String> {

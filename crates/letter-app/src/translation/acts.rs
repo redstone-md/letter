@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use futures::{FutureExt, channel::oneshot};
 use gpui::{AppContext, Context};
 use letter_attention::WordRules;
 use letter_mail::{Message, MessageId};
@@ -40,6 +41,8 @@ impl Session {
                 .map(|id| (id, languages::hear(&store, &rules, id)))
                 .collect::<Vec<_>>()
         });
+        // Nobody hears a mail twice, so this goes on when another mail is opened.
+        let (over, waiting) = oneshot::channel();
         cx.spawn(async move |this, cx| {
             let heard = hearing.await;
             this.update(cx, |session, cx| {
@@ -53,8 +56,10 @@ impl Session {
                 cx.notify();
             })
             .ok();
+            over.send(()).ok();
         })
         .detach();
+        self.area_mut::<Translations>().hearing = Some(waiting.shared());
     }
 
     /// The language of a mail that a translation should be offered for.

@@ -1,4 +1,4 @@
-use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*};
+use gpui::{AnyElement, Context, Div, FontWeight, SharedString, Window, div, prelude::*};
 use letter_core::Place;
 use letter_mail::{FolderRole, MailScope};
 use letter_settings::Layout;
@@ -7,10 +7,12 @@ use rust_i18n::t;
 use super::ListPane;
 use crate::{
     accounts::account_stamp,
+    attention::new_button,
     command::search_line,
     session::Session,
     shared::{
         palette::Palette,
+        plural::plural,
         ui::{Button, Chip, IconButton, IconName, TypeScale, dp},
     },
 };
@@ -27,7 +29,7 @@ const PLACES: [(Place, &str, IconName); 5] = [
 impl ListPane {
     /// What the list shows. The sidebar has the search field, unless it is
     /// too narrow for one.
-    pub(super) fn head(&self, cx: &mut Context<Self>) -> Div {
+    pub(super) fn head(&self, window: &Window, cx: &mut Context<Self>) -> Div {
         let session = self.session.read(cx);
         let is_wide = session.is_wide();
         let is_search = session.is_search();
@@ -42,15 +44,22 @@ impl ListPane {
         // A narrow window has no room for them beside the search.
         let has_chips_below = session.has_chips() && (!is_wide || session.is_cramped);
         let has_chips_beside = session.has_chips() && !has_chips_below;
+        // Chips and the words of the button need more than most windows have.
+        let is_short = has_chips_beside && window.viewport_size().width < window.rem_size() * 95.;
         let line = if is_wide {
             line.map(|this| match places {
                 Some(places) => this.child(places.flex_1()),
                 None if is_search => this.child(search_line(&self.session, cx).flex_1().min_w_0()),
                 None => this
-                    .child(self.title(session, cx))
+                    // It would lie under the chips otherwise.
+                    .child(
+                        self.title(session, cx)
+                            .when(has_chips_beside, |title| title.flex_none()),
+                    )
                     .children(has_chips_beside.then(|| self.chips(cx).py(dp(6.))))
                     .child(div().flex_1()),
             })
+            .child(self.new_mail(session, true, is_short))
             .children(self.switches(session, cx))
             .when(!session.is_cramped, |this| {
                 this.child(self.layout_switch(cx))
@@ -63,6 +72,7 @@ impl ListPane {
                     this.child(self.title(session, cx).flex_1())
                 }
             })
+            .child(self.new_mail(session, false, false))
             .children(self.switches(session, cx))
             .when(!session.is_messenger() && !session.is_cramped, |this| {
                 this.child(self.layout_switch(cx))
@@ -88,6 +98,39 @@ impl ListPane {
             .border_color(Palette::of(cx).border)
             .child(line)
             .children(below)
+    }
+
+    /// Lists what came since the list was opened. Its room is always kept beside
+    /// chips, which would go on in a second line otherwise.
+    fn new_mail(&self, session: &Session, is_reserved: bool, is_short: bool) -> Div {
+        let count = session.unlisted();
+        let shown = self.session.clone();
+        let button = (count > 0).then(|| {
+            new_button(count, is_short, false, move |_, _, cx| {
+                shown.update(cx, Session::list_new);
+            })
+            .debug_selector(|| "list-new".into())
+        });
+        // The words of a number with three digits, whatever the language.
+        let room = is_reserved.then(|| {
+            let words = if is_short {
+                "555".to_owned()
+            } else {
+                plural("now.new", 555)
+            };
+            let line = div().invisible().h_0().px(dp(11.)).whitespace_nowrap();
+            // An icon takes 16 and the gap after it 8.
+            line.when(is_short, |line| line.pl(dp(35.)))
+                .font_weight(FontWeight::MEDIUM)
+                .child(words)
+        });
+        div()
+            .flex()
+            .flex_col()
+            .flex_none()
+            .items_end()
+            .children(room)
+            .children(button)
     }
 
     fn title(&self, session: &Session, cx: &Context<Self>) -> Div {

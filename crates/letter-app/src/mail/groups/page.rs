@@ -6,7 +6,7 @@ use gpui::{
     AnyElement, App, Context, Div, Entity, ScrollStrategy, Task, UniformListScrollHandle, Window,
     div, prelude::*, uniform_list,
 };
-use letter_mail::MessageSummary;
+use letter_mail::{MessageId, MessageSummary};
 use rust_i18n::t;
 
 use super::{
@@ -42,6 +42,10 @@ pub struct GroupsPage {
     /// The reading that the mails belong to.
     read: Option<Arc<Groups>>,
     position: Option<(Tab, usize)>,
+    visit: u64,
+    /// The newest mail of the group when it was chosen. What joins it later
+    /// waits, or it would push the others down.
+    newest: Option<MessageId>,
 }
 
 impl GroupsPage {
@@ -61,6 +65,8 @@ impl GroupsPage {
             loading: None,
             read: None,
             position: None,
+            visit: 0,
+            newest: None,
             session: session.clone(),
         };
         page.follow_session(session, cx);
@@ -91,15 +97,16 @@ impl GroupsPage {
         };
         self.read = read;
         if group != self.group || is_new {
+            let is_visit = std::mem::replace(&mut self.visit, state.visits) != state.visits;
             let is_same = match (&group, &self.group) {
-                (Some(Group::Notices(new)), Some(Group::Notices(old))) => new.mails == old.mails,
-                (Some(new), Some(old)) => new.newest() == old.newest(),
+                (Some(new), Some(old)) => !is_visit && new.is_same(old),
                 _ => false,
             };
             self.group = group;
             if !is_same {
                 self.mails_scroll.scroll_to_item(0, ScrollStrategy::Top);
                 self.mails = None;
+                self.newest = self.group.as_ref().map(Group::newest);
             }
             self.load(cx);
         }
@@ -121,7 +128,10 @@ impl GroupsPage {
             let mails = reading.await;
             this.update(cx, |this, cx| {
                 match mails {
-                    Ok(mails) => this.mails = Some(Arc::new(mails)),
+                    Ok(mut mails) => {
+                        mails.retain(|mail| this.newest.is_none_or(|newest| mail.id <= newest));
+                        this.mails = Some(Arc::new(mails));
+                    }
                     Err(error) => this.session.update(cx, |session, _| session.report(error)),
                 }
                 cx.notify();

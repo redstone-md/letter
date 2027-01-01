@@ -8,7 +8,7 @@ use rust_i18n::t;
 use super::Workspace;
 use crate::{
     accounts::{failure_words, reason_words},
-    session::{Page, Session},
+    session::{Page, Session, attention_state::CaseRow},
     shared::{
         dates::DateLabel,
         due::Urgency,
@@ -24,14 +24,15 @@ impl Workspace {
     /// mailbox is not read. Nothing the user filters or searches hides it.
     pub(super) fn safety_line(&self, cx: &Context<Self>) -> Option<Div> {
         let session = self.session.read(cx);
-        if session.page == Page::Now && !session.mail.is_reading {
-            // The page says the same, and more of it.
-            return None;
-        }
-        let parts: Vec<_> = [urgent_case(session, cx), unread_mailboxes(session, cx)]
-            .into_iter()
-            .flatten()
-            .collect();
+        let parts: Vec<_> = if session.page == Page::Now && !session.mail.is_reading {
+            // The page says the same, and more of it, unless the row waits.
+            let new = session.unshown_cases();
+            urgent_case(new, cx).into_iter().collect()
+        } else {
+            let cases = session.attention.fresh_cases();
+            let parts = [urgent_case(cases, cx), unread_mailboxes(session, cx)];
+            parts.into_iter().flatten().collect()
+        };
         (!parts.is_empty()).then(|| {
             div()
                 .flex()
@@ -43,9 +44,12 @@ impl Workspace {
     }
 }
 
-fn urgent_case(session: &Session, cx: &Context<Workspace>) -> Option<AnyElement> {
+fn urgent_case<'a>(
+    cases: impl Iterator<Item = &'a CaseRow>,
+    cx: &Context<Workspace>,
+) -> Option<AnyElement> {
     let now = Utc::now();
-    let mut urgent = session.attention.fresh_cases().filter_map(|case| {
+    let mut urgent = cases.filter_map(|case| {
         let due = case.time_left(now);
         matches!(due.urgency(), Urgency::Hours | Urgency::Passed).then_some((case, due))
     });

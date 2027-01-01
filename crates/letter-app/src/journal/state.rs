@@ -2,7 +2,7 @@
 
 use std::{cell::OnceCell, sync::Arc};
 
-use chrono::{Local, NaiveDate, Utc};
+use chrono::{Local, Utc};
 use gpui::{AppContext, Context};
 use letter_accounts::AccountId;
 use rust_i18n::t;
@@ -18,14 +18,14 @@ use crate::{
     shared::plural::plural,
 };
 
-/// The journal is read again when one of these changed.
+/// The journal is read again when one of these changed. Mail that comes is
+/// none of them: its entries would push the others down while they are read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Moment {
     revision: usize,
     acts: usize,
     decided: usize,
-    received: u64,
-    today: NaiveDate,
+    visits: u64,
     language: String,
 }
 
@@ -123,8 +123,7 @@ impl Session {
             revision: state.map_or(0, |state| state.revision),
             acts: self.actions_so_far(),
             decided: self.attention.decided,
-            received: self.attention.balance.received,
-            today: Local::now().date_naive(),
+            visits: self.visits,
             language: rust_i18n::locale().to_string(),
         }
     }
@@ -159,7 +158,7 @@ impl Session {
         state.is_reading = true;
         let extent = Extent {
             period: state.period,
-            today: moment.today,
+            today: Local::now().date_naive(),
             account: state.account.clone(),
         };
         state.read_at = Some(moment);

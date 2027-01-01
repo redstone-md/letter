@@ -10,7 +10,10 @@ mod words;
 
 use gpui::{AnyView, App, Entity, FocusHandle, Window, prelude::*};
 
-pub use self::{line::update_line, notes::Notes};
+pub use self::{
+    line::{has_update_line, update_line},
+    notes::Notes,
+};
 use self::{section::UpdateSection, sheet::NewsSheet};
 use crate::{areas::Area, session::Session, settings::Category};
 

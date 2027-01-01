@@ -16,6 +16,7 @@ pub(super) type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 
 pub struct Button {
     id: ElementId,
     label: SharedString,
+    name: Option<SharedString>,
     icon: Option<IconName>,
     key: Option<SharedString>,
     is_primary: bool,
@@ -33,6 +34,7 @@ impl Button {
         Self {
             id: id.into(),
             label: label.into(),
+            name: None,
             icon: None,
             key: None,
             is_primary: false,
@@ -44,6 +46,12 @@ impl Button {
             focus: None,
             on_click: None,
         }
+    }
+
+    /// What a screen reader says instead of a label that is short for the eye.
+    pub fn named(mut self, name: impl Into<SharedString>) -> Self {
+        self.name = Some(name.into());
+        self
     }
 
     pub fn icon(mut self, icon: IconName) -> Self {
@@ -154,7 +162,7 @@ impl RenderOnce for Button {
         div()
             .id(self.id)
             .role(gpui::Role::Button)
-            .aria_label(self.label.clone())
+            .aria_label(self.name.unwrap_or_else(|| self.label.clone()))
             .h(dp(self.height))
             .px(dp(padding))
             .flex()

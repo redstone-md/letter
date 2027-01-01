@@ -22,7 +22,9 @@ impl Workspace {
     /// mail as well.
     pub(super) fn presence_line(&self, cx: &Context<Self>) -> Option<AnyElement> {
         let session = self.session.read(cx);
-        let line = session.presence_line()?;
+        let line = session
+            .presence_line()
+            .filter(|line| self.waiting.may_ask(line))?;
         let is_fault = matches!(line, PresenceLine::AlertsFail(_));
         let is_left = matches!(line, PresenceLine::Unfinished(_));
         let is_here = session.page == Page::Now && (is_left || session.first_look().is_none())

@@ -13,7 +13,7 @@ use super::super::{
 impl AttentionState {
     /// What J and K walk over on a page, in its order.
     fn items(&self, page: Page) -> Vec<ReturnItem> {
-        let board = &self.board;
+        let board = &self.laid;
         match page {
             Page::Now => {
                 let cases = self.now_cases().into_iter().filter_map(|line| match line {
@@ -43,17 +43,13 @@ impl AttentionState {
 
     /// The rows of Unclear on Now, each by its newest mail.
     pub(in crate::session) fn unclear_lines(&self) -> impl Iterator<Item = ReturnItem> {
-        let entries = self.board.unclear.on_now();
+        let entries = self.laid.unclear.on_now();
         entries.filter_map(UnclearEntry::first_item)
     }
 
     /// The line of Unclear that holds a mail.
     pub fn unclear_entry(&self, item: &ReturnItem) -> Option<&UnclearEntry> {
-        let ReturnItem::Mail(key) = item else {
-            return None;
-        };
-        let holds = |entry: &&UnclearEntry| entry.rows.iter().any(|row| &row.key == key);
-        self.board.unclear.entries.iter().find(holds)
+        self.board.unclear.entry(item)
     }
 }
 
@@ -89,7 +85,7 @@ impl Session {
 
     /// Now shows a group as one line, which goes by its newest mail.
     fn line_of(&self, item: ReturnItem) -> ReturnItem {
-        let entry = self.attention.unclear_entry(&item);
+        let entry = self.attention.laid.unclear.entry(&item);
         let first = entry.filter(|_| self.ground == Page::Now);
         first.and_then(UnclearEntry::first_item).unwrap_or(item)
     }
@@ -150,7 +146,6 @@ impl Session {
     }
 
     pub(in crate::session) fn step_item(&mut self, forward: bool, cx: &mut Context<Self>) {
-        self.release_rows(cx);
         let items = self.attention_items();
         let cursor = self.attention.cursor.as_ref();
         let current = cursor.and_then(|cursor| items.iter().position(|item| item == cursor));
@@ -174,34 +169,27 @@ impl Session {
 
     /// The first item of the page, for G T.
     pub fn go_to_top(&mut self, cx: &mut Context<Self>) {
-        self.release_rows(cx);
         if self.page.is_attention() {
+            self.attention.lay();
             self.attention.cursor = self.attention_items().into_iter().next();
         } else if self.page == Page::Mail && !self.is_messenger() {
+            if self.unlisted() > 0 {
+                // From no row the next key leads to the first.
+                self.mail.cursor = None;
+                return self.list_new(cx);
+            }
             self.mail.cursor = self.mail.rows.id_at(0);
+        } else if self.page == Page::Mail && self.unlisted() > 0 {
+            self.list_new(cx);
         }
         cx.notify();
     }
 
     /// The newest mail of an item that is here.
     pub fn message_of(&self, item: &ReturnItem) -> Option<MessageId> {
-        let board = &self.attention.board;
-        if let Some(row) = board.later.iter().find(|row| &row.item == item) {
-            return row.message;
-        }
-        match item {
-            ReturnItem::Case(id) => {
-                let mut cases = board.needs_me.iter().chain(&board.closed_by_them);
-                let case = cases.find(|case| case.id == *id)?;
-                case.messages.last().copied()
-            }
-            ReturnItem::Mail(key) => {
-                let mut unclear = board.unclear.entries.iter().flat_map(|entry| &entry.rows);
-                let mut asked = board.asked.iter();
-                let unclear = unclear.find(|row| &row.key == key).map(|row| row.id);
-                unclear.or_else(|| asked.find(|row| &row.key == key).map(|row| row.id))
-            }
-        }
+        // A row stays for a while after its item was settled somewhere else.
+        let boards = [&self.attention.board, &self.attention.laid];
+        boards.into_iter().find_map(|board| board.message_of(item))
     }
 
     /// The case or mail that a key decides about, on every page: what a sheet
@@ -248,8 +236,8 @@ impl Session {
             self.page == Page::Now && !self.mail.is_reading && self.attention.asking.is_none();
         let cursor = self.attention.cursor.as_ref().filter(|_| is_line);
         cursor
-            .and_then(|item| self.attention.unclear_entry(item))
-            .is_some_and(|entry| entry.rows.len() > 1)
+            .and_then(|item| self.attention.unclear_on_screen(item))
+            .is_some_and(|(entry, _)| entry.rows.len() > 1)
     }
 
     /// Shows the mails of a group one by one instead. False on any other line.
@@ -263,7 +251,6 @@ impl Session {
 
     /// Opens a row: a case as its mail, an unclear mail with its reasons.
     pub fn open_item(&mut self, item: ReturnItem, cx: &mut Context<Self>) {
-        self.release_rows(cx);
         self.attention.cursor = Some(item.clone());
         if self.ground == Page::Now && self.attention.unclear_entry(&item).is_some() {
             return self.show(Page::Unclear, cx);

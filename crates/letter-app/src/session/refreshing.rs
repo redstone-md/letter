@@ -50,7 +50,7 @@ impl Session {
                     session.sync_tasks.refreshing.last = Some(Instant::now());
                     return session.refresh(cx);
                 }
-                session.reload(cx);
+                session.reload_by_itself(cx);
                 session.reload_board(cx);
                 session.sync_tasks.refreshing.last = Some(Instant::now());
             })

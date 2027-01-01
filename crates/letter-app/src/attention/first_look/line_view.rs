@@ -13,8 +13,9 @@ use crate::{
     attention::{
         case_row::{CaseLine, RowForm},
         links::TextLink,
+        row_frame::SETTLED,
         summary_lines::{later_line, section_line},
-        unclear_row::UnclearLine,
+        unclear_row::unclear_on_screen,
     },
     session::{FoundLine, Page, Session},
     shared::{
@@ -62,26 +63,21 @@ impl FirstLookPage {
                     .into_any_element()
             }
             Line::Found(FoundLine::Case(id)) => {
-                let case = board.needs_me.iter().find(|case| case.id == *id).cloned();
-                let row = case.map(|case| CaseLine {
+                let case = session.attention.case_on_screen(*id);
+                let is_over = case.is_some_and(|(_, is_over)| is_over);
+                let row = case.map(|(case, _)| CaseLine {
                     session: self.session.clone(),
-                    case,
+                    case: case.clone(),
                     form: RowForm::Found,
                     now: Utc::now(),
                 });
                 let over = Palette::of(cx).hover;
                 div()
                     .when(self.figure.is_pointed(*id), |this| this.bg(over))
+                    .when(is_over, |this| this.opacity(SETTLED))
                     .children(row)
                     .into_any_element()
             }
-            Line::Found(FoundLine::Withheld(count)) => plain()
-                .child(self.link(
-                    "withheld",
-                    plural("now.new", *count as u64),
-                    Session::release_rows,
-                ))
-                .into_any_element(),
             Line::Found(FoundLine::More(count)) => plain()
                 .child(self.link(
                     "open-all",
@@ -109,15 +105,11 @@ impl FirstLookPage {
             }
             Line::Unclear(key) => {
                 let item = ReturnItem::Mail(key.clone());
-                let row = session.attention.unclear_entry(&item).cloned();
-                let row = row.map(|entry| UnclearLine {
-                    session: self.session.clone(),
-                    entry,
-                });
-                div().children(row).into_any_element()
+                unclear_on_screen(&self.session, &item, cx).into_any_element()
             }
             Line::Later => later_line(&self.session, cx).into_any_element(),
             Line::Reading(reading) => self.reading(*reading, cx).into_any_element(),
+            Line::Blank(_) => plain().into_any_element(),
             Line::Hints => plain()
                 .type_note()
                 .text_color(muted)

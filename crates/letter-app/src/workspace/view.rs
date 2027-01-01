@@ -7,6 +7,7 @@ use super::{
     key_guard::KeyGuard,
     sidebar::Sidebar,
     toast::Toast,
+    waiting_lines::WaitingLines,
     window_frame::{resize_grips, sheet_corners},
 };
 use crate::{
@@ -61,6 +62,7 @@ pub struct Workspace {
     guard: Rc<RefCell<KeyGuard>>,
     /// Every letter that did not go out has its line, not only the first ones.
     pub(super) shows_all_stopped: bool,
+    pub(super) waiting: WaitingLines,
 }
 
 impl Workspace {
@@ -116,6 +118,7 @@ impl Workspace {
             areas: AreaViews::new(&session, &focus, window, cx),
             guard: Self::guard_keys(window, cx),
             shows_all_stopped: false,
+            waiting: WaitingLines::default(),
             session,
             focus,
         }
@@ -155,6 +158,9 @@ impl Render for Workspace {
             return self.first_minutes(window, cx);
         }
         let shelf = DayShelf::below_sheet(&self.shelf, window, cx);
+        self.waiting.follow(self.session.read(cx));
+        let offer = self.waiting.may_offer();
+        let offer = offer.then(|| update_line(&self.session, cx)).flatten();
         let guard = self.guard.clone();
         let session = self.session.read(cx);
         // The first look lays its own sheet on the desk.
@@ -213,7 +219,7 @@ impl Render for Workspace {
                                     .children(progress_line(&self.session, cx))
                                     .children(self.outbox_line(cx))
                                     .children(self.presence_line(cx))
-                                    .children(update_line(&self.session, cx))
+                                    .children(offer)
                                     .children(
                                         (!is_on_desk)
                                             .then(|| sheet_corners(SHEET_RADIUS, palette.desk_end)),

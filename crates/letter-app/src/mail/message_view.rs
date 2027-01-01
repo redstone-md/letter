@@ -18,6 +18,7 @@ use crate::{
             Avatar, FilledIn, IconButton, IconName, TypeScale, dp, icon, inner_ring, linked_text,
         },
     },
+    translation::kept_line,
 };
 
 const AVATAR: f32 = 36.;
@@ -122,6 +123,7 @@ impl Reader {
                 )
             })
             .children(body)
+            .children(kept_line(message.id, &self.session, cx))
             .children(files)
             .when(!rows.is_empty(), |this| {
                 this.child(div().pt(dp(8.)).type_body().children(rows))
@@ -173,7 +175,9 @@ impl Reader {
         // Letters with files often have no text.
         let words = ReplyText::split(&message.body).fresh;
         let is_known = self.letter_of(message.id).is_some();
-        let has_words = !is_known && !words.trim().is_empty();
+        // What stands above the text comes with the dossier, and so does the
+        // text: it would be pushed down a moment later.
+        let has_words = self.dossier.is_some() && !is_known && !words.trim().is_empty();
         has_words.then(|| {
             text.type_letter().child(linked_text(
                 ("body", index),

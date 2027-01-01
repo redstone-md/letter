@@ -10,21 +10,30 @@ use crate::{
     },
 };
 
+/// Whether there is something to say on this page.
+pub fn has_update_line(state: &Session) -> bool {
+    let is_here = state.page.is_ground() && !state.shows_first_look();
+    if !is_here || state.presence_line().is_some() {
+        return false;
+    }
+    let is_offered = || {
+        let step = Step::of(&state.updates, state.installation()?);
+        step.filter(|_| state.updates.quiet_until.is_none())
+    };
+    state.updates.arrived.is_some() || is_offered().is_some()
+}
+
 /// One line at the lower edge of the window. It says that there is a newer
 /// Letter and never stands in the way.
 pub fn update_line(session: &Entity<Session>, cx: &App) -> Option<AnyElement> {
     let state = session.read(cx);
-    let is_here = state.page.is_ground() && !state.shows_first_look();
-    if !is_here || state.presence_line().is_some() {
+    if !has_update_line(state) {
         return None;
     }
     if state.updates.arrived.is_some() {
         return Some(arrival(session, cx));
     }
     let step = Step::of(&state.updates, state.installation()?)?;
-    if state.updates.quiet_until.is_some() {
-        return None;
-    }
     let buttons = step.acts.iter().map(|act| act.button(session, cx).small());
     let buttons = div()
         .flex()
@@ -75,6 +84,7 @@ fn arrival(session: &Entity<Session>, cx: &App) -> AnyElement {
 fn line(cx: &App) -> Div {
     let palette = Palette::of(cx);
     div()
+        .debug_selector(|| "update-line".into())
         .min_h(dp(44.))
         .px(dp(16.))
         .py(dp(8.))

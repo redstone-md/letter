@@ -21,7 +21,8 @@ impl Session {
     /// Settles all mails of the line that the current one stands in.
     pub fn finish_group(&mut self, cx: &mut Context<Self>) {
         let entry = self.current_item();
-        let entry = entry.and_then(|item| self.attention.unclear_entry(&item));
+        let entry = entry.and_then(|item| self.attention.unclear_on_screen(&item));
+        let entry = entry.map(|(entry, _)| entry);
         let Some(entry) = entry.filter(|entry| entry.can_be_finished()) else {
             return;
         };
@@ -29,7 +30,6 @@ impl Session {
         let Some(first) = group.first().cloned() else {
             return;
         };
-        self.release_rows(cx);
         let item = ReturnItem::Mail(first);
         self.give(item, Command::Done, Vec::new(), None, group, cx);
     }
@@ -81,6 +81,7 @@ impl Session {
             let mut board = (*self.attention.board).clone();
             board.leave_out(&self.attention.leaving);
             self.attention.board = board.into();
+            self.attention.take_off_rows();
             cx.notify();
         }
         let given = Given::default();
@@ -177,8 +178,9 @@ impl Session {
     /// The mails that share a line with this one because each of their texts
     /// is new or the same.
     fn group_of(&self, item: &ReturnItem) -> Vec<MessageKey> {
-        let entry = self.attention.unclear_entry(item);
-        let entry = entry.filter(|entry| {
+        // Nothing is decided about a mail that joined them unseen.
+        let entry = self.attention.unclear_on_screen(item);
+        let entry = entry.map(|(entry, _)| entry).filter(|entry| {
             matches!(
                 entry.group,
                 Some(UnclearGroup::Text(_) | UnclearGroup::FirstSeen(_))

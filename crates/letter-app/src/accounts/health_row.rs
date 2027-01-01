@@ -11,9 +11,11 @@ use crate::{
     shared::{
         palette::Palette,
         phrase::colon,
-        ui::{IconName, TypeScale, dp, icon, inner_ring},
+        ui::{IconName, TOOLTIP_DELAY, Tooltip, TypeScale, dp, icon, inner_ring},
     },
 };
+
+const ROW: f32 = 52.;
 
 type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 
@@ -57,6 +59,18 @@ impl RenderOnce for HealthRow {
         ];
         let facts: Vec<_> = facts.into_iter().flatten().map(String::as_str).collect();
         let facts = facts.join(". ");
+        // Two lines for every mailbox, whatever happens to it: the rows below
+        // must not move. The whole of it is in the tooltip.
+        let whole = facts.clone();
+        let note = cannot_send
+            .map(|words| (words, true))
+            .or_else(|| space.clone().filter(|(_, is_urgent)| *is_urgent))
+            .unwrap_or_else(|| {
+                let space = space.map(|(words, _)| words);
+                let parts = [Some(details), space].into_iter().flatten();
+                let parts: Vec<_> = parts.filter(|part| !part.is_empty()).collect();
+                (parts.join(" · "), false)
+            });
         let chevron = if self.is_open {
             IconName::ChevronDown
         } else {
@@ -67,7 +81,7 @@ impl RenderOnce for HealthRow {
             .role(gpui::Role::Button)
             .aria_label(colon(&self.account.address, facts))
             .aria_expanded(self.is_open)
-            .min_h(dp(44.))
+            .h(dp(ROW))
             .px(dp(24.))
             .py(dp(6.))
             .flex()
@@ -97,26 +111,29 @@ impl RenderOnce for HealthRow {
             )
             .child(
                 div()
+                    .id("state")
                     .flex_1()
                     .min_w_0()
+                    .tooltip_show_delay(TOOLTIP_DELAY)
+                    .tooltip(Tooltip::of(whole, None))
                     .child(
                         div()
+                            .truncate()
                             .when(is_lost, |this| this.text_color(palette.signal))
                             .child(state),
                     )
-                    .child(div().type_note().text_color(palette.muted).child(details))
-                    .children(
-                        cannot_send
-                            .map(|words| div().type_note().text_color(palette.signal).child(words)),
-                    )
-                    .children(space.map(|(words, is_urgent)| {
-                        let color = if is_urgent {
-                            palette.signal
-                        } else {
-                            palette.muted
-                        };
-                        div().type_note().text_color(color).child(words)
-                    })),
+                    .child(
+                        div()
+                            .truncate()
+                            .type_note()
+                            .min_h(dp(16.))
+                            .text_color(if note.1 {
+                                palette.signal
+                            } else {
+                                palette.muted
+                            })
+                            .child(note.0),
+                    ),
             )
             .children(repair)
     }

@@ -21,7 +21,7 @@ use super::triage::{Desk, Fault, WINDOW};
 pub const ENOUGH: usize = 3;
 const WEEK: TimeDelta = TimeDelta::days(7);
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct Groups {
     /// What needs attention first, then what comes most.
     pub notices: Vec<NoticeGroup>,
