@@ -14,7 +14,7 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{IconName, Tick, TypeScale, dp, empty_state},
+        ui::{IconName, Tick, TypeScale, dp, empty_state, waiting_state},
     },
 };
 
@@ -30,10 +30,11 @@ impl DataSheet {
         let words = |key: &str| t!(format!("data.sheet.{key}")).into_owned();
         let message =
             |symbol, text: String| div().h(dp(LOWEST)).child(empty_state(symbol, text, cx));
+        let waiting = |key: &'static str| div().h(dp(LOWEST)).child(waiting_state(key, words(key)));
         let close = || div().child(self.cancel(words("close"), cx));
         let (body, foot) = match &import.stage {
             ImportStage::Reading => (
-                message(IconName::Hourglass, words("reading")),
+                waiting("reading"),
                 div().child(self.cancel(words("cancel"), cx)),
             ),
             ImportStage::Asking(_, preview) => {
@@ -55,7 +56,7 @@ impl DataSheet {
                     foot,
                 };
             }
-            ImportStage::Applying => (message(IconName::Hourglass, words("applying")), div()),
+            ImportStage::Applying => (waiting("applying"), div()),
             ImportStage::Done(accounts) if accounts.is_empty() => {
                 (message(IconName::Check, words("done")), close())
             }

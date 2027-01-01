@@ -17,7 +17,7 @@ use crate::{
         dates::DateLabel,
         palette::Palette,
         size::size,
-        ui::{Button, FaultLine, TypeScale, dp, section_title},
+        ui::{Button, FaultLine, TypeScale, Working, dp, section_title},
     },
 };
 
@@ -57,6 +57,7 @@ impl DataSection {
             t!("data.export_button")
         };
         let export = Self::button("export", label, Session::export_everything, cx)
+            .busy(is_exporting)
             .disabled(is_exporting || !self.session.read(cx).has_own_data());
         let result = state.and_then(|state| state.exported.as_ref());
         let (written, fault) = match result {
@@ -94,12 +95,16 @@ impl DataSection {
         };
         let choose = Self::button("copy-folder", label, Session::choose_copy_folder, cx)
             .disabled(is_copying || !session.has_own_data());
+        let sign = Working::new("copying", t!("data.copying")).silent_words();
+        let sign = sign.in_place_of(is_copying, div().size(dp(16.)));
         let stop: Act = |session, cx| session.copy_into(None, cx);
         let stop = folder.map(|_| Self::button("no-copy-folder", t!("data.stop_folder"), stop, cx));
         let controls = div()
             .flex()
             .flex_none()
             .gap(dp(8.))
+            .items_center()
+            .child(sign)
             .children(stop)
             .child(choose);
         let words = match folder {

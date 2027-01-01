@@ -22,6 +22,8 @@ pub struct Step {
     /// How many bytes of the file are there, and of how many.
     pub progress: Option<(u64, u64)>,
     pub acts: Vec<Act>,
+    /// Letter is being changed, and nobody knows for how long.
+    pub is_working: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -47,6 +49,7 @@ impl Step {
             is_fault: false,
             progress: None,
             acts: acts.to_vec(),
+            is_working: false,
         };
         if let Some(fault) = &state.fault {
             return Some(Self {
@@ -71,8 +74,14 @@ impl Step {
             Placing::Refused(obstacle) => {
                 step(obstacle_words(*obstacle), &[Act::Later, Act::Retry])
             }
-            Placing::Working => step(t!("updates.working", version = version).into_owned(), &[]),
-            Placing::Ending(_) => step(t!("updates.ending", version = version).into_owned(), &[]),
+            Placing::Working => Self {
+                is_working: true,
+                ..step(t!("updates.working", version = version).into_owned(), &[])
+            },
+            Placing::Ending(_) => Self {
+                is_working: true,
+                ..step(t!("updates.ending", version = version).into_owned(), &[])
+            },
             Placing::Placed(_) => {
                 let text = t!("updates.placed", version = version);
                 step(text.into_owned(), &[Act::Later, Act::Restart])

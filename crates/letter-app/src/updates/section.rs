@@ -12,7 +12,7 @@ use crate::{
         dates::DateLabel,
         phrase::colon,
         size::size,
-        ui::{Button, FaultLine, Toggle, dp, section_title},
+        ui::{Button, FaultLine, Toggle, Working, dp, section_title},
     },
 };
 
@@ -59,7 +59,18 @@ impl UpdateSection {
             .disabled(!state.may_ask())
             .on_click(move |_, _, cx| session.update(cx, Session::check_for_update));
         let title = t!("updates.now", version = env!("CARGO_PKG_VERSION"));
-        row(title.into_owned(), Some(hint.into()), check, cx)
+        // Its room is always there, so that the button never moves.
+        let sign = Working::new("updates-checking", t!("updates.checking", host = host));
+        let sign = sign.silent_words().of_a_server();
+        let sign = sign.in_place_of(state.is_asking, div().size(dp(16.)));
+        let controls = div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(dp(8.))
+            .child(sign)
+            .child(check);
+        row(title.into_owned(), Some(hint.into()), controls, cx)
     }
 
     fn offer(&self, cx: &Context<Self>) -> Option<Div> {
@@ -75,6 +86,10 @@ impl UpdateSection {
             .items_center()
             .gap(dp(8.))
             .children(step.bar())
+            .children(step.is_working.then(|| {
+                let sign = Working::new("update-works", step.text.clone());
+                sign.silent_words().patient()
+            }))
             .children(acts.map(|act| act.button(&self.session, cx)));
         if step.is_fault {
             let line = FaultLine::new(step.text).action(buttons);

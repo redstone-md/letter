@@ -12,13 +12,14 @@ use crate::{
         errors::describe,
         palette::Palette,
         plural::grouped,
-        ui::{FaultLine, dp},
+        ui::{FaultLine, Working, dp},
     },
 };
 
 impl DataSheet {
     pub(super) fn going_back(&self, asked: &GoingBack, cx: &Context<Self>) -> Parts {
         let words = |key: &str| t!(format!("data.back.{key}")).into_owned();
+        let waiting = |key: &'static str| Working::new(key, words(key)).patient();
         let date = DateLabel::new(asked.copy.taken).full();
         let text = div().p(dp(24.)).flex().flex_col().gap(dp(12.));
         let (cancel, close) = (
@@ -27,10 +28,10 @@ impl DataSheet {
         );
         let (body, foot) = match &asked.stage {
             BackStage::Counting => (
-                text.child(words("counting")),
+                text.child(waiting("counting")),
                 div().child(self.cancel(cancel, cx)),
             ),
-            BackStage::Working => (text.child(words("working")), div()),
+            BackStage::Working => (text.child(waiting("working")), div()),
             BackStage::Failed(error) => {
                 let reason = describe(error);
                 let words = t!("data.back.failed", reason = reason).into_owned();

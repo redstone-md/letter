@@ -6,7 +6,7 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
-        ui::{Button, FaultLine, IconName, dp, icon},
+        ui::{Button, FaultLine, IconName, Working, dp, icon},
     },
 };
 
@@ -46,7 +46,10 @@ pub fn update_line(session: &Entity<Session>, cx: &App) -> Option<AnyElement> {
         return Some(line.into_any_element());
     }
     let bar = step.bar();
-    let line = line(cx)
+    let sign = Working::new("update-works", step.text.clone()).silent_words();
+    let sign = sign.in_place_of(step.is_working, info(cx));
+    let line = bare_line(cx)
+        .child(sign)
         .child(div().flex_1().min_w_0().child(step.text))
         .children(bar)
         .child(buttons);
@@ -71,7 +74,8 @@ fn arrival(session: &Entity<Session>, cx: &App) -> AnyElement {
         )
     });
     let text = t!("updates.arrived", version = version).into_owned();
-    line(cx)
+    bare_line(cx)
+        .child(info(cx))
         .child(div().flex_1().min_w_0().child(text))
         .children(news)
         .child(button(
@@ -82,7 +86,11 @@ fn arrival(session: &Entity<Session>, cx: &App) -> AnyElement {
         .into_any_element()
 }
 
-fn line(cx: &App) -> Div {
+fn info(cx: &App) -> impl IntoElement + use<> {
+    icon(IconName::Info, dp(16.), Palette::of(cx).ink)
+}
+
+fn bare_line(cx: &App) -> Div {
     let palette = Palette::of(cx);
     div()
         .debug_selector(|| "update-line".into())
@@ -95,5 +103,4 @@ fn line(cx: &App) -> Div {
         .gap(dp(8.))
         .border_t_1()
         .border_color(palette.border)
-        .child(icon(IconName::Info, dp(16.), palette.ink))
 }
