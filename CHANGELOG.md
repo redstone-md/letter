@@ -51,6 +51,15 @@ after the first start, which takes a few minutes in a large mailbox.
   styles often fill, so a warning in the text could be missed until the mail was read again.
 - A case without a date says "no date" and no longer "today". It is as urgent as before.
 - The row of a case offers Reply only where answers are read. A reminder of a program offers Open.
+- Czech, Polish, Hungarian, Turkish, Baltic and Greek letters are right in mail whose sender names a
+  wrong alphabet or none, in the text, the subject, names and files. Mail that is stored already is
+  repaired by itself; only such mail is loaded again.
+- A mail that arrives with "?" in place of letters says so in one line: its sender's program lost
+  them. In Czech, Slovak, Polish, Hungarian, Romanian and Turkish Letter fills in words that your own
+  mail knows and that are certain; many stay as they came. "Show original" shows the mail as it was sent.
+- The translation of such a mail no longer breaks a sentence at every "?", gets whole words, and says
+  that it may be wrong.
+- Designed mail is no longer cut at the right edge of a narrow column.
 
 ## [0.0.4] - 2026-12-31
 

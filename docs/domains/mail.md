@@ -8,7 +8,12 @@ read only the store, so they work offline.
 - The HTML of a message and the pictures inside it are kept compressed, apart
   from its text. Search, the spam filter, chats and AI use the text.
 - After an update that changes the store, mail is downloaded again. An update that only
-  adds tables keeps it, as version 13 does.
+  adds tables keeps it, as versions 13 and 14 do.
+- **Mail with wrong letters** from before version 14 is repaired without loading everything again.
+  A walk through the store, newest first, finds it by its text. Subject and sender are put right at
+  once. The text is read again from the kept source; without one, mail of the last 90 days comes from
+  the server again and older mail when it is opened. Until then it stays as it was. What the server
+  no longer has and no source was kept of stays garbled.
 - A damaged file is kept beside the new one as `mail.sqlite3.damaged`. Letter
   says so and reads the mail again, also when the damage shows while it runs.
   Cases and decisions are in another file ([why](../adr/0004-two-databases.md)).
@@ -277,6 +282,27 @@ messenger view is everything exchanged with one person, group or mailing list
 in one account. Quoted text is hidden in bubbles, and a subject is shown only
 where it changes. Spam, trash and drafts are left out of both.
 
+## Alphabets
+
+- **Named wrongly or not at all.** Many programs call every text Latin-1, ASCII or gb2312. Letter
+  compares the letters that the name gives with those of the other alphabets (`parsing/latin.rs`),
+  for the text, the headers and names of files, and takes another one only when it is clearly better.
+  UTF-8 that is valid always wins. Of 10,620 invented texts under all names 600 stay wrong (4,296
+  before): mostly Estonian, and texts with fewer than five letters beyond ASCII.
+- **Lost before sending.** Some programs write "?" for a letter that their alphabet lacks. Three of
+  them between letters, outside of addresses, and a line above the mail says so.
+  `letter-language/src/lost` works out from the surviving letters which ones are lost. It puts a word
+  back when one word fits, or is 30 times as common as the next, and two texts have it. The words
+  come from the newest 1,500 mails and the texts of Letter, are learned when the first such mail is
+  opened, and stay in memory only.
+- **Filled in** are Czech, Slovak, Polish, Hungarian, Romanian and Turkish, where 98 to 100 of 100
+  changed words were right in invented mail. That is a fifth to two fifths of the lost words; the
+  others keep their sign. Mail that has no letter beyond ASCII left, Slovak without an "ň", and all
+  other languages get the line alone.
+- **Never touched** are addresses, sums, codes, names inside a sentence and a sign that may end one.
+  The list, cases, spam, search and answers keep what came. "Show original" shows it, and copying
+  takes what is shown.
+
 ## HTML messages
 
 `letter-html` draws a message in the mail view as its sender designed it. A
@@ -299,7 +325,9 @@ Chats always show text.
   where each one leads.
 - **Colours.** A message that brings colours is shown on white paper. One
   without takes the theme, the font and the text size.
-- **Width.** Messages wider than the window shrink to fit, to 45 % at most.
+- **Width.** Messages wider than the window shrink to fit, to 45 % at most. Measured are
+  the pictures, the words and the boxes around them that have a border or a colour, because a cell
+  of a table does not tell that its content is wider. What the sender put out of sight does not count.
 - **Quotes.** In a thread, repeated earlier messages are behind a "•••" button.
 
 - **Time.** A page with more than 50,000 elements, with styles that compare
