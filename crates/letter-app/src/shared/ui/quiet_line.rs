@@ -14,6 +14,17 @@ pub fn quiet_line(
     cx: &App,
 ) -> Div {
     let muted = Palette::of(cx).muted;
+    quiet_line_behind(icon(symbol, dp(16.), muted), words, links, cx)
+}
+
+/// The same with a sign of its own, as high as an icon.
+pub fn quiet_line_behind(
+    symbol: impl IntoElement,
+    words: impl Into<SharedString>,
+    links: impl IntoIterator<Item = impl IntoElement>,
+    cx: &App,
+) -> Div {
+    let muted = Palette::of(cx).muted;
     let words = div()
         .flex_1()
         .min_w_0()
@@ -30,7 +41,7 @@ pub fn quiet_line(
         .flex()
         .flex_none()
         .items_center()
-        .child(icon(symbol, dp(16.), muted));
+        .child(symbol);
     let line = div().flex().gap(dp(8.)).child(symbol).child(words);
     div().type_body().text_color(muted).child(line)
 }

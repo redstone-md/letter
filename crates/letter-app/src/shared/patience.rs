@@ -3,7 +3,7 @@
 
 use std::time::{Duration, Instant};
 
-use gpui::{App, Context, Task};
+use gpui::{App, BackgroundExecutor, Context, Task};
 
 /// Nothing is shown before.
 pub const PATIENCE: Duration = Duration::from_millis(300);
@@ -27,6 +27,35 @@ enum Stage {
     Shown(Instant),
 }
 
+/// A wait that a state has to know of, and not only the view that draws it. It
+/// ends with its work.
+pub struct LongWait {
+    since: Instant,
+    clock: BackgroundExecutor,
+    _waking: Task<()>,
+}
+
+impl LongWait {
+    pub fn begin<V: 'static>(cx: &mut Context<V>) -> Self {
+        let clock = cx.background_executor().clone();
+        let timer = clock.timer(PATIENCE);
+        let waking = cx.spawn(async move |state, cx| {
+            timer.await;
+            state.update(cx, |_, cx| cx.notify()).ok();
+        });
+        Self {
+            since: clock.now(),
+            clock,
+            _waking: waking,
+        }
+    }
+
+    /// Whether it is worth a sign by now.
+    pub fn is_long(&self) -> bool {
+        self.clock.now() >= self.since + PATIENCE
+    }
+}
+
 /// Kept by the view that draws the sign. Dropping it drops its timer.
 #[derive(Default)]
 pub struct Patience {
@@ -45,20 +74,13 @@ impl Patience {
     }
 
     /// Only a server can fall silent.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "no wait for a server has it yet")
-    )]
     pub fn of_a_server(mut self) -> Self {
         self.is_of_a_server = true;
         self
     }
 
     /// The work said something.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "no wait for a server has it yet")
-    )]
+    #[cfg_attr(not(test), expect(dead_code, reason = "no server tells how far it is"))]
     pub fn heard(&mut self, cx: &App) {
         self.heard = Some(cx.background_executor().now());
     }

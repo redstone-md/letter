@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use gpui::{
     App, ClickEvent, ElementId, FocusHandle, FontWeight, IntoElement, RenderOnce, SharedString,
     Window, div, prelude::*, px,
@@ -6,6 +8,7 @@ use gpui::{
 use super::{
     icon::{IconName, icon},
     measure::{TypeScale, dp, focus_ring},
+    working::Working,
 };
 use crate::shared::palette::{Palette, mix};
 
@@ -25,6 +28,7 @@ pub struct Button {
     is_on_desk: bool,
     is_quiet: bool,
     is_disabled: bool,
+    is_busy: bool,
     focus: Option<FocusHandle>,
     on_click: Option<ClickHandler>,
 }
@@ -43,6 +47,7 @@ impl Button {
             is_on_desk: false,
             is_quiet: false,
             is_disabled: false,
+            is_busy: false,
             focus: None,
             on_click: None,
         }
@@ -111,6 +116,14 @@ impl Button {
         self
     }
 
+    /// Its work goes on: it takes no second press, and the label says what is
+    /// done.
+    pub fn busy(mut self, busy: bool) -> Self {
+        self.is_busy = busy;
+        self.is_disabled |= busy;
+        self
+    }
+
     pub fn on_click(
         mut self,
         handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
@@ -123,6 +136,11 @@ impl Button {
 impl RenderOnce for Button {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let palette = Palette::of(cx);
+        let mark = self.is_busy.then(|| {
+            let id = ElementId::NamedChild(Arc::new(self.id.clone()), "busy".into());
+            let mark = Working::new(id, self.label.clone());
+            mark.silent_words().patient().of_a_server()
+        });
         let is_dead = self.is_disabled || self.on_click.is_none();
         let (fill, text, note) = if is_dead && !self.is_on_desk {
             // Half of a colour has no contrast that could be relied on.
@@ -183,6 +201,7 @@ impl RenderOnce for Button {
             .type_body()
             .font_weight(FontWeight::MEDIUM)
             .whitespace_nowrap()
+            .children(mark)
             .children(self.icon.map(|name| icon(name, dp(16.), text)))
             .child(self.label)
             .children(self.key.map(|key| {
