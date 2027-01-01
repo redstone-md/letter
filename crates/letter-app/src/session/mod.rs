@@ -46,6 +46,7 @@ mod sync;
 mod tour;
 mod trail;
 mod unclear_rows;
+mod under_way;
 mod undoing;
 mod unread_pile;
 pub mod updates;

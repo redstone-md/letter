@@ -114,7 +114,7 @@ impl MessageRow {
             .flatten();
         Parts {
             mark: match &self.facts.to {
-                Some(_) => own_mark(palette),
+                Some(_) => self.own_mark(palette, cx),
                 None => {
                     let is_unclear =
                         matches!(fact, Some(Fact::Check | Fact::Spam | Fact::SetAside));
@@ -217,14 +217,27 @@ fn bare_row(style: RowStyle, cx: &App) -> Div {
         .child(div().flex_1().child(placeholder_bar(dp(260.), cx)))
 }
 
-/// Own mail stands beside a sheet of paper on its way.
-fn own_mark(palette: Palette) -> AnyElement {
-    div()
-        .size(dp(22.))
-        .flex()
-        .flex_none()
-        .items_center()
-        .justify_center()
-        .child(icon(IconName::Send, dp(16.), palette.muted))
-        .into_any_element()
+impl MessageRow {
+    /// Own mail stands beside a sheet of paper on its way. A draft that is
+    /// fetched to be written on says so there.
+    fn own_mark(&self, palette: Palette, cx: &App) -> AnyElement {
+        let sheet = icon(IconName::Send, dp(16.), palette.muted);
+        let is_fetched = self.session.read(cx).writing.adopting == Some(self.message.id);
+        let sign = match is_fetched {
+            true => Working::new("adopting", t!("letter.loading"))
+                .silent_words()
+                .of_a_server()
+                .in_place_of(true, sheet)
+                .into_any_element(),
+            false => sheet.into_any_element(),
+        };
+        div()
+            .size(dp(22.))
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .child(sign)
+            .into_any_element()
+    }
 }

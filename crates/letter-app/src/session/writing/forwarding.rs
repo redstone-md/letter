@@ -9,7 +9,6 @@ use letter_mail::{
     AttachedFile, Draft, DraftFile, DraftFileRole, Message, MimeParser, Original, OriginalText,
     ReadStage,
 };
-use rust_i18n::t;
 use tokio::task::spawn_blocking;
 
 use super::{
@@ -52,7 +51,8 @@ impl Session {
             return;
         }
         writing.forwarding = Some(message.id);
-        self.inform(t!("compose.reading_original"), cx);
+        self.notice = None;
+        cx.notify();
         let (services, message) = (self.services.clone(), message.clone());
         let owner = account.id.clone();
         let work = async move {

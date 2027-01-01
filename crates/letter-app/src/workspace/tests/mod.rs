@@ -20,6 +20,7 @@ mod room;
 mod rules;
 pub(crate) mod steady;
 mod unclear;
+mod waits;
 mod welcome;
 
 use super::{Workspace, key_guard::BURST};

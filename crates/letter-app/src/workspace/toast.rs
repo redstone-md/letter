@@ -6,7 +6,8 @@ use crate::{
     shared::{
         keys::shortcut,
         palette::Palette,
-        ui::{IconButton, IconName, Tooltip, TypeScale, dp, icon, inner_ring},
+        patience::{Patience, Sign},
+        ui::{IconButton, IconName, Tooltip, TypeScale, Working, dp, icon, inner_ring},
     },
     welcome::tour::{Target, target},
 };
@@ -20,12 +21,16 @@ const SHORT_ROOM: f32 = 128.;
 /// The answer to the last action, in the title bar, where it covers nothing.
 pub struct Toast {
     session: Entity<Session>,
+    patience: Patience,
 }
 
 impl Toast {
     pub fn new(session: Entity<Session>, cx: &mut Context<Self>) -> Self {
         cx.observe(&session, |_, _, cx| cx.notify()).detach();
-        Self { session }
+        Self {
+            session,
+            patience: Patience::default().replaced().of_a_server(),
+        }
     }
 
     fn button(id: &'static str, label: String, cx: &Context<Self>) -> Stateful<Div> {
@@ -112,6 +117,29 @@ impl Toast {
     }
 }
 
+impl Toast {
+    /// What goes on for the user and stands nowhere else. Everything that is
+    /// over has something to say first.
+    fn under_way(&mut self, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
+        let session = self.session.read(cx);
+        let is_free = session.notice.is_none() && session.writing.recallable.is_none();
+        let words = session.under_way().filter(|_| is_free);
+        let sign = self.patience.sign(words.is_some(), cx);
+        let words = words.filter(|_| sign != Sign::None)?;
+        let mark = Working::new("under-way-mark", words.clone()).silent_words();
+        let mark = match sign {
+            Sign::Silent => mark.standing(),
+            _ => mark,
+        };
+        let frame = notice_frame("under-way", &words, Palette::of(cx)).pr(dp(12.));
+        Some(
+            frame
+                .child(mark.on_note())
+                .child(div().min_w_0().truncate().child(words)),
+        )
+    }
+}
+
 fn notice_frame(id: &'static str, words: &str, palette: Palette) -> Stateful<Div> {
     div()
         .id(id)
@@ -138,7 +166,9 @@ impl Render for Toast {
         let palette = Palette::of(cx);
         let notice = self.session.read(cx).notice.clone();
         let capsule = self.capsule(cx);
+        let under_way = self.under_way(cx);
         let line = div().min_w_0().flex().items_center().children(capsule);
+        let line = line.children(under_way);
         line.children(notice.map(|notice| {
             let is_short = notice.text.chars().count() <= SHORT;
             let fault = notice

@@ -18,7 +18,10 @@ use crate::{
         dates::DateLabel,
         palette::Palette,
         phrase::colon,
-        ui::{IconButton, IconName, SmoothScroll, TypeScale, dp, empty_state, icon, inner_ring},
+        ui::{
+            IconButton, IconName, SmoothScroll, TypeScale, Working, dp, empty_state, icon,
+            inner_ring,
+        },
     },
 };
 
@@ -129,6 +132,13 @@ fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -
         }
         ListedDraft::Elsewhere(..) => None,
     };
+    let fetching = match draft {
+        ListedDraft::Elsewhere(mail, _) if state.writing.adopting == Some(mail.id) => {
+            let sign = Working::new(("adopting", index), t!("letter.loading"));
+            Some(sign.silent_words().patient().of_a_server())
+        }
+        _ => None,
+    };
     let session = session.clone();
     div()
         .id(("draft", index))
@@ -195,7 +205,15 @@ fn row(session: &Entity<Session>, index: usize, draft: &ListedDraft, cx: &App) -
                 .child(DateLabel::new(draft.changed_at()).short()),
         )
         // Letters of other programs are thrown away there.
-        .child(div().w(dp(32.)).flex_none().children(discard))
+        .child(
+            div()
+                .w(dp(32.))
+                .flex()
+                .flex_none()
+                .justify_center()
+                .children(discard)
+                .children(fetching),
+        )
         .into_any_element()
 }
 

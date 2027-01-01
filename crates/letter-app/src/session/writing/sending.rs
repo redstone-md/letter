@@ -8,7 +8,7 @@ use letter_mail::{DraftId, Outgoing, OutgoingId};
 use letter_spam::Verdict;
 use rust_i18n::t;
 
-use super::{Letter, Sending, Slot, formatting::format};
+use super::{Letter, Sending, Slot, formatting::format, leaves_soon};
 use crate::{
     app::dispatch::{Dispatch, Leaves, is_unclear},
     session::{Page, Session},
@@ -81,8 +81,9 @@ impl Session {
         undo_time: Duration,
         cx: &mut Context<Self>,
     ) {
+        self.watch_leaving(undo_time, cx);
         if undo_time.is_zero() {
-            return self.inform(t!("notice.sending"), cx);
+            return;
         }
         let id = letter.id;
         self.keep_way_back(move |session, cx| {
@@ -92,7 +93,6 @@ impl Session {
             }
             is_early
         });
-        self.notice = None;
         self.writing.recallable = Some(letter);
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(undo_time).await;
@@ -101,6 +101,19 @@ impl Session {
         })
         .detach();
         cx.notify();
+    }
+
+    /// The sign of a letter on its way takes the place of the last notice. It
+    /// ends by itself when the letter is late, see `is_leaving`.
+    fn watch_leaving(&mut self, begins: Duration, cx: &mut Context<Self>) {
+        self.notice = None;
+        cx.notify();
+        let end = begins + PATIENCE.to_std().unwrap_or_default();
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(end).await;
+            this.update(cx, |_, cx| cx.notify()).ok();
+        })
+        .detach();
     }
 
     fn end_recall(&mut self, id: OutgoingId, cx: &mut Context<Self>) {
@@ -148,7 +161,7 @@ impl Session {
         self.write_down(work, cx, |session, unsent, cx| {
             if let Some(unsent) = unsent {
                 session.writing.unsent = unsent;
-                session.inform(t!("notice.sending"), cx);
+                session.watch_leaving(Duration::ZERO, cx);
             }
             session.call_for_letters(Utc::now());
         });
@@ -179,7 +192,7 @@ impl Session {
                 return;
             };
             session.writing.unsent = unsent;
-            session.inform(t!("notice.sending"), cx);
+            session.watch_leaving(Duration::ZERO, cx);
             session.call_for_letters(Utc::now());
         });
     }
@@ -253,6 +266,13 @@ fn write_as_main(dispatch: &Dispatch, id: DraftId, account: &AccountId) -> anyho
     draft.from = None;
     dispatch.drafts.save(id, Utc::now(), account, &draft)?;
     Ok(())
+}
+
+/// Whether a letter should be at its server in a moment: nobody can take it
+/// back any more, and no line says yet that it waits.
+pub fn is_leaving(letter: &Outgoing, now: DateTime<Utc>) -> bool {
+    let since = letter.content.send_after;
+    leaves_soon(letter) && since <= now && now < since + PATIENCE
 }
 
 /// So long a letter may stay in the outbox before a line says that it waits.

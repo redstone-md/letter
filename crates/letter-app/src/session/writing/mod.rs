@@ -51,7 +51,7 @@ pub use outbox::{Stuck, WayOut, words_of_refusal};
 pub use pending::{Leaving, Pending};
 pub use planning::plan_words;
 pub use saved_replies::SavedReplies;
-pub use sending::Recallable;
+pub use sending::{Recallable, is_leaving};
 pub use storing::Slot;
 pub use unsaved::Unsaved;
 
@@ -63,6 +63,8 @@ pub struct WritingState {
     /// A mail that is read to be passed on. A second key must not make a second
     /// draft.
     forwarding: Option<MessageId>,
+    /// The draft of another program that is fetched to be written on.
+    pub adopting: Option<MessageId>,
     /// The draft that was made of it, until the composer has it.
     pub begun: Option<DraftId>,
     /// Letters that wait for the end of their undo time or for a server.
@@ -104,6 +106,11 @@ impl WritingState {
     /// Whether the server may have the letter of this draft already.
     pub fn may_have_arrived(&self, draft: DraftId) -> bool {
         self.letter_of(draft).is_some_and(is_unclear)
+    }
+
+    /// Whether a mail is read to be passed on.
+    pub fn is_forwarding(&self) -> bool {
+        self.forwarding.is_some()
     }
 
     /// The letters that wait for the user, or for their time.

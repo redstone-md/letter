@@ -34,9 +34,7 @@ impl Session {
             Ok((dispatch.drafts.open(id)?, unsent))
         };
         self.write_down(work, cx, move |session, opened, cx| {
-            if session.writing.forwarding.take().is_some() {
-                session.end_notice(&t!("compose.reading_original"), cx);
-            }
+            session.writing.forwarding = None;
             let Some((draft, unsent)) = opened else {
                 return;
             };
@@ -91,6 +89,11 @@ impl Session {
         let Some(account) = self.account(account).cloned() else {
             return;
         };
+        if self.writing.adopting.is_some() {
+            return;
+        }
+        self.writing.adopting = Some(id);
+        cx.notify();
         let services = self.services.clone();
         let work = async move {
             let credential = services.credentials.of(&account).await?;
@@ -98,6 +101,7 @@ impl Session {
             Ok(drafts.adopt(&account, &credential, id, Utc::now()).await?)
         };
         self.run(work, cx, |session, draft, cx| {
+            session.writing.adopting = None;
             if let Some(draft) = draft {
                 session.open_draft(draft, cx);
             }
