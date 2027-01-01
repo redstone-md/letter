@@ -20,7 +20,7 @@ use super::{
 use crate::shared::{
     dates::DateLabel,
     palette::Palette,
-    patience::Sign,
+    patience::{Patience, Sign},
     ui::{TypeScale, Working, dp, placeholder_bar, placeholder_text, watch_width},
 };
 
@@ -42,10 +42,12 @@ impl Reader {
         if !mail.is_reading || arriving.is_some() && arriving != self.arriving {
             self.wanted = None;
         }
+        if self.arriving.is_none() && arriving.is_some() {
+            // The wait before may have been broken off, and nobody saw its end.
+            self.patience = Patience::default().replaced();
+        }
         self.arriving = arriving;
         if arriving.is_some() {
-            // It begins at its top, also when it was open a moment ago.
-            self.thread_key = None;
             (self.link_card, self.menu) = (None, None);
             cx.notify();
         }

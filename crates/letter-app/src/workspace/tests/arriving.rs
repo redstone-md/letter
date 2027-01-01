@@ -238,3 +238,19 @@ fn a_notification_opens_its_mail_in_a_window_that_was_closed(cx: &mut TestAppCon
     settle(&session, cx);
     session.read_with(cx, |session, _| assert!(session.mail.is_reading));
 }
+
+/// A wait that was broken off must not count for the next mail.
+#[gpui::test]
+fn each_wait_begins_without_a_sign(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    let ids = unread(&session, cx);
+    session.update(cx, |session, cx| session.open_message(ids[0], cx));
+    cx.update(|window, cx| window.draw(cx).clear(cx));
+    session.update(cx, |session, cx| session.close_reader(cx));
+    cx.executor().advance_clock(Duration::from_secs(2));
+    cx.run_until_parked();
+    session.update(cx, |session, cx| session.open_message(ids[1], cx));
+    cx.update(|window, cx| window.draw(cx).clear(cx));
+    assert!(cx.debug_bounds("arriving").is_some());
+    assert!(cx.debug_bounds("working").is_none());
+}
