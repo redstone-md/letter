@@ -109,7 +109,7 @@ fn understand(bytes: &[u8], declared: Option<Charset>) -> (Cow<'_, str>, bool) {
         Some(Charset::Utf8) | None if bytes.is_ascii() => (String::from_utf8_lossy(bytes), false),
         Some(Charset::Utf8) | None => (guess(bytes).decode(bytes), false),
         Some(charset) if may_look_like_utf8(charset) => {
-            let charset = latin::hidden(bytes).unwrap_or(charset);
+            let charset = latin::hidden(alphabet::beginning(bytes)).unwrap_or(charset);
             (charset.decode(bytes), false)
         }
         Some(charset) => match alphabet::check(bytes, charset) {

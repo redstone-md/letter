@@ -16,6 +16,7 @@ mod names;
 mod protected;
 mod reading;
 mod received;
+mod sense;
 mod tidy;
 mod words;
 

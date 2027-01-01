@@ -6,7 +6,7 @@ use base64::{Engine, prelude::BASE64_STANDARD};
 use mail_parser::{Charset, Encoding};
 use regex::bytes::{Captures, Regex};
 
-use super::charset::decode;
+use super::{charset::decode, headers::MAX_JUDGED};
 
 /// Words in a row belong together: a letter may be cut between them.
 static WORDS: LazyLock<Regex> = LazyLock::new(|| {
@@ -20,7 +20,7 @@ static WORD: LazyLock<Regex> = LazyLock::new(|| {
 
 /// The block with such words in UTF-8, borrowed when all of them are right.
 pub(super) fn repaired(block: &[u8]) -> Cow<'_, [u8]> {
-    WORDS.replace_all(block, |found: &Captures<'_>| {
+    WORDS.replacen(block, MAX_JUDGED, |found: &Captures<'_>| {
         in_utf8(&found[0]).unwrap_or_else(|| found[0].to_vec())
     })
 }

@@ -51,19 +51,43 @@ fn texts_named_as_western_are_seen_through() {
     }
 }
 
+/// Names of other countries beside a language must not make another of it.
 #[test]
-fn western_texts_keep_the_name_that_their_sender_gave() {
-    for text in [
-        "La fattura è pronta, perché è così",
-        "Søren Müller, José García and Zoë from São Paulo",
-        "Votre commande a été expédiée, où êtes-vous?",
-        "Þú átt ógreiddan reikning, við bíðum",
+fn a_right_name_is_believed() {
+    for (real, text) in [
+        ("iso-8859-1", "La fattura è pronta, perché è così"),
+        (
+            "iso-8859-1",
+            "Søren Müller, José García and Zoë from São Paulo",
+        ),
+        ("iso-8859-1", "Votre commande a été expédiée, où êtes-vous?"),
+        ("iso-8859-1", "Þú átt ógreiddan reikning, við bíðum"),
+        ("windows-1252", "Kør din Škoda ind til service, tøv ikke"),
+        ("windows-1252", "Dîner chez Benoît, João et Guimarães"),
+        ("iso-8859-15", "Søren køber en Škoda før sommerferien."),
+        ("windows-1250", "Schůzka s Müller"),
+        ("windows-1250", "Děkuji, Björn"),
+        ("iso-8859-2", "Účet pro Jörg"),
+        ("iso-8859-2", "Umowa: Müller do podpisu, piątek"),
+        ("windows-1257", "Žydrūnas, Müller"),
     ] {
-        let read = message(
-            "text/plain; charset=iso-8859-1",
-            bytes("windows-1252", text),
-        );
-        assert_eq!(read.body, text);
+        let read = message(&format!("text/plain; charset={real}"), bytes(real, text));
+        assert_eq!(read.body, text, "{real}");
+    }
+}
+
+#[test]
+fn short_texts_without_a_name_keep_their_signs_and_letters() {
+    for (real, text) in [
+        ("windows-1252", "Apri la pagina «Password per le app»."),
+        (
+            "windows-1250",
+            "žádáme o úhradu částky 1 250 Kč nejpozději do čtvrtka.",
+        ),
+        ("windows-1250", "Nájdete tu správy, ľudí a miesta."),
+        ("windows-1251", "Ищу ящики Thunderbird и Mailspring"),
+    ] {
+        assert_eq!(message("text/plain", bytes(real, text)).body, text);
     }
 }
 

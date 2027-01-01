@@ -36,7 +36,8 @@ struct Unproven {
 
 impl MailStore {
     /// Looks through some mail of earlier versions. A subject and the name of a
-    /// sender are put right at once, when their letters can still be told. A
+    /// sender are guessed at once, when their letters can still be told, and
+    /// taken from the mail itself as soon as that is read again. A
     /// text is read again from its source: from the one that is kept here, by the
     /// next synchronisation when it is recent, and otherwise when it is opened.
     /// Returns whether there may be more.
@@ -46,7 +47,7 @@ impl MailStore {
             .prepare_cached(
                 "SELECT m.id, m.stage, m.subject, s.name FROM unproven_letters u
                  CROSS JOIN messages m ON m.id = u.message CROSS JOIN senders s ON s.id = m.sender
-                 ORDER BY u.message DESC LIMIT ?1",
+                 WHERE u.is_wrong = 0 ORDER BY u.message DESC LIMIT ?1",
             )?
             .query_map([AT_ONCE as i64], |row| {
                 Ok(Unproven {
@@ -74,6 +75,9 @@ impl MailStore {
         let mut connection = self.writer();
         let transaction = connection.transaction()?;
         for (message, content, whole) in wrong {
+            transaction
+                .prepare_cached("UPDATE unproven_letters SET is_wrong = 1 WHERE message = ?1")?
+                .execute([message.id])?;
             if message.stage > ReadStage::Headers {
                 want_again(&transaction, message.id, whole.as_ref())?;
             }
@@ -83,7 +87,7 @@ impl MailStore {
         }
         for message in &unproven {
             transaction
-                .prepare_cached("DELETE FROM unproven_letters WHERE message = ?1")?
+                .prepare_cached("DELETE FROM unproven_letters WHERE message = ?1 AND is_wrong = 0")?
                 .execute([message.id])?;
         }
         transaction.commit()?;
@@ -166,31 +170,22 @@ fn put_right(
     index_message(connection, id, &indexed)
 }
 
-/// Takes subject and sender from a new reading when the old ones were wrong.
-/// Otherwise what was shown from the beginning stays.
+/// Takes subject and sender from a new reading when nobody has proved the old
+/// ones, which may be a guess. Otherwise what was shown from the beginning stays.
 pub(super) fn renew_headers(
     connection: &Connection,
     id: MessageId,
     subject: String,
     message: &IncomingMessage,
 ) -> rusqlite::Result<String> {
-    let name: String = connection
-        .prepare_cached(
-            "SELECT s.name FROM messages m CROSS JOIN senders s ON s.id = m.sender WHERE m.id = ?1",
-        )?
-        .query_row([id.0], |row| row.get(0))?;
-    let is_wrong = is_misread(&subject);
-    if !is_wrong && !is_misread(&name) {
+    let unproven = connection
+        .prepare_cached("DELETE FROM unproven_letters WHERE message = ?1")?
+        .execute([id.0])?;
+    if unproven == 0 {
         return Ok(subject);
     }
-    let subject = if is_wrong {
-        message.content.subject.clone()
-    } else {
-        subject
-    };
-    let sender = message.content.sender();
-    let name = if is_misread(&name) { sender.name } else { name };
-    rename(connection, id.0, &subject, &name)?;
+    let subject = message.content.subject.clone();
+    rename(connection, id.0, &subject, &message.content.sender().name)?;
     Ok(subject)
 }
 

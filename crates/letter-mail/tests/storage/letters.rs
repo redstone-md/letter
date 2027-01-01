@@ -72,8 +72,24 @@ fn only_mail_with_wrong_letters_is_read_again() {
     let found = mailbox.store.search(None, "říjen dvořák", 9);
     assert!(found.expect("a search").iter().any(|row| row.id == old));
     // The source was here; the others are asked of the server.
-    assert_eq!(mailbox.store.message(kept).expect("a message").body, TEXT);
+    let whole = mailbox.store.message(kept).expect("a message");
+    assert_eq!(
+        (whole.subject.as_str(), whole.body.as_str()),
+        ("Účet", TEXT)
+    );
     assert_eq!(stage(&mailbox, recent), ReadStage::Excerpt);
     assert_eq!(stage(&mailbox, old), ReadStage::Headers);
     assert_eq!(stage(&mailbox, good), ReadStage::Complete);
+
+    // What the lists show was a guess, and the mail itself knows better.
+    let mut read = mail("recent", 5, TEXT);
+    read.content.subject = "Müller: účet".to_owned();
+    read.content.from = vec![Address::new("Jiří D. Müller", "jiri@example.net")];
+    let filled = mailbox
+        .store
+        .fill_message(recent, &read, ReadStage::Complete);
+    filled.expect("a filled message");
+    let message = mailbox.store.message(recent).expect("a message");
+    assert_eq!(message.subject, "Müller: účet");
+    assert_eq!(message.from.name, "Jiří D. Müller");
 }

@@ -2,7 +2,7 @@
 
 use mail_parser::Charset;
 
-use super::latin;
+use super::latin::{self, is_latin};
 
 /// Bytes that are enough for it.
 const SAMPLE: usize = 8192;
@@ -55,7 +55,7 @@ pub(super) fn check(bytes: &[u8], declared: Charset) -> Verdict {
         // Names and codes have no usual letters, and Bulgarian or Serbian has
         // others. The sender knows better.
         Verdict::Fits
-    } else if latin::guess(bytes) == Charset::Windows1253 {
+    } else if latin::guess(sample.words(bytes)) == Charset::Windows1253 {
         Verdict::IsRather(Charset::Windows1253)
     } else {
         Verdict::Doubtful
@@ -67,31 +67,21 @@ pub(super) fn guess(bytes: &[u8]) -> Charset {
     let sample = Sample::of(bytes);
     let best = sample.best();
     if sample.is_beyond_latin() && sample.share(best) >= CONVINCING {
+        return best;
+    }
+    let found = latin::guess(sample.words(bytes));
+    // Short texts may lack the usual letters, and no Latin alphabet makes
+    // whole words of others.
+    if sample.is_beyond_latin() && is_latin(found) {
         best
     } else {
-        latin::guess(sample.words(bytes))
+        found
     }
 }
 
-/// Alphabets that add some letters to those of ASCII.
-fn is_latin(charset: Charset) -> bool {
-    matches!(
-        charset,
-        Charset::Windows1250
-            | Charset::Windows1252
-            | Charset::Windows1254
-            | Charset::Windows1257
-            | Charset::Windows1258
-            | Charset::Iso8859_2
-            | Charset::Iso8859_3
-            | Charset::Iso8859_4
-            | Charset::Iso8859_9
-            | Charset::Iso8859_10
-            | Charset::Iso8859_13
-            | Charset::Iso8859_14
-            | Charset::Iso8859_15
-            | Charset::Iso8859_16
-    )
+/// The beginning of a text, as far as its first letter beyond ASCII.
+pub(super) fn beginning(bytes: &[u8]) -> &[u8] {
+    Sample::of(bytes).words(bytes)
 }
 
 /// The beginning of a text, from its first letter beyond ASCII.

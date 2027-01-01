@@ -98,6 +98,9 @@ mod tests {
             "Připomínka: účet za říjen",
             "La fattura è pronta, perché è così",
             "Søren Müller, José García",
+            "Děkuji, Björn",
+            "Tromsø und Gaëlle",
+            "Kør din Škoda ind til service, tøv ikke",
             "Ваш счёт ещё открыт, 48 000 ₽",
             "您的订单已发货，请注意查收 £62.00",
         ] {
