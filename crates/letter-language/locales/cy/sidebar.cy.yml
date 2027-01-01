@@ -40,6 +40,8 @@ safety:
     few: "Dyw %{count} chyfrif ddim yn cael eu darllen"
     many: "Dyw %{count} chyfrif ddim yn cael eu darllen"
     other: "Dyw %{count} cyfrif ddim yn cael eu darllen"
+doing:
+  title: "Beth mae Letter yn ei wneud"
 status:
   no_accounts: "Dim cyfrifon eto"
   all_read:

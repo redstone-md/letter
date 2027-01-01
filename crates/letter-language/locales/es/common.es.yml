@@ -86,3 +86,5 @@ page:
   copy: "Copiar el enlace"
   copied: "El enlace está copiado"
   again: "Reintentar"
+start:
+  opening: "Abriendo tu correo…"

@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} compte no es comprova"
     other: "%{count} comptes no es comproven"
+doing:
+  title: "Què fa Letter"
 status:
   no_accounts: "Encara no hi ha cap compte"
   all_read:

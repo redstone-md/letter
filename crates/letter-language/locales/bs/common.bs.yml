@@ -86,3 +86,5 @@ page:
   copy: "Kopiraj link"
   copied: "Link je kopiran"
   again: "Pokušaj ponovo"
+start:
+  opening: "Otvaram vašu poštu…"

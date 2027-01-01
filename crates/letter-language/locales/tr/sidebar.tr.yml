@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} hesap okunmuyor"
     other: "%{count} hesap okunmuyor"
+doing:
+  title: "Letter şu anda ne yapıyor"
 status:
   no_accounts: "Henüz hesap yok"
   all_read:

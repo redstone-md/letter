@@ -86,3 +86,5 @@ page:
   copy: "Bağlantıyı kopyala"
   copied: "Bağlantı kopyalandı"
   again: "Yeniden dene"
+start:
+  opening: "Postanız açılıyor…"

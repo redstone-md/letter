@@ -31,6 +31,8 @@ safety:
     one: "%{count} schránka se nenačítá"
     few: "%{count} schránky se nenačítají"
     other: "%{count} schránek se nenačítá"
+doing:
+  title: "Co Letter právě dělá"
 status:
   no_accounts: "Zatím žádné schránky"
   all_read:

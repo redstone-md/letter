@@ -86,3 +86,5 @@ page:
   copy: "Kopijuoti nuorodą"
   copied: "Nuoroda nukopijuota"
   again: "Bandyti dar kartą"
+start:
+  opening: "Atidaromas jūsų paštas…"

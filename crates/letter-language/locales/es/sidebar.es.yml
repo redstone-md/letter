@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} cuenta no se comprueba"
     other: "%{count} cuentas no se comprueban"
+doing:
+  title: "Qué está haciendo Letter"
 status:
   no_accounts: "Aún no hay cuentas"
   all_read:

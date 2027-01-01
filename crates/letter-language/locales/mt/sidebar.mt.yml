@@ -37,6 +37,8 @@ safety:
     few: "%{count} kontijiet mhux jinqraw"
     many: "%{count}-il kont mhux jinqraw"
     other: "%{count} kont mhux jinqraw"
+doing:
+  title: "X’qed jagħmel Letter"
 status:
   no_accounts: "Għad m’hemmx kontijiet"
   all_read:

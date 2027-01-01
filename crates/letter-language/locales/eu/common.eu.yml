@@ -86,3 +86,5 @@ page:
   copy: "Kopiatu esteka"
   copied: "Esteka kopiatuta dago"
   again: "Saiatu berriro"
+start:
+  opening: "Zure posta irekitzen…"

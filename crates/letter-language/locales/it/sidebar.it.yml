@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} account non viene aggiornato"
     other: "%{count} account non vengono aggiornati"
+doing:
+  title: "Cosa sta facendo Letter"
 status:
   no_accounts: "Ancora nessun account"
   all_read:

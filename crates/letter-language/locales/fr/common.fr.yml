@@ -86,3 +86,5 @@ page:
   copy: "Copier le lien"
   copied: "Le lien est copié"
   again: "Réessayer"
+start:
+  opening: "Ouverture de votre courrier…"

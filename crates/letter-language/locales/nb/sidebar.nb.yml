@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} konto leses ikke"
     other: "%{count} kontoer leses ikke"
+doing:
+  title: "Hva Letter holder på med"
 status:
   no_accounts: "Ingen kontoer ennå"
   all_read:

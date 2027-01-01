@@ -86,3 +86,5 @@ page:
   copy: "Kopēt saiti"
   copied: "Saite ir nokopēta"
   again: "Mēģināt vēlreiz"
+start:
+  opening: "Atver jūsu pastu…"

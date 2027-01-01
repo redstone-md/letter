@@ -86,3 +86,5 @@ page:
   copy: "Kopiera länken"
   copied: "Länken är kopierad"
   again: "Försök igen"
+start:
+  opening: "Öppnar din e-post…"

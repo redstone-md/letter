@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} Kont gëtt net ofgeruff"
     other: "%{count} Konte ginn net ofgeruff"
+doing:
+  title: "Wat Letter grad mécht"
 status:
   no_accounts: "Nach keng Konten"
   all_read:

@@ -34,6 +34,8 @@ safety:
     two: "%{count} predala se ne bereta"
     few: "%{count} predali se ne berejo"
     other: "%{count} predalov se ne bere"
+doing:
+  title: "Kaj počne Letter"
 status:
   no_accounts: "Predalov še ni"
   all_read:

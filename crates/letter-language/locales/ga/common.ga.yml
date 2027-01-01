@@ -86,3 +86,5 @@ page:
   copy: "Cóipeáil an nasc"
   copied: "Tá an nasc cóipeáilte"
   again: "Bain triail eile as"
+start:
+  opening: "Do phost á oscailt…"

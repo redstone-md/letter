@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} λογαριασμός δεν διαβάζεται"
     other: "%{count} λογαριασμοί δεν διαβάζονται"
+doing:
+  title: "Τι κάνει το Letter"
 status:
   no_accounts: "Δεν υπάρχουν ακόμη λογαριασμοί"
   all_read:

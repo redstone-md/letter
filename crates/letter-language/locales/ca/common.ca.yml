@@ -86,3 +86,5 @@ page:
   copy: "Copia l’enllaç"
   copied: "L’enllaç s’ha copiat"
   again: "Torna-ho a provar"
+start:
+  opening: "S’obre el teu correu…"

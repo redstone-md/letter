@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} account wordt niet opgehaald"
     other: "%{count} accounts worden niet opgehaald"
+doing:
+  title: "Wat Letter aan het doen is"
 status:
   no_accounts: "Nog geen accounts"
   all_read:

@@ -31,6 +31,8 @@ safety:
     one: "%{count} cont nu se actualizează"
     few: "%{count} conturi nu se actualizează"
     other: "%{count} de conturi nu se actualizează"
+doing:
+  title: "Ce face Letter"
 status:
   no_accounts: "Încă niciun cont"
   all_read:

@@ -86,3 +86,5 @@ page:
   copy: "Kopeeri link"
   copied: "Link on kopeeritud"
   again: "Proovi uuesti"
+start:
+  opening: "Kirjade avamine…"

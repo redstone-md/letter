@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} konto kirju ei laadita"
     other: "%{count} konto kirju ei laadita"
+doing:
+  title: "Millega Letter tegeleb"
 status:
   no_accounts: "Kontosid veel pole"
   all_read:

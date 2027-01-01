@@ -31,6 +31,8 @@ safety:
     one: "%{count} schránka sa nenačítava"
     few: "%{count} schránky sa nenačítavajú"
     other: "%{count} schránok sa nenačítava"
+doing:
+  title: "Čo Letter práve robí"
 status:
   no_accounts: "Zatiaľ žiadne schránky"
   all_read:

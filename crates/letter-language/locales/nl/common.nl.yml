@@ -86,3 +86,5 @@ page:
   copy: "Link kopiëren"
   copied: "De link is gekopieerd"
   again: "Opnieuw proberen"
+start:
+  opening: "Je mail wordt geopend…"

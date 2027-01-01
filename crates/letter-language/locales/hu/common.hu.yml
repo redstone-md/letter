@@ -86,3 +86,5 @@ page:
   copy: "Hivatkozás másolása"
   copied: "A hivatkozás a vágólapon van"
   again: "Újra"
+start:
+  opening: "A levelek megnyitása…"

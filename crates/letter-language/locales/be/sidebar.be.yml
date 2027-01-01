@@ -31,6 +31,8 @@ safety:
     one: "%{count} скрынка не чытаецца"
     few: "%{count} скрынкі не чытаюцца"
     many: "%{count} скрынак не чытаюцца"
+doing:
+  title: "Чым заняты Letter"
 status:
   no_accounts: "Скрынак пакуль няма"
   all_read:

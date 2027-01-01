@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} сметка не се чита"
     other: "%{count} сметки не се читаат"
+doing:
+  title: "Што прави Letter"
 status:
   no_accounts: "Сѐ уште нема сметки"
   all_read:

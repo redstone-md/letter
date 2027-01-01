@@ -86,3 +86,5 @@ page:
   copy: "Copiază linkul"
   copied: "Linkul este copiat"
   again: "Încearcă din nou"
+start:
+  opening: "Se deschide poșta…"

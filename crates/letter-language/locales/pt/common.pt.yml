@@ -86,3 +86,5 @@ page:
   copy: "Copiar a ligação"
   copied: "A ligação foi copiada"
   again: "Tentar novamente"
+start:
+  opening: "A abrir o seu correio…"

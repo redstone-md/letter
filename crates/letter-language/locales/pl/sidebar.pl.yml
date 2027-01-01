@@ -31,6 +31,8 @@ safety:
     one: "%{count} skrzynka nie jest sprawdzana"
     few: "%{count} skrzynki nie są sprawdzane"
     many: "%{count} skrzynek nie jest sprawdzanych"
+doing:
+  title: "Co robi Letter"
 status:
   no_accounts: "Nie ma jeszcze skrzynek"
   all_read:

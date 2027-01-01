@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} tilin viestejä ei haeta"
     other: "%{count} tilin viestejä ei haeta"
+doing:
+  title: "Mitä Letter tekee"
 status:
   no_accounts: "Ei vielä tilejä"
   all_read:

@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "Kontu bat ez da irakurtzen"
     other: "%{count} kontu ez dira irakurtzen"
+doing:
+  title: "Zer egiten ari den Letter"
 status:
   no_accounts: "Oraindik ez dago konturik"
   all_read:

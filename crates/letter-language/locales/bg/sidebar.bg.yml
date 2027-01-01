@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} кутия не се чете"
     other: "%{count} кутии не се четат"
+doing:
+  title: "Какво прави Letter"
 status:
   no_accounts: "Още няма кутии"
   all_read:

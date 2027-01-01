@@ -86,3 +86,5 @@ page:
   copy: "Kopier lenken"
   copied: "Lenken er kopiert"
   again: "Prøv igjen"
+start:
+  opening: "Åpner e-posten din…"

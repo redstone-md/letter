@@ -37,6 +37,8 @@ safety:
     few: "Níl %{count} chuntas á léamh"
     many: "Níl %{count} gcuntas á léamh"
     other: "Níl %{count} cuntas á léamh"
+doing:
+  title: "Cad atá á dhéanamh ag Letter"
 status:
   no_accounts: "Níl aon chuntas ann fós"
   all_read:

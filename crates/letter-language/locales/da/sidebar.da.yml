@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} konto læses ikke"
     other: "%{count} konti læses ikke"
+doing:
+  title: "Hvad Letter er i gang med"
 status:
   no_accounts: "Ingen konti endnu"
   all_read:

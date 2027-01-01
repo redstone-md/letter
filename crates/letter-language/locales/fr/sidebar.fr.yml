@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} compte n’est pas relevé"
     other: "%{count} comptes ne sont pas relevés"
+doing:
+  title: "Ce que fait Letter"
 status:
   no_accounts: "Aucun compte pour l’instant"
   all_read:

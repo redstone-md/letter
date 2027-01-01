@@ -31,6 +31,8 @@ safety:
     zero: "%{count} kontu netiek lasīti"
     one: "%{count} konts netiek lasīts"
     other: "%{count} konti netiek lasīti"
+doing:
+  title: "Ko Letter dara"
 status:
   no_accounts: "Kontu vēl nav"
   all_read:

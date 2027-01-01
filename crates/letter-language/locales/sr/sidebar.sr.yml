@@ -31,6 +31,8 @@ safety:
     one: "%{count} сандуче се не проверава"
     few: "%{count} сандучета се не проверавају"
     other: "%{count} сандучића се не проверава"
+doing:
+  title: "Шта Letter ради"
 status:
   no_accounts: "Још нема сандучића"
   all_read:

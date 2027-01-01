@@ -31,6 +31,8 @@ safety:
     one: "%{count} скринька не читається"
     few: "%{count} скриньки не читаються"
     many: "%{count} скриньок не читаються"
+doing:
+  title: "Чим зайнятий Letter"
 status:
   no_accounts: "Скриньок поки що немає"
   all_read:

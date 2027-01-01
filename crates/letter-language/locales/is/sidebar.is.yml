@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} pósthólf er ekki lesið"
     other: "%{count} pósthólf eru ekki lesin"
+doing:
+  title: "Hvað Letter er að gera"
 status:
   no_accounts: "Engin pósthólf enn"
   all_read:

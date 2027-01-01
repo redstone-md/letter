@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} postafiókból nem jön levél"
     other: "%{count} postafiókból nem jön levél"
+doing:
+  title: "Min dolgozik a Letter"
 status:
   no_accounts: "Még nincs postafiók"
   all_read:

@@ -86,3 +86,5 @@ page:
   copy: "Kopírovať odkaz"
   copied: "Odkaz je skopírovaný"
   again: "Skúsiť znova"
+start:
+  opening: "Otvára sa vaša pošta…"

@@ -86,3 +86,5 @@ page:
   copy: "Afrita tengil"
   copied: "Tengillinn var afritaður"
   again: "Reyna aftur"
+start:
+  opening: "Opna póstinn þinn…"

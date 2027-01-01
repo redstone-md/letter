@@ -86,3 +86,5 @@ page:
   copy: "Kopioi linkki"
   copied: "Linkki on kopioitu"
   again: "Yritä uudelleen"
+start:
+  opening: "Avataan postia…"

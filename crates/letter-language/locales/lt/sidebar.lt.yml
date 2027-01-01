@@ -31,6 +31,8 @@ safety:
     one: "Neskaitoma %{count} paskyra"
     few: "Neskaitomos %{count} paskyros"
     other: "Neskaitoma %{count} paskyrų"
+doing:
+  title: "Ką veikia Letter"
 status:
   no_accounts: "Paskyrų dar nėra"
   all_read:

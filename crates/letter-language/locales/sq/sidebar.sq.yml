@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} llogari nuk lexohet"
     other: "%{count} llogari nuk lexohen"
+doing:
+  title: "Çfarë po bën Letter"
 status:
   no_accounts: "Ende pa llogari"
   all_read:
