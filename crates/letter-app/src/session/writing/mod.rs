@@ -28,7 +28,7 @@ mod unsaved;
 use std::collections::HashSet;
 
 use chrono::Utc;
-use gpui::WeakEntity;
+use gpui::{Task, WeakEntity};
 use letter_attention::MessageKey;
 use letter_mail::{
     Correspondent, DraftId, MessageId, Outgoing, OutgoingId, OutgoingState, SendPlan, StoredDraft,
@@ -73,6 +73,8 @@ pub struct WritingState {
     pub recallable: Option<Recallable>,
     /// What is in the outbox and not out.
     pub unsent: Vec<Outgoing>,
+    /// Draws the window when the sign of one of them has to end.
+    leaving: Option<Task<()>>,
     /// Letters whose follow-up waits for the first look at the cases.
     unfollowed: Vec<SentLetter>,
     /// Letters whose follow-up is being written down, or is.

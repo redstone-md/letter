@@ -8,7 +8,7 @@ use letter_mail::{DraftId, Outgoing, OutgoingId};
 use letter_spam::Verdict;
 use rust_i18n::t;
 
-use super::{Letter, Sending, Slot, formatting::format, leaves_soon};
+use super::{Letter, Sending, Slot, formatting::format, goes_by_itself, leaves_soon};
 use crate::{
     app::dispatch::{Dispatch, Leaves, is_unclear},
     session::{Page, Session},
@@ -81,7 +81,7 @@ impl Session {
         undo_time: Duration,
         cx: &mut Context<Self>,
     ) {
-        self.watch_leaving(undo_time, cx);
+        self.show_leaving(cx);
         if undo_time.is_zero() {
             return;
         }
@@ -103,17 +103,31 @@ impl Session {
         cx.notify();
     }
 
-    /// The sign of a letter on its way takes the place of the last notice. It
-    /// ends by itself when the letter is late, see `is_leaving`.
-    fn watch_leaving(&mut self, begins: Duration, cx: &mut Context<Self>) {
+    /// The sign of a letter on its way takes the place of the last notice.
+    fn show_leaving(&mut self, cx: &mut Context<Self>) {
         self.notice = None;
+        self.watch_leaving(cx);
         cx.notify();
-        let end = begins + PATIENCE.to_std().unwrap_or_default();
-        cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(end).await;
-            this.update(cx, |_, cx| cx.notify()).ok();
-        })
-        .detach();
+    }
+
+    /// Ends the sign of a letter that is late, see `is_leaving`: between two
+    /// attempts nothing else would draw the window.
+    fn watch_leaving(&mut self, cx: &mut Context<Self>) {
+        let now = Utc::now();
+        let unsent = self.writing.unsent.iter().filter(|it| goes_by_itself(it));
+        let ends = unsent.map(|letter| letter.content.send_after + PATIENCE);
+        let end = ends.filter(|end| *end > now).min();
+        self.writing.leaving = end.map(|end| {
+            let rest = (end - now).to_std().unwrap_or_default();
+            cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(rest).await;
+                this.update(cx, |session, cx| {
+                    session.watch_leaving(cx);
+                    cx.notify();
+                })
+                .ok();
+            })
+        });
     }
 
     fn end_recall(&mut self, id: OutgoingId, cx: &mut Context<Self>) {
@@ -161,7 +175,7 @@ impl Session {
         self.write_down(work, cx, |session, unsent, cx| {
             if let Some(unsent) = unsent {
                 session.writing.unsent = unsent;
-                session.watch_leaving(Duration::ZERO, cx);
+                session.show_leaving(cx);
             }
             session.call_for_letters(Utc::now());
         });
@@ -192,7 +206,7 @@ impl Session {
                 return;
             };
             session.writing.unsent = unsent;
-            session.watch_leaving(Duration::ZERO, cx);
+            session.show_leaving(cx);
             session.call_for_letters(Utc::now());
         });
     }
@@ -208,6 +222,7 @@ impl Session {
         let is_out = |id| unsent.iter().all(|letter| letter.id != id);
         let has_sent = writing.on_the_way.iter().any(|(id, _)| is_out(*id));
         writing.note(unsent);
+        self.watch_leaving(cx);
         if has_sent {
             self.inform(t!("notice.sent"), cx);
         }
