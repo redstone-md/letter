@@ -172,3 +172,17 @@ fn a_letter_is_on_its_way_between_the_way_back_and_the_line_that_it_waits(cx: &m
         assert_eq!(is_leaving(&letter, now), is_shown, "{seconds}");
     }
 }
+
+#[gpui::test]
+fn the_draft_that_was_chosen_last_is_the_one_that_is_waited_for(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle(&session, cx);
+    let (first, second) = (MessageId(-1), MessageId(-2));
+    session.update(cx, |session, cx| {
+        let account = session.accounts[0].id.clone();
+        session.adopt_draft(&account, first, cx);
+        session.adopt_draft(&account, second, cx);
+        assert_eq!(session.writing.adopting, Some(second));
+    });
+    wait_for(&session, cx, |session| session.writing.adopting.is_none());
+}

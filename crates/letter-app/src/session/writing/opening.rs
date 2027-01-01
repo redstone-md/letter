@@ -89,9 +89,10 @@ impl Session {
         let Some(account) = self.account(account).cloned() else {
             return;
         };
-        if self.writing.adopting.is_some() {
+        if self.writing.adopting == Some(id) {
             return;
         }
+        // The one that was chosen last is opened.
         self.writing.adopting = Some(id);
         cx.notify();
         let services = self.services.clone();
@@ -100,9 +101,10 @@ impl Session {
             let drafts = &services.dispatch.drafts;
             Ok(drafts.adopt(&account, &credential, id, Utc::now()).await?)
         };
-        self.run(work, cx, |session, draft, cx| {
-            session.writing.adopting = None;
-            if let Some(draft) = draft {
+        self.run(work, cx, move |session, draft, cx| {
+            let adopting = &mut session.writing.adopting;
+            let is_wanted = adopting.take_if(|wanted| *wanted == id).is_some();
+            if let Some(draft) = draft.filter(|_| is_wanted) {
                 session.open_draft(draft, cx);
             }
         });
