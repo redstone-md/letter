@@ -7,12 +7,30 @@ use rust_i18n::t;
 use super::{import_candidate::Candidate, import_list::ImportList};
 use crate::shared::{
     palette::Palette,
-    ui::{TypeScale, dp},
+    ui::{ProgressBar, TypeScale, Working, dp},
 };
 
 /// Words about the whole list.
 pub(super) fn plain(words: String, cx: &Context<ImportList>) -> Div {
     note(cx).pl_0().child(div().min_w_0().child(words))
+}
+
+/// Words about something that is not finished.
+pub(super) fn working(id: &'static str, words: String, cx: &Context<ImportList>) -> Div {
+    note(cx).pl_0().child(Working::new(id, words).patient())
+}
+
+/// How many mailboxes of those that were asked for have an answer.
+pub(super) fn connected_bar((done, total): (u64, u64), cx: &Context<ImportList>) -> Div {
+    let words = t!("bulk.of", count = done, all = total).into_owned();
+    div()
+        .flex()
+        .items_center()
+        .gap(dp(8.))
+        .type_note()
+        .text_color(Palette::of(cx).muted)
+        .child(ProgressBar::new("connecting", words.clone(), done, total).width(dp(120.)))
+        .child(words)
 }
 
 /// A line under a mailbox.

@@ -1,12 +1,12 @@
 //! The page that connects a mailbox, outside of the welcome.
 
-use gpui::{Context, Window, div, prelude::*};
+use gpui::{Context, Div, Window, div, prelude::*};
 use rust_i18n::t;
 
 use super::AccountForm;
 use crate::shared::{
     palette::Palette,
-    ui::{dp, page_head},
+    ui::{Working, dp, page_head},
 };
 
 /// As wide as the column of the settings.
@@ -14,6 +14,15 @@ const FORM: f32 = 632.;
 
 fn divider(cx: &Context<AccountForm>) -> gpui::Div {
     div().h(gpui::px(1.)).flex_none().bg(Palette::of(cx).border)
+}
+
+impl AccountForm {
+    /// In the line of the label, so that no field moves while somebody types.
+    fn looking_up(&self) -> Div {
+        let sign = Working::new("looking-up", t!("account.checking")).of_a_server();
+        let sign = sign.in_place_of(self.hosting.is_asking(), div());
+        div().absolute().top_0().right_0().child(sign)
+    }
 }
 
 impl Render for AccountForm {
@@ -42,7 +51,11 @@ impl Render for AccountForm {
             })
             .child(self.provider_part(cx))
             .child(Self::labelled("account.name", &self.name, cx))
-            .child(Self::labelled("account.address", &self.address, cx))
+            .child(
+                Self::labelled("account.address", &self.address, cx)
+                    .relative()
+                    .child(self.looking_up()),
+            )
             .children(self.provider(cx).map(|provider| {
                 let found = t!("account.found", service = provider.name);
                 Self::label(found.into_owned(), cx)

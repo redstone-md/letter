@@ -55,6 +55,8 @@ pub struct ImportList {
     /// Mailboxes were just found: their passwords are the next thing to type.
     pub(super) is_news: bool,
     /// How far reading the passwords from the other programs is.
+    /// Those that were asked for together.
+    pub(super) round: Vec<AccountId>,
     pub(super) secrets: Secrets,
     /// Programs whose passwords could not be read; the user types those.
     pub(super) no_passwords: Vec<&'static str>,
@@ -94,6 +96,7 @@ impl ImportList {
             waiting: VecDeque::new(),
             skips: false,
             is_news: false,
+            round: Vec::new(),
             secrets: Secrets::NotTried,
             no_passwords: Vec::new(),
             is_primary_wrong: false,

@@ -51,6 +51,14 @@ impl ImportList {
         if !self.session.read(cx).services.is_online {
             return;
         }
+        if self.progress().is_none() {
+            self.round.clear();
+        }
+        for id in &ids {
+            if !self.round.contains(id) {
+                self.round.push(id.clone());
+            }
+        }
         for known in &mut self.candidates {
             if ids.contains(&known.account.id) {
                 known.is_queued = true;
@@ -60,6 +68,16 @@ impl ImportList {
         self.queue.extend(ids);
         self.connect_next(cx);
         cx.notify();
+    }
+
+    /// How many of the mailboxes that were asked for have an answer, until all
+    /// have one.
+    pub(super) fn progress(&self) -> Option<(u64, u64)> {
+        let asked = self.candidates.iter();
+        let asked = asked.filter(|it| it.is_queued || it.is_checking);
+        let open = asked.filter(|it| self.round.contains(&it.account.id));
+        let (open, all) = (open.count() as u64, self.round.len() as u64);
+        (open > 0).then(|| (all.saturating_sub(open), all))
     }
 
     fn connect_next(&mut self, cx: &mut Context<Self>) {

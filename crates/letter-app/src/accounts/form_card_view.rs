@@ -7,7 +7,7 @@ use rust_i18n::t;
 use super::{AccountForm, provider_choice::ProviderChoice};
 use crate::shared::{
     palette::Palette,
-    ui::{Button, IconButton, IconName, TextField, TypeScale, dp, tall_field},
+    ui::{Button, IconButton, IconName, TextField, TypeScale, Working, dp, tall_field},
 };
 
 impl AccountForm {
@@ -69,7 +69,13 @@ impl AccountForm {
             .gap(dp(12.))
             .child(
                 Self::boxed("welcome.guide.address", &self.address, None, window, cx)
-                    .children(self.address_hint(cx).map(|words| Self::label(words, cx)))
+                    .children(self.address_hint(cx).map(|words| {
+                        // The servers in these words may still change.
+                        let sign = Working::new("looking-up", t!("account.checking"));
+                        let words = Self::label(words, cx);
+                        sign.of_a_server()
+                            .in_place_of(self.hosting.is_asking(), words)
+                    }))
                     .children(self.elsewhere_part(cx)),
             )
             .map(|this| {
@@ -160,6 +166,7 @@ impl AccountForm {
                 Button::new("connect", label)
                     .primary()
                     .large()
+                    .busy(self.is_checking)
                     .disabled(self.is_checking || !is_online || !self.is_filled(cx))
                     .on_click(cx.listener(|this, _, _, cx| this.connect(cx))),
             )

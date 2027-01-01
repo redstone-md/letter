@@ -13,6 +13,7 @@ const PAUSE: Duration = Duration::from_millis(450);
 pub struct Hosting {
     domain: String,
     provider: Option<&'static MailProvider>,
+    is_asking: bool,
     /// Replacing it cancels the lookup that has not started yet.
     _lookup: Option<Task<()>>,
 }
@@ -26,6 +27,11 @@ impl Hosting {
         })
     }
 
+    /// Whether nobody has answered yet who it is.
+    pub fn is_asking(&self) -> bool {
+        self.is_asking
+    }
+
     /// The service behind an account that is known already.
     pub fn of(account: &Account) -> Self {
         let provider = MailProvider::of_account(account);
@@ -34,6 +40,7 @@ impl Hosting {
             // Without a service, it is looked up like that of a typed address.
             domain: known.unwrap_or_default().to_owned(),
             provider,
+            is_asking: false,
             _lookup: None,
         }
     }
@@ -61,6 +68,7 @@ impl AccountForm {
                         // An answer may come after the address has changed.
                         if form.hosting.domain == expected {
                             form.hosting.provider = found;
+                            form.hosting.is_asking = false;
                             form.propose_servers(cx);
                             cx.notify();
                         }
@@ -72,6 +80,7 @@ impl AccountForm {
         self.hosting = Hosting {
             domain,
             provider: None,
+            is_asking: true,
             _lookup: Some(waiting),
         };
     }

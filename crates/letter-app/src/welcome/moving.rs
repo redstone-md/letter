@@ -7,7 +7,7 @@ use rust_i18n::t;
 
 use super::{
     MailPage, Welcome,
-    frame::{Page, heading},
+    frame::{Page, busy_heading, heading},
 };
 use crate::{
     accounts::{Found, ImportList, Move, service_name},
@@ -97,8 +97,14 @@ impl Welcome {
             .iter()
             .enumerate()
             .map(|(index, mailbox)| self.moving_row(index, mailbox, cx));
+        let head = heading(title, Some(hint), cx);
+        let head = if self.import.read(cx).is_reading_passwords() {
+            busy_heading(head, t!("welcome.moving.reading"))
+        } else {
+            head
+        };
         let content = div()
-            .child(heading(title, Some(hint), cx))
+            .child(head)
             .children(bar)
             .children(is_waiting.then(|| self.waiting_row(cx)))
             .children(to_ask.map(|service| self.browser_row(service, cx)))

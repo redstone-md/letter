@@ -55,7 +55,8 @@ impl AccountForm {
                     .child(
                         Button::new("connect", connect_label)
                             .primary()
-                            .disabled(!filled || !is_online || self.is_checking)
+                            .busy(self.is_checking)
+                            .disabled(self.is_checking || !filled || !is_online)
                             .on_click(cx.listener(|this, _, _, cx| this.connect(cx))),
                     )
                     .child(

@@ -11,7 +11,7 @@ use crate::{
     session::Session,
     shared::{
         palette::Palette,
-        ui::{Button, IconName, TypeScale, dp},
+        ui::{Button, IconName, TypeScale, Working, dp},
         web_page::open_page,
     },
 };
@@ -169,6 +169,14 @@ impl AccountForm {
                     .role(gpui::Role::Status)
                     .type_body()
                     .font_weight(FontWeight::SEMIBOLD)
+                    .flex()
+                    .items_center()
+                    .gap(dp(8.))
+                    // Nobody works while the person is on the page.
+                    .children(is_back.then(|| {
+                        let sign = Working::new("signing-in", t!("sign_in.checking"));
+                        sign.silent_words().patient().of_a_server()
+                    }))
                     .child(
                         t!(if is_back {
                             "sign_in.checking"

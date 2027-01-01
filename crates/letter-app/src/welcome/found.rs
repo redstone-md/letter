@@ -6,7 +6,7 @@ use rust_i18n::t;
 
 use super::{
     MailPage, Welcome,
-    frame::{Page, heading},
+    frame::{Page, busy_heading, heading},
 };
 use crate::{
     accounts::{Found, Move, service_name},
@@ -52,7 +52,8 @@ impl Welcome {
         let import = self.import.read(cx);
         let other = t!("welcome.found.other").into_owned();
         if import.is_searching() {
-            let page = Page::new(heading(title, None, cx));
+            let words = title.clone();
+            let page = Page::new(busy_heading(heading(title, None, cx), words));
             return page.out(other, |this, _, cx| this.show_page(MailPage::Where, cx));
         }
         let palette = Palette::of(cx);

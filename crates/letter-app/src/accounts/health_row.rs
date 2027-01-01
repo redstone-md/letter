@@ -1,5 +1,6 @@
 use gpui::{App, ClickEvent, Entity, Window, div, prelude::*};
 use letter_accounts::{Account, MailProvider};
+use rust_i18n::t;
 
 use super::{
     account_stamp,
@@ -7,11 +8,11 @@ use super::{
     space_words::space_words,
 };
 use crate::{
-    session::Session,
+    session::{Session, doing::reading_old},
     shared::{
         palette::Palette,
         phrase::colon,
-        ui::{IconName, TOOLTIP_DELAY, Tooltip, TypeScale, dp, icon, inner_ring},
+        ui::{IconName, ProgressBar, TOOLTIP_DELAY, Tooltip, TypeScale, dp, icon, inner_ring},
     },
 };
 
@@ -43,6 +44,12 @@ impl RenderOnce for HealthRow {
         let repair = mailbox
             .filter(|_| is_lost)
             .map(|mailbox| remedy(&self.session, &self.account, &mailbox.state));
+        let older = reading_old(session, &self.account.id).filter(|work| work.total > 0);
+        let older = older.map(|work| {
+            let id = gpui::SharedString::from(format!("older {}", self.account.id.as_str()));
+            let words = t!("status.reading_old");
+            ProgressBar::new(id, words, work.done, work.total).width(dp(120.))
+        });
         let cannot_send = session
             .cannot_send
             .get(&self.account.id)
@@ -135,6 +142,7 @@ impl RenderOnce for HealthRow {
                             .child(note.0),
                     ),
             )
+            .children(older)
             .children(repair)
     }
 }

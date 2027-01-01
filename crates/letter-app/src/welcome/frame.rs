@@ -10,7 +10,7 @@ use crate::{
     session::Layer,
     shared::{
         palette::Palette,
-        ui::{Button, IconName, TypeScale, dp},
+        ui::{Button, IconName, TypeScale, Working, dp},
     },
     workspace::{TITLE_BAR, sheet_corners},
 };
@@ -67,6 +67,16 @@ pub fn heading(title: impl Into<SharedString>, hint: Option<String>, cx: &App) -
                 .text_color(muted)
                 .child(hint)
         }))
+}
+
+/// A heading with the sign of what it speaks of.
+pub fn busy_heading(heading: Div, words: impl Into<SharedString>) -> Div {
+    let sign = Working::new("heading-works", words)
+        .silent_words()
+        .patient();
+    heading
+        .relative()
+        .child(div().absolute().top(dp(8.)).right_0().child(sign))
 }
 
 /// Width and height of the window at the usual text size.

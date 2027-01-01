@@ -8,7 +8,7 @@ use rust_i18n::t;
 use super::{
     browser::service_name,
     import_list::{EditByHand, ImportList, Search, Secrets},
-    import_words::{note, plain, state_words},
+    import_words::{connected_bar, note, plain, state_words, working},
     waiting::waiting_buttons,
 };
 use crate::{
@@ -209,7 +209,8 @@ impl ImportList {
                     .when(is_all_here, Button::primary)
                     .on_click(cx.listener(|this, _, _, cx| this.finish(cx))),
             )
-            .children((left > 0).then(|| {
+            .children(self.progress().map(|it| connected_bar(it, cx)))
+            .children((left > 0 && self.progress().is_none()).then(|| {
                 div()
                     .flex_1()
                     .min_w_0()
@@ -233,7 +234,8 @@ impl ImportList {
             .child(section_title(title.into_owned(), cx))
             .child(plain(hint.into_owned(), cx))
             .when(reading, |this| {
-                this.child(plain(t!("import.reading").into_owned(), cx))
+                let words = t!("import.reading").into_owned();
+                this.child(working("import-reading", words, cx))
             })
             .child(div().children(passwords).children(browser))
             .children(unreadable)
@@ -258,7 +260,11 @@ impl Render for ImportList {
                         .on_click(cx.listener(|this, _, _, cx| this.search(cx))),
                 ),
             ),
-            Search::Running => section.child(title()).child(say("import.searching")),
+            Search::Running => {
+                let words = t!("import.searching").into_owned();
+                let searching = working("import-searching", words, cx);
+                section.child(title()).child(searching)
+            }
             Search::Done if self.candidates.is_empty() => {
                 section.child(title()).child(say("import.nothing"))
             }

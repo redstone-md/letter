@@ -97,14 +97,7 @@ pub fn doing(session: &Session) -> Vec<Work> {
         };
         Some(Work::new(Kind::Check, 0, 0).of(id).standing(standing))
     });
-    let history = mailboxes().filter_map(|(id, mailbox)| {
-        let progress = unfinished(mailbox)?;
-        let work = Work::new(Kind::History, progress.read, progress.total).of(id);
-        Some(match mailbox.paused_until {
-            Some(until) => work.standing(Standing::Paused(Some(until))),
-            None => work,
-        })
-    });
+    let history = mailboxes().filter_map(|(id, _)| reading_old(session, id));
     let running = session.area::<Running>().into_iter();
     let bulk = running.flat_map(|running| {
         running.large().map(|job| {
@@ -136,6 +129,17 @@ pub fn doing(session: &Session) -> Vec<Work> {
         .chain(update)
         .chain(language)
         .collect()
+}
+
+/// Older mail of one mailbox, until all of it is here.
+pub fn reading_old(session: &Session, id: &AccountId) -> Option<Work> {
+    let mailbox = session.health.mailbox(id)?;
+    let progress = unfinished(mailbox)?;
+    let work = Work::new(Kind::History, progress.read, progress.total).of(id);
+    Some(match mailbox.paused_until {
+        Some(until) => work.standing(Standing::Paused(Some(until))),
+        None => work,
+    })
 }
 
 /// The one that the foot of the sidebar speaks of. What has a line at another
