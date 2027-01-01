@@ -132,6 +132,33 @@ fn a_mail_that_names_no_loss_any_more_leaves_now() {
     assert_ne!(bench.place(mail), Place::NeedsMe);
 }
 
+/// He pressed a key by mistake and wants to see the case again.
+#[test]
+fn undo_brings_back_a_case_that_newer_rules_would_not_open() {
+    let bench = Bench::new();
+    let desk = bench.start();
+    let commands = [
+        Command::Spam,
+        Command::StayVisible,
+        Command::NotACase,
+        Command::Done,
+    ];
+    for (days, command) in (100..).zip(commands) {
+        let text = "Here is your report.";
+        let (mail, id) = bench.old_case("Your report", text, TimeDelta::days(days));
+        let receipt = desk
+            .decisions
+            .carry_out(ReturnItem::Case(id), command.clone());
+        desk.decisions
+            .undo(&receipt.expect("carried out"))
+            .expect("taken back");
+        let case = bench.work.case_of(&bench.key(mail)).expect("read");
+        let state = case.map(|case| (case.id, case.state));
+        assert_eq!(state, Some((id, CaseState::NeedsMe)), "{command:?}");
+        assert_eq!(bench.place(mail), Place::NeedsMe, "{command:?}");
+    }
+}
+
 /// Each of them is one the user touched, or one that still warns.
 #[test]
 fn every_other_case_stays() {

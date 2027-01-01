@@ -88,7 +88,8 @@ takes a few minutes in a large mailbox.
 - Cases that only the old rules opened leave Now once, with the first start: the mail of the last 90
   days is judged again. A case that you touched, that holds several mails or whose mail still warns
   of a loss or names a date stays.
-- A case that you closed and took back, or decided about once, does not leave Now by itself.
+- A case that you closed and took back, or decided about once, does not leave Now by itself. Undo of
+  "Spam", "Stay visible" and "Not a case" brings it back too.
 - A date that you gave to a case during the first reading of a mailbox could be lost with the case.
 - A designed mail of up to 128 kB is read whole at the first look. The limit was 16 kB, which its
   styles often fill, so a warning in the text could be missed until the mail was read again.

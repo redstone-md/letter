@@ -26,7 +26,7 @@ impl WorkStore {
             let Some(case) = case.filter(is_left_alone) else {
                 return Ok(None);
             };
-            if is_referred_to(work, case.id)? || was_told(work, case.id)? {
+            if is_referred_to(work, case.id, message)? || was_told(work, case.id)? {
                 return Ok(None);
             }
             // An alert that was dropped could not be asked for again.
@@ -58,7 +58,7 @@ impl WorkStore {
             let Some(case) = case else {
                 return Ok(false);
             };
-            if is_referred_to(work, case.id)? {
+            if is_referred_to(work, case.id, message)? {
                 return Ok(false);
             }
             cases.detach(message)?;
@@ -89,12 +89,17 @@ fn is_left_alone(case: &Case) -> bool {
 }
 
 /// It has a name of the user, came back from Later or from Done, was decided
-/// about once, or an answer or a trouble belongs to it.
-fn is_referred_to(work: &Connection, case: CaseId) -> Result<bool, WorkError> {
+/// about once, itself or its mail, or an answer or a trouble belongs to it.
+/// A decision that was taken back counts: the user wants to see it again.
+fn is_referred_to(
+    work: &Connection,
+    case: CaseId,
+    message: &MessageKey,
+) -> Result<bool, WorkError> {
     let found = work
         .prepare_cached(
             "SELECT 1 FROM cases WHERE id = ?1 AND (is_renamed = 1 OR state_since <> opened_at)
-             UNION ALL SELECT 1 FROM decisions WHERE target = ?3
+             UNION ALL SELECT 1 FROM decisions WHERE target IN (?3, ?4)
              UNION ALL SELECT 1 FROM returns WHERE item = ?2
              UNION ALL SELECT 1 FROM incidents WHERE case_id = ?1
              UNION ALL SELECT 1 FROM outbox WHERE answers_case = ?1 LIMIT 1",
@@ -103,7 +108,8 @@ fn is_referred_to(work: &Connection, case: CaseId) -> Result<bool, WorkError> {
             params![
                 case.0,
                 item_name(&ReturnItem::Case(case)),
-                Json(&Target::Case(case))
+                Json(&Target::Case(case)),
+                Json(&Target::Mail(message.clone()))
             ],
             |_| Ok(()),
         )
