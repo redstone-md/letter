@@ -17,17 +17,19 @@ use crate::domain::{
 /// root and the nearest parents are there, and a hostile header stays cheap.
 const REMEMBERED_REFERENCES: usize = 32;
 
+/// One copy of each message of a thread. Left to itself SQLite takes the index
+/// that is in order already, and with it walks all mail of the account.
+const IDS_OF_THREAD: &str = "
+    SELECT MIN(x.id) FROM messages x INDEXED BY messages_by_thread
+    WHERE x.thread = ?2 AND x.role NOT IN (2, 4, 5)
+      AND x.account = (SELECT id FROM accounts WHERE address = ?1) GROUP BY x.stamp";
+
 impl MailStore {
     /// Every message of a thread, oldest first, one copy of each.
     pub fn thread(&self, account: &AccountId, key: &str) -> Result<Vec<Message>, MailError> {
         // The key is a number that this store gave out.
         let thread = key.parse::<i64>().ok();
-        self.conversation(
-            "SELECT MIN(x.id) FROM messages x
-             WHERE x.thread = ?2 AND x.role NOT IN (2, 4, 5)
-               AND x.account = (SELECT id FROM accounts WHERE address = ?1) GROUP BY x.stamp",
-            params![account.as_str(), thread],
-        )
+        self.conversation(IDS_OF_THREAD, params![account.as_str(), thread])
     }
 
     /// Every message of a chat, oldest first, one copy of each.
@@ -49,10 +51,7 @@ impl MailStore {
         parameters: impl rusqlite::Params,
     ) -> Result<Vec<Message>, MailError> {
         let connection = self.lister();
-        let mut statement = connection.prepare_cached(&format!(
-            "SELECT {SUMMARY_COLUMNS}, {MESSAGE_COLUMNS} FROM {SUMMARY_TABLES}
-             CROSS JOIN contents t ON t.message = m.id WHERE m.id IN ({ids}) ORDER BY m.id"
-        ))?;
+        let mut statement = connection.prepare_cached(&messages_of(ids))?;
         let messages = statement
             .query_map(parameters, message_from_row)?
             .collect::<Result<_, _>>()?;
@@ -95,6 +94,14 @@ impl MailStore {
             .collect::<Result<_, _>>()?;
         Ok(chats)
     }
+}
+
+/// Reads the messages that a query names, oldest first.
+fn messages_of(ids: &str) -> String {
+    format!(
+        "SELECT {SUMMARY_COLUMNS}, {MESSAGE_COLUMNS} FROM {SUMMARY_TABLES}
+         CROSS JOIN contents t ON t.message = m.id WHERE m.id IN ({ids}) ORDER BY m.id"
+    )
 }
 
 /// Finds the chat of a message or opens it. The newest received message gives
@@ -169,4 +176,22 @@ pub(super) fn thread_of(
         remember.execute(params![account, name, thread])?;
     }
     Ok(thread)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_thread_is_found_without_reading_all_mail_of_its_account() {
+        let store = MailStore::in_memory().unwrap();
+        let connection = store.writer();
+        let query = format!("EXPLAIN QUERY PLAN {}", messages_of(IDS_OF_THREAD));
+        let mut statement = connection.prepare(&query).unwrap();
+        let steps = statement.query_map(params!["jana@example.com", 1], |row| row.get("detail"));
+        let steps: Vec<String> = steps.unwrap().collect::<Result<_, _>>().unwrap();
+        let plan = steps.join("\n");
+        assert!(plan.contains("messages_by_thread"), "{plan}");
+        assert!(!plan.contains("messages_by_stamp"), "{plan}");
+    }
 }

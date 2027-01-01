@@ -1,9 +1,10 @@
 //! Whole lists by their ids, and what chips leave of them.
 
 use letter_core::{FactRecord, MailKind, Place};
-use letter_mail::{Address, AnalysisRecord, FolderRole, ListFilter, MailScope};
+use letter_mail::{Address, AnalysisRecord, FolderRole, ListFilter, MailScope, MailStore};
+use rusqlite::Connection;
 
-use crate::mailbox::{Mailbox, mail, minutes_ago};
+use crate::mailbox::{Mailbox, OWNER, mail, minutes_ago};
 
 #[test]
 fn a_whole_list_has_the_order_and_the_rows_of_its_pages() {
@@ -128,4 +129,35 @@ fn spam_is_what_either_side_took_for_it() {
     });
     let expected = [copy, by_server, set_aside].map(|id| id.expect("new"));
     assert_eq!(found, expected);
+}
+
+/// The query names its index, and fails where an older file lacks it.
+#[test]
+fn a_thread_is_read_from_a_file_of_every_layout_that_is_kept() {
+    for (version, lacking) in [
+        (12, "documents meetings unlisted unproven_letters"),
+        (13, "unproven_letters"),
+        (14, ""),
+    ] {
+        let directory = tempfile::tempdir().expect("a directory");
+        let path = directory.path().join("mail.sqlite3");
+        let mailbox = Mailbox::with(MailStore::open(&path).expect("a store"), OWNER);
+        let inbox = mailbox.folder(FolderRole::Inbox);
+        let id = mailbox.receive(inbox, 1, &mail("m1", 5, "text"));
+        let account = mailbox.account.clone();
+        drop(mailbox);
+        let file = Connection::open(&path).expect("the file");
+        for table in lacking.split_whitespace() {
+            file.execute_batch(&format!("DROP TABLE {table}"))
+                .expect("dropped");
+        }
+        file.pragma_update(None, "user_version", version)
+            .expect("set");
+        drop(file);
+
+        let store = MailStore::open(&path).expect("a store");
+        let message = store.message(id.expect("new")).expect("a message");
+        let thread = store.thread(&account, &message.thread_key);
+        assert_eq!(thread.expect("a thread"), [message], "layout {version}");
+    }
 }
