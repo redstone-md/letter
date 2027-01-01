@@ -1,6 +1,6 @@
 //! Looks for lost letters away from the interface thread.
 
-use std::sync::Arc;
+use std::{cell::RefCell, sync::Arc};
 
 use gpui::{AppContext, Context};
 use letter_attention::WordRules;
@@ -162,7 +162,7 @@ fn mend(texts: &[String], letters: LostLetters, words: Arc<Vocabulary>) -> Damag
         // One version of the text is on the screen, below the subject.
         let of_text = counts.iter().skip(1).max().copied();
         damage.count = counts.first().copied().unwrap_or_default() + of_text.unwrap_or_default();
-        damage.mended = texts.iter().cloned().zip(mended).collect();
+        damage.mended = RefCell::new(texts.iter().cloned().zip(mended).collect());
     }
     damage.known = Some((letters, words));
     damage

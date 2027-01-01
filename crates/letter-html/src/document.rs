@@ -14,6 +14,7 @@ use crate::{
     canvas::Canvas,
     engine::PageEngine,
     extent::{self, WIDEST, viewport},
+    guesses::Guesses,
     limits::{PageError, check_markup, check_siblings, check_tree, sibling_rules_within},
     links, long_words,
     look::{Look, is_designed},
@@ -38,6 +39,7 @@ pub(crate) struct PageDocument {
     overlay: Overlay,
     /// Read when somebody wants to replace words, before the first change.
     passages: Option<Passages>,
+    guesses: Guesses,
     blocked: Arc<AtomicUsize>,
     /// Rules that compare siblings, also in styles that arrived later.
     sibling_rules: Arc<AtomicUsize>,
@@ -93,6 +95,7 @@ impl PageDocument {
             shown: None,
             overlay: Overlay::default(),
             passages: None,
+            guesses: Guesses::default(),
             blocked,
             sibling_rules,
             sibling_cubes,
@@ -121,6 +124,7 @@ impl PageDocument {
         let rules = self.sibling_rules.load(Ordering::Acquire);
         check_siblings(rules, self.sibling_cubes)?;
         self.shown = None;
+        self.guesses.is_placed = false;
         self.zoom = extent::fit(&mut self.document, &self.look);
         Ok(())
     }
@@ -160,6 +164,16 @@ impl PageDocument {
         }
     }
 
+    fn place_guesses(&mut self) {
+        if !self.guesses.is_placed {
+            self.shown();
+            let text = self.shown.as_ref().map_or("", |shown| &shown.text);
+            let ranges = self.guesses.places(text);
+            self.overlay.guessed = self.places(&ranges).concat();
+            self.guesses.is_placed = true;
+        }
+    }
+
     fn places(&mut self, ranges: &[Range<usize>]) -> Vec<Vec<Area>> {
         self.shown();
         let shown = self.shown.as_ref();
@@ -193,6 +207,7 @@ impl PageDocument {
         if let Some(passages) = &mut self.passages {
             for words in words {
                 passages.put(&mut self.document, words);
+                self.guesses.add(words);
             }
         }
     }
@@ -202,6 +217,7 @@ impl PageDocument {
         if let Some(passages) = &self.passages {
             passages.restore(&mut self.document);
         }
+        self.guesses.clear();
     }
 
     /// Draws a ring around a link, counted as in the outline.
@@ -213,6 +229,7 @@ impl PageDocument {
     }
 
     pub fn draw(&mut self, index: usize, strong: Strong) -> Option<Tile> {
+        self.place_guesses();
         let scale = self.look.scale;
         let size = (
             (self.look.width.min(WIDEST) * scale).round() as u32,

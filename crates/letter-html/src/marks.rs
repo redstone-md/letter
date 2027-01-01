@@ -14,6 +14,8 @@ const STROKE: Range<f32> = 0.68..1.0;
 const SAMPLE: usize = 3;
 /// Width of the ring and its distance from the words, in logical pixels.
 const RING: f32 = 2.;
+/// Side of a dot, in logical pixels. The next one is as far away as it is wide.
+const DOT: f32 = 1.5;
 
 /// What is drawn over the page, in its present layout.
 #[derive(Default)]
@@ -21,6 +23,8 @@ pub(crate) struct Overlay {
     pub marked: Vec<(u64, Vec<Area>)>,
     pub found: Vec<Vec<Area>>,
     pub ring: Vec<Area>,
+    /// Words that the sender did not write like this.
+    pub guessed: Vec<Area>,
 }
 
 /// The marks and the find that are drawn stronger than the others.
@@ -48,8 +52,35 @@ impl Overlay {
         for area in chosen.iter().flat_map(|(_, areas)| *areas) {
             draw(tile, top, area, true, pens);
         }
+        for area in &self.guessed {
+            draw_dots(tile, top, area, pens);
+        }
         for area in &self.ring {
             draw_ring(tile, top, area, pens);
+        }
+    }
+}
+
+/// A row of dots at the foot of a line.
+fn draw_dots(tile: &mut Tile, top: f32, area: &Area, look: Pens) {
+    let scale = look.scale;
+    let foot = (area.y + area.height - top) * scale;
+    let whole = pixels(foot - area.height * scale..foot, tile.height);
+    let rows = pixels(foot - DOT * scale..foot, tile.height);
+    let columns = pixels(area.x * scale..(area.x + area.width) * scale, tile.width);
+    if columns.is_empty() || rows.is_empty() {
+        return;
+    }
+    let is_light = is_light(ground(tile, &columns, whole));
+    let [blue, green, red, _] = look.colors(is_light).text.to_le_bytes();
+    let side = ((DOT * scale).round() as usize).max(1);
+    let width = tile.width as usize;
+    for row in rows {
+        for column in columns.clone() {
+            if ((column - columns.start) / side).is_multiple_of(2) {
+                let start = (row * width + column) * 4;
+                tile.pixels[start..start + 3].copy_from_slice(&[blue, green, red]);
+            }
         }
     }
 }

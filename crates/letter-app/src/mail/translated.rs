@@ -100,6 +100,7 @@ impl Reader {
                     passage,
                     text: translated.text.clone(),
                     links: translated.links.clone(),
+                    guessed: Vec::new(),
                 }),
                 None if paragraph.text.contains(char::is_alphabetic) => missing.push(paragraph),
                 None => {}
@@ -124,6 +125,7 @@ impl Reader {
                     let links = passage.links.iter();
                     words.push(NewWords {
                         links: links.map(|link| Some(mended.range(link))).collect(),
+                        guessed: mended.words().map(|(range, _)| range).collect(),
                         text: mended.text.clone(),
                         passage,
                     });

@@ -11,7 +11,7 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{Pennant, TypeScale, dp, linked_text},
+        ui::{FilledIn, Pennant, TypeScale, dp, linked_text},
     },
     translation::{Translations, text_in, translation_line},
 };
@@ -64,11 +64,16 @@ pub(super) fn bubble(
     let state = session.read(cx);
     let translations = state.area::<Translations>();
     let in_place = |text: String| match translations {
-        Some(all) if all.shown(message.id).is_some() => text_in(all, message.id, &text),
+        Some(all) if all.shown(message.id).is_some() => {
+            (text_in(all, message.id, &text), FilledIn::default())
+        }
         _ => {
             let restorations = state.area::<Restorations>();
             let mended = restorations.and_then(|all| all.mended(message.id, &text));
-            mended.map_or(text, |mended| mended.text.clone())
+            mended.map_or_else(
+                || (text, FilledIn::default()),
+                |mended| (mended.text.clone(), FilledIn::of(&mended)),
+            )
         }
     };
     // An offer below each bubble would be a wall of them.
@@ -99,12 +104,13 @@ pub(super) fn bubble(
                 div()
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(palette.ink)
-                    .child(in_place(message.subject.clone())),
+                    .child(in_place(message.subject.clone()).0),
             )
         })
         .when(!message.body.trim().is_empty(), |this| {
             let text = ReplyText::split(&message.body).fresh;
-            this.child(linked_text(("bubble", index), in_place(text), cx))
+            let (text, filled) = in_place(text);
+            this.child(linked_text(("bubble", index), text, &filled, cx))
         })
         .children(received_files(message, session, open, cx))
         .children(lost_letters_line(message, session, cx))

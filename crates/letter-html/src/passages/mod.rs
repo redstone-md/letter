@@ -33,6 +33,8 @@ pub struct NewWords {
     /// Where the words of each link stand now. A link without a place keeps
     /// its own words at the end, because no link may disappear.
     pub links: Vec<Option<Range<usize>>>,
+    /// Words that only seem to be those of the sender. They get dots below.
+    pub guessed: Vec<Range<usize>>,
 }
 
 /// Text nodes that follow each other inside or outside of one link.

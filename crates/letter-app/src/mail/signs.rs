@@ -6,9 +6,10 @@ use std::{collections::HashSet, ops::Range};
 use gpui::{App, FontWeight, HighlightStyle, SharedString, StyledText, combine_highlights};
 use letter_core::{Alternative, AlternativeKind};
 use letter_html::{Outline, OutlineKind};
+use letter_language::Mended;
 
 use super::letters::normal_address;
-use crate::shared::ui::{link_ranges, link_style};
+use crate::shared::ui::{FilledIn, link_ranges, link_style};
 
 /// What stands out in a text, in reading order.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -18,6 +19,7 @@ pub struct Signs {
     links: Vec<(Range<usize>, String)>,
     /// Words and addresses of the design that the text does not have.
     missing: Vec<(String, String)>,
+    pub filled: FilledIn,
 }
 
 impl Signs {
@@ -25,11 +27,10 @@ impl Signs {
     pub fn plain(text: &str) -> Self {
         let links = link_ranges(text).into_iter();
         Self {
-            headings: Vec::new(),
             links: links
                 .map(|range| (range.clone(), text[range].to_owned()))
                 .collect(),
-            missing: Vec::new(),
+            ..Self::default()
         }
     }
 
@@ -90,15 +91,16 @@ impl Signs {
         (!self.missing.is_empty()).then_some((text, signs))
     }
 
-    /// The same in a text whose words have moved.
-    pub fn moved(&self, to: impl Fn(&Range<usize>) -> Range<usize>) -> Self {
+    /// The same in the text with the words that were put back.
+    pub fn mended(&self, mended: &Mended) -> Self {
         let links = self.links.iter();
         Self {
-            headings: self.headings.iter().map(&to).collect(),
+            headings: self.headings.iter().map(|it| mended.range(it)).collect(),
             links: links
-                .map(|(range, address)| (to(range), address.clone()))
+                .map(|(range, address)| (mended.range(range), address.clone()))
                 .collect(),
             missing: self.missing.clone(),
+            filled: FilledIn::of(mended),
         }
     }
 
@@ -115,6 +117,7 @@ impl Signs {
                 .filter_map(|(range, address)| Some((inside(range)?, address.clone())))
                 .collect(),
             missing: Vec::new(),
+            filled: self.filled.within(part),
         }
     }
 

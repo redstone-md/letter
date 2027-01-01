@@ -1,4 +1,4 @@
-use std::{collections::HashMap, sync::Arc};
+use std::{cell::RefCell, collections::HashMap, sync::Arc};
 
 use letter_core::{Alternative, Section};
 use letter_language::{LostLetters, Mended, Vocabulary};
@@ -32,8 +32,9 @@ pub struct Damage {
     /// The rest of the letters and known words, once both are there. `None`
     /// also for a language whose words Letter does not put back.
     pub(super) known: Option<(LostLetters, Arc<Vocabulary>)>,
-    /// Its texts with their words, by the text that came.
-    pub(super) mended: HashMap<String, Arc<Mended>>,
+    /// Its texts with their words, by the text that came. A part of a text is
+    /// added when it is first shown, and not worked out for each frame.
+    pub(super) mended: RefCell<HashMap<String, Arc<Mended>>>,
     /// Words that were put back.
     pub(super) count: usize,
     /// Words are still being looked for.
@@ -68,9 +69,13 @@ impl Restorations {
         if damage.is_as_sent || damage.count == 0 {
             return None;
         }
-        let mended = damage.mended.get(text).cloned().or_else(|| {
+        let known = damage.mended.borrow().get(text).cloned();
+        let mended = known.or_else(|| {
             let (letters, words) = damage.known.as_ref()?;
-            Some(Arc::new(letters.restore(text, words)))
+            let mended = Arc::new(letters.restore(text, words));
+            let mut all = damage.mended.borrow_mut();
+            all.insert(text.to_owned(), mended.clone());
+            Some(mended)
         });
         mended.filter(|mended| mended.count() > 0)
     }

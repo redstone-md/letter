@@ -14,7 +14,9 @@ use crate::{
     shared::{
         dates::DateLabel,
         palette::Palette,
-        ui::{Avatar, IconButton, IconName, TypeScale, dp, icon, inner_ring, linked_text},
+        ui::{
+            Avatar, FilledIn, IconButton, IconName, TypeScale, dp, icon, inner_ring, linked_text,
+        },
     },
 };
 
@@ -154,7 +156,7 @@ impl Reader {
             let mut signs = self.signs_of(message.id, &shown, cx);
             let is_original = self.translated_text(message.id).is_none();
             if is_original && let Some(mended) = self.mended(message.id, &shown.text, cx) {
-                signs = Rc::new(signs.moved(|range| mended.range(range)));
+                signs = Rc::new(signs.mended(&mended));
                 shown = with_words(&shown, &mended);
             }
             let part = TextPart::from(shown.kind);
@@ -173,8 +175,12 @@ impl Reader {
         let is_known = self.letter_of(message.id).is_some();
         let has_words = !is_known && !words.trim().is_empty();
         has_words.then(|| {
-            text.type_letter()
-                .child(linked_text(("body", index), words, cx))
+            text.type_letter().child(linked_text(
+                ("body", index),
+                words,
+                &FilledIn::default(),
+                cx,
+            ))
         })
     }
 

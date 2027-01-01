@@ -2,8 +2,8 @@
 
 mod support;
 
-use letter_html::{NewWords, OutlineItem, OutlineKind, PageEvent};
-use support::{look, open};
+use letter_html::{Area, NewWords, OutlineItem, OutlineKind, PageEvent, Tile};
+use support::{look, next, open};
 
 const MAIL: &str = r#"<div style="background:#123456"><h1>Vaše  objednávka</h1>
     <p><b>Pozor:</b> balík je na cestě, <a href="https://example.com/track">sledujte ho zde</a>
@@ -49,6 +49,7 @@ async fn other_words_leave_the_links_and_go_away_again() {
         passage: passages[1].clone(),
         text: text.to_owned(),
         links: vec![place, None],
+        guessed: Vec::new(),
     }]);
     // Other colours need a new document; the words must still be there.
     let mut other = look(600.);
@@ -123,6 +124,7 @@ async fn words_are_put_only_where_the_page_still_says_the_same() {
         passage: passages[0].clone(),
         text: text.to_owned(),
         links: vec![Some(start..text.len())],
+        guessed: Vec::new(),
     }]);
     let outline = page.outline().await.expect("the page");
     assert_eq!(links(&outline.items)[0].0, "Оплатить счёт");
@@ -133,4 +135,44 @@ async fn words_are_put_only_where_the_page_still_says_the_same() {
     let outline = page.outline().await.expect("the page");
     let shown: Vec<_> = links(&outline.items).iter().map(|link| link.0).collect();
     assert_eq!(shown, ["Platba", "Účet"]);
+}
+
+/// A reader has to see which words are not those of the sender.
+#[tokio::test]
+async fn guessed_words_have_dots_below_and_the_same_words_elsewhere_have_none() {
+    let mail = "<body style='margin:0;font:20px sans-serif;color:#000'>
+        <p style='margin:0'>zboží</p><p style='margin:0'>Dobrý den, zbo?í je zde</p>";
+    let (page, mut events) = open(mail);
+    let passages = page.passages().await.expect("the text");
+    let text = "Dobrý den, zboží je zde";
+    let start = text.find("zboží").expect("the word");
+    page.put(vec![NewWords {
+        passage: passages[1].clone(),
+        text: text.to_owned(),
+        links: Vec::new(),
+        guessed: std::iter::once(start..start + "zboží".len()).collect(),
+    }]);
+    let found = page.find("zboží").await.expect("the places").places;
+    page.find("").await.expect("no search");
+    // Changes between dark and light in the rows at the foot of a word. Dots
+    // have more than letters.
+    let changes = |tile: &Tile, word: Area| {
+        let foot = (word.y + word.height) as usize;
+        let columns = word.x as usize..(word.x + word.width) as usize;
+        let rows = (foot - 2..foot).map(|row| {
+            let at = |column| (row * tile.width as usize + column) * 4;
+            let dark: Vec<_> = columns.clone().map(|it| tile.pixels[at(it)] < 90).collect();
+            dark.windows(2).filter(|two| two[0] != two[1]).count()
+        });
+        rows.max().unwrap_or_default()
+    };
+    loop {
+        // Tiles from before the change come first.
+        if let PageEvent::Tile(tile) = next(&mut events).await
+            && changes(&tile, found[1][0]) > 15
+        {
+            assert_eq!(changes(&tile, found[0][0]), 0);
+            break;
+        }
+    }
 }

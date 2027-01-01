@@ -5,6 +5,7 @@ mod canvas;
 mod document;
 mod engine;
 mod extent;
+mod guesses;
 mod hidden;
 mod limits;
 mod lines;
