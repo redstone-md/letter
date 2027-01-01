@@ -4,8 +4,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use chrono::{DateTime, Utc};
 use letter_attention::{
-    Act, Case, CaseState, ClosedBy, DecidedBy, Ledger, MessageKey, NewDecision, NewReturn,
-    PortError, ReturnItem, Returns, Target,
+    Act, Case, CaseState, ClosedBy, Ledger, MessageKey, NewReturn, PortError, ReturnItem, Returns,
+    Target,
 };
 use letter_mail::MailStore;
 use letter_spam::Verdict;
@@ -70,6 +70,26 @@ impl Decisions {
         group: &[MessageKey],
     ) -> Result<Receipt, Fault> {
         let _turn = self.turn.lock().unwrap_or_else(PoisonError::into_inner);
+        // The rules judge such a mail in between, and they write as well.
+        let is_judged_meanwhile = matches!(
+            (&item, &command),
+            (ReturnItem::Mail(_), Command::ChangeDate(_))
+        );
+        if is_judged_meanwhile {
+            return self.write_all(item, command, group);
+        }
+        // A group of judgements may be on its way to the file. What is read
+        // here must not be older than that.
+        self.work
+            .together(|| self.write_all(item, command, group))?
+    }
+
+    fn write_all(
+        &self,
+        item: ReturnItem,
+        command: Command,
+        group: &[MessageKey],
+    ) -> Result<Receipt, Fault> {
         let now = Utc::now();
         let case = self.case_of(&item)?;
         let messages = match (&item, &case) {
@@ -223,54 +243,6 @@ impl Decisions {
                 note,
             },
         )?;
-        Ok(())
-    }
-
-    pub(super) fn decide_mails(
-        &self,
-        receipt: &mut Receipt,
-        act: Act,
-        now: DateTime<Utc>,
-    ) -> Result<(), Fault> {
-        for key in receipt.before.messages.clone() {
-            // The case would say where the mail stands, whatever is decided.
-            if act != Act::NeedsMe {
-                self.work.detach(&key)?;
-            }
-            self.decide(receipt, act, Target::Mail(key), now)?;
-        }
-        Ok(())
-    }
-
-    fn decide_all(
-        &self,
-        receipt: &mut Receipt,
-        act: Act,
-        target: Option<Target>,
-        now: DateTime<Utc>,
-    ) -> Result<(), Fault> {
-        if let Some(target) = target {
-            self.decide(receipt, act, target, now)?;
-            self.dissolve(receipt, act)?;
-        }
-        Ok(())
-    }
-
-    fn decide(
-        &self,
-        receipt: &mut Receipt,
-        act: Act,
-        target: Target,
-        now: DateTime<Utc>,
-    ) -> Result<(), Fault> {
-        let decision = NewDecision {
-            by: DecidedBy::You,
-            act,
-            target: target.clone(),
-        };
-        let id = self.work.decide(now, &decision)?;
-        receipt.before.decisions.push(id);
-        receipt.reach.push(target);
         Ok(())
     }
 

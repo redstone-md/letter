@@ -17,6 +17,7 @@ use tokio::runtime::Runtime;
 use super::{Balance, Command, Decisions, Desk, Fault, Receipt};
 use crate::app::spam_filter::SpamFilter;
 
+mod at_once;
 mod campaign;
 mod commands;
 mod crash;
@@ -53,9 +54,13 @@ struct Bench {
 
 impl Bench {
     fn new() -> Self {
+        Self::on(WorkStore::in_memory().expect("a work store"))
+    }
+
+    fn on(work: WorkStore) -> Self {
         let bench = Self {
             store: Arc::new(MailStore::in_memory().expect("a mail store")),
-            work: Arc::new(WorkStore::in_memory().expect("a work store")),
+            work: Arc::new(work),
             runtime: Runtime::new().expect("a runtime"),
             // Nobody listens there.
             dns: DnsServers::At(([127, 0, 0, 1], 9).into()),

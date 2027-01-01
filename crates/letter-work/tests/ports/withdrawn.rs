@@ -35,10 +35,17 @@ fn only_a_case_that_nobody_heard_of_is_withdrawn() {
 
     let withdrawn = [1, 2, 3, 9].map(|number| store.withdraw_case(&key(number)).expect("write"));
 
-    assert_eq!(withdrawn, [true, false, false, false]);
+    assert_eq!(withdrawn, [Some(quiet), None, None, None]);
     assert!(store.case(quiet).expect("read").is_none());
     let left = AlertBook::due(&store).expect("alerts");
     assert!(left.iter().all(|alert| alert.request.case != Some(quiet)));
+
+    let again = store.open_as(quiet, &key(1), hour(0), &open(ticket()));
+    assert_eq!(
+        again.expect("apply"),
+        Some(quiet),
+        "it may be on the screen"
+    );
 }
 
 /// The user may have heard of the case, but not worked with it.
@@ -84,7 +91,7 @@ fn a_case_that_the_user_used_is_not_taken_out() {
         set.expect("set");
     }
 
-    assert!(!store.withdraw_case(&key(2)).expect("write"));
+    assert_eq!(store.withdraw_case(&key(2)).expect("write"), None);
     let taken = [1, 2, 3, 4, 5, 9].map(|number| store.take_out(&key(number)).expect("write"));
     assert_eq!(taken, [true, false, false, false, false, false]);
     assert!(store.case(told).expect("read").is_none());

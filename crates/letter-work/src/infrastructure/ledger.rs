@@ -60,7 +60,7 @@ impl Ledger for WorkStore {
         at: DateTime<Utc>,
         change: &CaseChange,
     ) -> Result<Option<CaseId>, PortError> {
-        self.write(|work| CaseChanges(work).apply(message, at, change))
+        self.write(|work| CaseChanges(work).apply(message, at, change, None))
     }
 
     fn set_state(

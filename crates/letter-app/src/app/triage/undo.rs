@@ -20,7 +20,7 @@ impl Decisions {
     /// Whoever calls it calls `follow_undone` next.
     pub fn take_back(&self, receipt: &Receipt) -> Result<(), Fault> {
         let _turn = self.turn.lock().unwrap_or_else(PoisonError::into_inner);
-        self.restore(receipt, Utc::now())
+        self.work.together(|| self.restore(receipt, Utc::now()))?
     }
 
     /// Lets the mail of a command that was taken back stand as it did before.

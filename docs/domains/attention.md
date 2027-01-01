@@ -54,7 +54,8 @@ The first step that has an answer wins.
 9. Everything else is Unclear.
 
 At the first reading mail is judged while the history is still short. When a mailbox is read,
-Letter judges once more what is unclear and what a better history can change.
+Letter judges once more what is unclear and what a better history can change. A case that is opened
+again then keeps its number, because its row may be on the screen.
 
 The result depends only on the message, your decisions, the version of the rules and the
 history as it was when the message arrived. So Letter can judge old mail again after an

@@ -17,6 +17,7 @@ mod command;
 mod consequences;
 mod crediting;
 mod crew;
+mod deciding;
 mod decisions;
 mod evidence;
 mod fault;
@@ -76,7 +77,7 @@ pub struct Desk {
     store: Arc<MailStore>,
     work: Arc<WorkStore>,
     intake: Arc<TriageIntake>,
-    affected: Arc<Affected>,
+    pub(crate) affected: Arc<Affected>,
     comeback: Arc<Comeback>,
     repair: Arc<Repair>,
     troubles: Arc<Troubles>,

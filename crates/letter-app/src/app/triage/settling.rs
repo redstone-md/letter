@@ -6,7 +6,7 @@
 //! long as nobody has heard of it.
 
 use chrono::Utc;
-use letter_attention::{Ledger, MessageKey, Place, PortError, SignalLog, Target};
+use letter_attention::{CaseId, Ledger, MessageKey, Place, PortError, SignalLog, Target};
 use letter_mail::Origin;
 use letter_work::WorkStore;
 
@@ -34,15 +34,16 @@ impl Settling<'_> {
     }
 
     /// Takes back what an unsettled mail opened, before it is judged again. The
-    /// user may have decided about it meanwhile, and then it stays.
-    pub fn take_back(&self, key: &MessageKey, origin: Origin) -> Result<(), PortError> {
+    /// user may have decided about it meanwhile, and then it stays. Returns the
+    /// case that is gone.
+    pub fn take_back(&self, key: &MessageKey, origin: Origin) -> Result<Option<CaseId>, PortError> {
         if origin == Origin::Again
             && self.affected.is_settling(key)
             && self.work.decision(&Target::Mail(key.clone()))?.is_none()
         {
-            self.work.withdraw_case(key)?;
+            return self.work.withdraw_case(key);
         }
-        Ok(())
+        Ok(None)
     }
 }
 

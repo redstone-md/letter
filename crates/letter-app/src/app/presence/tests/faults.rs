@@ -100,7 +100,8 @@ fn a_case_that_ends_while_it_is_told_does_not_stop_the_other_marks() {
     computer.receive(1, at("2 09:00"), None);
     computer.receive(2, at("2 09:00"), None);
     let told = computer.plan(at("2 09:01")).signals;
-    assert!(computer.work.withdraw_case(&key(1)).expect("withdrawn"));
+    let gone = computer.work.withdraw_case(&key(1)).expect("withdrawn");
+    assert!(gone.is_some());
 
     for signal in &told {
         let marked = signal.marks.write(&computer.work, at("2 09:01"));

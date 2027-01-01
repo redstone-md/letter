@@ -1,5 +1,6 @@
 //! Takes a message through the rules, in the order that survives a crash.
 
+mod cases;
 mod late;
 
 use std::{
@@ -10,8 +11,9 @@ use std::{
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
-    AlertBook, AlertLimit, AlertRequest, CaseChange, Evidence, Facts, History, Ledger, MessageKey,
-    Place, Placement, PortError, SenderCheck, SmallReader, Triage, WordRules, write_records,
+    AlertBook, AlertLimit, AlertRequest, CaseChange, CaseId, Evidence, Facts, History, Ledger,
+    MessageKey, Place, Placement, PortError, SenderCheck, SmallReader, Triage, WordRules,
+    write_records,
 };
 use letter_mail::{
     AnalysisRecord, Correspondence, FolderRole, Intake, MailStore, MessageId, Origin,
@@ -128,7 +130,7 @@ impl TriageIntake {
         facts: &Facts,
         origin: Origin,
     ) -> Result<AnalysisRecord, PortError> {
-        self.settling().take_back(&message.key, origin)?;
+        let withdrawn = self.settling().take_back(&message.key, origin)?;
         if self.triage.is_outgrown(evidence, facts)? && self.work.take_out(&message.key)? {
             tracing::info!("took out a case that newer rules do not open");
         }
@@ -138,7 +140,7 @@ impl TriageIntake {
             (placement.place, placement.case) = (Place::Ordinary, CaseChange::None);
             placement.alert = None;
         } else {
-            self.teach(message, evidence, facts, &placement, origin)?;
+            self.teach(message, evidence, facts, &placement, origin, withdrawn)?;
         }
         let records = write_records(facts, &placement).map_err(PortError::unavailable)?;
         if let Some(wish) = placement.alert {
@@ -158,6 +160,7 @@ impl TriageIntake {
         facts: &Facts,
         placement: &Placement,
         origin: Origin,
+        withdrawn: Option<CaseId>,
     ) -> Result<(), PortError> {
         let now = Utc::now();
         let seen = self
@@ -166,7 +169,7 @@ impl TriageIntake {
         self.touch(seen.affected, origin);
         self.settling()
             .note(&message.key, placement.place, origin)?;
-        self.change_cases(evidence, placement, now)?;
+        self.change_cases(evidence, placement, withdrawn, now)?;
         self.evidence.learn(evidence, facts)?;
         self.troubles.heard(evidence, facts, now)?;
         self.learn_people(message, evidence, now);
@@ -178,34 +181,6 @@ impl TriageIntake {
             self.comeback.heard_from(evidence, facts, now)?;
         }
         self.keeper.follow(message, placement.place, now)
-    }
-
-    /// Carries out what the message does to the cases. Other messages of a
-    /// case that moved stand somewhere else from now on.
-    fn change_cases(
-        &self,
-        evidence: &Evidence,
-        placement: &Placement,
-        now: DateTime<Utc>,
-    ) -> Result<(), PortError> {
-        let key = &evidence.key;
-        let at = evidence.arrival.at.or(evidence.content.written_at);
-        let before = match &placement.case {
-            CaseChange::Update { case, .. } => self.work.case(*case)?,
-            CaseChange::Open(_) | CaseChange::None => self.work.case_of(key)?,
-        };
-        let Some(id) = self.work.apply(key, at.unwrap_or(now), &placement.case)? else {
-            return Ok(());
-        };
-        let Some(case) = self.work.case(id)? else {
-            return Ok(());
-        };
-        self.comeback.case_moved(&case, now)?;
-        if before.is_some_and(|before| before.state != case.state) {
-            let others = case.messages.into_iter().filter(|other| other != key);
-            self.affected.add(others);
-        }
-        Ok(())
     }
 
     /// Fills the address book, which completes recipients. It only helps with

@@ -31,11 +31,13 @@ struct Voice {
 }
 
 impl CaseChanges<'_> {
+    /// A case that is new gets `number`, or the next free one.
     pub fn apply(
         &self,
         message: &MessageKey,
         at: DateTime<Utc>,
         change: &CaseChange,
+        number: Option<CaseId>,
     ) -> Result<Option<CaseId>, WorkError> {
         let standing = Cases(self.0).id_of(message)?;
         match change {
@@ -52,7 +54,7 @@ impl CaseChanges<'_> {
                     self.open_again(id, message, at, draft)?;
                     return Ok(Some(id));
                 }
-                let id = self.open(at, draft)?;
+                let id = self.open(number, at, draft)?;
                 self.join(id, message, at, true)?;
                 CaseFacts(self.0).add_objects(id, &draft.objects)?;
                 Ok(Some(id))
@@ -60,12 +62,17 @@ impl CaseChanges<'_> {
         }
     }
 
-    fn open(&self, at: DateTime<Utc>, draft: &CaseDraft) -> Result<CaseId, WorkError> {
+    fn open(
+        &self,
+        number: Option<CaseId>,
+        at: DateTime<Utc>,
+        draft: &CaseDraft,
+    ) -> Result<CaseId, WorkError> {
         self.0.execute(
             "INSERT INTO cases(party, who, title, account, due, due_from, has_countdown,
                  consequence, consequence_from, answer_way, case_number, invitation, reasons,
-                 state, state_since, opened_at, matter)
-             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?6, ?9, ?10, ?11, ?12, ?13, ?6, ?6, ?14)",
+                 state, state_since, opened_at, matter, id)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?6, ?9, ?10, ?11, ?12, ?13, ?6, ?6, ?14, ?15)",
             params![
                 PartyName::text(&draft.party),
                 draft.who,
@@ -81,6 +88,7 @@ impl CaseChanges<'_> {
                 Json(&draft.reasons),
                 Word(CaseState::NeedsMe),
                 draft.matter,
+                number.map(|CaseId(number)| number),
             ],
         )?;
         Ok(CaseId(self.0.last_insert_rowid()))

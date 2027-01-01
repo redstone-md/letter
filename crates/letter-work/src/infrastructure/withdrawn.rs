@@ -1,12 +1,14 @@
 //! Cases that rules opened by mistake, as long as the user left them alone.
 
+use chrono::{DateTime, Utc};
 use letter_attention::{
-    AlertState, Case, CaseId, CaseState, DeadlineBasis, MessageKey, PortError, ReasonValue,
-    ReturnItem, Target,
+    AlertState, Case, CaseChange, CaseId, CaseState, DeadlineBasis, MessageKey, PortError,
+    ReasonValue, ReturnItem, Target,
 };
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
+    case_changes::CaseChanges,
     cases::Cases,
     columns::{Json, Word},
     returns::item_name,
@@ -16,21 +18,34 @@ use crate::{error::WorkError, store::WorkStore};
 impl WorkStore {
     /// Removes the case that this message alone stands for, as if it had never
     /// been opened. One that the user has touched or was told of stays, and so
-    /// does one that an answer or a trouble refers to.
-    pub fn withdraw_case(&self, message: &MessageKey) -> Result<bool, PortError> {
+    /// does one that an answer or a trouble refers to. Returns which one it
+    /// was, for `open_as`.
+    pub fn withdraw_case(&self, message: &MessageKey) -> Result<Option<CaseId>, PortError> {
         self.write(|work| {
             let case = Cases(work).of(message)?;
             let Some(case) = case.filter(is_left_alone) else {
-                return Ok(false);
+                return Ok(None);
             };
             if is_referred_to(work, case.id)? || was_told(work, case.id)? {
-                return Ok(false);
+                return Ok(None);
             }
             // An alert that was dropped could not be asked for again.
             work.execute("DELETE FROM alerts WHERE case_id = ?1", [case.id.0])?;
             work.execute("DELETE FROM cases WHERE id = ?1", [case.id.0])?;
-            Ok(true)
+            Ok(Some(case.id))
         })
+    }
+
+    /// `apply` for a message whose case was withdrawn a moment ago. Opens it
+    /// under the number that it had: the user may have it on his screen.
+    pub fn open_as(
+        &self,
+        withdrawn: CaseId,
+        message: &MessageKey,
+        at: DateTime<Utc>,
+        change: &CaseChange,
+    ) -> Result<Option<CaseId>, PortError> {
+        self.write(|work| CaseChanges(work).apply(message, at, change, Some(withdrawn)))
     }
 
     /// Takes this message out of the case that it alone stands for, which ends
