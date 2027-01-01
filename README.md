@@ -28,9 +28,9 @@ It reads all your mailboxes and puts first what needs an answer or an action, wi
 </p>
 
 <p>Which Mac? Apple menu, <b>About This Mac</b>: the line <b>Chip</b> says Apple M…, or <b>Processor</b> says Intel.<br>
-<a href="#download"><b>What to press after the download</b></a> · <a href="https://redstone-md.github.io/letter/"><b>See Letter at work on its website</b></a></p>
+<a href="#download"><b>What to press after the download</b></a> · <a href="https://letter.but.red/"><b>See Letter at work on its website</b></a></p>
 
-[Website](https://redstone-md.github.io/letter/) · [How&nbsp;it&nbsp;works](#how-it-works) · [Download](#download) · [Features](#features) · [Quick&nbsp;start](#quick-start) · [Usage](#usage) · [Configuration](#configuration)<br>
+[Website](https://letter.but.red/) · [How&nbsp;it&nbsp;works](#how-it-works) · [Download](#download) · [Features](#features) · [Quick&nbsp;start](#quick-start) · [Usage](#usage) · [Configuration](#configuration)<br>
 [Privacy](#privacy) · [Project&nbsp;structure](#project-structure) · [Documentation](#documentation) · [Contributing](#contributing) · [License](#license)
 
 </div>

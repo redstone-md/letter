@@ -1,19 +1,18 @@
-# Published at https://redstone-md.github.io/letter/ by .github/workflows/pages.yml.
+# Published at https://letter.but.red/ by .github/workflows/pages.yml.
 
 [site]
 name = "Letter"
-url = "https://redstone-md.github.io"
+url = "https://letter.but.red"
 language = "en"
 
 [build]
-# Also written in features/site/site.ts; scripts/check-export.mjs fails when the two differ.
-base_path = "/letter"
+# No base_path: the site lies at the root of its domain. One set here also goes into features/site/site.ts;
+# scripts/check-export.mjs fails when the two differ.
 trailing_slash = true
 
 [seo]
 sitemap = true
-# Crawlers read robots.txt only at the root of the host, which is not ours.
-robots = false
+robots = true
 llms = false
 
 [i18n]
