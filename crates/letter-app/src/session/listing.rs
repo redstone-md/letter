@@ -201,7 +201,13 @@ impl Session {
         }
         // A mail that arrives brings its thread itself, or not at all.
         let is_here = self.mail.selected.is_some() && self.mail.arriving.is_none();
-        if is_here && self.mail.selected == request.selected {
+        // The user may have gone on within the conversation meanwhile.
+        let thread = snapshot.thread.iter();
+        let is_same = self.mail.selected == request.selected
+            || thread
+                .map(|it| Some(it.id))
+                .any(|id| id == self.mail.selected);
+        if is_here && is_same {
             self.mail.thread = snapshot.thread;
         }
     }
