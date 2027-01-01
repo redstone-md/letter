@@ -32,6 +32,10 @@ impl Running {
         self.jobs.iter().filter(|running| is_large(running))
     }
 
+    pub fn job(&self, id: JobId) -> Option<&RunningJob> {
+        self.jobs.iter().find(|running| running.job.id == id)
+    }
+
     /// Small acts that a server does not take, and why the first of them.
     pub fn held_up(&self) -> Option<(usize, &AccountId, Halt)> {
         let small = self.jobs.iter().filter(|running| !is_large(running));

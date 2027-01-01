@@ -87,11 +87,6 @@ impl HealthState {
             .any(|mailbox| !mailbox.is_read() && mailbox.reason() == Some(FailureKind::DiskFull))
     }
 
-    /// Messages of all servers whose text is not here yet.
-    pub fn missing(&self) -> u64 {
-        self.mailboxes.values().map(Mailbox::missing).sum()
-    }
-
     pub fn summary(&self) -> HealthSummary {
         let mut summary = HealthSummary {
             total: self.mailboxes.len(),

@@ -10,7 +10,7 @@ pub const PATIENCE: Duration = Duration::from_millis(300);
 /// A sign that came stays so long, or nobody could read it.
 const LEAST: Duration = Duration::from_millis(400);
 /// A server that says nothing for so long may never answer.
-const SILENCE: Duration = Duration::from_secs(20);
+pub const SILENCE: Duration = Duration::from_secs(20);
 
 /// What a wait looks like now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

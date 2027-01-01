@@ -170,6 +170,6 @@ pub fn progress_words(tally: &JobTally) -> String {
 }
 
 /// How many messages of a job the servers have answered about.
-pub(super) fn answered(tally: &JobTally) -> u32 {
+pub fn answered(tally: &JobTally) -> u32 {
     tally.done + tally.refused + tally.elsewhere + tally.ambiguous
 }

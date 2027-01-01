@@ -13,9 +13,9 @@ use letter_mail::MessageId;
 pub use super::board_rows::{
     Board, CameBack, CameBackWhy, CaseRow, DaySummary, DueTime, People, PersonRow, UnreadPile,
 };
-use super::now_list::Kind;
 pub use super::unclear_rows::{Unclear, UnclearEntry, UnclearRow};
 pub use super::waiting_rows::{AskedRow, LaterRow};
+use super::{doing::Judging, now_list::Kind};
 use crate::app::triage::Balance;
 
 /// The state behind the attention pages. `Session::attention`.
@@ -34,8 +34,8 @@ pub struct AttentionState {
     pub decided: usize,
     /// The result of the last comparison of mail and places.
     pub balance: Balance,
-    /// Older mails that are judged again right now.
-    pub judging: usize,
+    /// Mails that are judged right now.
+    pub judging: Judging,
     /// Letter was not running from then until `started_at`.
     pub closed_since: Option<DateTime<Utc>>,
     pub started_at: DateTime<Utc>,
@@ -98,7 +98,7 @@ impl Default for AttentionState {
             is_read: false,
             decided: 0,
             balance: Balance::default(),
-            judging: 0,
+            judging: Judging::default(),
             closed_since: None,
             started_at: Utc::now(),
             cursor: None,

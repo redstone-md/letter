@@ -182,7 +182,7 @@ impl NowPage {
                     return session.show(Page::Accounts, cx);
                 }
                 for account in &accounts {
-                    session.synchronize_account(account);
+                    session.check_account(account, cx);
                 }
             });
         });

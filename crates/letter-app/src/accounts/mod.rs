@@ -46,7 +46,8 @@ pub use browser::service_name;
 pub use form_card::Joined;
 pub use health_page::HealthPage;
 pub use health_words::{
-    checking, failure_words, fault_line, last_check, reason_words, summary, summary_parts,
+    checking, failure_words, fault_line, last_check, reason_words, remedy, state_words, summary,
+    summary_parts,
 };
 pub use import_list::ImportList;
 pub use import_moving::{Found, Move};

@@ -74,3 +74,18 @@ pub enum SyncEvent {
         until: DateTime<Utc>,
     },
 }
+
+impl SyncEvent {
+    /// The account whose worker tells it.
+    pub fn account(&self) -> &AccountId {
+        match self {
+            Self::Started(account) | Self::Finished(account) | Self::SingleConnection(account) => {
+                account
+            }
+            Self::Changed { account, .. }
+            | Self::Progress { account, .. }
+            | Self::HistoryPaused { account, .. } => account,
+            Self::Health(health) => &health.account,
+        }
+    }
+}

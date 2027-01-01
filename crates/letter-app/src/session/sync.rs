@@ -30,6 +30,13 @@ pub struct SyncTasks {
     pub(super) refreshing: Refreshing,
 }
 
+impl SyncTasks {
+    /// The accounts that can be asked.
+    pub(super) fn asked(&self) -> impl Iterator<Item = &AccountId> {
+        self.accounts.keys()
+    }
+}
+
 struct SyncTask {
     worker: JoinHandle<()>,
     wake: SyncWake,
@@ -136,6 +143,7 @@ impl Session {
             couriers.stop(id);
         }
         self.health.syncing.remove(id);
+        self.forget_check(id);
     }
 
     /// Asks every worker to synchronise now.
@@ -146,11 +154,10 @@ impl Session {
         self.reload(cx);
     }
 
-    /// Asks the worker of one account to synchronise now.
-    pub fn synchronize_account(&self, id: &AccountId) {
-        if let Some(task) = self.sync_tasks.accounts.get(id) {
-            task.wake.wake();
-        }
+    /// Asks the worker of one account to synchronise now. False without one.
+    pub fn synchronize_account(&self, id: &AccountId) -> bool {
+        let task = self.sync_tasks.accounts.get(id);
+        task.inspect(|task| task.wake.wake()).is_some()
     }
 
     /// Asks the caretaker for something.
@@ -172,7 +179,7 @@ impl Session {
 
     /// The moment mailboxes are judged from. Nobody reads those of the demo, so
     /// time must not make them look forgotten.
-    pub(super) fn health_time(&self) -> DateTime<Utc> {
+    pub fn health_time(&self) -> DateTime<Utc> {
         if self.services.is_online {
             Utc::now()
         } else {
@@ -190,7 +197,7 @@ impl Session {
         for event in events {
             match event {
                 Event::Sync(event) => {
-                    has_news |= self.health.hear(&event, now);
+                    has_news |= self.hear_sync(&event, now, cx);
                     match event {
                         SyncEvent::Changed { .. } => has_new_mail = true,
                         SyncEvent::Finished(account) => {
@@ -228,7 +235,7 @@ impl Session {
                         has_news = true;
                     }
                     DeskEvent::Judging(left) => {
-                        self.attention.judging = left;
+                        self.attention.judging.tell(left);
                         has_news = true;
                     }
                     DeskEvent::Learnt(account) => self.replace_account(*account),

@@ -50,7 +50,7 @@ impl Session {
 
     /// Whoever asks for new mail wants to see what is here already.
     pub fn ask_for_mail(&mut self, cx: &mut Context<Self>) {
-        self.synchronize(cx);
+        self.check_all(cx);
         if self.page.is_attention() && self.unshown() > 0 {
             self.lay_rows(cx);
         }

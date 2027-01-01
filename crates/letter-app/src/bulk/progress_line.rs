@@ -3,7 +3,7 @@
 
 use gpui::{AnyElement, App, Div, Entity, div, prelude::*};
 use letter_accounts::AccountId;
-use letter_mail::MailChange;
+use letter_mail::{JobId, MailChange};
 use rust_i18n::t;
 
 use super::{
@@ -32,7 +32,7 @@ pub fn progress_line(session: &Entity<Session>, cx: &App) -> Option<AnyElement> 
         .large()
         .take(SHOWN)
         .enumerate()
-        .map(|(index, job)| of_job(index, job, running.halt_of(job), session, cx))
+        .map(|(index, job)| of_job(index, job, running, session, cx))
         .collect();
     let hidden = running.large().count().saturating_sub(SHOWN);
     let held = running.held_up().map(|(count, account, halt)| {
@@ -80,7 +80,7 @@ pub fn progress_line(session: &Entity<Session>, cx: &App) -> Option<AnyElement> 
 fn of_job(
     index: usize,
     running: &RunningJob,
-    halt: Option<(&AccountId, Halt)>,
+    jobs: &Running,
     session: &Entity<Session>,
     cx: &App,
 ) -> Div {
@@ -89,31 +89,11 @@ fn of_job(
     let job = &running.job;
     let name = job_name(job, &state.mail.folders);
     let progress = progress_words(&job.tally);
-    let note = if job.is_paused {
-        Some(t!("bulk.paused").into_owned())
-    } else {
-        halt.map(|(account, halt)| halt_words(state, account, halt))
-    };
+    let note = hindrance(state, jobs, running);
+    let is_halted = jobs.halt_of(running).is_some();
     let (id, is_paused) = (job.id, job.is_paused);
-    let pausing = session.clone();
-    let label = if is_paused {
-        t!("bulk.go_on")
-    } else {
-        t!("bulk.pause")
-    };
-    let pause = Button::new(("pause", index), label.into_owned())
-        .small()
-        .on_click(move |_, _, cx| {
-            pausing.update(cx, |session, cx| session.pause_job(id, !is_paused, cx));
-        });
-    let again = (halt.is_some() && !is_paused).then(|| {
-        let session = session.clone();
-        Button::new(("again", index), t!("bulk.try_now"))
-            .small()
-            .on_click(move |_, _, cx| {
-                session.update(cx, |session, cx| session.pause_job(id, false, cx));
-            })
-    });
+    let pause = pause_button(session, id, !is_paused);
+    let again = (is_halted && !is_paused).then(|| again_button(session, id));
     let is_deletion = job.change == MailChange::Delete;
     let undo = can_take_back(running).then(|| {
         let session = session.clone();
@@ -129,7 +109,7 @@ fn of_job(
                 });
             })
     });
-    let symbol = if is_paused || halt.is_some() {
+    let symbol = if is_paused || is_halted {
         IconName::Clock
     } else {
         IconName::Refresh
@@ -170,6 +150,40 @@ fn line(symbol: IconName, cx: &App) -> Div {
         .items_center()
         .gap(dp(8.))
         .child(icon(symbol, dp(16.), Palette::of(cx).muted))
+}
+
+/// Why a job does not go on.
+pub fn hindrance(session: &Session, running: &Running, job: &RunningJob) -> Option<String> {
+    if job.job.is_paused {
+        return Some(t!("bulk.paused").into_owned());
+    }
+    let (account, halt) = running.halt_of(job)?;
+    Some(halt_words(session, account, halt))
+}
+
+/// Lets a job go on that was stopped, or stops it.
+pub fn pause_button(session: &Entity<Session>, job: JobId, goes_on: bool) -> Button {
+    let label = if goes_on {
+        t!("bulk.pause")
+    } else {
+        t!("bulk.go_on")
+    };
+    let session = session.clone();
+    Button::new(("pause", job.0 as u64), label.into_owned())
+        .small()
+        .on_click(move |_, _, cx| {
+            session.update(cx, |session, cx| session.pause_job(job, goes_on, cx));
+        })
+}
+
+/// Asks the server again that a job waits for.
+pub fn again_button(session: &Entity<Session>, job: JobId) -> Button {
+    let session = session.clone();
+    Button::new(("again", job.0 as u64), t!("bulk.try_now"))
+        .small()
+        .on_click(move |_, _, cx| {
+            session.update(cx, |session, cx| session.pause_job(job, false, cx));
+        })
 }
 
 fn halt_words(session: &Session, account: &AccountId, halt: Halt) -> String {

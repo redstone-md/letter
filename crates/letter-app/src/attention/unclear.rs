@@ -259,7 +259,11 @@ impl Render for UnclearPage {
         let rows = state.attention.unclear_rows();
         let position = self.position(&rows);
         let count = position.map(|index| position_words(index, total));
-        let sorting = (state.attention.judging > 0).then(|| t!("unclear.sorting").into_owned());
+        let sorting = state
+            .attention
+            .judging
+            .is_going_on()
+            .then(|| t!("unclear.sorting").into_owned());
         let count = [count, loading.clone(), sorting].into_iter().flatten();
         let count = Some(count.collect::<Vec<_>>().join(" · ")).filter(|it| !it.is_empty());
         let page = div().size_full().flex().flex_col().type_body().child(

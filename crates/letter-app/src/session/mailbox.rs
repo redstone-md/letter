@@ -9,6 +9,9 @@ const SILENT: TimeDelta = TimeDelta::minutes(15);
 /// Mailboxes are looked at every minute while the computer is awake.
 const ASLEEP: TimeDelta = TimeDelta::minutes(5);
 
+/// A watched inbox is asked every 9 minutes.
+pub(super) const LATELY: TimeDelta = TimeDelta::minutes(10);
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mailbox {
     pub state: AccountState,
@@ -48,6 +51,18 @@ impl Mailbox {
         self.folder(FolderRole::Inbox)?.last_ok
     }
 
+    /// Whether the inbox answered lately, also while older mail is still read.
+    pub fn is_inbox_read(&self, now: DateTime<Utc>) -> bool {
+        match self.state {
+            AccountState::Current => true,
+            AccountState::CatchingUp { .. } => {
+                let last = self.last_read();
+                last.is_some_and(|at| now - at <= LATELY)
+            }
+            _ => false,
+        }
+    }
+
     pub fn spam_last_read(&self) -> Option<DateTime<Utc>> {
         self.folder(FolderRole::Spam)?.last_ok
     }
@@ -72,12 +87,6 @@ impl Mailbox {
             AccountState::NotRead { reason, .. } => Some(reason),
             _ => None,
         }
-    }
-
-    /// Messages of the server whose text is not here yet.
-    pub fn missing(&self) -> u64 {
-        let progress = self.progress.filter(|progress| !progress.is_over);
-        progress.map_or(0, |it| it.total.saturating_sub(it.read))
     }
 
     /// False when silence from this mailbox means nothing.

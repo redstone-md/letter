@@ -36,7 +36,7 @@ pub fn fault_line(session: &Entity<Session>, id: &AccountId, cx: &App) -> Option
 
 /// The one thing that helps a mailbox that is not read: a new sign-in, where
 /// also the servers can be corrected, or only another try.
-pub(super) fn remedy(session: &Entity<Session>, account: &Account, state: &AccountState) -> Button {
+pub fn remedy(session: &Entity<Session>, account: &Account, state: &AccountState) -> Button {
     let needs_form = matches!(
         state,
         AccountState::NotRead { reason, .. }
@@ -65,7 +65,7 @@ pub(super) fn remedy(session: &Entity<Session>, account: &Account, state: &Accou
             if needs_form {
                 session.repair_account(&account, cx);
             } else {
-                session.synchronize_account(&account.id);
+                session.check_account(&account.id, cx);
             }
         });
     })
@@ -108,7 +108,7 @@ fn ago(date: DateTime<Utc>) -> String {
     }
 }
 
-pub(super) fn state_words(mailbox: &Mailbox) -> String {
+pub fn state_words(mailbox: &Mailbox) -> String {
     match &mailbox.state {
         AccountState::Current => mailbox.last_read().map_or_else(
             || t!("health.checked").into_owned(),
@@ -247,21 +247,10 @@ fn parts(session: &Session, some_read: &str) -> (String, Option<String>) {
     if total == 0 {
         return (t!("status.no_accounts").into_owned(), None);
     }
-    if let Some(words) = checking(session) {
-        return (words, None);
-    }
     let health = session.health.summary();
-    let missing = session.health.missing();
-    if missing > 0 && health.not_read.is_empty() {
-        let left = plural("status.missing", missing);
-        return (t!("status.reading_old").into_owned(), Some(left));
-    }
-    // A decision of the user has mail judged again as well, which is no mail
-    // that anybody still waits for.
-    if session.attention.judging > 0 && health.not_read.is_empty() {
-        return (t!("status.judging").into_owned(), None);
-    }
-    let read = health.read as u64;
+    let now = session.health_time();
+    let mailboxes = session.health.mailboxes.values();
+    let read = mailboxes.filter(|it| it.is_inbox_read(now)).count() as u64;
     let count = if read == total {
         plural("status.all_read", total)
     } else {

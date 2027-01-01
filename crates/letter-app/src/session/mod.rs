@@ -13,6 +13,7 @@ mod chips;
 mod commands;
 mod couriers;
 pub mod data;
+pub mod doing;
 mod first_start;
 mod found_list;
 pub mod health_state;
