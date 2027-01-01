@@ -1,0 +1,53 @@
+advance_fee = [
+    "avlidne make + miljon", "anka + miljon + valgoren", "anka + miljon + cancer",
+    "miljon + palitlig person", "har donerat + till dig", "donation pa + eur",
+    "e postadress + utvald + donation", "transaktion + riskfri + miljon", "donera + 000 000",
+    "skänka + 000 000", "donera + miljon", "skänka + miljon",
+]
+prize = [
+    "du har vunnit + pris", "grattis + vunnit", "dagens vinnare", "hamta ditt pris",
+    "hamta din vinst", "utvald som vinnare", "internationella lotteriet",
+]
+inheritance = [
+    "arv + advokat + miljon", "avliden klient + miljon", "narmaste anhorig + miljon",
+    "utan arvinge + miljon", "arv på + 000 000", "arv på + miljon",
+]
+loan = [
+    "lan utan uc", "lana pengar + utan kreditupplysning", "pengar pa kontot idag",
+    "lan + betalningsanmarkning", "lan + utan sakerhet", "lån + utan kreditprövning",
+]
+easy_gain = [
+    "fordubbla din investering", "handelsrobot", "tradingrobot", "passiv inkomst + i manaden",
+    "garanterad vinst", "garanterad avkastning", "krypto + utan risk", "bitcoin + utan risk",
+    "bitcoin + helt riskfritt", "krypto + helt riskfritt", "tjana + i veckan + hemifran",
+    "bitcoin robot",
+]
+blackmail = ["webbkamera + bitcoin", "video + bitcoin", "tillgang till din enhet", "hackat + bitcoin"]
+account_trap = [
+    "losenord + gar ut idag", "losenordet + upphor idag", "behall losenord", "behall ditt losenord",
+    "brevlada + full + verifiera", "postlada + full + bekrafta", "konto + verifiera + sparrat",
+]
+parcel_fee = [
+    "paket + kunde inte levereras + betala", "paket + tullavgift", "paket + fraktavgift + betala",
+    "forsandelse + stoppats + betala",
+]
+invoice = ["faktura + bifogad", "bifogar + faktura", "obetald faktura", "forfallen faktura"]
+ranking = [
+    "forsta sidan pa google + seo", "forsta sidan pa google + garant",
+    "forsta sidan pa google + pris", "forstasidan pa google + seo",
+    "forstasidan pa google + garant", "forstasidan pa google + pris", "bakatlankar",
+    "seo + din webbplats + pris",
+]
+medicine = [
+    "viagra", "cialis", "kamagra", "utan diet + kilo", "ga ner + kilo + veckor", "erektion",
+    "utan recept + potens",
+]
+dating = [
+    "kvinnor nara dig", "sex utan forpliktelser", "nakenbilder", "intima bilder",
+    "ensam + soker en man",
+]
+gambling = ["gratissnurr", "free spins", "casino + bonus", "bonus utan insattning"]
+sale = [
+    "endast idag", "bara idag", "bestall nu", "kop nu", "sista exemplaren", "50 rabatt",
+    "60 rabatt", "70 rabatt", "fri frakt + bestall",
+]

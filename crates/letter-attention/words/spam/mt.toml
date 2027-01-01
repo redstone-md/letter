@@ -1,0 +1,42 @@
+advance_fee = [
+    "ir ragel mejjet tieghi + miljun", "armla + miljun + karita", "armla + miljun + kancer",
+    "miljun + persuna ta fiducja", "taghkom donazzjoni", "donazzjoni ta + ewro",
+    "tranzazzjoni + minghajr riskju + miljun", "nagħti donazzjoni + 000 000",
+    "donazzjoni + 000 000", "nagħti donazzjoni + miljun", "donazzjoni + miljun",
+]
+prize = ["rbaht + premju", "rbahtu + premju", "prosit + rbaht", "rebbieh tal lum", "igbor il premju"]
+inheritance = [
+    "wirt + avukat + miljun", "klijent mejjet + miljun", "minghajr werriet + miljun",
+    "wirt ta + 000 000", "wirt ta + miljun",
+]
+loan = [
+    "self + minghajr garanzija", "flus fil kont illum", "self + minghajr kontroll",
+    "self + mingħajr kontrolli",
+]
+easy_gain = [
+    "irdoppja l investiment", "robot tan negozju", "dhul passiv + fix xahar", "qligh garantit",
+    "profitt garantit", "kripto + minghajr riskju", "bitcoin + mingħajr riskju",
+    "crypto + mingħajr riskju", "qligħ garantit",
+]
+blackmail = ["webcam + bitcoin", "kamera + bitcoin", "vidjo + bitcoin", "access ghall apparat"]
+account_trap = [
+    "password + tiskadi llum", "zomm il password", "kaxxa + mimlija + ikkonferma",
+    "mailbox + mimlija + ivverifika", "kont + ivverifika + imblukkat",
+]
+parcel_fee = [
+    "pakkett + ma setax jitwassal + hallas", "pakkett + dwana + hallas",
+    "kunsinna + sospiza + hallas",
+]
+invoice = ["fattura + mehmuza", "fattura mhux imhallsa"]
+ranking = [
+    "l ewwel pagna tal google + seo", "l ewwel pagna tal google + garant",
+    "l ewwel pagna tal google + prezz", "ewwel pagna ta google + seo",
+    "ewwel pagna ta google + garant", "ewwel pagna ta google + prezz", "seo + sit tieghek + prezz",
+]
+medicine = ["viagra", "cialis", "minghajr dieta + kilo", "itlef + kilo", "minghajr ricetta"]
+dating = ["nisa vicin tieghek", "sess minghajr impenn", "ritratti nudi", "ritratti intimi"]
+gambling = ["spins b xejn", "casino + bonus", "kazino + bonus", "bonus minghajr depozitu"]
+sale = [
+    "illum biss", "ordna issa", "ixtri issa", "l ahhar bicciet", "50 skont", "60 skont", "70 skont",
+    "skont 50", "kunsinna b xejn + ordna",
+]

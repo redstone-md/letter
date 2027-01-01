@@ -35,6 +35,21 @@ pub fn first_amount(text: &str) -> Option<&str> {
     WRITTEN.find(text).map(|found| found.as_str())
 }
 
+/// A hundred thousand of a strong currency or more.
+pub(crate) fn names_fortune(text: &str) -> bool {
+    static FORTUNE: LazyLock<Expression> = LazyLock::new(|| {
+        let gap = r"[ \x{a0}\x{202f}.,'’]?";
+        let number = format!(r"[1-9]\d{{2}}{gap}\d{{3}}|[1-9]\d{{0,2}}(?:{gap}\d{{3}}){{2,3}}");
+        let sign =
+            r"(?:[€£]|[a-z]{0,2}\$|eur|usd|gbp|euros?|dollars?|pounds?|евро|євро|долл\w*|долар\w*)";
+        Expression::new(&format!(
+            r"(?i)(?:{sign}\s?(?:{number})\b|\b(?:{number})\s?{sign})"
+        ))
+        .expect("constant pattern")
+    });
+    FORTUNE.is_match(text)
+}
+
 /// Whether the subject or a displayed version of the text names a price, a sum
 /// or a balance.
 pub(crate) fn names_amount(content: &MessageContent) -> bool {
@@ -85,6 +100,21 @@ mod tests {
             assert_eq!(first_amount(text), Some(amount), "{text}");
         }
         assert_eq!(first_amount("Case 4711 of 3.11.2025"), None);
+    }
+
+    #[test]
+    fn a_fortune_has_six_digits_and_a_strong_currency() {
+        for text in [
+            "1.200.000 euros",
+            "750,000 dollars",
+            "USD 4 500 000",
+            "€250000",
+        ] {
+            assert!(names_fortune(text), "{text}");
+        }
+        for text in ["12.500 EUR", "900 000 Kč", "case 1200000", "99,000 USD"] {
+            assert!(!names_fortune(text), "{text}");
+        }
     }
 
     #[test]

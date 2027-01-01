@@ -7,6 +7,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Fewer false cases, and no important mail less. The program judges the mail of the last 90 days again
 after the first start, which takes a few minutes in a large mailbox.
 
+### Added
+
+- Spam stands under Spam from the first day, without any training: advance fees, prizes, blackmail, shops
+  with two pictures, traps for your mailbox. Letter looks at who it is written to, at the address of
+  the sender, at how it is built and at what it offers, in 39 languages, and says which signs it found.
+  No sign is enough alone. Mail of people you know, answers to you and whatever you called wanted are
+  never spam by signs.
+- One mark as spam catches the campaign: mail with the same name or subject that has another sign goes
+  too, from any address, also what waits already. Undo gives it back.
+
+### Changed
+
+- Words of earlier spam put a mail under Spam only together with another sign. Alone they also hit
+  honest mail about money and prizes.
+
 ### Fixed
 
 - "Failed in 3 minutes" says how long the work took and is no deadline, in 20 languages. Such builds

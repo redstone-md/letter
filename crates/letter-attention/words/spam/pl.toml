@@ -1,0 +1,66 @@
+advance_fee = [
+    "adres e mail + wybran + darowizn", "panstwa adres + wylosowan", "przekazac darowizne + wybran",
+    "transakcja + bez ryzyka", "zmarl + maz + milion", "wdow + milion + charytatywn",
+    "wdow + milion + rak", "milion + zaufan + osob", "darowizne w wysokosci",
+    "darowizna + zostal wylosowany", "adres e mail + wylosowan + srodk",
+    "fundusz + odszkodowan + milion", "przekazać + 000 000", "podarować + 000 000",
+    "darowizn + 000 000", "przekazać + milion", "podarować + milion", "darowizn + milion",
+]
+prize = [
+    "wybrany jako zwyciezca", "odbierz swoja nagrode", "adres e mail wygral",
+    "miedzynarodowej loterii + wygr", "zostales wybrany + zwyciezca",
+    "jestes dzisiejszym zwyciezca", "gratulacje + wygrales", "odbierz wygrana",
+    "wygral pan + nagrod",
+]
+inheritance = [
+    "zmarl + klient + milion", "najblizszy krewny + milion", "bez spadkobierc + milion",
+    "to samo nazwisko + milion", "spadek + adwokat + milion", "spadk + zmarl + milion",
+    "spadek + 000 000", "spadku + 000 000", "spadek + milion", "spadku + milion",
+]
+loan = [
+    "pozyczk + bez bik", "kredyt + bez bik", "pozyczk + bez poreczyciel",
+    "pozyczk + bez zaswiadczen", "kredyt + dla zadluzonych", "pieniadze na koncie jeszcze dzis",
+    "pozyczk + dla zadluzonych", "pożyczk + bez bik", "pożyczk + bez zaświadczeń",
+]
+easy_gain = [
+    "robot handlowy", "robot tradingowy", "gwarantowany zysk", "wplac + gwarantowan",
+    "podwoj swoja inwestycje", "dochod pasywny + miesiecznie", "kryptowalut + bez ryzyka",
+    "bitcoin + bez ryzyka", "krypto + bez ryzyka", "gwarantowany zwrot",
+]
+blackmail = [
+    "nagralem cie", "nagralem pana", "kamer + bitcoin + dla doroslych", "kamer + bitcoin",
+    "mam nagranie + bitcoin", "dostep do twojego urzadzenia", "nagranie + kontakt + bitcoin",
+]
+account_trap = [
+    "skrzynk + pelna + potwierdz", "skrzynk + przekroczy + limit", "haslo + wygas + zachowaj",
+    "konto + zweryfikuj + zablokowan", "haslo + wygasa dzisiaj", "haslo + wygasa dzis",
+    "zachowaj obecne haslo", "skrzynk + dezaktywow + potwierdz", "zweryfikuj swoja skrzynke",
+]
+parcel_fee = [
+    "paczk + doplat", "paczk + oplat + celn", "przesylk + doplat",
+    "paczk + nie mozna dostarczyc + oplat", "przesylk + oplat + celn", "paczk + wstrzyman + oplat",
+    "przesylk + wstrzyman + oplat",
+]
+invoice = ["faktur + w zalaczniku", "faktur + zalegl", "nieoplacona faktura"]
+ranking = [
+    "strona google + gwarantow", "linki zwrotne", "linkow + pozycjonowanie",
+    "pierwszej stronie google + seo", "pierwszej stronie google + garant",
+    "pierwsza strona google + seo", "pierwsza strona google + garant",
+    "pozycjonowanie stron + cennik", "linkow zwrotnych",
+]
+medicine = [
+    "viagr", "bez recepty + potencj", "bez diety + kg", "kamagra", "cialis", "schudnij + kg",
+    "na potencje", "erekcj", "bez cwiczen + kg",
+]
+dating = [
+    "seks bez zobowiazan", "kobiety w twojej okolicy", "nagie zdjecia",
+    "samotna + szukam mezczyzny", "intymne zdjecia",
+]
+gambling = [
+    "darmowych spinow", "kasyno + bonus", "darmowe spiny", "kasyno + depozyt", "bonus bez depozytu",
+    "darmowych spinów",
+]
+sale = [
+    "tylko dzis", "zamow teraz", "ostatnie sztuki", "rabat 50", "50 taniej", "70 taniej",
+    "darmowa dostawa + zamow",
+]

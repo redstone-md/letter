@@ -2,7 +2,8 @@
 
 mod classifier;
 mod model;
+mod prints;
 mod tokens;
 
-pub use classifier::{Opinion, SpamClassifier, SpamEvidence, Verdict};
+pub use classifier::{Opinion, SpamClassifier, SpamEvidence, Verdict, are_alike};
 pub use model::SpamModel;

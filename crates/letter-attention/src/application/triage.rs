@@ -20,6 +20,7 @@ use crate::{
         place::{self, context::Context, kind::kind_of, marks::marks},
         rules::choose_appointment,
         sender::last_hop,
+        spam,
         texts::prints,
     },
     model::{
@@ -30,6 +31,7 @@ use crate::{
         parties::Party,
         placement::Placement,
         sender::{Relation, Standing},
+        spam::are_enough,
         text::TextPrint,
     },
     ports::{
@@ -60,7 +62,7 @@ const MOST_REPEATED: usize = 10;
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 23;
+    pub const RULE_VERSION: u32 = 24;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -139,6 +141,7 @@ impl Triage {
             has_unclear_state: reported == StateReading::Unclear,
             state: reported.notice(),
             figures: content.alternatives.first().map_or_else(Vec::new, figures),
+            spam_signs: spam::signs(evidence, &sender),
             marks: marks(evidence, &sender),
             sender,
             text,
@@ -244,22 +247,23 @@ impl Triage {
     /// What the message teaches the history.
     pub fn observation(&self, evidence: &Evidence, facts: &Facts) -> Observation {
         let is_received = !evidence.is_outgoing;
-        // Spam that signs its mail must not earn a relation by repetition.
-        let is_proven = is_received
-            && facts.sender.standing == Standing::Proven
-            && evidence.found_in != FoundIn::Spam;
+        // Spam must not earn a relation by repetition, whoever signs it.
+        let is_spam = evidence.found_in == FoundIn::Spam || are_enough(&facts.spam_signs);
+        let is_proven = is_received && facts.sender.standing == Standing::Proven && !is_spam;
         Observation {
             key: evidence.key.clone(),
             at: evidence.seen_from(),
             party: facts.sender.party.clone(),
             address: facts.sender.address.clone(),
             is_proven,
-            hop: is_received.then(|| last_hop(evidence)).flatten(),
+            hop: (is_received && !is_spam)
+                .then(|| last_hop(evidence))
+                .flatten(),
             // Nor may it, or a forgery, make its sender a provider whose texts
             // are watched.
             is_infrastructure: is_received
                 && facts.kind == MailKind::Infrastructure
-                && evidence.found_in != FoundIn::Spam
+                && !is_spam
                 && is_believable(evidence, facts),
             names_mine: is_received
                 && facts

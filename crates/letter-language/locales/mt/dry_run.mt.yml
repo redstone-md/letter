@@ -153,6 +153,7 @@ dry_run:
     you_decided: "hekk iddeċidejt int"
     changed_text: "it-test huwa differenti minn dak li ddeċidejt dwaru"
     spam_words: "kliem minn spam ta’ qabel"
+    spam_signs: "sinjali ta’ spam"
     newsletter: "newsletter"
     known_organisation: "organizzazzjoni magħrufa"
     asks_nothing: "ma jitlob xejn"

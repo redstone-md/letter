@@ -129,6 +129,7 @@ dry_run:
     you_decided: "von Ihnen so entschieden"
     changed_text: "der Text ist anders als der, über den Sie entschieden haben"
     spam_words: "Worte aus früherem Spam"
+    spam_signs: "Anzeichen für Spam"
     newsletter: "Newsletter"
     known_organisation: "bekannte Organisation"
     asks_nothing: "verlangt nichts"

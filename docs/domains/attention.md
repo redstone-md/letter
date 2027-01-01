@@ -38,18 +38,20 @@ The first step that has an answer wins.
 2. What you decided about exactly this message.
 3. An open or earlier case that it belongs to: same thread, same case number with the same
    organisation, same invitation, or the same message in another mailbox.
-4. The raise rules below. A rule that is sure opens a case; one that is not leaves the message
+4. Plain spam: a sender you do not know, and [signs of several kinds](spam.md). What such mail
+   threatens or asks is part of the bait, so it opens no case and rings never.
+5. The raise rules below. A rule that is sure opens a case; one that is not leaves the message
    in Unclear.
-5. What you decided about this text or its sender.
-6. Spam: the filter or the server says so, the sender is new, no rule fired, and it is not
+6. What you decided about this text or its sender.
+7. Spam: the server says so, or the words of earlier spam and one more sign; the sender is new, no rule fired, and it is not
    confirmed personal mail with a question.
-7. Ordinary mail unless a guess speaks against it: a number or an address unlike all earlier
+8. Ordinary mail unless a guess speaks against it: a number or an address unlike all earlier
    ones of this sender, or a sentence that the small reader takes for important. Such mail is
    Unclear and never a case. Without a guess: everything was read, in a language that Letter knows, and it is an answer
    without a question, mail of a person you write to, a newsletter that asks for nothing, or a
    confirmed notice of a known organisation that never writes about servers or domains.
    A text that it sends for the first time stays in Unclear unless it is a mere receipt.
-8. Everything else is Unclear.
+9. Everything else is Unclear.
 
 At the first reading mail is judged while the history is still short. When a mailbox is read,
 Letter judges once more what is unclear and what a better history can change.
@@ -154,7 +156,7 @@ If a server checks nobody, the route of earlier mail has to do, or
   from this very mail goes. One that you set or that another mail named stays. The same holds for
   the consequence.
 - A case that only older rules opened goes once, when its mail is judged with newer ones: the mail
-  names no loss and no date any more, or reports the failure of another open case again. It goes only
+  names no loss and no date any more, has the signs of spam, or reports the failure of another open case again. It goes only
   if it holds this one mail, was read whole, stands on Now, and you never touched it: no decision,
   name, date, reply or time in Later. That its sender is not known any more is no reason. The mail
   then stands where a new one would.
@@ -362,6 +364,7 @@ shown, with the digits in one piece. Its own button does not depend on that.
 
 - A demand that stands only in a picture or a file, from a sender you do not know. The text of
   PDF files reaches the rules as `file_texts`; no rule reads it yet.
+- Honest mail of a stranger that has the signs of spam. It stands under Spam and rings not.
 - Unconfirmed mail of an unknown person in the spam folder of the server.
 - A code to sign in at a hotel, a pharmacy or a laboratory whose mail does not say that the code
   ends in minutes: it looks like the code of a stay or a prescription.

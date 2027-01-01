@@ -30,6 +30,7 @@ pub(crate) mod rules;
 pub mod second_opinion;
 pub mod sender;
 pub(crate) mod sentences;
+pub(crate) mod spam;
 mod structure;
 pub(crate) mod texts;
 mod wording;

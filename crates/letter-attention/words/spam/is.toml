@@ -1,0 +1,44 @@
+advance_fee = [
+    "latinn eiginmadur + milljon", "ekkja + milljon + godgerdar", "ekkja + milljon + krabbamein",
+    "milljon + traustan adila", "hefur gefid ther + evr", "netfang + valid + gjof",
+    "vidskipti + ahaettulaus + milljon", "gefa fé + 000 000", "styrkja + 000 000",
+    "gefa fé + milljón", "styrkja + milljón",
+]
+prize = [
+    "thu hefur unnid + vinning", "þu hefur unnid", "til hamingju + unnid", "vinningshafi dagsins",
+    "saektu vinninginn", "valinn sem vinningshafi",
+]
+inheritance = [
+    "arfur + logmadur + milljon", "latinn vidskiptavin + milljon", "an erfingja + milljon",
+    "erfðafé + 000 000", "í arf + 000 000", "erfðafé + milljón", "í arf + milljón",
+]
+loan = [
+    "lan + an abyrgdarmanns", "lan + an lanshaefismats", "peningar a reikninginn i dag",
+    "lán + án lánshæfismats",
+]
+easy_gain = [
+    "tvofaldadu fjarfestinguna", "vidskiptavelmenni", "obeinar tekjur + a manudi",
+    "tryggdur hagnadur", "tryggd avoxtun", "rafmynt + an ahaettu", "bitcoin + án áhættu",
+    "rafmynt + án áhættu", "tryggð ávöxtun", "tryggður hagnaður",
+]
+blackmail = ["vefmyndavel + bitcoin", "myndband + bitcoin", "adgang ad taekinu"]
+account_trap = [
+    "lykilord + rennur ut i dag", "halda lykilordi", "haltu lykilordinu",
+    "posthol + fullt + stadfest", "postholf + fullt + stadfest", "reikning + stadfest + lokad",
+]
+parcel_fee = [
+    "pakk + ekki var haegt ad afhenda + greid", "pakk + tollgjald", "sending + stodvud + greid",
+    "pakk + sendingargjald",
+]
+invoice = ["reikningur + vidhengi", "reikning + medfylgjandi", "ogreiddur reikningur"]
+ranking = [
+    "fyrstu sidu google + seo", "fyrstu sidu google + garant", "fyrstu sidu google + verd",
+    "efst a google + trygg", "seo + vefsid + verd",
+]
+medicine = ["viagra", "cialis", "an megrunar + kilo", "lettast + kilo", "stinning"]
+dating = ["konur nalaegt ther", "konur nalægt þer", "kynlif an skuldbindinga", "nektarmyndir"]
+gambling = ["okeypis snuningar", "spilaviti + bonus", "casino + bonus", "ókeypis snúning"]
+sale = [
+    "adeins i dag", "bara i dag", "pantadu nuna", "kauptu nuna", "sidustu eintok", "50 afslattur",
+    "60 afslattur", "70 afslattur", "okeypis sending + pant",
+]

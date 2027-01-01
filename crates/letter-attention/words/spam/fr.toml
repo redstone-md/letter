@@ -1,0 +1,62 @@
+advance_fee = [
+    "vous fait un don", "adresse e mail + tiree au sort", "adresse e mail + selectionnee + don",
+    "transaction + sans risque", "defunt mari + million", "veuve + million + charit",
+    "veuve + million + cancer", "million + personne de confiance", "vous a donne + eur",
+    "un don de + eur", "fonds + indemnisation + million", "faire don + 000 000", "donner + 000 000",
+    "faire un don + 000 000", "faire don + million", "donner + million", "faire un don + million",
+]
+prize = [
+    "adresse e mail a gagne", "vous etes le gagnant", "pour recevoir votre gain",
+    "recuperez votre prix", "vous avez gagne + reclam", "felicitations + vous avez gagne",
+    "gagnant du jour", "recevez votre prix", "choisi comme gagnant",
+]
+inheritance = [
+    "client + decede + million", "defunt + client + million", "plus proche parent + million",
+    "sans heritier + million", "heritage + avocat + million", "lheritage + million",
+    "succession + million + decede", "héritage + 000 000", "héritage + million",
+]
+loan = [
+    "pret + sans justificatif", "pret + sans garant", "credit + sans verification",
+    "argent sur votre compte aujourdhui", "credit + meme fiche", "pret + mauvais credit",
+    "pret rapide + sans", "prêt + sans vérification", "crédit + sans justificatif",
+]
+easy_gain = [
+    "robot de trading", "gain garanti", "gains garantis", "profit garanti",
+    "doublez votre investissement", "revenu passif + par mois", "rendement garanti",
+    "crypto + sans risque", "bitcoin + sans risque",
+]
+blackmail = [
+    "webcam + bitcoin + adult", "enregistre + webcam + bitcoin", "webcam + bitcoin",
+    "acces a votre appareil", "video + vos contacts + bitcoin", "pirate + bitcoin",
+]
+account_trap = [
+    "boite + pleine + verifi", "boite + depasse + limite", "mot de passe + expire + conserver",
+    "compte + verifi + bloque", "mot de passe + expire aujourdhui", "conserver le mot de passe",
+    "garder mon mot de passe", "boite + desactivee + confirm", "boite + fermee + confirm",
+]
+parcel_fee = [
+    "colis + frais de douane", "colis + frais de livraison", "colis + payer + frais",
+    "colis + na pas pu etre livre + frais", "colis + droits de douane + pay",
+    "colis + suspendu + frais", "colis en attente + pay",
+]
+invoice = ["facture + ci joint", "facture + piece jointe", "facture impayee"]
+ranking = [
+    "premiere page de google + seo", "premiere page de google + garant",
+    "premiere page de google + prix", "backlinks + site", "premiere page google + seo",
+    "premiere page google + garant", "premiere page google + prix",
+    "referencement + votre site + tarif", "seo + votre site + prix",
+]
+medicine = [
+    "sans regime + kilos", "viagra", "cialis", "kamagra", "perdez + kilos", "perdez + kg",
+    "erection", "sans sport + kilos",
+]
+dating = [
+    "femmes chaudes", "sexe sans engagement", "femmes pres de chez vous",
+    "femme seule + cherche un homme", "photos intimes", "photos privees + cherche",
+    "sexe sans lendemain",
+]
+gambling = ["casino + depot", "casino + bonus", "bonus sans depot", "tours gratuits"]
+sale = [
+    "seulement aujourdhui", "aujourdhui seulement", "commandez maintenant", "dernieres pieces",
+    "50 de reduction", "60 de reduction", "70 de reduction", "livraison gratuite + commandez",
+]

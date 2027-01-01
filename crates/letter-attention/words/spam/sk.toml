@@ -1,0 +1,66 @@
+advance_fee = [
+    "vasa e mailova adresa bola vybrana", "e mailova adresa + vybran + dar",
+    "rozhodol som sa darovat", "ziskali ste dar", "zosnul + manzel + milion",
+    "vdova + milion + charit", "vdova + milion + rakovin", "milion + doveryhodn + osob",
+    "daroval vam + eur", "dar vo vyske + eur", "darovať + 000 000", "venovať + 000 000",
+    "darovať + milión", "venovať + milión",
+]
+prize = [
+    "e mailova adresa vyhrala", "boli ste vybrany ako vyherca", "medzinarodnej loterii + vyhr",
+    "vybrani ako + vyherca", "dnesny vyherca", "vyhrali ste + prevezmite",
+    "prevezmite si svoju vyhru", "gratulujeme + vyhrali ste", "prevezmite si cenu",
+]
+inheritance = [
+    "zosnul + klient + milion", "najblizsi pribuzny + milion", "bez dedica + milion",
+    "rovnake priezvisko + milion", "dedicstvo + advokat + milion", "dedičstv + 000 000",
+    "dedičstv + milión",
+]
+loan = [
+    "pozick + bez registra", "pozick + bez rucitela", "uver + bez registra",
+    "peniaze na ucte este dnes", "pozick + aj pre dlznikov", "uver + aj pre dlznikov",
+    "pozick + bez dokladovania", "pôžičk + bez registra", "pôžičk + bez doloženia",
+]
+easy_gain = [
+    "obchodny robot", "zaruceny + zisk + vlozte", "zaruceny zarobok",
+    "zdvojnasobte svoju investiciu", "pasivny prijem + mesacne", "zaruceny vynos",
+    "kryptomen + bez rizika", "bitcoin + bez rizika", "krypto + bez rizika", "garantovaný výnos",
+    "zaručený výnos",
+]
+blackmail = [
+    "nahral som vas", "cez webkameru + bitcoin", "stranky pre dospelych + bitcoin",
+    "webkamer + bitcoin", "mam video + bitcoin", "pristup k vasmu zariadeniu",
+    "kontakt + video + bitcoin",
+]
+account_trap = [
+    "schranka + plna + overte", "schranka + prekroc + limit", "heslo + vyprsi + ponech",
+    "ucet + overte + zablokovan", "heslo + dnes vyprsi", "ponechat heslo",
+    "schranka + deaktivov + potvrd", "overte svoju schranku",
+]
+parcel_fee = [
+    "balik + uhradte + poplatok", "zasielk + uhradte + poplatok", "balik + doplat + dorucen",
+    "balik + nemozno dorucit + poplat", "colny poplatok + zaplat", "zasielka + pozastaven + uhrad",
+    "zasielk + zaplatte + poplat",
+]
+invoice = ["faktur + v prilohe", "faktur + po splatnosti"]
+ranking = [
+    "na prv + stran + google + seo", "na prv + stran + google + garant",
+    "na prv + stran + google + cennik", "spatne odkazy", "prvej stranke google + seo",
+    "prvej stranke google + garant", "prvej stranke google + cennik", "prve miesto + vyhladav",
+    "seo + vas web + cennik", "spatnych odkazov",
+]
+medicine = [
+    "viagr", "bez diety + kg", "kamagra", "cialis", "schudnite + kg", "na potenciu", "erekci",
+    "bez cvicenia + kg",
+]
+dating = [
+    "nezavazny sex", "nahe fotky", "zeny v tvojom okoli", "osamela + hladam muza", "intimne fotky",
+    "sex bez zavazkov",
+]
+gambling = [
+    "volnych toceni", "zatoceni zadarmo", "kasino + bonus", "casino + bonus", "bonus bez vkladu",
+    "zatoceni zdarma", "voľných točení", "voľných otočení",
+]
+sale = [
+    "iba dnes", "len dnes", "objednajte teraz", "posledne kusy", "zlava 50", "zlava 60", "zlava 70",
+    "doprava zadarmo + objedn",
+]

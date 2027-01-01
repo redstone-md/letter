@@ -154,6 +154,7 @@ mod tests {
             appointment: None,
             failure: None,
             gaps: Vec::new(),
+            spam_signs: Vec::new(),
             state: None,
             has_unclear_state: false,
             figures: Vec::new(),

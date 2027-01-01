@@ -129,6 +129,7 @@ dry_run:
     you_decided: "det har du besluttet"
     changed_text: "teksten er anderledes end den, du tog stilling til"
     spam_words: "ord fra tidligere spam"
+    spam_signs: "tegn på spam"
     newsletter: "nyhedsbrev"
     known_organisation: "kendt organisation"
     asks_nothing: "beder ikke om noget"

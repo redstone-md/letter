@@ -129,6 +129,7 @@ dry_run:
     you_decided: "det har du bestemt"
     changed_text: "teksten er annerledes enn den du tok stilling til"
     spam_words: "ord fra tidligere søppelpost"
+    spam_signs: "tegn på søppelpost"
     newsletter: "nyhetsbrev"
     known_organisation: "kjent organisasjon"
     asks_nothing: "ber ikke om noe"

@@ -221,6 +221,17 @@ impl Repair {
         all(|below, limit| self.store.list_below(&scope, Some(below), limit))
     }
 
+    /// The newest rows of a place, of every account.
+    pub(super) fn newest_in(
+        &self,
+        place: Place,
+        limit: usize,
+    ) -> Result<Vec<MessageSummary>, Fault> {
+        let account = None;
+        let scope = MailScope::Place { account, place };
+        Ok(self.store.list_below(&scope, None, limit)?)
+    }
+
     /// Takes a message where it was left off, as a new one when it was new.
     pub fn examine(&self, id: MessageId) -> Result<(), Fault> {
         match self.store.origin_of(id) {

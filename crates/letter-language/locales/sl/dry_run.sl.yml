@@ -145,6 +145,7 @@ dry_run:
     you_decided: "tako ste odločili vi"
     changed_text: "besedilo se razlikuje od tistega, o katerem ste odločili"
     spam_words: "besede iz prejšnje vsiljene pošte"
+    spam_signs: "znaki vsiljene pošte"
     newsletter: "novičnik"
     known_organisation: "znana organizacija"
     asks_nothing: "ničesar ne zahteva"

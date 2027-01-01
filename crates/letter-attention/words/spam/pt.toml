@@ -1,0 +1,54 @@
+advance_fee = [
+    "falecido marido + milh", "viuva + milh + caridade", "viuva + milh + cancro",
+    "milh + pessoa de confianca", "doou lhe + eur", "doacao de + eur",
+    "endereco de e mail + selecionado + doacao", "transacao + sem risco + milh", "doar + 000 000",
+    "doação + 000 000", "doar + milh", "doação + milh",
+]
+prize = [
+    "voce ganhou + premio", "parabens + ganhou", "vencedor de hoje", "reclame o seu premio",
+    "resgate seu premio", "lotaria internacional", "selecionado como vencedor",
+]
+inheritance = [
+    "heranca + advogado + milh", "cliente falecido + milh", "parente mais proximo + milh",
+    "sem herdeiros + milh", "herança + 000 000", "herança + milh",
+]
+loan = [
+    "emprestimo + sem fiador", "emprestimo + sem consulta", "dinheiro na sua conta hoje",
+    "emprestimo + nome sujo", "credito + sem comprovacao", "empréstimo + sem comprovação",
+    "crédito + sem consulta",
+]
+easy_gain = [
+    "duplique o seu investimento", "dobre seu investimento", "robo de trading",
+    "rendimento passivo + por mes", "renda passiva + por mes", "lucro garantido",
+    "cripto + sem risco", "bitcoin + sem risco", "rendimento garantido",
+]
+blackmail = ["webcam + bitcoin", "video + bitcoin", "acesso ao seu dispositivo", "sites adultos + bitcoin"]
+account_trap = [
+    "palavra passe + expira", "senha + expira hoje", "manter a palavra passe", "manter a senha",
+    "caixa de correio + cheia + verifi", "caixa de correio + desativada + confirm",
+    "conta + verifi + bloquead",
+]
+parcel_fee = [
+    "encomenda + nao pode ser entregue + pag", "encomenda + alfandeg + pag",
+    "encomenda + taxa + entrega", "pacote + taxa + pag",
+]
+invoice = ["fatura + em anexo", "fatura em atraso", "fatura vencida", "fatura por pagar"]
+ranking = [
+    "primeira pagina do google + seo", "primeira pagina do google + garant",
+    "primeira pagina do google + preco", "backlinks + site", "seo + seu site + preco",
+    "posicionamento + google + garant",
+]
+medicine = ["viagra", "cialis", "sem dieta + quilos", "perca + quilos", "erecao", "sem receita + potencia"]
+dating = [
+    "mulheres perto de si", "mulheres perto de voce", "sexo sem compromisso", "fotos intimas",
+    "mulher sozinha + procuro homem",
+]
+gambling = [
+    "rodadas gratis", "giros gratis + casino", "casino + bonus", "bonus sem deposito",
+    "rodadas grátis",
+]
+sale = [
+    "so hoje", "apenas hoje", "compre agora", "encomende agora", "ultimas unidades",
+    "50 de desconto", "60 de desconto", "70 de desconto", "portes gratis + compr",
+    "frete gratis + compr",
+]

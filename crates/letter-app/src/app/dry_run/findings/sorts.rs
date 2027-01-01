@@ -89,6 +89,7 @@ pub fn reason_key(reason: &Reason) -> &'static str {
         ReasonValue::YouDecided { .. } => "you_decided",
         ReasonValue::ChangedText => "changed_text",
         ReasonValue::SpamWords(_) => "spam_words",
+        ReasonValue::SpamSign(_) => "spam_signs",
         ReasonValue::Newsletter => "newsletter",
         ReasonValue::KnownOrganisation => "known_organisation",
         ReasonValue::AsksNothing => "asks_nothing",

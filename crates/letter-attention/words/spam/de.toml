@@ -1,0 +1,65 @@
+advance_fee = [
+    "ihre e mail adresse wurde + ausgewahlt", "e mail adresse + ausgewahlt + spende",
+    "spende von + fur sie", "transaktion + risikofrei", "verstorben + ehemann + million",
+    "witwe + million + wohltatig", "witwe + million + krebs", "million + vertrauenswurdig + person",
+    "ihnen gespendet", "spende in hohe von", "entschadigung + fonds + million", "spenden + 000 000",
+    "verschenken + 000 000", "spenden + million", "verschenken + million",
+]
+prize = [
+    "e mail adresse hat + gewonnen", "sie sind der gewinner", "als gewinner ausgewahlt",
+    "internationalen lotterie + gewonnen", "sie haben gewonnen + fordern",
+    "herzlichen gluckwunsch + sie haben gewonnen", "heutige gewinner", "holen sie ihren gewinn",
+    "ihren preis + abholen + gewinner",
+]
+inheritance = [
+    "verstorben + mandant + million", "nachsten angehorigen + million", "ohne erben + million",
+    "erbschaft + anwalt + million", "erbe + verstorben + million", "erbschaft + 000 000",
+    "ein erbe + 000 000", "erbschaft + million", "ein erbe + million",
+]
+loan = [
+    "kredit + ohne schufa", "kredit + ohne burgen", "kredit + trotz schulden",
+    "geld heute noch auf ihrem konto", "kredit + trotz negativer", "sofortkredit + ohne",
+    "kredit + ohne bonitätsprüfung",
+]
+easy_gain = [
+    "handelsroboter", "garantierter gewinn", "trading roboter", "verdoppeln sie ihre investition",
+    "passives einkommen + monatlich", "krypto + ohne risiko", "bitcoin + ohne risiko",
+    "bitcoin + risikofrei", "krypto + risikofrei", "garantierte rendite",
+]
+blackmail = [
+    "webcam + aufgenommen + bitcoin", "webcam + gefilmt + bitcoin", "webcam + bitcoin",
+    "zugriff auf ihr gerat", "video + kontakte + bitcoin", "gehackt + bitcoin",
+]
+account_trap = [
+    "postfach + voll + bestatigen", "postfach + limit uberschritten",
+    "passwort + lauft + beibehalten", "konto + bestatigen + gesperrt", "passwort + lauft heute ab",
+    "passwort behalten", "aktuelles passwort beibehalten", "postfach + deaktiviert + bestatigen",
+    "postfach + geschlossen + bestatigen", "postfach + eingeschrankt + anmeld",
+]
+parcel_fee = [
+    "paket + versandgebuhr", "paket + zollgebuhr", "sendung + zollgebuhr",
+    "paket + gebuhr + zugestellt", "paket + konnte nicht zugestellt werden + gebuhr",
+    "paket + zoll + bezahlen sie", "sendung + angehalten + gebuhr", "sendung + gebuhr + bezahlen",
+]
+invoice = ["rechnung + im anhang", "anbei + rechnung", "rechnung + uberfallig", "offene rechnung"]
+ranking = [
+    "platz 1 bei google + seo", "platz 1 bei google + garant", "platz 1 bei google + angebot",
+    "backlinks fur", "auf platz 1 + webseite", "erste seite bei google + seo",
+    "erste seite bei google + garant", "erste seite bei google + angebot",
+    "seite 1 bei google + seo", "seite 1 bei google + garant", "seite 1 bei google + angebot",
+    "auf seite eins + google + seo", "auf seite eins + google + garant",
+    "auf seite eins + google + angebot", "seo + ihre webseite + angebot",
+]
+medicine = [
+    "ohne rezept + potenz", "ohne diat + kilo", "viagra", "cialis", "kamagra",
+    "abnehmen + kilo + ohne", "kilo + in + wochen + ohne sport", "potenzmittel",
+]
+dating = [
+    "frauen in deiner nahe", "unverbindlicher sex", "nacktfotos", "einsame + suche einen mann",
+    "private fotos + einsam", "intime fotos", "sex ohne verpflichtung",
+]
+gambling = ["freispiele", "casino + einzahlung", "casino + bonus", "bonus ohne einzahlung"]
+sale = [
+    "nur heute", "jetzt bestellen", "letzte stucke", "50 rabatt", "60 rabatt", "70 rabatt",
+    "kostenloser versand + bestellen",
+]

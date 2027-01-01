@@ -1,0 +1,50 @@
+advance_fee = [
+    "avdode ektemann + million", "avdode mann + million", "enke + million + veldedig",
+    "enke + million + kreft", "million + palitelig person", "har donert + til deg",
+    "donasjon pa + eur", "e postadresse + valgt ut + donasjon", "transaksjon + risikofri + million",
+    "donere + 000 000", "skjenke + 000 000", "donere + million", "skjenke + million",
+]
+prize = [
+    "du har vunnet + premie", "gratulerer + vunnet", "dagens vinner", "hent premien din",
+    "hent din premie", "valgt ut som vinner",
+]
+inheritance = [
+    "arv + advokat + million", "avdod klient + million", "naermeste parorende + million",
+    "uten arving + million", "arv på + 000 000", "arv på + million",
+]
+loan = [
+    "lan + uten kredittsjekk", "penger pa konto i dag", "lan + betalingsanmerkning",
+    "lan + uten sikkerhet", "lån + uten kredittsjekk",
+]
+easy_gain = [
+    "doble investeringen", "handelsrobot", "tradingrobot", "passiv inntekt + i maneden",
+    "garantert gevinst", "garantert avkastning", "krypto + uten risiko", "bitcoin + uten risiko",
+]
+blackmail = ["webkamera + bitcoin", "video + bitcoin", "tilgang til enheten din"]
+account_trap = [
+    "passord + utloper i dag", "behold passord", "postboks + full + bekreft",
+    "e postkasse + full + bekreft", "konto + bekreft + sperret",
+]
+parcel_fee = [
+    "pakke + kunne ikke leveres + betal", "pakke + tollavgift", "pakke + toll + betal",
+    "forsendelse + stanset + betal",
+]
+invoice = ["faktura + vedlagt", "vedlagt + regning", "ubetalt faktura", "forfalt faktura"]
+ranking = [
+    "forste side pa google + seo", "forste side pa google + garant", "forste side pa google + pris",
+    "forstesiden pa google + seo", "forstesiden pa google + garant", "forstesiden pa google + pris",
+    "tilbakekoblinger", "seo + nettsiden din + pris",
+]
+medicine = [
+    "viagra", "cialis", "uten diett + kilo", "ga ned + kilo + uker", "ereksjon",
+    "uten resept + potens",
+]
+dating = [
+    "kvinner i naerheten av deg", "sex uten forpliktelser", "nakenbilder", "intime bilder",
+    "ensom + ser etter en mann",
+]
+gambling = ["gratisspinn", "gratis spinn", "casino + bonus", "kasino + bonus", "bonus uten innskudd"]
+sale = [
+    "kun i dag", "bare i dag", "bestill na", "kjop na", "siste eksemplarer", "50 rabatt",
+    "60 rabatt", "70 rabatt", "gratis frakt + bestill",
+]

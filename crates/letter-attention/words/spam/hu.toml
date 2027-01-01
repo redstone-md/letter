@@ -1,0 +1,62 @@
+advance_fee = [
+    "adomanyt adott onnek", "e mail cimet veletlenszeruen", "e mail cim + kivalaszt + adomany",
+    "tranzakcio + kockazatmentes", "elhunyt ferjem + millio", "ozvegy + millio + jotekony",
+    "ozvegy + millio + rak", "millio + megbizhato + szemely", "onnek adomanyozott",
+    "adomany + osszeg + eur", "karterites + alap + millio", "adományoz + 000 000",
+    "adományoz + millió",
+]
+prize = [
+    "e mail cime nyert", "vegye at nyeremenyet", "on nyert + vegye at", "gratulalunk + nyert",
+    "mai nyertes", "vegye at + nyeremeny", "nyertesnek valasztott",
+]
+inheritance = [
+    "elhunyt + ugyfel + millio", "legkozelebbi hozzatartozo + millio", "orokos nelkul + millio",
+    "orokseg + ugyved + millio", "örökség + 000 000", "örökség + millió",
+]
+loan = [
+    "kolcson + bar list", "kolcson + kezes nelkul", "penz a szamlajan meg ma", "hitel + bar list",
+    "kolcson + jovedelemigazolas nelkul", "hitel + kezes nelkul",
+    "kölcsön + jövedelemigazolás nélkül", "hitel + bar lista",
+]
+easy_gain = [
+    "kereskedo robot", "garantalt nyereseg", "garantalt profit", "duplazza meg + befektetes",
+    "passziv jovedelem + havonta", "garantalt hozam", "kripto + kockazat nelkul",
+    "bitcoin + kockázat nélkül", "kripto + kockázat nélkül", "garantált hozam",
+    "garantált jövedelem",
+]
+blackmail = [
+    "webkamer + bitcoin", "felnott oldal + bitcoin", "kamer + bitcoin", "video + bitcoin",
+    "hozzaferek az eszkozehez", "hozzaferesem van + eszkoz",
+]
+account_trap = [
+    "postafiok + megtelt + erosit", "postafiok + tullepte", "jelszo + lejar + megtart",
+    "fiok + erosit + zarol", "jelszo + ma lejar", "jelszo megtartasa",
+    "postafiok + megszun + erosit", "erositse meg postafiokjat",
+]
+parcel_fee = [
+    "csomag + vamdij", "csomag + szallitasi dij", "csomag + fizesse",
+    "csomag + nem tudtuk kezbesiteni + dij", "csomag + vam + fizes",
+    "kuldemeny + felfuggeszt + fizes",
+]
+invoice = ["szamla + mellekelt", "szamla + csatolt", "kifizetetlen szamla", "lejart szamla"]
+ranking = [
+    "google elso oldal + seo", "google elso oldal + garant", "visszamutato link",
+    "google elso oldalan + seo", "google elso oldalan + garant", "keresooptimalizalas + ar",
+    "weboldal + google + elso hely",
+]
+medicine = [
+    "dieta nelkul + kilo", "viagra", "cialis", "fogyjon + kilo", "fogyjon + kg", "potencianovelo",
+    "merevedes", "edzes nelkul + kilo",
+]
+dating = [
+    "no a kozeledben", "szex kotelezettseg nelkul", "forro nok", "maganyos + ferfit keresek",
+    "intim fotok", "intim kepek",
+]
+gambling = [
+    "ingyenes porget", "kaszino + bonusz", "kaszino + befizetes", "befizetes nelkuli bonusz",
+    "casino + bonusz", "ingyenes pörgetés",
+]
+sale = [
+    "csak ma", "rendeljen most", "rendelje meg most", "utolso darabok", "50 kedvezmeny",
+    "60 kedvezmeny", "70 kedvezmeny", "ingyenes szallitas + rendel",
+]

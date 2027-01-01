@@ -1,0 +1,46 @@
+advance_fee = [
+    "fear ceile nach maireann + milliun", "baintreach + milliun + carthanacht",
+    "baintreach + milliun + ailse", "milliun + duine iontaofa", "bhronn + ort + milliun",
+    "idirbheart + gan riosca + milliun", "a bhronnadh + 000 000", "bronnadh + 000 000",
+    "a bhronnadh + milliún", "a bhronnadh + mhilliún", "bronnadh + milliún", "bronnadh + mhilliún",
+]
+prize = [
+    "bhuaigh tu + duais", "comhghairdeas + bhuaigh", "buaiteoir an lae", "bailigh do dhuais",
+    "eiligh do dhuais",
+]
+inheritance = [
+    "oidhreacht + aturnae + milliun", "cliant + marbh + milliun", "gan oidhre + milliun",
+    "oidhreacht + 000 000", "oidhreacht + milliún", "oidhreacht + mhilliún",
+]
+loan = [
+    "iasacht + gan seiceail creidmheasa", "airgead i do chuntas inniu", "iasacht + gan urraiocht",
+    "iasacht + gan seiceáil",
+]
+easy_gain = [
+    "dubail do infheistiocht", "robat tradala", "ioncam eighniomhach + sa mhi", "brabus rathaithe",
+    "cripte + gan riosca", "bitcoin + gan riosca", "crypto + gan riosca", "brabús ráthaithe",
+    "toradh ráthaithe",
+]
+blackmail = ["ceamara + bitcoin", "fisean + bitcoin", "rochtain ar do ghleas"]
+account_trap = [
+    "pasfhocal + in eag inniu", "coinnigh do phasfhocal", "bosca + lan + deimhnigh",
+    "cuntas + deimhnigh + blocail",
+]
+parcel_fee = ["beart + nior feidiodh + a sheachadadh + ioc", "beart + custam + ioc", "beart + tailli + ioc"]
+invoice = ["sonrasc + ceangailte", "sonrasc gan ioc"]
+ranking = [
+    "an chead leathanach de google + seo", "an chead leathanach de google + garant",
+    "an chead leathanach de google + praghas", "chead leathanach google + seo",
+    "chead leathanach google + garant", "chead leathanach google + praghas",
+    "seo + do shuiomh + praghas",
+]
+medicine = [
+    "viagra", "cialis", "gan aiste bia + cileagram", "caill + meachan + seachtain",
+    "gan oideas + leigheas + saor",
+]
+dating = ["mna in aice leat", "gneas gan cheangal", "grianghraif nochta"]
+gambling = ["casai saor in aisce", "ceasaino + bonas", "casino + bonas", "casadh saor in aisce"]
+sale = [
+    "inniu amhain", "ordaigh anois", "ceannaigh anois", "na cinn deireanacha", "50 lascaine",
+    "70 lascaine", "lascaine 50", "seachadadh saor in aisce + ordaigh",
+]

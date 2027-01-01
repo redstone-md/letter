@@ -1,0 +1,50 @@
+advance_fee = [
+    "afdode mand + million", "enke + million + velgoren", "enke + million + kraeft",
+    "million + palidelig person", "har doneret + til dig", "donation pa + eur",
+    "e mailadresse + udvalgt + donation", "transaktion + risikofri + million", "donere + 000 000",
+    "skænke + 000 000", "donere + million", "skænke + million",
+]
+prize = [
+    "du har vundet + praemie", "tillykke + vundet", "dagens vinder", "hent din praemie",
+    "hent din gevinst", "udvalgt som vinder",
+]
+inheritance = [
+    "arv + advokat + million", "afdod klient + million", "naermeste parorende + million",
+    "uden arving + million", "arv på + 000 000", "arv på + million",
+]
+loan = [
+    "lan + uden kreditvurdering", "lan + selvom du er i rki", "penge pa kontoen i dag",
+    "lan + uden sikkerhed", "lån + uden kredittjek",
+]
+easy_gain = [
+    "fordobl din investering", "handelsrobot", "tradingrobot", "passiv indkomst + om maneden",
+    "garanteret gevinst", "garanteret afkast", "krypto + uden risiko", "bitcoin + uden risiko",
+]
+blackmail = ["webcam + bitcoin", "webkamera + bitcoin", "video + bitcoin", "adgang til din enhed"]
+account_trap = [
+    "adgangskode + udlober i dag", "behold adgangskode", "behold din adgangskode",
+    "postkasse + fuld + bekraeft", "mailboks + fuld + bekraeft", "konto + bekraeft + spaerret",
+]
+parcel_fee = [
+    "pakke + kunne ikke leveres + betal", "pakke + toldgebyr", "pakke + told + betal",
+    "forsendelse + tilbageholdt + betal",
+]
+invoice = ["faktura + vedhaeftet", "vedhaeftet + regning", "ubetalt faktura", "forfalden faktura"]
+ranking = [
+    "forste side pa google + seo", "forste side pa google + garant", "forste side pa google + pris",
+    "side 1 pa google + seo", "side 1 pa google + garant", "side 1 pa google + pris",
+    "backlinks + hjemmeside", "seo + din hjemmeside + pris",
+]
+medicine = [
+    "viagra", "cialis", "kamagra", "uden diaet + kilo", "tab dig + kilo", "erektion",
+    "uden recept + potens",
+]
+dating = [
+    "kvinder i naerheden af dig", "sex uden forpligtelser", "nogenbilleder", "intime billeder",
+    "ensom + soger en mand",
+]
+gambling = ["gratis spins", "casino + bonus", "bonus uden indbetaling"]
+sale = [
+    "kun i dag", "bestil nu", "kob nu", "sidste eksemplarer", "sidste stykker", "50 rabat",
+    "60 rabat", "70 rabat", "gratis fragt + bestil",
+]

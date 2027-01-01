@@ -129,6 +129,7 @@ dry_run:
     you_decided: "siz böyle karar verdiniz"
     changed_text: "metin, hakkında karar verdiğinizden farklı"
     spam_words: "önceki spam iletilerin sözleri"
+    spam_signs: "spam belirtileri"
     newsletter: "bülten"
     known_organisation: "bilinen kuruluş"
     asks_nothing: "bir şey istemiyor"

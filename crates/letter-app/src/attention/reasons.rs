@@ -4,6 +4,7 @@ use letter_attention::{Act, Reason, ReasonValue, Rule};
 use letter_core::{Gap, SectionKind};
 use rust_i18n::t;
 
+use super::spam_words::sign_words;
 use crate::{
     session::attention_state::{CameBack, CameBackWhy, CaseRow},
     shared::{dates::DateLabel, due::span, plural::plural},
@@ -45,6 +46,7 @@ pub fn reason_words(reason: &Reason) -> String {
             let words: Vec<_> = words.iter().map(|word| quote(word)).collect();
             t!("reason.spam_words", words = words.join(", ")).into_owned()
         }
+        ReasonValue::SpamSign(sign) => sign_words(*sign),
         other => t!(plain_key(other)).into_owned(),
     }
 }

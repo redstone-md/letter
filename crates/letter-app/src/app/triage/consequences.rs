@@ -204,7 +204,7 @@ impl Decisions {
                 continue;
             }
             if receipt.message.as_ref() == Some(&key) {
-                self.spam.learn(&message, verdict)?;
+                self.learn(&message, verdict)?;
                 receipt.before.lesson = Some((key.clone(), verdict));
             }
             let folder = self.store.folder(message.folder)?;

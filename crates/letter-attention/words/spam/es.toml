@@ -1,0 +1,66 @@
+advance_fee = [
+    "direccion de correo + seleccionad + dona", "le ha donado", "ha recibido una donacion",
+    "transaccion + sin riesgo", "difunto esposo + millon", "viuda + millon + caridad",
+    "viuda + millon + cancer", "millon + persona de confianza", "donacion de + eur",
+    "fondo + compensacion + millon", "donar + 000 000", "donación + 000 000", "donar + millon",
+    "donación + millon",
+]
+prize = [
+    "direccion de correo ha ganado", "usted es el ganador", "ha sido seleccionado como ganador",
+    "reclame su premio", "ha ganado + reclam", "ha ganado + eur + loteria",
+    "correo electronico ha ganado", "reclamar su premio", "felicidades + ha ganado",
+    "ganador de hoy", "loteria internacional",
+]
+inheritance = [
+    "difunto + cliente + millon", "pariente mas cercano + millon", "sin herederos + millon",
+    "herencia + abogado + millon", "herencia + 000 000", "herencia + millon",
+]
+loan = [
+    "prestamo + sin aval", "prestamo + sin asnef", "dinero en su cuenta hoy",
+    "prestamo + mal credito", "prestamo + con deudas", "credito rapido + sin",
+    "préstamo + sin aval", "préstamo + sin nómina",
+]
+easy_gain = [
+    "robot de trading", "ganancias garantizadas", "ganancia garantizada", "duplique su inversion",
+    "ingresos pasivos + al mes", "rentabilidad garantizada", "cripto + sin riesgo",
+    "bitcoin + sin riesgo",
+]
+blackmail = [
+    "webcam + bitcoin + adult", "grabado + camara + bitcoin", "camara web + bitcoin",
+    "webcam + bitcoin", "acceso a su dispositivo", "acceso a tu dispositivo",
+    "video + sus contactos + bitcoin",
+]
+account_trap = [
+    "buzon + lleno + verifi", "buzon + super + limite", "contrasena + caduca + mantener",
+    "cuenta + verifi + bloque", "contrasena + caduca hoy", "contrasena + vence hoy",
+    "mantener la contrasena", "conservar contrasena", "buzon + desactivado + confirm",
+    "buzon + cerrado + confirm",
+]
+parcel_fee = [
+    "paquete + tasa de aduana", "paquete + gastos de envio", "paquete + pague",
+    "paquete + no se pudo entregar + pag", "paquete + aduana + pag", "envio + suspendido + pag",
+    "paquete + retenido + pag",
+]
+invoice = ["factura + adjunt", "factura pendiente", "factura vencida", "factura impagada"]
+ranking = [
+    "primera pagina de google + seo", "primera pagina de google + garant",
+    "primera pagina de google + precio", "backlinks + web", "primera pagina google + seo",
+    "primera pagina google + garant", "primera pagina google + precio",
+    "posicionamiento web + precio", "seo + su sitio web + precio",
+]
+medicine = [
+    "sin dieta + kilos", "viagra", "cialis", "adelgace + kilos", "pierda + kilos", "ereccion",
+    "sin ejercicio + kilos",
+]
+dating = [
+    "mujeres calientes", "sexo sin compromiso", "mujeres cerca de ti",
+    "mujer sola + busco un hombre", "fotos intimas", "fotos privadas + busco",
+]
+gambling = [
+    "giros gratis", "tiradas gratis", "casino + deposito", "casino + bono", "casino + bonus",
+    "bono sin deposito",
+]
+sale = [
+    "solo hoy", "compre ahora", "compra ahora", "pida ahora", "ultimas unidades", "50 de descuento",
+    "60 de descuento", "70 de descuento", "envio gratis + compr",
+]

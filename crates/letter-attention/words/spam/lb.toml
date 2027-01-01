@@ -1,0 +1,46 @@
+advance_fee = [
+    "verstuerwene mann + millioun", "witfra + millioun + wueltat", "witfra + millioun + kriibs",
+    "millioun + vertrauenswierdeg + persoun", "iech gespent", "spend vun + eur",
+    "transaktioun + ouni risiko + millioun", "spenden + 000 000", "verschenken + 000 000",
+    "spenden + millioun", "verschenken + millioun",
+]
+prize = [
+    "dir hutt gewonnen", "gluckwonsch + gewonnen", "gewenner vum dag", "huelt are prais of",
+    "als gewenner ausgewielt",
+]
+inheritance = [
+    "ierfschaft + affekot + millioun", "verstuerwene client + millioun", "ouni ierwen + millioun",
+    "ierfschaft + 000 000", "ierfschaft + millioun",
+]
+loan = [
+    "kreditt + ouni bierg", "prêt + ouni kontroll", "suen haut nach op arem kont",
+    "kreditt + ouni garantie",
+]
+easy_gain = [
+    "verduebelt ar investitioun", "handelsroboter", "passiivt akommes + mount",
+    "garanteierte gewenn", "krypto + ouni risiko", "bitcoin + ouni risiko", "garantéierte gewënn",
+    "garantéiert rendement",
+]
+blackmail = ["webcam + bitcoin", "video + bitcoin", "zougank zu arem apparat"]
+account_trap = [
+    "passwuert + leeft haut of", "passwuert behalen", "postfach + voll + confirmeiert",
+    "mailbox + voll + confirmeiert", "kont + confirmeiert + gespaart",
+]
+parcel_fee = [
+    "pak + konnt net geliwwert ginn + bezuel", "pak + douane + bezuel",
+    "sendung + gestoppt + bezuel",
+]
+invoice = ["rechnung + am unhang", "rechnung + ugehaang", "onbezuelt rechnung"]
+ranking = [
+    "eischt sait vu google + seo", "eischt sait vu google + garant",
+    "eischt sait vu google + prais", "eischter sait vu google + seo",
+    "eischter sait vu google + garant", "eischter sait vu google + prais",
+    "seo + ar websait + prais",
+]
+medicine = ["viagra", "cialis", "ouni diat + kilo", "ofhuelen + kilo", "ouni rezept + potenz"]
+dating = ["fraen an denger geigend", "sex ouni verflichtung", "plakeg fotoen"]
+gambling = ["gratis spins", "gratis dreiungen", "casino + bonus"]
+sale = [
+    "nemmen haut", "just haut", "bestellt elo", "kaaft elo", "leschte stecker", "50 rabatt",
+    "60 rabatt", "70 rabatt", "gratis liwwerung + bestell",
+]

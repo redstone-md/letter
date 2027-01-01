@@ -137,6 +137,7 @@ dry_run:
     you_decided: "jūs tā nolēmāt"
     changed_text: "teksts atšķiras no tā, par ko lēmāt"
     spam_words: "agrāku mēstuļu vārdi"
+    spam_signs: "mēstules pazīmes"
     newsletter: "jaunumu vēstule"
     known_organisation: "zināma organizācija"
     asks_nothing: "neko nelūdz"

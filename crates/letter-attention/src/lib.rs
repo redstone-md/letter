@@ -59,6 +59,7 @@ pub use model::{
     records::{GROUP, REASON, StoredAnalysis, read_records, write_records},
     returns::{NewReturn, Return, ReturnId, ReturnItem},
     sender::{Proof, Relation, Standing},
+    spam::{Offer, SpamSign},
     text::{TextKey, TextPrint, Unit},
 };
 pub use ports::{

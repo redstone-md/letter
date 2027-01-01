@@ -129,6 +129,7 @@ dry_run:
     you_decided: "sinä päätit niin"
     changed_text: "teksti poikkeaa siitä, josta päätit"
     spam_words: "aiemman roskapostin sanoja"
+    spam_signs: "roskapostin merkkejä"
     newsletter: "uutiskirje"
     known_organisation: "tunnettu organisaatio"
     asks_nothing: "ei pyydä mitään"

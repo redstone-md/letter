@@ -226,6 +226,7 @@ pub fn evidence(mail: &Mail) -> Evidence {
         receiver: Receiver {
             own_addresses: vec![AddressPattern::from(ME.to_owned())],
             forwarders: Vec::new(),
+            reached_under: Vec::new(),
             imap_host: "imap.me.example".into(),
             result_servers: vec![BORDER.into()],
             has_no_results: false,

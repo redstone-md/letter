@@ -129,6 +129,7 @@ dry_run:
     you_decided: "Ön döntött így"
     changed_text: "a szöveg eltér attól, amelyről Ön döntött"
     spam_words: "korábbi spam szavai"
+    spam_signs: "spam jelei"
     newsletter: "hírlevél"
     known_organisation: "ismert szervezet"
     asks_nothing: "nem kér semmit"

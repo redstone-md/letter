@@ -145,6 +145,7 @@ impl Post {
                 .map(|address| AddressPattern::from(address.to_owned()))
                 .collect(),
             forwarders: Vec::new(),
+            reached_under: Vec::new(),
             imap_host: "imap.me.example".into(),
             result_servers: vec![BORDER.into()],
             has_no_results: false,

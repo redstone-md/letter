@@ -78,7 +78,8 @@ fn the_filter_sets_aside_only_strangers_who_ask_for_nothing() {
     let place = |standing, relation, text: &str| {
         let world = World::new();
         world.knows(STRANGER, standing, relation);
-        let mut mail = Mail::new(STRANGER, hour(0), "Hello", text);
+        // Words alone are no proof, so its link leads somewhere else.
+        let mut mail = Mail::new(STRANGER, hour(0), "Hello", text).link("https://bonus.example/a");
         mail.is_spam = true;
         world.deliver(&mail).place
     };

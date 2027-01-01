@@ -5,10 +5,13 @@ use std::sync::{Arc, PoisonError, RwLock};
 use chrono::NaiveTime;
 use chrono_tz::Tz;
 use letter_accounts::{Account, AccountId};
-use letter_attention::{Evidence, FoundIn, MessageKey, PortError, Receiver, SentMail, Thread};
+use letter_attention::{
+    Evidence, Facts, FoundIn, MessageKey, PortError, Receiver, SentMail, Thread,
+};
 use letter_core::SignatureCheck;
 use letter_mail::{FolderRole, LocalSignatureCheck, MailStore, PendingMessage, ThreadMember};
 
+use super::aliases::Aliases;
 use crate::{app::spam_filter::SpamFilter, shared::zone::local_zone};
 
 /// "By Friday" means until then (5.7).
@@ -18,6 +21,7 @@ const END_OF_WORK: NaiveTime = NaiveTime::from_hms_opt(18, 0, 0).expect("a time 
 pub struct EvidenceMaker {
     store: Arc<MailStore>,
     spam: Arc<SpamFilter>,
+    aliases: Aliases,
     signatures: LocalSignatureCheck,
     owner: RwLock<Owner>,
 }
@@ -31,11 +35,13 @@ impl EvidenceMaker {
     pub fn new(
         store: Arc<MailStore>,
         spam: Arc<SpamFilter>,
+        aliases: Aliases,
         signatures: LocalSignatureCheck,
     ) -> Self {
         Self {
             store,
             spam,
+            aliases,
             signatures,
             owner: RwLock::new(Owner {
                 accounts: Vec::new(),
@@ -64,6 +70,11 @@ impl EvidenceMaker {
             spam: self.spam.opinion(message),
             content: message.content.clone(),
         })
+    }
+
+    /// Learns which addresses are the user's from the mail of people he knows.
+    pub fn learn(&self, evidence: &Evidence, facts: &Facts) -> Result<(), PortError> {
+        self.aliases.learn(evidence, facts)
     }
 
     /// Asks the DNS about the sender, but only for a mailbox whose owner agreed.
@@ -108,6 +119,7 @@ impl EvidenceMaker {
         Receiver {
             own_addresses,
             forwarders,
+            reached_under: self.aliases.of(key.account()),
             imap_host: account.map_or_else(String::new, |account| account.imap.host.clone()),
             result_servers: account
                 .map(|account| account.result_servers.clone())

@@ -129,6 +129,7 @@ dry_run:
     you_decided: "þú ákvaðst það"
     changed_text: "textinn er annar en sá sem þú tókst ákvörðun um"
     spam_words: "orð úr fyrri ruslpósti"
+    spam_signs: "merki um ruslpóst"
     newsletter: "fréttabréf"
     known_organisation: "þekktur aðili"
     asks_nothing: "biður ekki um neitt"

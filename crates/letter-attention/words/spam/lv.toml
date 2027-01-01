@@ -1,0 +1,42 @@
+advance_fee = [
+    "mirusais virs + miljon", "atraitne + miljon + labdarib", "atraitne + miljon + vez",
+    "miljon + uzticam + person", "jums ziedoja", "ziedojum + apmera + eur",
+    "e pasta adrese + izveleta + ziedojum", "darijum + bez riska + miljon", "ziedot + 000 000",
+    "dāvināt + 000 000", "ziedot + miljon", "dāvināt + miljon",
+]
+prize = [
+    "jus esat laimejis", "esat laimejusi", "apsveicam + laimeja", "sodienas uzvaretajs",
+    "sanemiet savu balvu", "izvelets par uzvaretaju",
+]
+inheritance = [
+    "mantojum + advokat + miljon", "mirus + klient + miljon", "bez mantinieka + miljon",
+    "mantojum + 000 000", "mantojum + miljon",
+]
+loan = [
+    "aizdevum + bez galvotaja", "kredit + bez parbaudes", "nauda konta jau sodien",
+    "aizdevum + sliktu kreditvesturi", "aizdevum + bez pārbaudes",
+]
+easy_gain = [
+    "divkarsojiet savu ieguldijumu", "tirdzniecibas robots", "pasivi ienakumi + menesi",
+    "garanteta pelna", "kripto + bez riska", "bitcoin + bez riska", "garantēta peļņa",
+    "garantēts ienesīgums",
+]
+blackmail = ["kamer + bitcoin", "video + bitcoin", "piekluve jusu iericei"]
+account_trap = [
+    "parole + beidzas sodien", "saglabat paroli", "pastkaste + pilna + apstiprin",
+    "pastkaste + deaktivet + apstiprin", "konts + apstiprin + bloket",
+]
+parcel_fee = ["sutijum + nevareja piegadat + maksa", "paka + muitas + samaksa", "sutijums + apturets + maksa"]
+invoice = ["rekins + pielikuma", "neapmaksats rekins", "kavets rekins"]
+ranking = [
+    "google pirmaja lapa + seo", "google pirmaja lapa + garant", "google pirmaja lapa + cena",
+    "google pirmo lapu + seo", "google pirmo lapu + garant", "google pirmo lapu + cena",
+    "seo + jusu majaslap + cena",
+]
+medicine = ["viagra", "cialis", "bez dietas + kilogram", "notievejiet + kg", "erekcij"]
+dating = ["sievietes tava tuvuma", "sekss bez saistibam", "kailfoto", "intimas fotografijas"]
+gambling = ["kazino + bonuss", "bonuss bez depozita", "bezmaksas griezien"]
+sale = [
+    "tikai sodien", "pasutiet tulit", "pasuti tagad", "pasutiet tagad", "pedejie eksemplari",
+    "50 atlaide", "60 atlaide", "70 atlaide", "atlaide 50", "bezmaksas piegade + pasut",
+]

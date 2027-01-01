@@ -11,6 +11,7 @@ use super::{
     language::Language,
     parties::Party,
     sender::{Proof, Relation, Standing},
+    spam::SpamSign,
     text::TextPrint,
 };
 
@@ -53,6 +54,9 @@ pub struct Facts {
     /// Numbers of the new text, to find one that is unlike earlier ones.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub figures: Vec<FoundFigure>,
+    /// What speaks for spam without any training.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub spam_signs: Vec<SpamSign>,
     /// What people search for.
     #[serde(default)]
     pub marks: Vec<ContentMark>,

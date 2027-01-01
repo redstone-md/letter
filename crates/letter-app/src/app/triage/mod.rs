@@ -8,6 +8,7 @@ use letter_work::WorkStore;
 
 mod accounts;
 mod affected;
+mod aliases;
 mod balance;
 mod caretaker;
 mod comeback;
@@ -22,6 +23,7 @@ mod finishing;
 mod intake;
 mod kept;
 mod learning;
+mod lessons;
 mod mailbox_notes;
 mod mending;
 mod new_date;
@@ -60,7 +62,7 @@ pub use settling::UNSETTLED;
 pub use stalled::Unexamined;
 
 use self::{
-    affected::Affected, comeback::Comeback, intake::TriageIntake, repair::Repair,
+    affected::Affected, aliases::Aliases, comeback::Comeback, intake::TriageIntake, repair::Repair,
     troubles::Troubles,
 };
 use super::spam_filter::SpamFilter;
@@ -87,8 +89,13 @@ impl Desk {
         spam: Arc<SpamFilter>,
         signatures: LocalSignatureCheck,
     ) -> Self {
-        let evidence = Arc::new(EvidenceMaker::new(store.clone(), spam.clone(), signatures));
         let affected = Arc::new(Affected::default());
+        let evidence = Arc::new(EvidenceMaker::new(
+            store.clone(),
+            spam.clone(),
+            Aliases::new(store.clone(), work.clone(), affected.clone()),
+            signatures,
+        ));
         let comeback = Arc::new(Comeback::new(store.clone(), work.clone(), affected.clone()));
         let troubles = Arc::new(Troubles::new(
             work.clone(),

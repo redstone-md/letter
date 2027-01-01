@@ -1,5 +1,6 @@
 use crate::{
     model::SpamModel,
+    prints::{self, Print},
     tokens::{shown, tokenize},
 };
 
@@ -20,6 +21,8 @@ const MOST_WORDS: usize = 5;
 #[derive(Debug, Clone, Copy)]
 pub struct SpamEvidence<'a> {
     pub sender: &'a str,
+    /// The name beside the address.
+    pub name: &'a str,
     pub subject: &'a str,
     pub body: &'a str,
     pub flagged_by_server: bool,
@@ -60,11 +63,15 @@ impl SpamClassifier {
 
     pub fn learn(&mut self, evidence: &SpamEvidence<'_>, verdict: Verdict) {
         self.count(evidence, verdict, |count| count.saturating_add(1));
+        let print = Print::of(evidence.name, evidence.subject);
+        prints::add(&mut self.model.marked, print, verdict);
     }
 
     /// Takes back what one `learn` with the same evidence added.
     pub fn forget(&mut self, evidence: &SpamEvidence<'_>, verdict: Verdict) {
         self.count(evidence, verdict, |count| count.saturating_sub(1));
+        let print = Print::of(evidence.name, evidence.subject);
+        prints::remove(&mut self.model.marked, print, verdict);
         self.model
             .tokens
             .retain(|_, count| count.spam + count.wanted > 0);
@@ -89,6 +96,13 @@ impl SpamClassifier {
             };
             *share = change(*share);
         }
+    }
+
+    /// Whether the user called a mail with this name of the sender or this
+    /// subject spam. One such mail is enough.
+    pub fn is_like_marked(&self, evidence: &SpamEvidence<'_>) -> bool {
+        let print = Print::of(evidence.name, evidence.subject);
+        prints::are_against(&self.model.marked, &print)
     }
 
     /// From 0 (wanted) to 1 (spam); 0 while there is too little to go on.
@@ -153,6 +167,12 @@ impl SpamClassifier {
     }
 }
 
+/// Whether two mails, each with the name of its sender and its subject, look
+/// like one campaign.
+pub fn are_alike(one: (&str, &str), other: (&str, &str)) -> bool {
+    Print::of(one.0, one.1).is_like(&Print::of(other.0, other.1))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -160,6 +180,7 @@ mod tests {
     fn evidence<'a>(sender: &'a str, body: &'a str) -> SpamEvidence<'a> {
         SpamEvidence {
             sender,
+            name: "",
             subject: "",
             body,
             flagged_by_server: false,

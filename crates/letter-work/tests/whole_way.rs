@@ -173,6 +173,7 @@ fn evidence(raw: &Raw) -> Evidence {
         receiver: Receiver {
             own_addresses: vec![AddressPattern::from(ME.to_owned())],
             forwarders: Vec::new(),
+            reached_under: Vec::new(),
             imap_host: "imap.me.example".into(),
             result_servers: vec!["mx.me.example".into()],
             has_no_results: false,

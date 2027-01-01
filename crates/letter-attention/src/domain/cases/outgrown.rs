@@ -4,6 +4,7 @@ use letter_core::PortError;
 
 use super::{numbers, reminded::reminded_of, repeated::failed_again, title};
 use crate::{
+    domain::spam::is_plain_spam,
     model::{
         case::{Case, CaseState},
         deadline::DeadlineBasis,
@@ -17,8 +18,8 @@ use crate::{
 };
 
 /// Whether the case of this mail would not be there today: the mail names no
-/// loss and no date any more, or reports or reminds once more of what
-/// another open case stands for.
+/// loss and no date any more, has the signs of spam, or reports or reminds once
+/// more of what another open case stands for.
 ///
 /// A sender who is not known any more is no reason: the loss still stands in
 /// the mail. Text that was not read could name one too.
@@ -37,6 +38,7 @@ pub(crate) fn is_outgrown(
     let still_warns = counted.any(|found| matches!(found.what, What::Loss(_) | What::Deadline(_)));
     let numbers = numbers(facts);
     Ok(!still_warns
+        || is_plain_spam(facts)
         || failed_again(evidence, facts, &numbers, ledger)?.is_some()
         || reminded_of(evidence, facts, &numbers, ledger)?.is_some())
 }

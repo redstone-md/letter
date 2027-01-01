@@ -1,0 +1,88 @@
+advance_fee = [
+    "your email address + selected + giv", "your email address was selected",
+    "giving away + chosen at random", "donat + million + for you", "attention beneficiary",
+    "atm card + deliver", "business proposal + risk free", "transaction + risk free",
+    "scam victims + compensat", "utmost confidentiality + million", "unclaimed + million",
+    "donation of + has been awarded to you", "donated to you + million", "donation of + eur + you",
+    "late husband + million", "widow + million + cancer", "widow + million + charity",
+    "army officer + million", "trustworthy person + million",
+    "trusted partner + million + confidential", "box + million + in cash + receive",
+    "compensation fund + payment + million", "your fund + released + million", "donate + 000 000",
+    "donating + 000 000", "donate + million", "donating + million",
+]
+prize = [
+    "your email address + won", "email + won + lottery", "you are the winner",
+    "you have been selected as + winner", "claim your prize + today", "claim your winning",
+    "you have won + claim", "you have won + fee", "dear winner", "your email + won + claim",
+    "selected as the winner", "selected as a winner", "winner of today", "you have won + gift card",
+    "won a + gift card", "congratulations + claim your",
+]
+inheritance = [
+    "next of kin + million", "deceased client + million", "same surname + million",
+    "late client + million", "without + heir + million", "barrister + inheritance + million",
+    "estate + beneficiary + million + deceased", "inheritance + 000 000", "inheritance + million",
+]
+loan = [
+    "loan + no credit check", "offer loans + interest", "loan + without collateral",
+    "pre approved + bad credit", "bad credit ok", "loan + bad credit",
+    "instant loan + no collateral", "urgent loan + interest rate", "loan + without credit check",
+    "loan + no proof of income",
+]
+easy_gain = [
+    "guaranteed + profit + deposit", "earns money while you sleep", "trading robot",
+    "passive income + every day + deposit", "double your investment", "double your bitcoin",
+    "btc + waiting for withdrawal", "bitcoin + withdraw + before + deleted",
+    "earn + per day + from home + no experience", "profit + without risk + crypto",
+    "bitcoin + without risk", "bitcoin + risk free", "crypto + without risk", "crypto + risk free",
+    "guaranteed income", "guaranteed profit", "guaranteed return",
+    "from home + per day + no experience", "earn + per week + from home",
+]
+blackmail = [
+    "recorded you + webcam", "video of you + bitcoin", "video of you + btc", "malware + adult site",
+    "adult websites + bitcoin", "recorded + video + bitcoin", "your device + infected + bitcoin",
+    "access to your device + bitcoin", "video + your contacts + bitcoin", "your webcam + bitcoin",
+    "hacked + your contacts + btc",
+]
+account_trap = [
+    "mailbox + full + verify", "mailbox + storage limit", "mailbox + exceeded",
+    "password + expires + keep", "messages + held + sign in", "pending messages + release",
+    "password + expires today", "password for + expires", "keep my password",
+    "keep current password", "mailbox + will be closed + confirm", "mailbox + deactivat + verify",
+    "incoming mails + blocked + release", "mailbox + limited + sign in",
+    "undelivered messages + release", "undelivered messages + sign in",
+    "mailbox + almost full + verify",
+]
+parcel_fee = [
+    "parcel + pay the shipping fee", "package + shipping fee", "package + redelivery fee",
+    "parcel + pay + customs fee", "package on hold", "parcel + unpaid + customs",
+    "parcel + unpaid + shipping", "parcel + could not be delivered + pay",
+    "package + could not be delivered + fee", "shipment + suspended + fee",
+    "confirm your address + parcel + fee",
+]
+invoice = [
+    "invoice + attached", "invoice + attachment", "payment advice", "overdue invoice",
+    "open the attachment",
+]
+ranking = [
+    "first page of google + guarantee", "rank + google + backlinks", "backlinks + website + price",
+    "first page of google + seo", "first page of google + guarant", "first page of google + price",
+    "first page of google + rank", "rank your website", "white hat seo", "seo services + website",
+    "improve + ranking + your website + price",
+]
+medicine = [
+    "viagra", "cialis", "without diet + pounds", "no prescription needed", "lose + kg + without",
+    "lose + pounds + in + weeks", "male enhancement", "erection", "miracle + weight loss",
+]
+dating = [
+    "horny", "women + want to meet you", "hot singles", "women near you", "lonely girl",
+    "lonely woman + photos", "my private photos", "hot private photos", "looking for a serious man",
+    "sex + no strings",
+]
+gambling = [
+    "free spins", "casino + bonus", "casino + deposit", "welcome bonus + casino",
+    "no deposit bonus",
+]
+sale = [
+    "only today + off", "today only", "order now + off", "limited stock + order",
+    "last chance + off", "buy 2 get 1", "50 off", "60 off", "70 off", "free shipping + order",
+]

@@ -1,0 +1,53 @@
+advance_fee = [
+    "raposatul sot + milio", "vaduva + milio + caritat", "vaduva + milio + cancer",
+    "milio + persoana de incredere", "v a donat + eur", "donatie de + eur",
+    "adresa de e mail + selectat + donatie", "tranzactie + fara risc + milio", "donez + 000 000",
+    "donație + 000 000", "donez + milioane", "donez + milion", "donație + milioane",
+    "donație + milion",
+]
+prize = [
+    "ati castigat + premi", "felicitari + castigat", "castigatorul de azi", "revendicati premiul",
+    "ridicati premiul", "loteria internationala + castigat", "selectat ca si castigator",
+]
+inheritance = [
+    "mostenire + avocat + milio", "client decedat + milio", "cea mai apropiata ruda + milio",
+    "fara mostenitor + milio", "moștenire + 000 000", "moștenire + milioane", "moștenire + milion",
+]
+loan = [
+    "imprumut + fara biroul de credit", "credit + fara verificare", "bani in cont astazi",
+    "imprumut + fara garant", "credit + istoric negativ", "împrumut + fără verificare",
+    "credit + fără adeverință",
+]
+easy_gain = [
+    "dublati va investitia", "robot de tranzactionare", "venit pasiv + pe luna", "profit garantat",
+    "castig garantat", "cripto + fara risc", "bitcoin + fără risc", "cripto + fără risc",
+    "câștig garantat", "venit garantat",
+]
+blackmail = ["webcam + bitcoin", "camera web + bitcoin", "video + bitcoin", "acces la dispozitivul"]
+account_trap = [
+    "parola + expira astazi", "pastrati parola", "casuta + plina + verific",
+    "casuta + dezactivat + confirm", "contul + verific + blocat",
+]
+parcel_fee = [
+    "coletul + nu a putut fi livrat + plat", "colet + taxa vamala", "colet + taxe vamale",
+    "colet + taxa de livrare", "expediere + suspendat + plat",
+]
+invoice = ["factura + atasat", "factura restanta", "factura neplatita", "factura + anexa"]
+ranking = [
+    "prima pagina google + seo", "prima pagina google + garant", "prima pagina google + pret",
+    "prima pagina a google + seo", "prima pagina a google + garant", "prima pagina a google + pret",
+    "backlink + site", "seo + site ul + pret",
+]
+medicine = [
+    "viagra", "cialis", "fara dieta + kilograme", "slabiti + kilograme", "erectie",
+    "fara reteta + potenta",
+]
+dating = [
+    "femei din zona ta", "sex fara obligatii", "poze nud", "poze intime",
+    "femeie singura + caut un barbat",
+]
+gambling = ["rotiri gratuite", "cazino + bonus", "casino + bonus", "bonus fara depunere"]
+sale = [
+    "doar astazi", "numai azi", "doar azi", "comandati acum", "comanda acum", "ultimele bucati",
+    "reducere 50", "50 reducere", "70 reducere", "transport gratuit + comand",
+]

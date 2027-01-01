@@ -129,6 +129,7 @@ dry_run:
     you_decided: "du har bestämt det"
     changed_text: "texten skiljer sig från den du tog ställning till"
     spam_words: "ord från tidigare skräppost"
+    spam_signs: "tecken på skräppost"
     newsletter: "nyhetsbrev"
     known_organisation: "känd organisation"
     asks_nothing: "ber inte om något"
