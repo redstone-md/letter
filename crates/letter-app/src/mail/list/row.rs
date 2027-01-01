@@ -34,6 +34,8 @@ impl MessageRow {
     /// Sender, subject and preview, fact, marks, time.
     fn wide(&self, parts: Parts, is_over: bool, cx: &App) -> Div {
         let is_waiting = parts.is_waiting;
+        // Without a day above it, a row may have to name the year.
+        let time = if self.style.is_under_day { 62. } else { 96. };
         let ends = if is_over {
             div()
                 .flex()
@@ -49,7 +51,7 @@ impl MessageRow {
                 .items_center()
                 .children(parts.fact)
                 .child(parts.marks.min_w(dp(62.)))
-                .child(parts.time.w(dp(62.)).text_right())
+                .child(parts.time.w(dp(time)).text_right())
         };
         div()
             .size_full()
