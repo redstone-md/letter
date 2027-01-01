@@ -2,17 +2,16 @@
 
 use std::sync::LazyLock;
 
-use regex::Regex;
-
 use super::{fold::plain, lexicon::Lexicon, tokens::Text, topic::Topic};
+use crate::domain::expression::Expression;
 
 /// The number itself, behind the word "ticket" and what introduces it.
-static NUMBER: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)^[a-z0-9][a-z0-9._/-]{1,39}").expect("a constant expression")
+static NUMBER: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(r"(?i)^[a-z0-9][a-z0-9._/-]{1,39}").expect("a constant expression")
 });
 /// "[#417]" and "[ABUSE-417]" in a subject say the same without the word.
-static BRACKETS: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"\[(#|[A-Za-z]{2,12}[-#])([0-9][A-Za-z0-9-]{2,24})\]")
+static BRACKETS: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(r"\[(#|[A-Za-z]{2,12}[-#])([0-9][A-Za-z0-9-]{2,24})\]")
         .expect("a constant expression")
 });
 /// A number of this length needs no "#" before it.

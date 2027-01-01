@@ -2,22 +2,24 @@
 
 use std::{collections::BTreeSet, net::IpAddr, sync::LazyLock};
 
-use regex::Regex;
-
 use super::Things;
-use crate::model::{incident::Topic, parties::ObjectKind};
+use crate::{
+    domain::expression::Expression,
+    model::{incident::Topic, parties::ObjectKind},
+};
 
 /// `mail.host.example`, but not "v1.2".
-static DOTTED: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?:[a-z0-9_-]+\.)+[a-z][a-z0-9-]*[a-z0-9]$").expect("constant pattern")
+static DOTTED: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(r"^(?:[a-z0-9_-]+\.)+[a-z][a-z0-9-]*[a-z0-9]$").expect("constant pattern")
 });
 /// `web-1`, `db02`, `node-3-eu`.
-static NUMBERED: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^[a-z]{2,}(?:-[a-z]+)*-?\d{1,4}(?:-[a-z0-9]+)*$").expect("constant pattern")
+static NUMBERED: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(r"^[a-z]{2,}(?:-[a-z]+)*-?\d{1,4}(?:-[a-z0-9]+)*$").expect("constant pattern")
 });
 /// They look like a host and are none.
-static TERM: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?:ipv[46]|http[23]|utf-?8|md5|sha\d+|pop3|as\d+)$").expect("constant pattern")
+static TERM: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(r"^(?:ipv[46]|http[23]|utf-?8|md5|sha\d+|pop3|as\d+)$")
+        .expect("constant pattern")
 });
 /// Signs that stand around a word.
 const EDGES: &str = "[](){}<>\"'`«»„“”‚‘’:;,.!?*|=~–—-_";

@@ -10,11 +10,10 @@ use std::{
     sync::LazyLock,
 };
 
-use regex::Regex;
 use unicode_segmentation::UnicodeSegmentation;
 
 use self::calendar::{AFTER_TIME, MONTHS, SHORT_WEEKDAYS, WEEKDAYS, unit};
-use super::sentences::tells_outcome;
+use super::{expression::Expression, sentences::tells_outcome};
 
 mod calendar;
 mod figures;
@@ -48,12 +47,12 @@ const MOST_DIGITS: usize = 2;
 /// "Yes", "Not needed": it only speaks together with what stands before it.
 const SHORT_WORDS: usize = 2;
 
-static PARAGRAPH: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\n\s*\n").expect("constant pattern"));
+static PARAGRAPH: LazyLock<Expression> =
+    LazyLock::new(|| Expression::new(r"\n\s*\n").expect("constant pattern"));
 
 /// A line may consist of nothing but a green or a red mark.
-static SYMBOL: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"[\p{Extended_Pictographic}\x{2190}-\x{21ff}\x{2700}-\x{27bf}]")
+static SYMBOL: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(r"[\p{Extended_Pictographic}\x{2190}-\x{21ff}\x{2700}-\x{27bf}]")
         .expect("constant pattern")
 });
 

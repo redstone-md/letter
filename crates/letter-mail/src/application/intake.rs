@@ -35,11 +35,15 @@ pub trait Intake: Send + Sync {
         Ok(())
     }
 
-    /// Whether `pending` may wait for the network for this message. It is then
-    /// not called inside of `together`, where others wait for the stores.
+    /// Whether `pending` may wait for the network for this message. `look_up`
+    /// is then called before `together`, where others wait for the stores.
     fn may_wait(&self, _message: &PendingMessage) -> bool {
         false
     }
+
+    /// Asks the network what the next `pending` for this message has to know.
+    /// The default does nothing.
+    fn look_up(&self, _message: &PendingMessage) {}
 
     /// Decides the place. An error leaves the message waiting in Unclear, and
     /// `stalled` hears of it.

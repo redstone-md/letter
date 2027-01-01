@@ -91,7 +91,7 @@ impl Crew {
         }
         self.blocking(move |desk| {
             for id in missing {
-                if desk.store.source(id)?.is_some() {
+                if desk.store.has_source(id)? {
                     desk.affected.add([desk.store.message(id)?.key]);
                 }
             }

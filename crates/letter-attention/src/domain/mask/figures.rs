@@ -10,9 +10,8 @@
 
 use std::{borrow::Cow, sync::LazyLock};
 
-use regex::Regex;
-
 use super::{CHANGING, calendar};
+use crate::domain::expression::Expression;
 
 /// Stands for nothing at all: "0 errors" and "3 errors" do not say the same.
 pub(super) const ZERO: char = '\u{e000}';
@@ -31,14 +30,14 @@ const LONGEST_SIGN: usize = 8;
 const LONGEST_LINK: usize = 3;
 
 /// "0", "000", "0.00", "0x0", "0GB", "0/3".
-static NOTHING: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(?:0+(?:[.,]0+)?(?:/\d+|\p{L}{1,3})?|0[xX]0+)$").expect("constant pattern")
+static NOTHING: LazyLock<Expression> = LazyLock::new(|| {
+    Expression::new(r"^(?:0+(?:[.,]0+)?(?:/\d+|\p{L}{1,3})?|0[xX]0+)$").expect("constant pattern")
 });
 /// The end of "1 000", whose beginning stands in a word of its own.
-static THOUSANDS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(?:000(?:[.,]\d+)?)$").expect("constant pattern"));
-static DIGIT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\p{Nd}$").expect("constant pattern"));
+static THOUSANDS: LazyLock<Expression> =
+    LazyLock::new(|| Expression::new(r"^(?:000(?:[.,]\d+)?)$").expect("constant pattern"));
+static DIGIT: LazyLock<Expression> =
+    LazyLock::new(|| Expression::new(r"^\p{Nd}$").expect("constant pattern"));
 
 /// The masked words for a reader. The own signs of this module have no picture.
 pub(super) fn readable(masked: &str) -> String {

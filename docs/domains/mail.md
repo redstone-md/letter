@@ -25,12 +25,26 @@ read only the store, so they work offline.
   that goes from there to the inbox or to another folder gets a label and stays,
   because taking it out of All Mail may delete it.
 - An analysis that says the same as before is not written again, and old mail is
-  stored in groups. The first reading of 64,000 invented mails still writes about
-  9 GB to the disk: each mail is stored in steps and judged twice.
-- That reading takes seven minutes on four busy cores: 30,000 mails are there after 77 s and
-  60,000 after 202 s. After 12 to 13 minutes Letter is at rest, having used 15 minutes of
-  processor time. It needs up to 520 MB of memory meanwhile, about 460 MB afterwards and 395
-  to 455 MB after its next start, all without a graphics card.
+  stored in groups of up to 100. The network is asked for signatures before a group begins, so
+  nobody waits for it. The first reading of 60,000 invented mails writes about 8 GB to the disk:
+  each mail is stored in steps and judged twice.
+- All mail is judged on one thread, new mail first. Patterns and the allocator keep memory for each
+  thread that used them. Old mail is fetched for three accounts at a time, unless one of them is slow.
+- Memory is given back one to two minutes after the last mail, every two minutes while mail streams in,
+  and every ten minutes otherwise. Without a window no list is read, and on Windows the graphics
+  card is let go of after two minutes.
+- Measured on Linux with 12 mailboxes, 60,200 invented mails, four busy cores and no graphics card.
+  Private memory is the part that no other program shares:
+
+  | | Before | Now |
+  |---|---|---|
+  | First reading, most memory, private | 363 MB | 259 MB |
+  | First reading, most memory, all | 520 MB | 426 MB |
+  | First reading, processor time | 17 min | 15 min |
+  | At rest with a window, private | 184 MB | 160 MB |
+  | At rest with a window, all | 347 MB | 316 MB |
+  | At rest after a start in the background, private | 140 MB | 98 MB |
+  | At rest after a start in the background, all | 202 MB | 166 MB |
 
 ## Search
 

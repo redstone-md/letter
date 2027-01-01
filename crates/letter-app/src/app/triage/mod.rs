@@ -9,6 +9,7 @@ use letter_work::WorkStore;
 mod accounts;
 mod affected;
 mod aliases;
+mod authorship;
 mod balance;
 mod caretaker;
 mod comeback;

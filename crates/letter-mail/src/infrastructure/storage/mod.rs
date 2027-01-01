@@ -52,7 +52,12 @@ pub(crate) use standing::Standing;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use rusqlite::Connection;
-use tokio::sync::Notify;
+use tokio::sync::{AcquireError, Notify, Semaphore, SemaphorePermit};
+
+use super::one_thread::OneThread;
+
+/// One is judged, the next one is ready, and one is on its way.
+const HISTORY_TURNS: usize = 3;
 
 /// The local copy of all mail, in one SQLite database.
 ///
@@ -79,6 +84,10 @@ pub struct MailStore {
     damage: Notify,
     /// Held while one message goes through the analysis.
     analysis: Mutex<()>,
+    /// Does all of the analysis.
+    judging: OneThread,
+    /// How many accounts may bring old mail at the same time.
+    history: Semaphore,
     /// Changes that are made here and not yet on the server.
     pending: pending::Pending,
 }
@@ -92,6 +101,25 @@ impl MailStore {
     /// two messages of one conversation, would not see what the other found.
     pub(crate) fn analysis_turn(&self) -> MutexGuard<'_, ()> {
         self.analysis.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Hold it while a batch of old mail is fetched and judged. The batches of
+    /// all accounts would lie in the memory otherwise, waiting for one judge.
+    pub(crate) async fn history_turn(&self) -> Result<SemaphorePermit<'_>, AcquireError> {
+        self.history.acquire().await
+    }
+
+    pub(crate) fn judging(&self) -> &OneThread {
+        &self.judging
+    }
+
+    /// Does something between two analyses, on the thread that does them. What
+    /// they left behind there can only be given back from there.
+    pub fn between_analyses<T: Send + 'static>(
+        &self,
+        work: impl FnOnce() -> T + Send + 'static,
+    ) -> T {
+        self.judging.run(true, work)
     }
 
     /// Differs from an earlier number when something was written since. It

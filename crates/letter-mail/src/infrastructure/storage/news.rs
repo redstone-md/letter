@@ -5,6 +5,11 @@ use rusqlite::{OptionalExtension, params};
 use super::MailStore;
 use crate::domain::{error::MailError, folder::FolderId, message::MessageId, placement::Origin};
 
+/// The plus keeps SQLite from the index of all numbers, which it would walk from
+/// one end to the other for each folder and each pass.
+const STAND_INS: &str = "SELECT uid FROM messages WHERE folder = ?1 AND is_stand_in = 1
+    AND +uid IS NOT NULL ORDER BY uid";
+
 impl MailStore {
     /// Messages that arrived as news and were analysed, but whose alerts may
     /// not have gone out because the program ended in between; oldest first.
@@ -52,13 +57,27 @@ impl MailStore {
     /// UIDs of messages that the server listed and could not deliver.
     pub(crate) fn stand_ins(&self, folder: FolderId) -> Result<Vec<u32>, MailError> {
         let connection = self.reader();
-        let mut statement = connection.prepare_cached(
-            "SELECT uid FROM messages WHERE folder = ?1 AND is_stand_in = 1
-             AND uid IS NOT NULL ORDER BY uid",
-        )?;
+        let mut statement = connection.prepare_cached(STAND_INS)?;
         let uids = statement
             .query_map([folder.0], |row| row.get(0))?
             .collect::<Result<_, _>>()?;
         Ok(uids)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stand_ins_are_found_without_walking_all_mail() {
+        let store = MailStore::in_memory().unwrap();
+        let connection = store.reader();
+        let plan: String = connection
+            .query_row(&format!("EXPLAIN QUERY PLAN {STAND_INS}"), [1], |row| {
+                row.get("detail")
+            })
+            .unwrap();
+        assert!(plan.contains("messages_stand_ins"), "{plan}");
     }
 }

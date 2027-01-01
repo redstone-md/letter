@@ -1,5 +1,7 @@
 //! Takes a message through the rules, in the order that survives a crash.
 
+mod late;
+
 use std::{
     collections::HashMap,
     error::Error,
@@ -8,9 +10,8 @@ use std::{
 
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
-    AlertBook, AlertLimit, AlertRequest, AlertSort, Case, CaseChange, CaseState, Evidence, History,
-    Ledger, MessageKey, Place, Placement, PortError, SenderCheck, SmallReader, Triage, WordRules,
-    write_records,
+    AlertBook, AlertLimit, AlertRequest, CaseChange, Evidence, Facts, History, Ledger, MessageKey,
+    Place, Placement, PortError, SenderCheck, SmallReader, Triage, WordRules, write_records,
 };
 use letter_mail::{
     AnalysisRecord, Correspondence, FolderRole, Intake, MailStore, MessageId, Origin,
@@ -19,8 +20,14 @@ use letter_mail::{
 use letter_work::WorkStore;
 
 use super::{
-    affected::Affected, comeback::Comeback, evidence::EvidenceMaker, kept::Keeper,
-    settling::Settling, stalled::Stalled, troubles::Troubles,
+    affected::Affected,
+    authorship::{is_own_draft, names_user},
+    comeback::Comeback,
+    evidence::EvidenceMaker,
+    kept::Keeper,
+    settling::Settling,
+    stalled::Stalled,
+    troubles::Troubles,
 };
 
 /// The limit of alerts looks back so far.
@@ -113,6 +120,66 @@ impl TriageIntake {
         }
     }
 
+    /// Finds the place, and tells the cases and the history.
+    fn settle(
+        &self,
+        message: &PendingMessage,
+        evidence: &Evidence,
+        facts: &Facts,
+        origin: Origin,
+    ) -> Result<AnalysisRecord, PortError> {
+        self.settling().take_back(&message.key, origin)?;
+        if self.triage.is_outgrown(evidence, facts)? && self.work.take_out(&message.key)? {
+            tracing::info!("took out a case that newer rules do not open");
+        }
+        let mut placement = self.triage.place(evidence, facts)?;
+        if is_own_draft(message, evidence) {
+            // Nobody has got it: it answers nothing and ends no case.
+            (placement.place, placement.case) = (Place::Ordinary, CaseChange::None);
+            placement.alert = None;
+        } else {
+            self.teach(message, evidence, facts, &placement, origin)?;
+        }
+        let records = write_records(facts, &placement).map_err(PortError::unavailable)?;
+        if let Some(wish) = placement.alert {
+            self.wishes().insert(message.key.clone(), wish);
+        }
+        Ok(AnalysisRecord {
+            place: placement.place,
+            rule_version: placement.rule_version,
+            records,
+        })
+    }
+
+    fn teach(
+        &self,
+        message: &PendingMessage,
+        evidence: &Evidence,
+        facts: &Facts,
+        placement: &Placement,
+        origin: Origin,
+    ) -> Result<(), PortError> {
+        let now = Utc::now();
+        let seen = self
+            .work
+            .record(&self.triage.observation(evidence, facts))?;
+        self.touch(seen.affected, origin);
+        self.settling()
+            .note(&message.key, placement.place, origin)?;
+        self.change_cases(evidence, placement, now)?;
+        self.evidence.learn(evidence, facts)?;
+        self.troubles.heard(evidence, facts, now)?;
+        self.learn_people(message, evidence, now);
+        if message.outgoing {
+            // An answer changes what the mail before it still asks for.
+            self.touch(received(message), origin);
+        } else {
+            self.comeback.answered(evidence, placement, now)?;
+            self.comeback.heard_from(evidence, facts, now)?;
+        }
+        self.keeper.follow(message, placement.place, now)
+    }
+
     /// Carries out what the message does to the cases. Other messages of a
     /// case that moved stand somewhere else from now on.
     fn change_cases(
@@ -157,28 +224,6 @@ impl TriageIntake {
             tracing::warn!(%error, "the address book did not learn from a mail");
         }
     }
-
-    /// Mail that is not new asks for attention only when it belongs to an open
-    /// case of which nobody has heard yet, and calls at once only while its
-    /// date lies ahead.
-    fn late_alert(
-        &self,
-        mut request: AlertRequest,
-        case: Option<&Case>,
-        now: DateTime<Utc>,
-    ) -> Result<Option<AlertRequest>, PortError> {
-        let Some(case) = case.filter(|case| case.state == CaseState::NeedsMe) else {
-            return Ok(None);
-        };
-        if !self.work.of_case(case.id)?.is_empty() {
-            return Ok(None);
-        }
-        let due = case.content.due.as_ref().and_then(|due| due.at);
-        if due.is_none_or(|due| due <= now) {
-            request.sort = AlertSort::Digest;
-        }
-        Ok(Some(request))
-    }
 }
 
 impl Intake for TriageIntake {
@@ -187,11 +232,16 @@ impl Intake for TriageIntake {
     }
 
     fn together(&self, analyse: &mut dyn FnMut()) -> Result<(), PortError> {
+        self.evidence.keep_looked_up();
         self.work.together(analyse)
     }
 
     fn may_wait(&self, message: &PendingMessage) -> bool {
         self.evidence.may_wait(message)
+    }
+
+    fn look_up(&self, message: &PendingMessage) {
+        self.evidence.look_up(message);
     }
 
     fn pending(
@@ -203,50 +253,11 @@ impl Intake for TriageIntake {
             self.affected.reads_history();
         }
         self.wishes().remove(&message.key);
-        let now = Utc::now();
         let evidence = self.evidence.of(message)?;
         let facts = self.triage.read(&evidence)?;
-        self.settling().take_back(&message.key, origin)?;
-        if self.triage.is_outgrown(&evidence, &facts)? && self.work.take_out(&message.key)? {
-            tracing::info!("took out a case that newer rules do not open");
-        }
-        let mut placement = self.triage.place(&evidence, &facts)?;
-        if is_own_draft(message, &evidence) {
-            // Nobody has got it: it answers nothing and ends no case.
-            (placement.place, placement.case) = (Place::Ordinary, CaseChange::None);
-            return Ok(AnalysisRecord {
-                place: placement.place,
-                rule_version: placement.rule_version,
-                records: write_records(&facts, &placement).map_err(PortError::unavailable)?,
-            });
-        }
-        let seen = self
-            .work
-            .record(&self.triage.observation(&evidence, &facts))?;
-        self.touch(seen.affected, origin);
-        self.settling()
-            .note(&message.key, placement.place, origin)?;
-        self.change_cases(&evidence, &placement, now)?;
-        self.evidence.learn(&evidence, &facts)?;
-        self.troubles.heard(&evidence, &facts, now)?;
-        self.learn_people(message, &evidence, now);
-        if message.outgoing {
-            // An answer changes what the mail before it still asks for.
-            self.touch(received(message), origin);
-        } else {
-            self.comeback.answered(&evidence, &placement, now)?;
-            self.comeback.heard_from(&evidence, &facts, now)?;
-        }
-        self.keeper.follow(message, placement.place, now)?;
-        let records = write_records(&facts, &placement).map_err(PortError::unavailable)?;
-        if let Some(wish) = placement.alert {
-            self.wishes().insert(message.key.clone(), wish);
-        }
-        Ok(AnalysisRecord {
-            place: placement.place,
-            rule_version: placement.rule_version,
-            records,
-        })
+        // One write instead of five. The network was asked before.
+        self.work
+            .together(|| self.settle(message, &evidence, &facts, origin))?
     }
 
     fn placed(
@@ -277,18 +288,6 @@ impl Intake for TriageIntake {
     fn stalled(&self, id: MessageId, reason: &(dyn Error + 'static)) {
         self.stalled.add(id, is_disk_full(reason));
     }
-}
-
-/// From one of the user's addresses, which are more than that of the account.
-fn names_user(message: &PendingMessage, evidence: &Evidence) -> bool {
-    let own = &evidence.receiver.own_addresses;
-    let mut senders = message.content.from.iter();
-    senders.any(|sender| own.iter().any(|address| address.matches(&sender.email)))
-}
-
-/// Received mail that somebody put into Drafts is none.
-fn is_own_draft(message: &PendingMessage, evidence: &Evidence) -> bool {
-    message.role == FolderRole::Drafts && (message.outgoing || names_user(message, evidence))
 }
 
 fn received(message: &PendingMessage) -> Vec<MessageKey> {

@@ -1,15 +1,19 @@
 //! Regular expressions that give back what their searches needed.
 
-use std::sync::{Arc, Mutex, PoisonError, RwLock, RwLockReadGuard};
+use std::{
+    borrow::Cow,
+    sync::{Arc, Mutex, PoisonError, RwLock, RwLockReadGuard},
+};
 
-use regex::{Captures, Error, Match, Regex, RegexBuilder};
+use regex::{Captures, Error, Match, Regex, RegexBuilder, Replacer};
 
 /// Everything that was built, so that all of it can rest.
 static BUILT: Mutex<Vec<Arc<RwLock<Regex>>>> = Mutex::new(Vec::new());
 
-/// Built once for the whole run. A `Regex` keeps the states it has found for
-/// every thread that ever searched with it. For all rules together that is
-/// more than everything else in the program, and it never lets go of them.
+/// Every pattern of this crate is one. It is built once for the whole run. A
+/// `Regex` keeps the states it has found for every thread that ever searched
+/// with it. For all rules together that is more than everything else in the
+/// program, and it never lets go of them.
 #[derive(Debug)]
 pub(crate) struct Expression(Arc<RwLock<Regex>>);
 
@@ -55,6 +59,15 @@ impl Expression {
     pub fn captures_iter<'t>(&self, text: &'t str) -> impl Iterator<Item = Captures<'t>> + use<'t> {
         let found: Vec<_> = self.regex().captures_iter(text).collect();
         found.into_iter()
+    }
+
+    pub fn split<'t>(&self, text: &'t str) -> impl Iterator<Item = &'t str> + use<'t> {
+        let pieces: Vec<_> = self.regex().split(text).collect();
+        pieces.into_iter()
+    }
+
+    pub fn replace_all<'t>(&self, text: &'t str, new: impl Replacer) -> Cow<'t, str> {
+        self.regex().replace_all(text, new)
     }
 }
 

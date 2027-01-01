@@ -93,6 +93,12 @@ Settings in categories, a sidebar that unfolds again, and more one-time codes.
 - The settings are sorted into ten categories, listed at the left: General, Appearance, Reading,
   Sending, Notifications, Organisations, Sorting mail, Modules, Your data and About. The list of
   organisations has a page of its own and a field to find one.
+- Letter needs less memory: on Linux with 60,200 invented mails up to 259 instead of 363 MB during
+  the first reading, 160 instead of 184 MB with its window open and 98 instead of 140 MB after a
+  start in the background.
+- It writes less to the disk, above all while it fetches copies of undecided mail every hour.
+- Without a window no list is read again, and on Windows the graphics card is let go of after two
+  minutes.
 
 ### Fixed
 

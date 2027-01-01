@@ -28,7 +28,7 @@ use super::{
 use crate::{
     domain::{
         amount::names_amount,
-        dates::{self, Clock},
+        dates::{Clock, Times},
         figures,
         language::{Heard, Listener},
         mask,
@@ -180,7 +180,9 @@ impl Reading<'_> {
         hits.losses
             .extend(endings.iter().filter_map(|ending| ending.as_loss()));
         let withdrawn = withdraw(&mut hits, zone, self.by_machine, self.is_over);
-        let (far, deadlines): (Vec<_>, Vec<_>) = dates::deadlines(&hits, &self.clock)
+        let times = Times::read(&hits, &self.clock);
+        let (far, deadlines): (Vec<_>, Vec<_>) = times
+            .deadlines(&hits, &self.clock)
             .into_iter()
             .partition(|deadline| deadline.ends_far_from(&self.clock));
         hits.losses.retain(|(loss, words)| {
@@ -223,7 +225,7 @@ impl Reading<'_> {
             found.add_bytes(What::Names(object.clone()), bytes);
         }
         if matches!(zone.kind, SectionKind::Newest | SectionKind::Forwarded) {
-            self.new_text(zone, &hits, &mut found);
+            self.new_text(zone, &hits, &times, &mut found);
         }
         if zone.is_new_text() {
             let facts = endings.iter().filter(|ending| ending.is_fact);
@@ -238,7 +240,7 @@ impl Reading<'_> {
     }
 
     /// What only says something in the words of the sender.
-    fn new_text(&self, zone: &Zone<'_>, hits: &Hits<'_>, found: &mut Found<'_>) {
+    fn new_text(&self, zone: &Zone<'_>, hits: &Hits<'_>, times: &Times, found: &mut Found<'_>) {
         let text = &zone.text;
         // "Re: Lunch on Friday?" repeats an old question.
         if !(zone.is_subject() && self.lexicon.is_reply(text)) {
@@ -266,7 +268,7 @@ impl Reading<'_> {
         for words in self.lexicon.find(Topic::InQuote, text) {
             found.add(What::SeeQuote, words);
         }
-        let days = dates::days_ahead(hits, &self.clock);
+        let days = times.days_ahead(hits, &self.clock);
         for words in days
             .into_iter()
             .chain(self.lexicon.find(Topic::AsAsked, text))

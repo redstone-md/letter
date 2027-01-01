@@ -6,9 +6,10 @@
 
 use std::{collections::BTreeMap, sync::LazyLock};
 
-use regex::Regex;
-
-use super::mask::{link_domain, within};
+use super::{
+    expression::Expression,
+    mask::{link_domain, within},
+};
 use crate::model::text::TextPrint;
 
 const MAX_ADDRESS: usize = 2_000;
@@ -24,18 +25,18 @@ const HEXADECIMAL: &str = "abcdef";
 const SHORTEST_GROUP: usize = 4;
 
 /// Escaped signs come and go with the content of an id.
-static ESCAPED: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"%[0-9A-Fa-f]{2}").expect("constant pattern"));
-static WORD: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"[0-9A-Za-z]+").expect("constant pattern"));
+static ESCAPED: LazyLock<Expression> =
+    LazyLock::new(|| Expression::new(r"%[0-9A-Fa-f]{2}").expect("constant pattern"));
+static WORD: LazyLock<Expression> =
+    LazyLock::new(|| Expression::new(r"[0-9A-Za-z]+").expect("constant pattern"));
 /// The kind of a file is never a part of the id before it.
-static KIND_OF_FILE: LazyLock<Regex> = LazyLock::new(|| {
+static KIND_OF_FILE: LazyLock<Expression> = LazyLock::new(|| {
     let kinds = "gif|png|jpe?g|webp|svg|bmp|php|aspx?|ashx|html?";
-    Regex::new(&format!(r"(?i)\.(?:{kinds})[/?&;=]?$")).expect("constant pattern")
+    Expression::new(&format!(r"(?i)\.(?:{kinds})[/?&;=]?$")).expect("constant pattern")
 });
 /// The parts of one id, with the signs that fill it up.
-static NEIGHBOURS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"#(?:[-_.~+=:]*#)*[+=~]*").expect("constant pattern"));
+static NEIGHBOURS: LazyLock<Expression> =
+    LazyLock::new(|| Expression::new(r"#(?:[-_.~+=:]*#)*[+=~]*").expect("constant pattern"));
 
 /// The address of a picture without ids and numbers.
 pub(crate) fn mask(address: &str) -> String {

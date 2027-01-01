@@ -31,6 +31,15 @@ impl MailStore {
             .optional()?)
     }
 
+    /// Whether `source` finds one. `source` itself notes its use, which writes
+    /// the whole of it once more.
+    pub fn has_source(&self, id: MessageId) -> Result<bool, MailError> {
+        Ok(self
+            .reader()
+            .prepare_cached("SELECT 1 FROM sources WHERE message = ?1")?
+            .exists([id.0])?)
+    }
+
     /// `source` for work that is no use by the user: it does not decide which
     /// sources stay.
     pub(crate) fn kept_source(&self, id: MessageId) -> Result<Option<Vec<u8>>, MailError> {
@@ -180,16 +189,41 @@ fn insert_source(connection: &Connection, id: MessageId, raw: &[u8]) -> rusqlite
     Ok(())
 }
 
+/// The sizes in the order of their last use. Without it the query below reads
+/// every source from one end to the other to find out when it was used.
+const BY_USE: &str = "CREATE INDEX IF NOT EXISTS sources_by_use
+    ON sources (used_at, message, length(raw))";
+/// The newest one stays even when it is larger than the limit.
+const TOO_OLD: &str = "SELECT message FROM (
+        SELECT message, SUM(length(raw)) OVER (
+            ORDER BY message = ?1 DESC, used_at DESC, message DESC
+        ) AS total FROM sources INDEXED BY sources_by_use)
+    WHERE total > ?2 AND message <> ?1";
+
 fn drop_oldest_sources(connection: &Connection, id: MessageId) -> rusqlite::Result<()> {
-    // The newest one stays even when it is larger than the limit.
+    connection.execute_batch(BY_USE)?;
     connection.execute(
-        "DELETE FROM sources WHERE message <> ?1 AND message IN (
-             SELECT message FROM (
-                 SELECT message, SUM(length(raw)) OVER (
-                     ORDER BY message = ?1 DESC, used_at DESC, message DESC
-                 ) AS total FROM sources)
-             WHERE total > ?2)",
+        &format!("DELETE FROM sources WHERE message IN ({TOO_OLD})"),
         params![id.0, MAX_TOTAL_BYTES],
     )?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_oldest_sources_are_found_without_reading_all_of_them() {
+        let store = MailStore::in_memory().unwrap();
+        let connection = store.writer();
+        connection.execute_batch(BY_USE).unwrap();
+        let mut statement = connection
+            .prepare(&format!("EXPLAIN QUERY PLAN {TOO_OLD}"))
+            .unwrap();
+        let steps = statement.query_map(params![1, MAX_TOTAL_BYTES], |row| row.get("detail"));
+        let steps: Vec<String> = steps.unwrap().collect::<Result<_, _>>().unwrap();
+        let plan = steps.join("\n");
+        assert!(plan.contains("COVERING INDEX sources_by_use"), "{plan}");
+    }
 }

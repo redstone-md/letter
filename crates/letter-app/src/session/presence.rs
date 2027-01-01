@@ -32,6 +32,10 @@ pub struct PresenceState {
     /// What is wrong with the files and was not said on the desktop yet.
     pub untold: Vec<FileTrouble>,
     pub are_accounts_unknown: bool,
+    /// Letter goes on without a window.
+    pub(super) has_no_window: bool,
+    /// Lists changed that nobody could see.
+    pub(super) has_missed: bool,
 }
 
 /// One line at the lower edge of Now, one at a time.
@@ -52,6 +56,19 @@ impl Session {
     /// Whether Letter goes on when its window is closed.
     pub fn is_watching_on(&self) -> bool {
         self.settings.notifications.keep_watching == Some(true)
+    }
+
+    /// Nobody looks at lists from now on, so they are not read again.
+    pub(crate) fn lose_window(&mut self) {
+        self.presence.has_no_window = true;
+    }
+
+    /// A window opens. Its first frame shows the mail as it is now.
+    pub(crate) fn find_window(&mut self, cx: &mut Context<Self>) {
+        self.presence.has_no_window = false;
+        if std::mem::take(&mut self.presence.has_missed) {
+            self.catch_up(cx);
+        }
     }
 
     /// Mail that came and was not examined, or could not even be stored.

@@ -7,7 +7,7 @@ use anyhow::bail;
 use futures::channel::mpsc;
 use gpui::{
     App, Bounds, Entity, QuitMode, Task, TitlebarOptions, WindowBounds, WindowDecorations,
-    WindowHandle, WindowOptions, point, prelude::*, px, size,
+    WindowHandle, WindowOptions, WindowingRequest, point, prelude::*, px, size,
 };
 use letter_core::{AppPaths, Loaded, TomlFile};
 use letter_language::{Language, system_language};
@@ -19,6 +19,7 @@ use super::{
         self, APP_ID, APP_NAME, FileTrouble, Wish,
         instance::{Claim, claim},
     },
+    screenless,
     services::Services,
 };
 use crate::{
@@ -40,7 +41,7 @@ pub fn run_demo(
     }
     set_language(language.map(Language::tag));
     let services = Arc::new(Services::demo(&settings)?);
-    start(move |cx| {
+    start(false, move |cx| {
         let session = cx.new(|cx| Session::new(services, settings, cx));
         if has_tour {
             session.update(cx, Session::begin_tour);
@@ -93,19 +94,26 @@ pub fn run(in_background: bool, link: Option<String>) -> anyhow::Result<()> {
         }
     };
     let services = Arc::new(Services::online(paths, &settings, &owner)?);
-    start(move |cx| {
+    start(in_background, move |cx| {
         let session = cx.new(|cx| {
             let mut session = Session::new(services, settings, cx);
             session.presence.wishes = Some(wishes.clone());
             if let Some(fault) = fault {
                 session.tell_trouble(fault, cx);
             }
+            if in_background {
+                session.lose_window();
+            }
             session
         });
         let (watched, quits) = (session.clone(), wishes.clone());
         cx.on_window_closed(move |cx, _| {
-            let is_watching = watched.read(cx).is_watching_on();
-            if cx.windows().is_empty() && !is_watching {
+            if !cx.windows().is_empty() {
+                return;
+            }
+            if watched.read(cx).is_watching_on() {
+                screenless::rest(&watched, cx);
+            } else {
                 let _closed = quits.unbounded_send(Wish::Quit);
             }
         })
@@ -139,10 +147,13 @@ pub fn fail() {
 }
 
 /// Runs the interface until something quits it.
-fn start(open: impl FnOnce(&mut App) + 'static) -> anyhow::Result<()> {
-    let application = gpui_platform::application()
+fn start(in_background: bool, open: impl FnOnce(&mut App) + 'static) -> anyhow::Result<()> {
+    let mut application = gpui_platform::application()
         .with_assets(Assets)
         .with_quit_mode(QuitMode::Explicit);
+    if in_background && screenless::LETS_GO {
+        application = application.with_windowing(WindowingRequest::Headless);
+    }
     application.run(move |cx| {
         cx.set_app_identity(APP_ID, APP_NAME);
         if let Err(error) = Assets::load_fonts(cx) {
@@ -163,6 +174,7 @@ pub fn open_window(
     session: &Entity<Session>,
     cx: &mut App,
 ) -> Task<anyhow::Result<WindowHandle<Workspace>>> {
+    screenless::wake(session, cx);
     let session = session.clone();
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(

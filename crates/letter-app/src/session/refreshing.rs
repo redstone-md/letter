@@ -12,6 +12,9 @@ const REFRESHING: Duration = Duration::from_millis(1500);
 const SHARE: u32 = 4;
 /// But the screen is never older than that.
 const OLDEST: Duration = Duration::from_secs(10);
+/// Without a window only the number at the clock is seen. Alerts have a pulse
+/// of their own.
+const UNSEEN: Duration = Duration::from_secs(30);
 
 #[derive(Default)]
 pub(super) struct Refreshing {
@@ -26,7 +29,10 @@ impl Refreshing {
         self.cost = started.elapsed();
     }
 
-    fn pause(&self) -> Duration {
+    fn pause(&self, is_seen: bool) -> Duration {
+        if !is_seen {
+            return UNSEEN;
+        }
         (self.cost * SHARE).clamp(REFRESHING, OLDEST)
     }
 }
@@ -35,11 +41,15 @@ impl Session {
     /// Reads what is on screen again, but not more often than it is worth
     /// while mail streams in.
     pub(super) fn refresh(&mut self, cx: &mut Context<Self>) {
+        self.presence.has_missed |= self.presence.has_no_window;
         if self.sync_tasks.refreshing.waiting.is_some() {
             return;
         }
         let last = self.sync_tasks.refreshing.last;
-        let pause = self.sync_tasks.refreshing.pause();
+        let pause = self
+            .sync_tasks
+            .refreshing
+            .pause(!self.presence.has_no_window);
         let wait = last.map_or(Duration::ZERO, |last| pause.saturating_sub(last.elapsed()));
         self.sync_tasks.refreshing.waiting = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(wait).await;
@@ -50,12 +60,25 @@ impl Session {
                     session.sync_tasks.refreshing.last = Some(Instant::now());
                     return session.refresh(cx);
                 }
-                session.reload_by_itself(cx);
+                // The window may have closed since the change was told.
+                if session.presence.has_no_window {
+                    session.presence.has_missed = true;
+                } else {
+                    session.reload_by_itself(cx);
+                }
                 session.reload_board(cx);
                 session.sync_tasks.refreshing.last = Some(Instant::now());
             })
             .ok();
         }));
+    }
+
+    /// Reads at once what changed while nobody looked.
+    pub(super) fn catch_up(&mut self, cx: &mut Context<Self>) {
+        self.sync_tasks.refreshing.waiting = None;
+        self.load_now();
+        self.reload(cx);
+        self.reload_board(cx);
     }
 
     fn is_reading_store(&self) -> bool {

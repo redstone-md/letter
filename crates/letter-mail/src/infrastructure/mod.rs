@@ -3,6 +3,7 @@ mod discretion;
 pub mod documents;
 pub mod imap;
 pub mod one_click;
+mod one_thread;
 pub mod parsing;
 pub mod signatures;
 pub mod smtp;
