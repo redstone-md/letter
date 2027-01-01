@@ -18,7 +18,7 @@ use crate::{
         palette::Palette,
         phrase::colon,
         plural::plural,
-        ui::{Button, IconName, ProgressBar, TypeScale, dp, icon},
+        ui::{Button, IconName, ProgressBar, TypeScale, Working, dp, icon},
     },
 };
 
@@ -27,7 +27,12 @@ const SHOWN: usize = 2;
 
 pub fn progress_line(session: &Entity<Session>, cx: &App) -> Option<AnyElement> {
     let state = session.read(cx);
-    let running = state.area::<Running>()?;
+    let none = Running::default();
+    let running = state.area::<Running>().unwrap_or(&none);
+    let accepted = state.is_accepting().then(|| {
+        let sign = Working::new("bulk-accepted", t!("bulk.looking"));
+        bare_line().child(sign)
+    });
     let jobs: Vec<_> = running
         .large()
         .take(SHOWN)
@@ -44,7 +49,7 @@ pub fn progress_line(session: &Entity<Session>, cx: &App) -> Option<AnyElement> 
                 .child(format!("{words}. {}", halt_words(state, account, halt))),
         )
     });
-    if jobs.is_empty() && held.is_none() {
+    if jobs.is_empty() && held.is_none() && accepted.is_none() {
         return None;
     }
     let palette = Palette::of(cx);
@@ -72,6 +77,7 @@ pub fn progress_line(session: &Entity<Session>, cx: &App) -> Option<AnyElement> 
                         },
                     ))
             }))
+            .children(accepted)
             .children(held)
             .into_any_element(),
     )
@@ -112,7 +118,8 @@ fn of_job(
     let symbol = if is_paused || is_halted {
         IconName::Clock
     } else {
-        IconName::Refresh
+        // It stands still: the bar moves.
+        IconName::Postmark
     };
     let (done, total) = (answered(&job.tally).into(), job.tally.total.into());
     let bar = ProgressBar::new(("job-bar", id.0 as u64), name.clone(), done, total).width(dp(120.));
@@ -141,6 +148,10 @@ fn of_job(
 }
 
 fn line(symbol: IconName, cx: &App) -> Div {
+    bare_line().child(icon(symbol, dp(16.), Palette::of(cx).muted))
+}
+
+fn bare_line() -> Div {
     div()
         .min_h(dp(36.))
         .pl(dp(12.))
@@ -149,7 +160,6 @@ fn line(symbol: IconName, cx: &App) -> Div {
         .flex()
         .items_center()
         .gap(dp(8.))
-        .child(icon(symbol, dp(16.), Palette::of(cx).muted))
 }
 
 /// Why a job does not go on.

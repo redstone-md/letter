@@ -1,6 +1,6 @@
 //! A plan from the key that asks for it to the yes or the no.
 
-use std::{collections::HashMap, sync::Arc};
+use std::{collections::HashMap, sync::Arc, time::Duration};
 
 use gpui::{AppContext, Context};
 use letter_mail::{MessageId, MessageSummary};
@@ -8,8 +8,12 @@ use letter_mail::{MessageId, MessageSummary};
 use super::{
     act::BulkAct,
     plan::{Plan, Sort, Sorter},
+    running::LARGE,
 };
-use crate::{session::Session, shared::plural::plural};
+use crate::{
+    session::Session,
+    shared::{patience::LongWait, plural::plural},
+};
 
 /// Rows that a line shows as examples of what would change.
 const SAMPLES: usize = 3;
@@ -32,15 +36,48 @@ pub struct Asked {
 
 /// `Session::area::<PlanState>()`.
 #[derive(Default)]
-pub struct PlanState(Option<Asked>);
+pub struct PlanState {
+    asked: Option<Asked>,
+    /// Since the yes, until the job has a line of its own.
+    accepted: Option<LongWait>,
+}
+
+/// So long at most the job may take to come into sight.
+const HANDING_OVER: Duration = Duration::from_secs(1);
 
 impl Session {
     pub fn asked(&self) -> Option<&Asked> {
-        self.area::<PlanState>()?.0.as_ref()
+        self.area::<PlanState>()?.asked.as_ref()
     }
 
     pub(super) fn asked_mut(&mut self) -> Option<&mut Asked> {
-        self.area_mut::<PlanState>().0.as_mut()
+        self.area_mut::<PlanState>().asked.as_mut()
+    }
+
+    /// Whether the mails of a yes are still looked through, and for long.
+    pub(super) fn is_accepting(&self) -> bool {
+        let accepted = self.area::<PlanState>().and_then(|it| it.accepted.as_ref());
+        accepted.is_some_and(LongWait::is_long)
+    }
+
+    pub(super) fn end_accepting(&mut self) {
+        self.area_mut::<PlanState>().accepted = None;
+    }
+
+    /// The line of a large job follows once it is written down.
+    fn hand_over(&mut self, count: usize, cx: &mut Context<Self>) {
+        if count < LARGE as usize {
+            return self.end_accepting();
+        }
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(HANDING_OVER).await;
+            this.update(cx, |session, cx| {
+                session.end_accepting();
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
     }
 
     /// Shows what an act would do to these mails. Nothing happens before the
@@ -48,7 +85,7 @@ impl Session {
     pub fn ask_about(&mut self, act: BulkAct, ids: Arc<Vec<MessageId>>, cx: &mut Context<Self>) {
         let services = self.services.clone();
         let (asked_act, asked) = (act.clone(), ids.clone());
-        self.area_mut::<PlanState>().0 = Some(Asked {
+        self.area_mut::<PlanState>().asked = Some(Asked {
             act,
             ids: ids.clone(),
             scope: self.list_name(),
@@ -71,7 +108,7 @@ impl Session {
                     }
                     Err(error) => {
                         if session.asked_about(&ids).is_some() {
-                            session.area_mut::<PlanState>().0 = None;
+                            session.area_mut::<PlanState>().asked = None;
                             session.report(error);
                         }
                     }
@@ -90,7 +127,7 @@ impl Session {
     }
 
     pub fn withdraw_plan(&mut self, cx: &mut Context<Self>) {
-        self.area_mut::<PlanState>().0 = None;
+        self.area_mut::<PlanState>().asked = None;
         cx.notify();
     }
 
@@ -100,12 +137,13 @@ impl Session {
         if plan.is_none_or(|plan| plan.count() == 0) {
             return;
         }
-        let asked = self.area_mut::<PlanState>().0.take();
+        let asked = self.area_mut::<PlanState>().asked.take();
         let Some((ids, plan)) = asked.and_then(|asked| Some((asked.ids, asked.plan?))) else {
             return;
         };
         // The number of ticked rows would go on counting what is done.
         self.forget_selection();
+        self.area_mut::<PlanState>().accepted = Some(LongWait::begin(cx));
         cx.notify();
         let services = self.services.clone();
         let checking = cx.background_spawn(async move {
@@ -118,6 +156,7 @@ impl Session {
             this.update(cx, |session, cx| {
                 match checked {
                     Ok((act, chosen, kept)) => {
+                        session.hand_over(chosen.len(), cx);
                         if !chosen.is_empty() {
                             session.carry_out(act, chosen.into(), cx);
                         }
@@ -125,7 +164,10 @@ impl Session {
                             session.tell(plural("bulk.kept_since", kept), cx);
                         }
                     }
-                    Err(error) => session.report(error),
+                    Err(error) => {
+                        session.end_accepting();
+                        session.report(error);
+                    }
                 }
                 // Marks change no row that would draw the window anew.
                 cx.notify();

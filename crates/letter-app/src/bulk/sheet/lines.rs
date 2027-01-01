@@ -14,7 +14,7 @@ use crate::{
         dates::DateLabel,
         palette::Palette,
         plural::{grouped, plural},
-        ui::{Tick, TypeScale, dp, inner_ring},
+        ui::{Tick, TypeScale, Working, dp, inner_ring},
     },
 };
 
@@ -156,8 +156,7 @@ fn mails(line: &PlanLine, asked: &Asked, palette: Palette) -> Div {
     let Some(rows) = asked.rows.get(&line.sort) else {
         return block
             .h(dp(ROW + 8.))
-            .text_color(palette.muted)
-            .child(t!("bulk.looking").into_owned());
+            .child(Working::new("bulk-mails", t!("bulk.looking")).patient());
     };
     let hidden = if line.is_guarded() {
         line.count().saturating_sub(rows.len() as u64)

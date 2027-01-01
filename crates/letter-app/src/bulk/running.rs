@@ -84,6 +84,9 @@ impl Session {
             if let Some(jobs) = jobs {
                 state.jobs = jobs;
             }
+            if state.large().next().is_some() {
+                session.end_accepting();
+            }
             session.note_in_journal(cx);
             if is_stale {
                 session.look_at_running(cx);

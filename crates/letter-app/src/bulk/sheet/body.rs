@@ -11,7 +11,7 @@ use crate::{
         palette::Palette,
         phrase::colon,
         plural::{grouped, plural},
-        ui::{Button, Edge, IconName, TypeScale, dp, icon},
+        ui::{Button, Edge, IconName, TypeScale, Working, dp, icon},
     },
 };
 
@@ -45,8 +45,7 @@ impl PlanSheet {
             Some(plan) => self.plan(asked, plan, cx),
             None => section(palette)
                 .py(dp(24.))
-                .text_color(palette.muted)
-                .child(t!("bulk.looking").into_owned()),
+                .child(Working::new("bulk-looking", t!("bulk.looking")).patient()),
         };
         let sheet = div()
             .flex()
