@@ -3,7 +3,7 @@
 
 use std::{cell::Cell, rc::Rc};
 
-use gpui::{App, Context, Div, Focusable, Pixels, Window, canvas, div, prelude::*};
+use gpui::{App, Context, Div, Focusable, KeyContext, Pixels, Window, canvas, div, prelude::*};
 use letter_mail::{AnswerTo, MessageId};
 use rust_i18n::t;
 
@@ -84,8 +84,9 @@ impl Reader {
     }
 
     /// The field that was asked for is not there yet, and the keys mean it.
-    pub fn is_awaiting_answer(&self) -> bool {
-        self.wanted.is_some()
+    pub fn is_awaiting_answer(&self, cx: &App) -> bool {
+        let session = self.session.read(cx);
+        self.wanted.is_some() && session.page.is_ground() && !session.is_messenger()
     }
 
     /// Keeps what a key writes until the field is there.
@@ -113,17 +114,30 @@ impl Reader {
             return;
         }
         cx.defer_in(window, |this, window, cx| {
-            if this.arriving.is_some() {
+            // Before that a draft or a stopped answer would stay unseen behind
+            // the new words.
+            if this.arriving.is_some() || !this.answer.update(cx, |answer, _| answer.has_looked()) {
                 return;
             }
             let Some(wanted) = this.wanted.take() else {
                 return;
             };
-            this.reply_to(wanted.to, window, cx);
-            if !wanted.written.is_empty() {
+            let stack = window.context_stack();
+            let is_busy = |it: &KeyContext| it.contains("TextField") || it.contains("Sheet");
+            if stack.iter().any(is_busy) {
+                // The user went on to write somewhere else.
+                this.answer
+                    .update(cx, |answer, cx| answer.append(&wanted.written, cx));
+            } else if wanted.written.is_empty() {
+                this.reply_to(wanted.to, window, cx);
+            } else {
                 this.answer.update(cx, |answer, cx| {
-                    answer.write(&wanted.written, window, cx);
+                    if wanted.to == AnswerTo::All {
+                        answer.address_to(wanted.to, cx);
+                    }
+                    answer.append(&wanted.written, cx);
                 });
+                window.focus(&this.answer.focus_handle(cx), cx);
             }
         });
     }

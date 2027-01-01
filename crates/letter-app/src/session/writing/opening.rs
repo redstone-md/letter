@@ -163,14 +163,13 @@ impl Session {
         });
     }
 
-    /// Looks for an unfinished answer to one of these messages. `found` runs
-    /// only when there is one that no other editor shows and that does not go
-    /// out by itself.
+    /// Looks for an unfinished answer to one of these messages that no other
+    /// editor shows and that does not go out by itself.
     pub fn find_answer(
         &self,
         messages: Vec<MessageKey>,
         cx: &mut Context<Self>,
-        found: impl FnOnce(FoundAnswer, &mut App) + 'static,
+        found: impl FnOnce(Option<FoundAnswer>, &mut App) + 'static,
     ) {
         let in_composer = self.writing.in_composer;
         let work = move |dispatch: &Dispatch| {
@@ -204,9 +203,7 @@ impl Session {
                     FoundAnswer::Draft(Box::new(letter), slot)
                 }
             });
-            if let Some(answer) = answer {
-                cx.defer(move |cx| found(answer, cx));
-            }
+            cx.defer(move |cx| found(answer, cx));
         });
     }
 

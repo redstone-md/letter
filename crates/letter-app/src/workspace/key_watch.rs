@@ -66,7 +66,7 @@ impl Workspace {
         }
         let is_letter = stroke.key.chars().count() == 1;
         // The field that the user has asked for comes with its mail.
-        let is_ahead = !is_in_field && self.reader.read(cx).is_awaiting_answer();
+        let is_ahead = !is_in_field && self.reader.read(cx).is_awaiting_answer(cx);
         if is_ahead && stroke.key == "escape" {
             return false;
         }

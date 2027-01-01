@@ -71,16 +71,28 @@ impl Answer {
         }
     }
 
-    fn look_for_draft(&self, cx: &mut Context<Self>) {
+    fn look_for_draft(&mut self, cx: &mut Context<Self>) {
         let messages = self.session.read(cx).open_messages();
         let keys: Vec<_> = messages.iter().map(|it| it.key.clone()).collect();
+        self.looking_for = None;
         if keys.is_empty() {
             return;
         }
         let (this, conversation) = (cx.entity().downgrade(), self.conversation.clone());
+        self.looking_for.clone_from(&conversation);
         let owner = self.session.clone();
         self.session.update(cx, |session, cx| {
             session.find_answer(keys, cx, move |answer, cx| {
+                this.update(cx, |this, cx| {
+                    if this.looking_for == conversation {
+                        this.looking_for = None;
+                    }
+                    if std::mem::take(&mut this.is_awaited) {
+                        cx.notify();
+                    }
+                })
+                .ok();
+                let Some(answer) = answer else { return };
                 let (letter, slot) = match answer {
                     FoundAnswer::Draft(letter, slot) => (*letter, slot),
                     FoundAnswer::Stopped(letter) => {

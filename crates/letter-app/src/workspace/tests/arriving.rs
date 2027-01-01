@@ -9,7 +9,7 @@ use super::*;
 use crate::app::presence::Target;
 
 /// The mails of the list, as if nobody had read them.
-fn unread(session: &Entity<Session>, cx: &mut VisualTestContext) -> Vec<MessageId> {
+pub(super) fn unread(session: &Entity<Session>, cx: &mut VisualTestContext) -> Vec<MessageId> {
     settle_board(session, cx);
     session.update(cx, |session, cx| session.go_to(Page::Mail, cx));
     settle(session, cx);
@@ -33,7 +33,7 @@ fn is_seen(session: &Session, id: MessageId) -> bool {
 }
 
 /// Like a hand that is quicker than the disk: nothing is read between keys.
-fn press_at_once(keys: &[&'static str], cx: &mut VisualTestContext) {
+pub(super) fn press_at_once(keys: &[&'static str], cx: &mut VisualTestContext) {
     for key in keys {
         let mut key = Keystroke::parse(key).expect("a key");
         if key.key_char.is_none() && key.key.chars().count() == 1 {
@@ -41,14 +41,6 @@ fn press_at_once(keys: &[&'static str], cx: &mut VisualTestContext) {
         }
         cx.update(|window, cx| window.dispatch_keystroke(key, cx));
     }
-}
-
-fn answer_of(cx: &mut VisualTestContext) -> (bool, String) {
-    cx.update(|window, cx| {
-        let workspace = window.root::<Workspace>().flatten().expect("the window");
-        let reader = workspace.read(cx).reader.read(cx);
-        reader.answer_field(window, cx)
-    })
 }
 
 #[gpui::test]
@@ -134,60 +126,6 @@ fn a_mail_that_is_closed_or_cannot_be_read_never_opens(cx: &mut TestAppContext) 
         assert!(is_closed(session) && session.mail.arriving.is_none());
         assert!(session.notice.is_some());
     });
-}
-
-/// Who answers from the list types on, and no letter may be a command.
-#[gpui::test]
-fn an_answer_begins_before_its_mail_is_there(cx: &mut TestAppContext) {
-    let (session, cx) = open(cx);
-    let ids = unread(&session, cx);
-    session.update(cx, |session, cx| {
-        session.open_message(ids[1], cx);
-        session.close_reader(cx);
-    });
-    sleep(BURST + BURST / 4);
-    press_at_once(&["r"], cx);
-    assert!(session.read_with(cx, |session, _| session.mail.arriving.is_some()));
-    sleep(BURST + BURST / 4);
-    press_at_once(&["e", "x", "backspace", "space", "d"], cx);
-    settle(&session, cx);
-    assert_eq!(answer_of(cx), (true, "e d".to_owned()));
-    session.read_with(cx, |session, _| {
-        assert!(session.position(ids[1]).is_some(), "it was archived");
-    });
-}
-
-/// The thread is here already, so nothing arrives and the field stays.
-#[gpui::test]
-fn a_text_stays_on_the_way_to_another_mail_of_its_conversation(cx: &mut TestAppContext) {
-    let (session, cx) = open(cx);
-    let ids = unread(&session, cx);
-    let (first, second) = session.read_with(cx, |session, _| {
-        let thread_of = |id: &MessageId| {
-            let row = session.mail.rows.message(*id)?;
-            Some((row.account.clone(), row.thread_key.clone()))
-        };
-        let pairs = ids.iter().enumerate().find_map(|(at, id)| {
-            let thread = thread_of(id)?;
-            let other = ids[at + 1..]
-                .iter()
-                .find(|it| thread_of(it).as_ref() == Some(&thread));
-            Some((*id, *other?))
-        });
-        pairs.expect("a conversation of two mails")
-    });
-    session.update(cx, |session, cx| session.open_message(first, cx));
-    settle(&session, cx);
-    sleep(BURST + BURST / 4);
-    press_at_once(&["r"], cx);
-    cx.simulate_input("At ten.");
-    session.update(cx, |session, cx| session.open_message(second, cx));
-    session.read_with(cx, |session, _| {
-        assert!(session.mail.arriving.is_none());
-        assert_eq!(session.mail.selected, Some(second));
-    });
-    settle(&session, cx);
-    assert_eq!(answer_of(cx).1, "At ten.");
 }
 
 /// The store may be busy for a second when somebody clicks a notification.

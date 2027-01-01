@@ -8,7 +8,7 @@ mod view;
 
 use std::collections::HashSet;
 
-use gpui::{App, Context, Entity, FocusHandle, Focusable, Window, prelude::*};
+use gpui::{App, Context, Entity, FocusHandle, Focusable, prelude::*};
 use letter_attention::CaseId;
 use letter_mail::{Address, AnswerTo, MessageId, OutgoingId};
 
@@ -45,6 +45,9 @@ pub struct Answer {
     shows_signature: bool,
     /// Names the conversation it belongs to.
     conversation: Option<String>,
+    /// The conversation whose unfinished answer is looked for now.
+    looking_for: Option<String>,
+    is_awaited: bool,
     /// What an answer to its last mail begins with.
     prepared: Option<Prepared>,
     /// The letter without what the fields hold.
@@ -87,6 +90,8 @@ impl Answer {
             signature,
             shows_signature: false,
             conversation: None,
+            looking_for: None,
+            is_awaited: false,
             prepared: None,
             base: None,
             to: AnswerTo::One,
@@ -103,9 +108,20 @@ impl Answer {
     }
 
     /// Goes on with what was typed before the field was there.
-    pub fn write(&self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
-        self.text
-            .update(cx, |field, cx| field.insert_text(text, window, cx));
+    pub fn append(&self, text: &str, cx: &mut Context<Self>) {
+        if !text.is_empty() {
+            self.text.update(cx, |field, cx| {
+                let whole = format!("{}{text}", field.text());
+                field.rewrite(&whole, cx);
+            });
+        }
+    }
+
+    /// False while it is not known whether an answer was begun before. Whoever
+    /// asks is drawn again when it is.
+    pub fn has_looked(&mut self) -> bool {
+        self.is_awaited = self.looking_for.is_some();
+        !self.is_awaited
     }
 
     /// Files that are dropped near the field join its letter.

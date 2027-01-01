@@ -140,6 +140,10 @@ impl Reader {
         if !session.page.is_ground() || !session.mail.is_reading {
             return false;
         }
+        if self.arriving.is_some() {
+            // The text that could be turned is not there yet.
+            return true;
+        }
         let height = self.scroll.bounds().size.height * PAGE;
         let distance = if forward { height } else { -height };
         if height > px(0.) {
