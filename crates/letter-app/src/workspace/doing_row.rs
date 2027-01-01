@@ -15,7 +15,7 @@ use crate::{
 };
 
 /// Two lines and a bar, also without the bar.
-const ROW: f32 = 56.;
+pub(super) const ROW: f32 = 56.;
 const MARK: f32 = 22.;
 
 /// One work in the panel.

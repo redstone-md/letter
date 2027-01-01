@@ -211,3 +211,41 @@ fn a_window_closed_over_the_panel_holds_no_keys(cx: &mut TestAppContext) {
     wait(SOON, cx);
     session.read_with(cx, |session, _| assert!(session.held_focus.is_none()));
 }
+
+/// Twelve mailboxes do not fit, and they begin one after another.
+#[gpui::test]
+fn rows_of_a_full_panel_stand_still_when_more_begins(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    settle_board(&session, cx);
+    let ids = session.update(cx, |session, _| {
+        let mailboxes = &mut session.health.mailboxes;
+        mailboxes.retain(|_, mailbox| mailbox.is_read());
+        for mailbox in mailboxes.values_mut() {
+            mailbox.progress = None;
+        }
+        mailboxes.keys().cloned().collect::<Vec<_>>()
+    });
+    assert!(ids.len() > 3);
+    cx.simulate_resize(size(px(1000.), px(420.)));
+    let read = |id: &AccountId, cx: &mut VisualTestContext| {
+        let progress = Progress {
+            read: 10,
+            total: 900,
+            is_over: false,
+        };
+        let account = id.clone();
+        hear(&session, SyncEvent::Progress { account, progress }, cx);
+        wait(SOON, cx);
+    };
+    read(&ids[0], cx);
+    read(&ids[1], cx);
+    open_panel(cx);
+    let mut before = cx.debug_bounds("doing 1").expect("the last row");
+    for (new, id) in ids[2..].iter().enumerate() {
+        read(id, cx);
+        let name: &'static str = format!("doing {}", new + 2).leak();
+        let after = cx.debug_bounds(name).expect("the same row");
+        assert_eq!(after, before, "after {id}");
+        before = after;
+    }
+}
