@@ -10,4 +10,4 @@ mod state;
 mod tests;
 
 pub use line::lost_letters_line;
-pub use state::Restorations;
+pub use state::{Restorations, with_words};

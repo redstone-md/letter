@@ -1,5 +1,6 @@
 use std::{collections::HashMap, sync::Arc};
 
+use letter_core::{Alternative, Section};
 use letter_language::{LostLetters, Mended, Vocabulary};
 use letter_mail::MessageId;
 use letter_translate::Translated;
@@ -82,7 +83,7 @@ impl Restorations {
     }
 
     /// Shows no guess in the sentences that the translator left as written.
-    pub fn from_translator(
+    pub fn as_translated(
         &self,
         message: MessageId,
         text: &str,
@@ -101,5 +102,19 @@ impl Restorations {
             text: honest.text,
             ..translated
         }
+    }
+}
+
+/// A text with the letters that were put back.
+pub fn with_words(text: &Alternative, mended: &Mended) -> Alternative {
+    let sections = text.sections.iter().map(|section| Section {
+        kind: section.kind,
+        start: mended.place(section.start),
+        end: mended.place(section.end),
+    });
+    Alternative {
+        sections: sections.collect(),
+        text: mended.text.clone(),
+        ..text.clone()
     }
 }

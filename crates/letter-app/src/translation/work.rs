@@ -106,7 +106,7 @@ impl Session {
                     for words in arrived {
                         if let Some(paragraph) = paragraphs.get(words.index) {
                             let words = match session.area::<Restorations>() {
-                                Some(all) => all.from_translator(id, &paragraph.text, words),
+                                Some(all) => all.as_translated(id, &paragraph.text, words),
                                 None => words,
                             };
                             let translations = session.area_mut::<Translations>();

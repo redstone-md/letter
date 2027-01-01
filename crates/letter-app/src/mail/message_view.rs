@@ -2,18 +2,20 @@ use std::rc::Rc;
 
 use gpui::{AnyElement, ClipboardItem, Context, Div, FontWeight, Window, div, prelude::*};
 use letter_attention::MailKind;
-use letter_core::{Alternative, AlternativeKind, Section, TextPart};
-use letter_language::Mended;
+use letter_core::{Alternative, AlternativeKind, TextPart};
 use letter_mail::{Message, ReplyText};
 use rust_i18n::t;
 
 use super::{
     Reader, dossier::Letter, link_card::Destination, list::slots::sender_symbol, received_files,
 };
-use crate::shared::{
-    dates::DateLabel,
-    palette::Palette,
-    ui::{Avatar, IconButton, IconName, TypeScale, dp, icon, inner_ring, linked_text},
+use crate::{
+    restoring::with_words,
+    shared::{
+        dates::DateLabel,
+        palette::Palette,
+        ui::{Avatar, IconButton, IconName, TypeScale, dp, icon, inner_ring, linked_text},
+    },
 };
 
 const AVATAR: f32 = 36.;
@@ -274,20 +276,6 @@ impl Reader {
             .bg(palette.raised)
             .child(icon(symbol, dp(16.), palette.ink))
             .into_any_element()
-    }
-}
-
-/// A text with the letters that were put back.
-fn with_words(text: &Alternative, mended: &Mended) -> Alternative {
-    let sections = text.sections.iter().map(|section| Section {
-        kind: section.kind,
-        start: mended.place(section.start),
-        end: mended.place(section.end),
-    });
-    Alternative {
-        sections: sections.collect(),
-        text: mended.text.clone(),
-        ..text.clone()
     }
 }
 
