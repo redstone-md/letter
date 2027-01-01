@@ -87,6 +87,7 @@ pub fn ticket() -> CaseDraft {
         consequence: Some(quote("the IP may be locked")),
         answer_way: AnswerWay::Panel,
         case_number: Some("AB-402".into()),
+        matter: None,
         objects: vec![web1()],
         reasons: vec![reason(Rule::Loss, "the IP may be locked")],
         invitation: None,

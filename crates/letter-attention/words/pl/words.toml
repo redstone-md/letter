@@ -140,6 +140,7 @@ answer = [
 ]
 
 [words]
+not_you = ["(jeśli|jeżeli) to nie (ty|pan|pani|państwo|byłeś ty)"]
 suspended = [
   "nie (jest|jesteś|będzie|są|podlega) ~ (ubezpieczon*|objęt*|ubezpieczeniu)",
   "{thing} ~~ przestan* ~", "{thing} ~~ nie ~ (odnowion*|przedłużon*|opłacon* ~ zablok*)",
@@ -462,6 +463,8 @@ numbers = [
 ]
 tens = ["dwadzieścia|dwudziestu", "trzydzieści|trzydziestu", "czterdzieści|czterdziestu"]
 loose = ["za", "po", "przez", "od"]
+lasted = ["powiodło", "powiodła", "powiódł"]
+linking = ["i", "oraz"]
 day_mark = ["go"]
 through = ["do"]
 not_by = ["o"]

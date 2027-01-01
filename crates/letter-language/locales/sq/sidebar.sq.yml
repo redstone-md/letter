@@ -50,7 +50,6 @@ status:
 due:
   none: "pa datë"
   unsure: "datë e paqartë"
-  this_day: "sot"
   passed: "kaloi para %{time}"
   minutes:
     one: "%{count} min."

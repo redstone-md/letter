@@ -132,7 +132,7 @@ word_sets! {
     no, helper, joining, small, purpose, next, this, into, cause, ago, end, at, minute, hour, day, week,
     month, working, filler, ordinal, year, loose, tens, noon, before_noon, after_noon, day_mark,
     bare_day, through, half_to, half_past, half_behind, numbering, no_weekday, not_by, price, leads_to_day, by_endings, abbreviations,
-    alarm, counted, subject,
+    alarm, counted, subject, lasted, linking, costs, alarming, look,
 }
 
 /// The entries of one list.

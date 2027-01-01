@@ -50,7 +50,6 @@ status:
 due:
   none: "sen data"
   unsure: "data dubidosa"
-  this_day: "hoxe"
   passed: "venceu hai %{time}"
   minutes:
     one: "%{count} min"

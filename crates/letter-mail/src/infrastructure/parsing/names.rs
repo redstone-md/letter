@@ -1,12 +1,26 @@
-use mail_parser::MessagePart;
+use std::borrow::Cow;
 
-use super::tidy::one_line;
+use mail_parser::{MessageParser, MessagePart};
+
+use super::{charset::declared_in, headers::in_utf8, tidy::one_line, words::repaired};
+
+/// The name as the sender meant it, also when its letters are not marked.
+fn given_name<'p>(part: &'p MessagePart<'_>) -> Cow<'p, str> {
+    let given = part.attachment_name().unwrap_or_default();
+    if !given.contains(char::REPLACEMENT_CHARACTER) {
+        return Cow::Borrowed(given);
+    }
+    let block = in_utf8(part.raw_headers(), declared_in(part));
+    let block = [&repaired(&block), b"\r\n".as_slice()].concat();
+    let parsed = MessageParser::new().parse_headers(&block);
+    let name = parsed.and_then(|parsed| Some(parsed.root_part().attachment_name()?.to_owned()));
+    name.map_or(Cow::Borrowed(given), Cow::Owned)
+}
 
 /// A name that is safe to create on any system. The sender's name may hold a
 /// path, and may be missing.
 pub(super) fn file_name(part: &MessagePart<'_>, index: usize) -> String {
-    let given = part.attachment_name().unwrap_or_default();
-    let visible = one_line(given);
+    let visible = one_line(&given_name(part));
     // A path keeps its last component, as other mail clients do.
     let last = visible.rsplit(['/', '\\']).next().unwrap_or_default();
     let options = sanitize_filename::Options {

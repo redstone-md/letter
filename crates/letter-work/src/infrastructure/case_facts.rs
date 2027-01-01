@@ -1,7 +1,7 @@
 //! What a case knows from its messages: the date, the objects, the reasons.
 
 use chrono::{DateTime, Utc};
-use letter_attention::{CaseId, Deadline, DeadlineBasis, OwnObject, Reason, Rule};
+use letter_attention::{CaseId, Deadline, DeadlineBasis, OwnObject, Reason, ReasonValue, Rule};
 use rusqlite::{Connection, params};
 
 use super::columns::{Json, Lenient, Time, Word};
@@ -10,13 +10,29 @@ use crate::error::WorkError;
 pub(super) struct CaseFacts<'a>(pub &'a Connection);
 
 impl CaseFacts<'_> {
-    /// The newest word counts. A date the user set gives way only to a newer
-    /// message.
+    /// The words of the newest reminder, unless the user chose his own.
+    pub fn change_title(
+        &self,
+        id: CaseId,
+        is_latest: bool,
+        title: Option<&str>,
+    ) -> Result<(), WorkError> {
+        self.0.execute(
+            "UPDATE cases SET title = ?2 WHERE id = ?1 AND ?2 IS NOT NULL AND ?3
+                 AND is_renamed = 0",
+            params![id.0, title, is_latest],
+        )?;
+        Ok(())
+    }
+
+    /// The newest word counts, or the nearest date where the rules say so. A
+    /// date the user set gives way only to a newer message.
     pub fn change_due(
         &self,
         id: CaseId,
         at: DateTime<Utc>,
         due: Option<&Deadline>,
+        is_nearer: bool,
     ) -> Result<(), WorkError> {
         let Some(due) = due else {
             return Ok(());
@@ -24,9 +40,9 @@ impl CaseFacts<'_> {
         let is_by_user = due.basis == DeadlineBasis::SetByUser;
         self.0.execute(
             "UPDATE cases SET due = ?2, due_from = ?3, has_countdown = has_countdown OR ?4
-             WHERE id = ?1 AND (due IS NULL OR due_from < ?3 OR ?4 OR (due_from = ?3
+             WHERE id = ?1 AND (due IS NULL OR due_from < ?3 OR ?4 OR ((due_from = ?3 OR ?5)
                  AND json_extract(due, '$.basis') IS NOT 'set_by_user'))",
-            params![id.0, Json(due), Time(at), is_by_user],
+            params![id.0, Json(due), Time(at), is_by_user, is_nearer],
         )?;
         Ok(())
     }
@@ -44,7 +60,8 @@ impl CaseFacts<'_> {
 
     /// The reasons of the latest message lead; earlier ones stay behind them,
     /// so a loss is not forgotten because a question followed. A doubt about
-    /// the sender lasts only until his latest message has none.
+    /// the sender, or about text that was not read, lasts only until the
+    /// latest message has none.
     pub fn add_reasons(
         &self,
         id: CaseId,
@@ -60,7 +77,9 @@ impl CaseFacts<'_> {
                     row.get(0)
                 })?;
         let (first, second) = if is_latest {
-            standing.retain(|reason| reason.rule != Rule::Sender);
+            standing.retain(|reason| {
+                reason.rule != Rule::Sender && !matches!(reason.value, ReasonValue::NotRead(_))
+            });
             (reasons, standing.as_slice())
         } else {
             (standing.as_slice(), reasons)

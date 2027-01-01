@@ -4,6 +4,7 @@ mod calendar;
 mod elements;
 mod headers;
 mod hostile;
+mod latin;
 mod overlooked;
 mod protected;
 mod sections;

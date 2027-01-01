@@ -127,6 +127,9 @@ job = [
 matter = ["antrag", "termin*", "*termin", "buchung", "reservierung", "besuch", "flug", "reise", "bestellung", "auszahlung", "platz", "zimmer", "wohnung", "mitgliedschaft"]
 
 [words]
+not_you = ["(wenn|falls|sofern) (sie|du|ihr) (das|dies|es) nicht (waren|warst|wart)", "(wenn|falls|sofern) (sie|du) (dies|das|es|diese*|dieses) ~ nicht (erstellt|veranlasst|vorgenommen|angelegt|hinzugefügt|angefordert|geändert) ~", "(wenn|falls) (das|dies|es) nicht (sie|du) (waren|warst|war)"]
+was_you = ["(waren|warst) (sie|du) das", "(wenn|falls) (sie|du) das (waren|warst)"]
+if_not = ["^ falls nicht", "^ wenn nicht", "^ andernfalls", "^ ansonsten"]
 suspended = [
   "{modal} ~~ {locked} ~ (werden|sein)", "{be} ~~ {locked}", "{thing} ~~ {locked}", "{locked} ~ {thing}",
   "{modal} ~~ {thing} ~~ {lock}", "{lock} wir ~~ {thing}", "(sonst|andernfalls|ansonsten|dann|frist|zahlung|antwort|rückmeldung) ~~ {lock} wir ~",
@@ -529,6 +532,8 @@ numbers = ["ein|eine|einem|einen|einer|eines", "zwei|zweier", "drei|dreier", "vi
 tens = ["zwanzig", "dreißig", "vierzig"]
 # A span after these belongs to its own sentence: "in zehn Minuten".
 loose = ["in", "nach", "für", "vor", "seit", "während", "mindestens"]
+lasted = ["fehlgeschlagen", "gescheitert", "fehlschlug", "scheiterte"]
+linking = ["und"]
 noon = ["mittag", "mittags"]
 before_noon = ["vormittags", "morgens", "früh"]
 after_noon = ["nachmittags", "abends"]

@@ -118,6 +118,13 @@ letter:
   save_as: "Gorde honela…"
   save_files: "Gorde fitxategiak…"
   show_original: "Erakutsi jatorrizkoa"
+  lost_letters: "Bidaltzailearen programak letrak galdu ditu."
+  arrived_so: "Mezua honela iritsi da."
+  filled_in:
+    one: "Letter-ek hitz bat osatu du."
+    other: "Letter-ek %{count} hitz osatu ditu."
+  fill_in: "Osatu hitzak"
+  translation_unsure: "Itzulpena okerra izan daiteke."
 fold:
   quoted:
     one: "Aipatutako testua, lerro bat"

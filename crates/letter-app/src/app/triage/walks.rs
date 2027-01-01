@@ -114,14 +114,14 @@ impl Repair {
 
     /// Judges again some of the last 90 days that older rules placed, like
     /// `catch_up_some`. Mail of an earlier program is looked through for its
-    /// parts on the way, which may name some more.
+    /// parts and its letters on the way, which may name some more.
     pub fn renew_some(
         &self,
         rule_version: u32,
         now: DateTime<Utc>,
         handled: &mut HashSet<MessageId>,
     ) -> Result<bool, Fault> {
-        let is_listing = self.store.list_parts()?;
+        let is_listing = self.store.list_parts()? || self.store.check_letters()?;
         let since = now - Self::RULES_REACH;
         let ids = self.store.outdated(rule_version, since, BATCH)?;
         Ok(self.place_some(ids, handled)? || is_listing)

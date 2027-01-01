@@ -6,7 +6,7 @@ use std::{collections::HashMap, sync::Arc};
 use chrono::{DateTime, TimeDelta, Utc};
 use letter_attention::{
     Case, Facts, MailKind, Organisation, OrganisationId, Party, Quote, Relation, ReturnItem,
-    SenderHistory, Standing,
+    SenderHistory, Standing, readable,
 };
 use letter_core::{CalendarPart, Gap, MessageContent, Protection, SourceRange};
 use letter_mail::{Message, MessageId};
@@ -183,7 +183,8 @@ fn new_organisation(id: OrganisationId, name: &str) -> Organisation {
 
 /// Consequences are stored with single spaces.
 fn is_same(words: &str, quote: &str) -> bool {
-    words.split_whitespace().eq(quote.split_whitespace())
+    // Quotes of older versions still have the markup of the mail.
+    readable(words) == readable(quote)
 }
 
 /// The opened messages, as far as the dossier depends on them.

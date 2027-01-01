@@ -7,6 +7,12 @@ pub(crate) fn names_address(sentence: &str) -> bool {
     words(sentence).any(is_host)
 }
 
+/// Every host name in a text, in small letters.
+pub(crate) fn host_names(text: &str) -> impl Iterator<Item = String> {
+    let hosts = words(text).filter(|word| is_host(word));
+    hosts.map(|word| word.trim_end_matches('.').to_lowercase())
+}
+
 /// Whether a sentence names the domain itself or a server in it.
 pub(crate) fn names_domain(sentence: &str, domain: &str) -> bool {
     words(sentence).any(|word| {

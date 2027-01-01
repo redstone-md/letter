@@ -118,6 +118,13 @@ letter:
   save_as: "Ruaj si…"
   save_files: "Ruaj skedarët…"
   show_original: "Shfaq origjinalin"
+  lost_letters: "Programi i dërguesit ka humbur shkronja."
+  arrived_so: "Mesazhi mbërriti kështu."
+  filled_in:
+    one: "Letter plotësoi një fjalë."
+    other: "Letter plotësoi %{count} fjalë."
+  fill_in: "Plotëso fjalët"
+  translation_unsure: "Përkthimi mund të jetë i gabuar."
 fold:
   quoted:
     one: "Tekst i cituar, %{count} rresht"

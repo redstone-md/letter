@@ -4,7 +4,7 @@ use letter_core::SourceRange;
 
 use super::Context;
 use crate::{
-    domain::{mask, phrase},
+    domain::{mask, phrase, readable::readable},
     model::{
         finding::Finding,
         reason::{Reason, ReasonValue, Rule},
@@ -20,7 +20,7 @@ impl Context<'_> {
         let text = self.evidence.content.text_of(source.part);
         let words = text.and_then(|text| text.get(source.start..source.end));
         let words = words.unwrap_or(&self.evidence.content.subject);
-        let words = mask::one_line(words);
+        let words = readable(words);
         mask::within(&words, MAX_QUOTE).to_owned()
     }
 

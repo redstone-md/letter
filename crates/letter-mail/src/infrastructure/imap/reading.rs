@@ -19,8 +19,9 @@ use crate::domain::{error::MailError, message::ReadStage};
 const MAX_BODY_BYTES: u32 = 512 * 1024;
 
 /// Smaller messages are read whole at once, which saves the way back for the
-/// rest.
-const SMALL_MESSAGE_BYTES: u32 = 16 * 1024;
+/// rest. The styles of a designed mail often take more than 16 kB before its
+/// first word.
+const SMALL_MESSAGE_BYTES: u32 = 128 * 1024;
 
 /// How much of a message is asked for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

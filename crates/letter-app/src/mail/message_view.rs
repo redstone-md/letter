@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use gpui::{AnyElement, ClipboardItem, Context, Div, FontWeight, Window, div, prelude::*};
 use letter_attention::MailKind;
 use letter_core::{Alternative, AlternativeKind, TextPart};
@@ -7,10 +9,15 @@ use rust_i18n::t;
 use super::{
     Reader, dossier::Letter, link_card::Destination, list::slots::sender_symbol, received_files,
 };
-use crate::shared::{
-    dates::DateLabel,
-    palette::Palette,
-    ui::{Avatar, IconButton, IconName, TypeScale, dp, icon, inner_ring, linked_text},
+use crate::{
+    restoring::with_words,
+    shared::{
+        dates::DateLabel,
+        palette::Palette,
+        ui::{
+            Avatar, FilledIn, IconButton, IconName, TypeScale, dp, icon, inner_ring, linked_text,
+        },
+    },
 };
 
 const AVATAR: f32 = 36.;
@@ -145,10 +152,15 @@ impl Reader {
         }
         let text = div().pt(dp(16.)).max_w(dp(TEXT));
         let original = self.letter_of(message.id).and_then(shown_text);
-        if let Some(shown) = self.translated_text(message.id).or(original).cloned() {
+        if let Some(mut shown) = self.translated_text(message.id).or(original).cloned() {
+            let mut signs = self.signs_of(message.id, &shown, cx);
+            let is_original = self.translated_text(message.id).is_none();
+            if is_original && let Some(mended) = self.mended(message.id, &shown.text, cx) {
+                signs = Rc::new(signs.mended(&mended));
+                shown = with_words(&shown, &mended);
+            }
             let part = TextPart::from(shown.kind);
             let marks = self.marks_unless_translated(message.id, part, &shown.text, cx);
-            let signs = self.signs_of(message.id, &shown, cx);
             let missing = signs.missing(&t!("letter.links_of_design"));
             let missing = missing.map(|(words, signs)| {
                 let id = format!("missing-{}", message.id.0).into();
@@ -163,8 +175,12 @@ impl Reader {
         let is_known = self.letter_of(message.id).is_some();
         let has_words = !is_known && !words.trim().is_empty();
         has_words.then(|| {
-            text.type_letter()
-                .child(linked_text(("body", index), words, cx))
+            text.type_letter().child(linked_text(
+                ("body", index),
+                words,
+                &FilledIn::default(),
+                cx,
+            ))
         })
     }
 
@@ -176,7 +192,8 @@ impl Reader {
             .map(|person| person.display_name())
             .collect::<Vec<_>>()
             .join(", ");
-        let body = message.body.clone();
+        let mended = self.mended(message.id, &message.body, cx);
+        let body = mended.map_or_else(|| message.body.clone(), |mended| mended.text.clone());
         let names = div()
             .flex_1()
             .min_w_0()

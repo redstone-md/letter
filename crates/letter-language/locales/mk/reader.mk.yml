@@ -118,6 +118,13 @@ letter:
   save_as: "Зачувај како…"
   save_files: "Зачувај ги датотеките…"
   show_original: "Прикажи го оригиналот"
+  lost_letters: "Програмата на испраќачот изгубила букви."
+  arrived_so: "Пораката пристигна ваква."
+  filled_in:
+    one: "Letter дополни %{count} збор."
+    other: "Letter дополни %{count} зборови."
+  fill_in: "Дополни ги зборовите"
+  translation_unsure: "Преводот може да е погрешен."
 fold:
   quoted:
     one: "Цитиран текст, %{count} ред"

@@ -267,3 +267,34 @@ fn a_month_is_read_in_the_language_of_the_mail() {
                     vašu uslugu.";
     assert_eq!(on("2026-09-20", croatian), day("2026-10-05"));
 }
+
+/// "Failed in 3 minutes" says how long the work took.
+#[test]
+fn how_long_something_took_is_no_deadline() {
+    let dates = |text: &str| read_at(text, Some("2026-12-28T10:00"), None).len();
+    for text in [
+        "The build failed in 2 minutes and 41 seconds.",
+        "The backup failed after 3 hours.",
+        "The job timed out after 60 minutes.",
+        "The deploy failed in 3 hours and 12 minutes.",
+        "Die Sicherung ist nach 12 Minuten fehlgeschlagen.",
+        "Le build a échoué après 14 minutes.",
+    ] {
+        assert_eq!(dates(text), 0, "{text}");
+    }
+    for text in [
+        "Payment failed, pay in 3 days.",
+        "The payment has failed after 3 days we close your account.",
+        "Your run will be aborted after 2 hours, please confirm.",
+        "Your payment failed. We will try again in 3 days.",
+        "Your server will be disabled in 3 days.",
+        "Your server will be shut down in 30 minutes.",
+    ] {
+        assert_eq!(dates(text), 1, "{text}");
+    }
+    // The day on which it began is no second deadline.
+    assert_eq!(
+        dates("The certificate was renewed today and expires on 1 March 2027."),
+        1
+    );
+}

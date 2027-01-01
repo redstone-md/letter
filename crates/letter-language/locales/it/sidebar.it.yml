@@ -50,7 +50,6 @@ status:
 due:
   none: "senza data"
   unsure: "data incerta"
-  this_day: "oggi"
   passed: "scaduta da %{time}"
   minutes:
     one: "%{count} min"

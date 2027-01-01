@@ -1,4 +1,4 @@
-use crate::quotes;
+use crate::{long_words, quotes};
 
 /// Colours as `0xRRGGBB`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,10 +87,11 @@ impl Look {
             ("0", "1.55")
         };
         format!(
-            "{BASE}{quotes}
+            "{BASE}{long_words}{quotes}
             body {{ margin: {margin}; color: #{text:06x}; line-height: {line_height};
                 font-family: '{family}', sans-serif; font-size: {size}px; }}
             a:any-link {{ color: #{link:06x}; }}",
+            long_words = long_words::BROKEN,
             quotes = if hides_quotes { quotes::HIDDEN } else { "" },
             family = self.font_family,
             size = self.font_size,

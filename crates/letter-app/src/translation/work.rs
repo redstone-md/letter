@@ -9,7 +9,7 @@ use super::{
     state::{MailTranslation, Phase, Translations, Work},
     words::missing_in_chat,
 };
-use crate::session::Session;
+use crate::{restoring::Restorations, session::Session};
 
 impl Session {
     /// Wants paragraphs of a mail translated. What is known or on its way
@@ -49,6 +49,7 @@ impl Session {
 
     /// Wants the words of the open chat that somebody asked to translate.
     pub fn translate_chat(&mut self, cx: &mut Context<Self>) {
+        self.look_for_lost_letters(cx);
         self.hear_languages(cx);
         let Some(translations) = self.area::<Translations>() else {
             return;
@@ -68,6 +69,11 @@ impl Session {
         let Some(service) = self.services.translation.clone() else {
             return;
         };
+        let restorations = self.area::<Restorations>();
+        if restorations.is_some_and(|all| all.is_looking(id)) {
+            // The views ask again when more is known.
+            return;
+        }
         let runtime = self.services.runtime.handle().clone();
         let Some(mail) = self.area_mut::<Translations>().mails.get_mut(&id) else {
             return;
@@ -81,7 +87,7 @@ impl Session {
         }
         let order = Order {
             pair: pair.clone(),
-            paragraphs: paragraphs.clone(),
+            paragraphs: self.with_whole_words(id, &paragraphs),
         };
         let (sink, mut words) = unbounded_channel();
         let (tell, told) = futures::channel::oneshot::channel();
@@ -97,9 +103,13 @@ impl Session {
                     arrived.push(next);
                 }
                 let is_there = this.update(cx, |session, cx| {
-                    let translations = session.area_mut::<Translations>();
                     for words in arrived {
                         if let Some(paragraph) = paragraphs.get(words.index) {
+                            let words = match session.area::<Restorations>() {
+                                Some(all) => all.as_translated(id, &paragraph.text, words),
+                                None => words,
+                            };
+                            let translations = session.area_mut::<Translations>();
                             translations.keep(&pair, paragraph.clone(), words);
                         }
                     }
@@ -113,11 +123,29 @@ impl Session {
             this.update(cx, |session, cx| session.end_work(id, result, cx))
                 .ok();
         });
-        mail.work = Some(Work {
-            worker,
-            _listening: listening,
-        });
+        if let Some(mail) = self.area_mut::<Translations>().mails.get_mut(&id) {
+            mail.work = Some(Work {
+                worker,
+                _listening: listening,
+            });
+        }
         cx.notify();
+    }
+
+    /// A translator cannot do anything with half a word.
+    fn with_whole_words(&self, id: MessageId, paragraphs: &[Paragraph]) -> Vec<Paragraph> {
+        let restorations = self.area::<Restorations>();
+        let whole = |paragraph: &Paragraph| {
+            let mended = restorations?.for_translator(id, &paragraph.text)?;
+            Some(Paragraph {
+                links: paragraph.links.iter().map(|it| mended.range(it)).collect(),
+                text: mended.text,
+            })
+        };
+        let paragraphs = paragraphs.iter();
+        paragraphs
+            .map(|paragraph| whole(paragraph).unwrap_or_else(|| paragraph.clone()))
+            .collect()
     }
 
     fn end_work(

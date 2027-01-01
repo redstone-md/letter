@@ -118,6 +118,13 @@ letter:
   save_as: "Anomena i desa…"
   save_files: "Desa els fitxers…"
   show_original: "Mostra l’original"
+  lost_letters: "El programa del remitent ha perdut lletres."
+  arrived_so: "El missatge ha arribat així."
+  filled_in:
+    one: "Letter ha completat una paraula."
+    other: "Letter ha completat %{count} paraules."
+  fill_in: "Completa les paraules"
+  translation_unsure: "La traducció pot ser errònia."
 fold:
   quoted:
     one: "Text citat, %{count} línia"

@@ -99,6 +99,7 @@ place = [
 ]
 
 [words]
+not_you = ["dacă nu (ai fost|ați fost) (tu|dumneavoastră)"]
 suspended = [
   "(trebuit|trebuie|nevoiți|obligați|va trebui) să ~ (oprim|suspendăm|blocăm|întrerupem|închidem|dezactivăm)", "(am|a|au) (oprit|suspendat|întrerupt|blocat) ~ (lucrările|lucrarea|șantierul|livrarea|livrările|producția|furnizarea)",
   "(l|le|i|o) (am|a|au) ~ ({locked}|{closed})", "(am|a|au) (scos|luat|pus) ~ (din funcțiune|offline|jos)", "(scos|scoasă|scoase|scoși) din funcțiune", "nu (mai)? (este|e|sunt|sînt|va fi|vor fi) (mai)? (asigurat<p>|acoperit<p>|acceptat<p>|recunoscut<p>)", "{job} ~~ nu (a|au|s a|s au) (mai)? (pornit|rulat|executat|efectuat|terminat|finalizat)", "(copia|copiile) de siguranță ~~ (se opresc|se oprește|nu s a|nu a)", "(spațiul|spațiu|arhiva|căsuța|discul) ~~ (ocupat<p>|se umple|aproape plin<p>|pe terminate)", "se (oprește|opresc|întrerupe|întrerup|blochează|suspendă|dezactivează|închide) ~ ({thing}|lucrarea|lucrările|șantierul|livrarea|livrările)", "nu se mai (salvează|livrează|primesc|trimit)",
@@ -294,6 +295,8 @@ numbers = ["un|o|una|unu", "două|doi", "trei", "patru", "cinci", "șase", "șap
 tens = ["douăzeci", "treizeci", "patruzeci", "cincizeci"]
 # A span after these belongs to its own sentence: "în zece minute".
 loose = ["în", "peste", "pentru", "după", "timp", "timpul", "la", "cel"]
+lasted = ["eșuat"]
+linking = ["și"]
 noon = ["prânz", "amiază"]
 before_noon = ["dimineața", ]
 after_noon = ["seara", "amiaza"]

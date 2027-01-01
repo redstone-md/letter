@@ -74,7 +74,6 @@ status:
 due:
   none: "dim dyddiad"
   unsure: "dyddiad ansicr"
-  this_day: "heddiw"
   passed: "%{time} yn hwyr"
   minutes:
     zero: "%{count} mun"

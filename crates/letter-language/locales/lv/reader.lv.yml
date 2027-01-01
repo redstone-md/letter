@@ -120,6 +120,14 @@ letter:
   save_as: "Saglabāt kā…"
   save_files: "Saglabāt failus…"
   show_original: "Rādīt oriģinālu"
+  lost_letters: "Sūtītāja programma pazaudēja burtus."
+  arrived_so: "Vēstule pienāca šāda."
+  filled_in:
+    zero: "Letter papildināja %{count} vārdu."
+    one: "Letter papildināja %{count} vārdu."
+    other: "Letter papildināja %{count} vārdus."
+  fill_in: "Papildināt vārdus"
+  translation_unsure: "Tulkojums var būt kļūdains."
 fold:
   quoted:
     zero: "Citēts teksts, %{count} rindu"

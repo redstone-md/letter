@@ -87,6 +87,14 @@ that an old price never mixes with the new one. A paragraph with a number in two
 "1 249" with small cents above the line, is not translated, and neither are `<pre>` and `<textarea>`.
 When another width of the window shows other parts of a mail, those stay in its language.
 
+## Mail that lost letters
+
+A "?" inside a word ends no sentence. A mail whose sender
+[lost letters](mail.md#alphabets) goes to the translator with the words that Letter knows and a guess
+for the others from groups of letters, of which 73 to 95 of 100 are right. The line above the mail says that the
+translation may be wrong. A sentence that stays untranslated shows its words as they came, without the
+guess. One letter and a sign, such as "K?" after a sum, is not guessed.
+
 ## The helper process
 
 The arithmetic cannot be stopped half way, breaks on a damaged model and needs about 140 MB. In a

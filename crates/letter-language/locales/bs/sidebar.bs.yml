@@ -56,7 +56,6 @@ status:
 due:
   none: "bez roka"
   unsure: "rok nejasan"
-  this_day: "danas"
   passed: "kasni %{time}"
   minutes:
     one: "%{count} min"

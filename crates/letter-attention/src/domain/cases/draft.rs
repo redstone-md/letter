@@ -62,6 +62,7 @@ pub(crate) fn draft(context: &Context, hits: &Hits) -> CaseDraft {
         consequence: consequence(context),
         answer_way: answer_way(context),
         case_number: super::numbers(facts).into_iter().next(),
+        matter: super::matter(context.evidence, facts),
         objects: objects(context),
         reasons: hits.reasons(),
         invitation: hits

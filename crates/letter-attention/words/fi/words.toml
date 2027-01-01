@@ -496,6 +496,8 @@ numbers = [
   "yksi|yhden|yhtä|yhdessä", "kaksi|kahden|kahta|kahdessa|pari|parin", "kolme|kolmen|kolmea|kolmessa", "neljä|neljän|neljää", "viisi|viiden|viittä", "kuusi|kuuden|kuutta", "seitsemän|seitsemää", "kahdeksan|kahdeksaa", "yhdeksän|yhdeksää", "kymmenen|kymmentä",
 ]
 loose = ["noin"]
+lasted = ["epäonnistui"]
+linking = ["ja"]
 noon = ["puoleenpäivään", "keskipäivään", "puolilta"]
 before_noon = ["aamulla", "aamupäivällä"]
 after_noon = ["illalla", "iltapäivällä"]

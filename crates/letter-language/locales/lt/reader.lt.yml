@@ -120,6 +120,14 @@ letter:
   save_as: "Įrašyti kaip…"
   save_files: "Įrašyti failus…"
   show_original: "Rodyti originalą"
+  lost_letters: "Siuntėjo programa prarado raides."
+  arrived_so: "Laiškas atėjo toks."
+  filled_in:
+    one: "Letter papildė %{count} žodį."
+    few: "Letter papildė %{count} žodžius."
+    other: "Letter papildė %{count} žodžių."
+  fill_in: "Papildyti žodžius"
+  translation_unsure: "Vertimas gali būti klaidingas."
 fold:
   quoted:
     one: "Cituojamas tekstas, %{count} eilutė"

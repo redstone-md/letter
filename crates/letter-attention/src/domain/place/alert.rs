@@ -13,6 +13,8 @@ use crate::{
     },
     model::{
         alert::{AlertCause, AlertRequest, AlertSort},
+        case::Case,
+        deadline::DeadlineBasis,
         decision::Act,
         parties::Party,
         reason::Rule,
@@ -129,10 +131,18 @@ fn is_due_soon(context: &Context) -> bool {
         return false;
     };
     let today = day_of(context, arrival);
-    context
-        .deadlines()
-        .filter_map(|(deadline, _)| deadline.at)
-        .any(|due| day_of(context, due) <= today || due - arrival <= TimeDelta::days(1))
+    context.deadlines().any(|(deadline, _)| {
+        let is_soon = |due| day_of(context, due) <= today || due - arrival <= TimeDelta::days(1);
+        // "If this was not you, act at once" names no moment and is as urgent.
+        deadline
+            .at
+            .map_or(deadline.basis == DeadlineBasis::AtOnce, is_soon)
+    })
+}
+
+/// Whether no mail of the case came on the day of this one.
+pub(super) fn is_first_today(context: &Context, case: &Case) -> bool {
+    day_of(context, context.at) > day_of(context, case.last_news_at)
 }
 
 /// The day where the user is. A header may hold a date at the end of time,

@@ -1,12 +1,16 @@
 //! From the values of a case to the words on screen. The rules read one
 //! version of a message; the page may show another one.
 
+use std::sync::Arc;
+
 use gpui::App;
 use letter_core::{SourceRange, TextPart};
 use letter_html::{Mark, Phrase};
+use letter_language::Mended;
 use letter_mail::MessageId;
 
 use super::{Reader, dossier::Letter, marked_text::Marked, wire::MarkId};
+use crate::restoring::Restorations;
 
 impl Reader {
     fn sources(&self) -> impl Iterator<Item = (MarkId, MessageId, SourceRange)> {
@@ -17,7 +21,16 @@ impl Reader {
         })
     }
 
-    fn phrase(&self, message: MessageId, range: SourceRange) -> Option<Phrase> {
+    /// The words as they are shown, where letters were put back.
+    fn phrase(&self, message: MessageId, range: SourceRange, cx: &App) -> Option<Phrase> {
+        let text = self.source_text(message, range.part)?;
+        match self.mended(message, text, cx) {
+            Some(mended) => Phrase::cut(&mended.text, mended.range(&(range.start..range.end))),
+            None => Phrase::cut(text, range.start..range.end),
+        }
+    }
+
+    fn source_text(&self, message: MessageId, part: TextPart) -> Option<&str> {
         let dossier = self.dossier.as_ref()?;
         let letters = dossier.case.iter().flat_map(|file| &file.letters);
         let mut same = letters.filter(|(id, _)| *id == message);
@@ -25,7 +38,13 @@ impl Reader {
             .letters
             .get(&message)
             .or_else(|| Some(&same.next()?.1))?;
-        Phrase::cut(letter.content.text_of(range.part)?, range.start..range.end)
+        letter.content.text_of(part)
+    }
+
+    /// A text of the sender with the letters that could be put back.
+    pub(super) fn mended(&self, message: MessageId, text: &str, cx: &App) -> Option<Arc<Mended>> {
+        let restorations = self.session.read(cx).area::<Restorations>()?;
+        restorations.mended(message, text)
     }
 
     /// Where the words stand in a text. A subject may show the words of any
@@ -35,6 +54,7 @@ impl Reader {
         message: Option<MessageId>,
         part: TextPart,
         text: &str,
+        cx: &App,
     ) -> Vec<Marked> {
         let is_subject = part == TextPart::Subject;
         self.sources()
@@ -44,9 +64,12 @@ impl Reader {
             })
             .filter_map(|(id, from, source)| {
                 let range = if source.part == part && message.is_some() {
-                    source.start..source.end
+                    let range = source.start..source.end;
+                    let original = self.source_text(from, part)?;
+                    let mended = self.mended(from, original, cx);
+                    mended.map_or(range.clone(), |mended| mended.range(&range))
                 } else {
-                    self.phrase(from, source)?.find(text)?
+                    self.phrase(from, source, cx)?.find(text)?
                 };
                 Some(Marked {
                     id,
@@ -58,11 +81,11 @@ impl Reader {
     }
 
     /// The same for a page that its sender designed.
-    pub(super) fn page_marks(&self, message: MessageId) -> Vec<Mark> {
+    pub(super) fn page_marks(&self, message: MessageId, cx: &App) -> Vec<Mark> {
         self.sources()
             .filter(|(_, from, range)| *from == message && range.part != TextPart::Subject)
             .filter_map(|(id, from, range)| {
-                let phrase = self.phrase(from, range)?;
+                let phrase = self.phrase(from, range, cx)?;
                 Some(Mark { id, phrase })
             })
             .collect()

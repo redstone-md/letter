@@ -8,15 +8,22 @@ use letter_mail::{Message, MessageId};
 use letter_translate::Paragraph;
 
 use super::{Reader, message_view::shown_text, passage::Passage};
-use crate::translation::{TranslatedText, Translations, text_in};
+use crate::{
+    restoring::Restorations,
+    translation::{TranslatedText, Translations, text_in},
+};
 
 impl Reader {
     /// Looks at the thread again when a translation changed somewhere.
     pub(super) fn follow_translations(&mut self, cx: &mut Context<Self>) {
-        self.session
-            .update(cx, |session, cx| session.hear_languages(cx));
-        let translations = self.session.read(cx).area::<Translations>();
-        let revision = translations.map(|translations| translations.revision);
+        self.session.update(cx, |session, cx| {
+            session.look_for_lost_letters(cx);
+            session.hear_languages(cx);
+        });
+        let session = self.session.read(cx);
+        let translations = session.area::<Translations>().map(|all| all.revision);
+        let restorations = session.area::<Restorations>().map(|all| all.revision);
+        let revision = (translations, restorations);
         if revision != self.letters.translated_at {
             self.letters.translated_at = revision;
             self.translate_open(cx);
@@ -40,7 +47,7 @@ impl Reader {
         // Only one of the two versions is on the screen.
         let mut missing = match is_page && is_shown {
             true => self.words_of_page(id, cx),
-            false => self.restore_page(id, cx),
+            false => self.mend_page(id, is_page, cx),
         };
         missing.extend(match !is_page && is_shown {
             true => self.words_of_text(id, cx),
@@ -93,6 +100,7 @@ impl Reader {
                     passage,
                     text: translated.text.clone(),
                     links: translated.links.clone(),
+                    guessed: Vec::new(),
                 }),
                 None if paragraph.text.contains(char::is_alphabetic) => missing.push(paragraph),
                 None => {}
@@ -102,10 +110,29 @@ impl Reader {
         missing
     }
 
-    fn restore_page(&self, id: MessageId, cx: &mut Context<Self>) -> Vec<Paragraph> {
-        if let Some(letter) = self.letters.open_page(id).cloned() {
-            letter.update(cx, |letter, _| letter.put(Vec::new()));
+    /// The words of the sender, with the letters that could be put back.
+    fn mend_page(&self, id: MessageId, is_shown: bool, cx: &mut Context<Self>) -> Vec<Paragraph> {
+        let Some(letter) = self.letters.open_page(id).cloned() else {
+            return Vec::new();
+        };
+        let restorations = self.session.read(cx).area::<Restorations>();
+        let is_damaged = restorations.is_some_and(|all| all.damage(id).is_some());
+        let mut words = Vec::new();
+        if is_shown && is_damaged {
+            let passages = letter.update(cx, |letter, cx| letter.passages(cx).to_vec());
+            for passage in passages {
+                if let Some(mended) = self.mended(id, &passage.text, cx) {
+                    let links = passage.links.iter();
+                    words.push(NewWords {
+                        links: links.map(|link| Some(mended.range(link))).collect(),
+                        guessed: mended.words().map(|(range, _)| range).collect(),
+                        text: mended.text.clone(),
+                        passage,
+                    });
+                }
+            }
         }
+        letter.update(cx, |letter, _| letter.put(words));
         Vec::new()
     }
 
@@ -148,9 +175,12 @@ impl Reader {
     }
 
     pub(super) fn subject_in_place(&self, message: &Message, cx: &Context<Self>) -> Option<String> {
-        let translations = self.translations(cx)?;
-        translations.shown(message.id)?;
-        Some(text_in(translations, message.id, &message.subject))
+        match self.translations(cx) {
+            Some(all) if all.shown(message.id).is_some() => {
+                Some(text_in(all, message.id, &message.subject))
+            }
+            _ => Some(self.mended(message.id, &message.subject, cx)?.text.clone()),
+        }
     }
 
     /// Marks of the case in a part of the mail, none in a translation.
@@ -165,6 +195,6 @@ impl Reader {
             return Vec::new();
         }
         let of = (part != TextPart::Subject).then_some(message);
-        self.marks_in(of, part, text)
+        self.marks_in(of, part, text, cx)
     }
 }

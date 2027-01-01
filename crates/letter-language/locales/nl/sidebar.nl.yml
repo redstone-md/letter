@@ -50,7 +50,6 @@ status:
 due:
   none: "geen datum"
   unsure: "datum onzeker"
-  this_day: "vandaag"
   passed: "%{time} te laat"
   minutes:
     one: "%{count} min"

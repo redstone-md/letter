@@ -4,10 +4,18 @@ use chrono::{DateTime, Utc};
 use letter_core::{CalendarMethod, MessageKey, PortError};
 
 mod draft;
+mod matter;
+mod outgrown;
+mod reminded;
+mod repeated;
 mod update;
 
 use draft::replied_title;
 pub(crate) use draft::{draft, repeats_title, title};
+pub(crate) use outgrown::is_outgrown;
+use reminded::reminded_of;
+pub(crate) use repeated::is_known_failure;
+use repeated::{failed_again, failed_work};
 pub(crate) use update::update;
 
 use crate::{
@@ -42,6 +50,10 @@ pub(crate) enum Tie {
     Person,
     /// A reply under the title of the case that does not name the mail it answers.
     Title,
+    /// One more report of a program about work that failed already.
+    Repeat,
+    /// The next reminder about the same domain, project or invoice.
+    Reminder,
 }
 
 pub(crate) struct Joined {
@@ -96,7 +108,11 @@ impl Joined {
                 return Ok(Some(Self::other(case, &evidence.key, Tie::Title)));
             }
         }
-        Ok(None)
+        if let Some(case) = failed_again(evidence, facts, &numbers, ledger)? {
+            return Ok(Some(Self::other(case, &evidence.key, Tie::Repeat)));
+        }
+        let reminded = reminded_of(evidence, facts, &numbers, ledger)?;
+        Ok(reminded.map(|case| Self::other(case, &evidence.key, Tie::Reminder)))
     }
 
     /// The same message in another account, looked for before a second case
@@ -126,6 +142,11 @@ impl Joined {
     pub fn is_known_news(&self) -> bool {
         matches!(self.tie, Tie::Member | Tie::Copy)
     }
+}
+
+/// What a later mail must be about to belong to the case of this one.
+fn matter(evidence: &Evidence, facts: &Facts) -> Option<String> {
+    matter::matter(evidence, facts).or_else(|| failed_work(evidence, facts))
 }
 
 /// The case numbers of the new text.

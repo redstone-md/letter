@@ -73,6 +73,7 @@ failed = ["recusad<o>", "falhad<o>", "falhou", "falharam", "falhado", "rejeitad<
 your = ["seu", "sua", "seus", "suas", "teu", "tua", "teus", "tuas", "voss<o>"]
 
 [words]
+not_you = ["se não (foi|foste|fui) (você|tu)"]
 suspended = [
   "{be} ~ {locked} ~", "{thing} ~~ {locked}", "{locked} ~ {thing}", "{locks} ~ {thing}", "{thing} ~~ {locks}", "(se|lhe|te|vos|a|o|as|os) ({locks}|{stops}) ~ {thing}", "(suspende|bloqueia|desativa|desliga|corta) se ~", "se (suspende|bloqueia|desativa|desliga|corta) ~", "(suspender|bloquear|desativar|desligar|interromper|cortar) (se|lhe|vos|te) (á|ão|emos|íamos)", "{modal} ~ {lock} ~", "{lock} ~ {thing}", "{locking} (temporári<o>|definitiv<o>|imediat<o>|automátic<o>|parcial|total)? (da|do|de|das|dos|no|na|ao) ~ {thing}", "{thing} ~ {locking}", "(evitar|evite|evita|impedir|prevenir|risco de|aviso de|ordem de|ameaça de|proceder|procederemos|procederá|sob pena de) ~ {locking}",
   "{locking} (iminente|imediat<o>|programad<o>|previst<o>|efetiv<o>|agendad<o>)", "(aviso|ordem|data) (de|do) (corte|suspensão|bloqueio|desligamento)", "corte (da|de|do) (luz|água|gás|energia|fornecimento|serviço|internet)", "(perderá|perderão|perderás|perder|perde|perdes|perda|perderia) ~ (acesso|cobertura|serviço|direito|benefício)", "(sem|não terá|não terás|não teremos|não haverá|não há|não temos|não tenho|ficar sem|ficaremos sem|ficará sem|ficamos sem|ficou sem|estamos sem) ~ (acesso ao|acesso à|água|água quente|luz|gás|aquecimento|energia|internet|cobertura|ligação|sinal)",
@@ -283,6 +284,8 @@ ordinal = ["de", "do", "o", "º"]
 numbers = ["um|uma|num|numa|dum|duma", "dois|duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"]
 tens = []
 loose = ["em", "dentro", "após", "durante", "por", "cabo", "daqui", "menos"]
+lasted = ["falhou", "falhado", "falharam"]
+linking = ["e"]
 noon = ["meiodia"]
 before_noon = ["am", "a.m"]
 after_noon = ["pm", "p.m"]

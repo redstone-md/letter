@@ -11,7 +11,9 @@ use super::{
     case_number::case_numbers,
     endings::ending,
     findings::{Found, answers_in_quote, limit, short_note},
+    forge::without_code,
     hits::Hits,
+    imprint::without_imprint,
     lexicon::Lexicon,
     objects::ObjectIndex,
     packs::Packs,
@@ -25,6 +27,7 @@ use super::{
 };
 use crate::{
     domain::{
+        amount::names_amount,
         dates::{self, Clock},
         figures,
         language::{Heard, Listener},
@@ -104,13 +107,16 @@ impl LanguageRules for WordRules {
             objects: ObjectIndex::new(objects),
             clock: Clock::new(evidence),
             by_machine: is_by_machine(content),
+            names_money: names_amount(content),
             is_over: structure::is_marked_over(&content.subject)
                 || reports::needs_nothing(lexicon, &zones),
         };
         let mut findings: Vec<Finding> = zones.iter().flat_map(|zone| reading.zone(zone)).collect();
         ordered(lexicon, &zones, &mut findings);
         tidied(lexicon, &zones, &mut findings);
+        without_imprint(content, &mut findings);
         findings.extend(reports::faults(lexicon, &zones, reading.is_over));
+        without_code(content, &mut findings);
         findings.extend(short_note(content, &findings));
         findings.extend(answers_in_quote(content));
         let ends = |found: &Finding| found.counts && is_ending(&found.what);
@@ -149,6 +155,7 @@ struct Reading<'a> {
     objects: ObjectIndex<'a>,
     clock: Clock,
     by_machine: bool,
+    names_money: bool,
     /// The subject says that the reported fault is over, or the text that the
     /// reader has nothing to do about it.
     is_over: bool,
@@ -163,7 +170,7 @@ impl Reading<'_> {
             .filter(|(object, _)| object.kind != ObjectKind::Domain)
             .filter_map(|(_, bytes)| text.span_of(bytes))
             .collect();
-        let mut hits = Hits::find(self.lexicon, text, &mine);
+        let mut hits = Hits::find(self.lexicon, text, &mine, self.names_money);
         let endings: Vec<_> = self
             .lexicon
             .find(Topic::Ended, text)

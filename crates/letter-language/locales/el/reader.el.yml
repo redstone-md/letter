@@ -118,6 +118,13 @@ letter:
   save_as: "Αποθήκευση ως…"
   save_files: "Αποθήκευση αρχείων…"
   show_original: "Εμφάνιση πρωτοτύπου"
+  lost_letters: "Το πρόγραμμα του αποστολέα έχασε γράμματα."
+  arrived_so: "Το μήνυμα έφτασε έτσι."
+  filled_in:
+    one: "Το Letter συμπλήρωσε μία λέξη."
+    other: "Το Letter συμπλήρωσε %{count} λέξεις."
+  fill_in: "Συμπλήρωση λέξεων"
+  translation_unsure: "Η μετάφραση μπορεί να είναι λανθασμένη."
 fold:
   quoted:
     one: "Παράθεση, %{count} γραμμή"

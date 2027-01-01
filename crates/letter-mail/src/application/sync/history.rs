@@ -192,7 +192,8 @@ impl History {
         };
         let size = match depth {
             Depth::Headers => 200,
-            Depth::Text => 100,
+            // Up to 128 kB each, and an interruption costs the whole batch.
+            Depth::Text => 25,
             Depth::Body => BODIES,
         };
         let start = task.uids.len().saturating_sub(size);
@@ -239,9 +240,9 @@ impl History {
         if step.reading != Reading::Rest {
             return Ok(());
         }
-        let coverage = self.pass.coverage(&self.account, step.folder.id)?;
-        let mut counts = coverage.remote;
-        counts.compared_at = Some(Utc::now());
+        let mut coverage = self.pass.coverage(&self.account, step.folder.id)?;
+        coverage.remote.compared_at = Some(Utc::now());
+        let counts = coverage.remote;
         let folder = step.folder.id;
         with_store(&self.store, move |store| {
             store.save_remote_counts(folder, &counts)

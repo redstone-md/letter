@@ -5,7 +5,7 @@ use super::super::demand::{Text, Vocabulary};
 /// Longer spans are no deadlines ("within 100 years").
 const MOST_DAYS: u32 = 3 * 366;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd)]
 pub enum Unit {
     Minute,
     Hour,

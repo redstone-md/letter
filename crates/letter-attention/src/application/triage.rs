@@ -12,6 +12,7 @@ pub(crate) use reading::own_names;
 use crate::{
     domain::{
         addresses::addresses,
+        cases,
         figures::figures,
         mask::{CHANGING, Masker},
         organisation::host_labels,
@@ -59,7 +60,7 @@ const MOST_REPEATED: usize = 10;
 impl Triage {
     /// Raised with every change of a rule, a word list or a mask, so that
     /// stored places can be computed again.
-    pub const RULE_VERSION: u32 = 22;
+    pub const RULE_VERSION: u32 = 23;
 
     pub fn new(
         language: Arc<dyn LanguageRules>,
@@ -188,6 +189,12 @@ impl Triage {
             gaps.extend(pictures::gaps(&evidence.content, &earlier));
         }
         Ok(gaps)
+    }
+
+    /// Whether only older rules made the case of this mail. It can be taken out
+    /// and placed like news.
+    pub fn is_outgrown(&self, evidence: &Evidence, facts: &Facts) -> Result<bool, PortError> {
+        cases::is_outgrown(evidence, facts, self.ledger.as_ref())
     }
 
     /// Decides where the message stands. It reads cases, decisions and history

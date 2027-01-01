@@ -89,6 +89,10 @@ impl Ledger for Supposed {
         self.work.case_numbered(party, number)
     }
 
+    fn open_about(&self, party: &Party, matter: &str) -> Result<Vec<Case>, PortError> {
+        self.work.open_about(party, matter)
+    }
+
     fn case_of_invitation(&self, uid: &str) -> Result<Option<Case>, PortError> {
         self.work.case_of_invitation(uid)
     }

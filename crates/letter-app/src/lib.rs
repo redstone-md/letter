@@ -13,6 +13,7 @@ mod journal;
 mod logging;
 mod mail;
 mod messenger;
+mod restoring;
 mod session;
 mod settings;
 mod shared;

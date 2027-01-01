@@ -8,6 +8,7 @@ use std::collections::HashSet;
 
 use chrono::{DateTime, Utc};
 use letter_attention::{Reason, ReasonValue, Rule};
+use letter_core::Gap;
 use rust_i18n::t;
 
 use super::reasons::{answered_words, case_notes, quote, reason_words};
@@ -197,7 +198,8 @@ pub fn doubt_symbol(reasons: &[Reason]) -> Option<IconName> {
 }
 
 /// What a row has room for: the consequence, and one fact of another kind.
-/// `subject` stands beside them already.
+/// `subject` stands beside them already. That a part was not read is worth the
+/// room only where nothing tells why the case is here.
 pub fn in_row(notes: Vec<String>, reasons: &[Reason], subject: &str) -> Vec<String> {
     let by_rule = |rule| {
         let quotes = reasons.iter().filter(move |reason| reason.rule == rule);
@@ -205,9 +207,13 @@ pub fn in_row(notes: Vec<String>, reasons: &[Reason], subject: &str) -> Vec<Stri
     };
     let words = [Rule::Loss, Rule::DateAndRequest, Rule::NotUnderstood];
     let words = words.into_iter().find_map(by_rule).map(quote);
+    let is_founded = reasons
+        .iter()
+        .any(|reason| matches!(reason.rule, Rule::Loss | Rule::DateAndRequest));
     let facts = reasons
         .iter()
-        .filter(|reason| !matches!(reason.value, ReasonValue::Quote(_)));
+        .filter(|reason| !matches!(reason.value, ReasonValue::Quote(_)))
+        .filter(|reason| !(is_founded && is_partly_read(reason)));
     let facts = doubts_in_words(&facts.collect::<Vec<_>>());
     let facts = facts.into_iter().map(|(_, words)| words);
     // A guess is worth the room only where no rule found words.
@@ -227,6 +233,13 @@ pub fn in_row(notes: Vec<String>, reasons: &[Reason], subject: &str) -> Vec<Stri
     }
     shown.truncate(2);
     shown
+}
+
+fn is_partly_read(reason: &Reason) -> bool {
+    matches!(
+        reason.value,
+        ReasonValue::NotRead(Gap::MiddleMissing | Gap::Cut | Gap::TooLarge)
+    )
 }
 
 /// Quotes without those that repeat another one or the subject. Of two that

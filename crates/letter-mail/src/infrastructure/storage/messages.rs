@@ -240,10 +240,18 @@ impl Copy {
 
 fn sender_number(connection: &Connection, message: &IncomingMessage) -> rusqlite::Result<i64> {
     let sender = message.content.sender();
+    sender_number_of(connection, &sender.email, &sender.name)
+}
+
+pub(super) fn sender_number_of(
+    connection: &Connection,
+    email: &str,
+    name: &str,
+) -> rusqlite::Result<i64> {
     connection
         .prepare_cached("INSERT OR IGNORE INTO senders (email, name) VALUES (?1, ?2)")?
-        .execute(params![sender.email, sender.name])?;
+        .execute([email, name])?;
     connection
         .prepare_cached("SELECT id FROM senders WHERE email = ?1 AND name = ?2")?
-        .query_row(params![sender.email, sender.name], |row| row.get(0))
+        .query_row([email, name], |row| row.get(0))
 }

@@ -118,6 +118,13 @@ letter:
   save_as: "Vista sem…"
   save_files: "Vista skrárnar…"
   show_original: "Sýna frumrit"
+  lost_letters: "Forrit sendandans týndi stöfum."
+  arrived_so: "Skeytið barst svona."
+  filled_in:
+    one: "Letter fyllti inn %{count} orð."
+    other: "Letter fyllti inn %{count} orð."
+  fill_in: "Fylla inn orðin"
+  translation_unsure: "Þýðingin kann að vera röng."
 fold:
   quoted:
     one: "Tilvitnaður texti, %{count} lína"

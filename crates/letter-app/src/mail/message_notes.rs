@@ -13,6 +13,7 @@ use super::{
 };
 use crate::{
     at_hand::{at_hand_line, sender_domain},
+    restoring::lost_letters_line,
     shared::{
         palette::Palette,
         ui::{Button, FaultLine, IconName, TypeScale, dp, icon},
@@ -46,6 +47,8 @@ impl Reader {
             let from = sender_domain(&message.from.email);
             at_hand_line(message.id, offer, from, &self.session)
         });
+        let lacking = lost_letters_line(message, &self.session, cx);
+        let lacking = lacking.map(IntoElement::into_any_element);
         // Below every doubt: a translation must not cover one.
         let translation = translation_line(message, &self.session, cx);
         let translation = translation.map(IntoElement::into_any_element);
@@ -57,6 +60,7 @@ impl Reader {
             undrawn,
             broken,
             newsletter,
+            lacking,
             translation,
         ]
         .into_iter()

@@ -120,6 +120,14 @@ letter:
   save_as: "Сохранить как…"
   save_files: "Сохранить файлы…"
   show_original: "Показать исходник"
+  lost_letters: "Программа отправителя потеряла буквы."
+  arrived_so: "Письмо пришло таким."
+  filled_in:
+    one: "Letter восстановил %{count} слово."
+    few: "Letter восстановил %{count} слова."
+    many: "Letter восстановил %{count} слов."
+  fill_in: "Восстановить слова"
+  translation_unsure: "Перевод может быть неверным."
 fold:
   quoted:
     one: "Цитата, %{count} строка"

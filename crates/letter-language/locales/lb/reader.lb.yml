@@ -118,6 +118,13 @@ letter:
   save_as: "Späicheren als…"
   save_files: "Fichiere späicheren…"
   show_original: "Original weisen"
+  lost_letters: "De Programm vum Absender huet Buschtawe verluer."
+  arrived_so: "De Message ass esou ukomm."
+  filled_in:
+    one: "Letter huet ee Wuert ergänzt."
+    other: "Letter huet %{count} Wierder ergänzt."
+  fill_in: "Wierder ergänzen"
+  translation_unsure: "D’Iwwersetzung ka falsch sinn."
 fold:
   quoted:
     one: "Zitéierten Text, %{count} Zeil"

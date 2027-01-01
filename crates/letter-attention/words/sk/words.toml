@@ -449,6 +449,8 @@ numbers = [
   "jeden|jedného|jednu|jednej|jedna|jedným", "dva|dvoch|dve|dvoma", "tri|troch", "štyri|štyroch", "päť|piatich", "šesť|šiestich", "sedem|siedmich", "osem|ôsmich", "deväť|deviatich", "desať|desiatich",
 ]
 loose = ["za", "o"]
+lasted = ["zlyhal", "zlyhala", "zlyhalo", "zlyhali"]
+linking = ["a"]
 year = ["roku", "r", "roka"]
 more_numbers = { 12 = "dvanás*", 14 = "štrnás*", 15 = "pätnás*", 20 = "dvadsa*", 24 = "dvadsaťštyri", 30 = "tridsa*", 48 = "štyridsaťosem", 60 = "šesťdesiat*", 90 = "deväťdesiat*" }
 noon = ["obeda", "poludnia", "poludním", "obed"]

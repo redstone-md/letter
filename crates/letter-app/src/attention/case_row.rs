@@ -104,7 +104,8 @@ impl CaseLine {
     }
 
     /// Done, Later and the way to answer. The last one is blue only in the row
-    /// that has the attention, so that there is one blue button at a time.
+    /// that has the attention, so that there is one blue button at a time. Where
+    /// nobody is known to read answers, the mail is opened instead.
     fn tools(&self, is_active: bool, is_focused: bool, cx: &App) -> Div {
         let item = self.item();
         let tools = div().flex().flex_none().items_center().gap(dp(4.));
@@ -129,7 +130,7 @@ impl CaseLine {
                     window.dispatch_action(Box::new(OpenPanel), cx);
                 },
             )
-        } else if matches!(self.case.answer_way, AnswerWay::Mail | AnswerWay::Unknown) {
+        } else if self.case.answer_way == AnswerWay::Mail {
             (IconName::Reply, t!("case.reply"), |window, cx| {
                 window.dispatch_action(Box::new(Reply), cx);
             })

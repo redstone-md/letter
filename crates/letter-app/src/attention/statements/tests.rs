@@ -80,3 +80,16 @@ fn a_row_quotes_what_the_small_reader_noticed() {
     let row = in_row(Vec::new(), &reasons, "News from the house");
     assert!(row[0].contains(sentence), "{row:?}");
 }
+
+#[test]
+fn a_row_tells_of_missing_text_only_where_no_words_were_found() {
+    let gap = Reason {
+        rule: Rule::NotReadHere,
+        value: ReasonValue::NotRead(Gap::MiddleMissing),
+        source: None,
+    };
+    let alone = in_row(Vec::new(), std::slice::from_ref(&gap), "Report");
+    assert_eq!(alone, [reason_words(&gap)]);
+    let row = in_row(Vec::new(), &[says(Rule::Loss, "be locked"), gap], "Report");
+    assert_eq!(row, [quote("be locked")]);
+}

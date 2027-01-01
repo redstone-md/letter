@@ -93,6 +93,7 @@ form = [
 yours = ["ön", "az ön", "önnek", "önök", "az önök", "öné", "a te", "a ti"]
 
 [words]
+not_you = ["ha nem (ön|te) (volt|voltál)"]
 suspended = [
   "(beázik|beázott*|beázás*|csöpög|szivárog|elázott*|eláztatt*|csőtörés*) ~", "(autó*|gépkocsi*|kazán*|bojler*|szivattyú*|készülék*|gép*) ~~ (nem indul|nem működ*|elromlott*|meghibásod*|csöpög|szivárog)", "(csökkentjük|csökkentik|csökkentették|csökkentettük) ~ (kártérítés*|ellátás*|támogatás*|fizetés*|bér*|juttatás*|keret*|óraszám*)", "(kártérítés*|ellátás*|támogatás*|fizetés*|bérét|bérüket|juttatás*|keretét) ~ (csökkentjük|csökkentik|csökkentették|csökkentettük)",
   "(csak|kevesebb mint|mindössze) ~ % ~ (hely*|tárhely*|kapacitás*|kvót*|egyenleg*|adat*)", "(levelek|levelei|e mailek|üzenetek|üzenetei) ~ nem ~ (érkez*|kapja*|kapj*|kézbesül*)", "nem ~ (érkez*|kézbesül*) ~ (levelek|levelei|e mailek|üzenetek)", "nem (tudjuk|fogjuk) ~ (kifizetni|kiadni|folyósítani|bekötni|elfogadni|teljesíteni) ~",
@@ -290,6 +291,8 @@ ordinal = ["i", "a", "án", "én", "ai", "ei"]
 numbers = ["egy|egyetlen", "két|kettő", "három", "négy", "öt", "hat", "hét", "nyolc", "kilenc", "tíz"]
 more_numbers = { 12 = "tizenkét|tizenkettő", 14 = "tizennégy", 15 = "tizenöt", 20 = "húsz", 24 = "huszonnégy", 30 = "harminc", 48 = "negyvennyolc", 60 = "hatvan", 90 = "kilencven" }
 loose = ["után", "múlva"]
+lasted = ["meghiúsult"]
+linking = ["és"]
 noon = ["dél", "délig", "délben", "déltől"]
 before_noon = ["délelőtt", "reggel", "de"]
 after_noon = ["délután", "este", "du"]

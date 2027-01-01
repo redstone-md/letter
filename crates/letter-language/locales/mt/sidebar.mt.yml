@@ -68,7 +68,6 @@ status:
 due:
   none: "bla data"
   unsure: "data inċerta"
-  this_day: "illum"
   passed: "%{time} tard"
   minutes:
     one: "%{count} min"

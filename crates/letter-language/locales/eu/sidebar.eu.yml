@@ -50,7 +50,6 @@ status:
 due:
   none: "datarik gabe"
   unsure: "data zalantzan"
-  this_day: "gaur"
   passed: "%{time} berandu"
   minutes:
     one: "%{count} min"

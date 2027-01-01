@@ -33,6 +33,10 @@ impl Ledger for WorkStore {
         self.read(|work| Cases(work).numbered(party, number))
     }
 
+    fn open_about(&self, party: &Party, matter: &str) -> Result<Vec<Case>, PortError> {
+        self.read(|work| Cases(work).open_about(party, matter))
+    }
+
     fn case_of_invitation(&self, uid: &str) -> Result<Option<Case>, PortError> {
         self.read(|work| Cases(work).of_invitation(uid))
     }

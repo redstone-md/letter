@@ -9,7 +9,7 @@ use crate::domain::{error::MailError, message::ReadStage};
 
 /// Below every version of the rules that ran on mail without these notes. Not
 /// zero: mail that was never placed counts as history.
-const AN_EARLIER_RULE: u32 = 1;
+pub(super) const AN_EARLIER_RULE: u32 = 1;
 /// So many older messages are looked through in one transaction.
 const AT_ONCE: usize = 200;
 

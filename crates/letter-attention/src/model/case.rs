@@ -57,6 +57,8 @@ pub struct CaseDraft {
     pub consequence: Option<Quote>,
     pub answer_way: AnswerWay,
     pub case_number: Option<String>,
+    /// What its reminders are about, equal for all of them. Never shown.
+    pub matter: Option<String>,
     pub objects: Vec<OwnObject>,
     /// The strongest one is shown in the row.
     pub reasons: Vec<Reason>,
@@ -103,7 +105,11 @@ pub struct CaseUpdate {
     pub reopen: bool,
     pub close: Option<ClosedBy>,
     pub is_said_closed: bool,
+    /// A newer reminder has a better one. What the user wrote stays.
+    pub title: Option<String>,
     pub due: Option<Deadline>,
+    /// `due` counts although a newer message named a later date.
+    pub is_nearer: bool,
     pub consequence: Option<Quote>,
     pub case_number: Option<String>,
     pub objects: Vec<OwnObject>,

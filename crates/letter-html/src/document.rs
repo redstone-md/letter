@@ -9,13 +9,14 @@ use std::{
 
 use blitz_dom::{BaseDocument, DocumentConfig, NodeId, UserAgentStylesheet};
 use blitz_html::HtmlDocument;
-use blitz_traits::shell::{ColorScheme, Viewport};
 
 use crate::{
     canvas::Canvas,
     engine::PageEngine,
+    extent::{self, WIDEST, viewport},
+    guesses::Guesses,
     limits::{PageError, check_markup, check_siblings, check_tree, sibling_rules_within},
-    links,
+    links, long_words,
     look::{Look, is_designed},
     marks::{Overlay, Pens, Strong},
     outline::Outline,
@@ -26,13 +27,6 @@ use crate::{
     shown::Shown,
     worker::Command,
 };
-
-/// Wide messages shrink to fit, but not below this.
-const SMALLEST_ZOOM: f32 = 0.45;
-/// Percentages of the window height would stretch short messages.
-const WINDOW_HEIGHT: u32 = 1;
-/// The canvas counts pixels with 16 bits, also across.
-const WIDEST: f32 = 8192.;
 
 /// A parsed message and its layout for one look.
 pub(crate) struct PageDocument {
@@ -45,6 +39,7 @@ pub(crate) struct PageDocument {
     overlay: Overlay,
     /// Read when somebody wants to replace words, before the first change.
     passages: Option<Passages>,
+    guesses: Guesses,
     blocked: Arc<AtomicUsize>,
     /// Rules that compare siblings, also in styles that arrived later.
     sibling_rules: Arc<AtomicUsize>,
@@ -75,7 +70,7 @@ impl PageDocument {
         };
         let is_designed = is_designed(&source.markup);
         let config = DocumentConfig {
-            viewport: Some(viewport(&look, 1.)),
+            viewport: Some(viewport(&look, look.width, 1.)),
             ua_stylesheets: vec![
                 UserAgentStylesheet::default_sheet(),
                 UserAgentStylesheet::parse(&look.stylesheet(is_designed, source.hides_quotes)),
@@ -88,6 +83,7 @@ impl PageDocument {
         };
         let mut document = HtmlDocument::from_html(&source.markup, config).into_inner();
         let sibling_cubes = check_tree(&document)?;
+        long_words::mark(&mut document);
         if source.hides_quotes {
             quotes::mark(&mut document);
         }
@@ -99,6 +95,7 @@ impl PageDocument {
             shown: None,
             overlay: Overlay::default(),
             passages: None,
+            guesses: Guesses::default(),
             blocked,
             sibling_rules,
             sibling_cubes,
@@ -127,32 +124,14 @@ impl PageDocument {
         let rules = self.sibling_rules.load(Ordering::Acquire);
         check_siblings(rules, self.sibling_cubes)?;
         self.shown = None;
-        self.zoom = 1.;
-        self.document.set_viewport(viewport(&self.look, 1.));
-        self.document.resolve_at_frame_time();
-        let natural = self.extent().0;
-        if natural > self.look.width + 1. {
-            self.zoom = (self.look.width / natural).max(SMALLEST_ZOOM);
-            self.document.set_viewport(viewport(&self.look, self.zoom));
-            self.document.resolve_at_frame_time();
-        }
+        self.guesses.is_placed = false;
+        self.zoom = extent::fit(&mut self.document, &self.look);
         Ok(())
-    }
-
-    /// Width and height of everything in the page, in its own pixels.
-    fn extent(&self) -> (f32, f32) {
-        self.document.try_root_element().map_or((0., 0.), |root| {
-            let size = root.final_layout().size;
-            (
-                size.width.max(root.scroll_width()),
-                size.height.max(root.scroll_height()),
-            )
-        })
     }
 
     /// Height on screen, in logical pixels.
     pub fn height(&self) -> f32 {
-        self.extent().1 * self.zoom
+        extent::height_of(&self.document) * self.zoom
     }
 
     pub fn blocked(&self) -> usize {
@@ -182,6 +161,16 @@ impl PageDocument {
         Found {
             total: ranges.len(),
             places,
+        }
+    }
+
+    fn place_guesses(&mut self) {
+        if !self.guesses.is_placed {
+            self.shown();
+            let text = self.shown.as_ref().map_or("", |shown| &shown.text);
+            let ranges = self.guesses.places(text);
+            self.overlay.guessed = self.places(&ranges).concat();
+            self.guesses.is_placed = true;
         }
     }
 
@@ -218,6 +207,7 @@ impl PageDocument {
         if let Some(passages) = &mut self.passages {
             for words in words {
                 passages.put(&mut self.document, words);
+                self.guesses.add(words);
             }
         }
     }
@@ -227,6 +217,7 @@ impl PageDocument {
         if let Some(passages) = &self.passages {
             passages.restore(&mut self.document);
         }
+        self.guesses.clear();
     }
 
     /// Draws a ring around a link, counted as in the outline.
@@ -238,6 +229,7 @@ impl PageDocument {
     }
 
     pub fn draw(&mut self, index: usize, strong: Strong) -> Option<Tile> {
+        self.place_guesses();
         let scale = self.look.scale;
         let size = (
             (self.look.width.min(WIDEST) * scale).round() as u32,
@@ -289,11 +281,4 @@ impl PageDocument {
     pub fn selected_text(&self) -> Option<String> {
         self.document.get_selected_text()
     }
-}
-
-fn viewport(look: &Look, zoom: f32) -> Viewport {
-    let width = (look.width.min(WIDEST) * look.scale).round() as u32;
-    let mut viewport = Viewport::new(width, WINDOW_HEIGHT, look.scale, ColorScheme::Light);
-    viewport.set_zoom(zoom);
-    viewport
 }

@@ -56,7 +56,6 @@ status:
 due:
   none: "bez terminu"
   unsure: "niepewna data"
-  this_day: "dzisiaj"
   passed: "%{time} po czasie"
   minutes:
     one: "%{count} min"

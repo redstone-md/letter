@@ -56,7 +56,6 @@ status:
 due:
   none: "без тэрміну"
   unsure: "тэрмін няясны"
-  this_day: "сёння"
   passed: "мінула %{time}"
   minutes:
     one: "%{count} хв"

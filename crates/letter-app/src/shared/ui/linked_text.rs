@@ -1,10 +1,12 @@
 use std::{ops::Range, sync::LazyLock};
 
 use gpui::{
-    App, ElementId, HighlightStyle, InteractiveText, SharedString, StyledText, UnderlineStyle, px,
+    App, Div, ElementId, HighlightStyle, InteractiveText, SharedString, StyledText, UnderlineStyle,
+    div, prelude::*, px,
 };
 use regex::Regex;
 
+use super::FilledIn;
 use crate::shared::{palette::Palette, web_page::open_page};
 
 static LINK: LazyLock<Regex> = LazyLock::new(|| {
@@ -35,19 +37,24 @@ pub fn link_style(cx: &App) -> HighlightStyle {
 pub fn linked_text(
     id: impl Into<ElementId>,
     text: impl Into<SharedString>,
+    filled: &FilledIn,
     cx: &App,
-) -> InteractiveText {
+) -> Div {
     let text: SharedString = text.into();
     let (ranges, style) = (link_ranges(&text), link_style(cx));
     let highlights = ranges.iter().map(|range| (range.clone(), style));
     let styled = StyledText::new(text.clone()).with_highlights(highlights.collect::<Vec<_>>());
+    let dots = filled.dots(styled.layout(), &text);
     let targets: Vec<String> = ranges
         .iter()
         .map(|range| text[range.clone()].to_owned())
         .collect();
-    InteractiveText::new(id, styled).on_click(ranges, move |index, _, cx| {
-        if let Some(target) = targets.get(index) {
-            open_page(target, cx);
-        }
-    })
+    let words = InteractiveText::new(id, styled)
+        .tooltip(filled.tooltip())
+        .on_click(ranges, move |index, _, cx| {
+            if let Some(target) = targets.get(index) {
+                open_page(target, cx);
+            }
+        });
+    div().relative().children(dots).child(words)
 }

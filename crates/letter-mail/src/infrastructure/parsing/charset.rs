@@ -2,12 +2,17 @@ use std::borrow::Cow;
 
 use mail_parser::{Charset, DecodeProblems, Encoding, MessagePart};
 
-use super::alphabet::{self, Verdict};
+use super::{
+    alphabet::{self, Verdict},
+    latin,
+};
 
-/// Where a page names its own character set.
-const HEAD: usize = 4096;
+/// Where a page names its own character set. Some have long styles before it.
+const HEAD: usize = 64 * 1024;
 /// A text with more damage than one sign in this many was not understood.
 const DAMAGE: usize = 20;
+/// Letters beyond ASCII after which valid UTF-8 is UTF-8, whatever its name.
+const CERTAIN: usize = 8;
 /// Words of this length in a row are encoded data, not language.
 const MAX_WORD: usize = 60;
 
@@ -92,21 +97,33 @@ pub(super) fn decode(bytes: &[u8], declared: Option<Charset>) -> Cow<'_, str> {
 /// `decode`, and whether it may have used the wrong character set.
 fn understand(bytes: &[u8], declared: Option<Charset>) -> (Cow<'_, str>, bool) {
     if !bytes.is_ascii()
-        && !declared.is_some_and(may_look_like_utf8)
+        && (!declared.is_some_and(may_look_like_utf8) || is_surely_utf8(bytes))
         && let Ok(text) = std::str::from_utf8(bytes)
     {
         // By accident, no text of a one-byte character set is valid UTF-8.
         return (Cow::Borrowed(text), false);
     }
+    // UTF-7 has no such bytes.
+    let declared = declared.filter(|charset| *charset != Charset::Utf7 || bytes.is_ascii());
     match declared {
         Some(Charset::Utf8) | None if bytes.is_ascii() => (String::from_utf8_lossy(bytes), false),
         Some(Charset::Utf8) | None => (guess(bytes).decode(bytes), false),
+        Some(charset) if may_look_like_utf8(charset) => {
+            let charset = latin::hidden(alphabet::beginning(bytes)).unwrap_or(charset);
+            (charset.decode(bytes), false)
+        }
         Some(charset) => match alphabet::check(bytes, charset) {
             Verdict::Fits => (charset.decode(bytes), false),
             Verdict::IsRather(other) => (other.decode(bytes), false),
             Verdict::Doubtful => (charset.decode(bytes), true),
         },
     }
+}
+
+/// Chinese, Japanese and Korean text of this length is no valid UTF-8 by accident.
+fn is_surely_utf8(bytes: &[u8]) -> bool {
+    std::str::from_utf8(bytes)
+        .is_ok_and(|text| text.chars().filter(|sign| !sign.is_ascii()).count() >= CERTAIN)
 }
 
 /// Character sets of two bytes per sign, which can form valid UTF-8.
@@ -147,7 +164,12 @@ fn guess(bytes: &[u8]) -> Charset {
 
 fn named_in_page(bytes: &[u8]) -> Option<Charset> {
     let head = String::from_utf8_lossy(&bytes[..bytes.len().min(HEAD)]).to_ascii_lowercase();
-    let (_, rest) = head.split_once("charset=")?;
+    let head = head.split("<body").next()?;
+    // Scripts and styles before it may name another one.
+    let (_, rest) = head
+        .split("<meta")
+        .skip(1)
+        .find_map(|tag| tag.split('>').next()?.split_once("charset="))?;
     let label: String = rest
         .trim_start_matches(['"', '\'', ' '])
         .chars()

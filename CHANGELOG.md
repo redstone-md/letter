@@ -4,6 +4,64 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+Fewer false cases, and no important mail less. The program judges the mail of the last 90 days again
+after the first start, which takes a few minutes in a large mailbox.
+
+### Fixed
+
+- "Failed in 3 minutes" says how long the work took and is no deadline, in 20 languages. Such builds
+  stood on Now as overdue. Nor is the day a deadline on which something was issued: "renewed today
+  and valid until 1 March".
+- The line at the foot of a mail that names the owner of its text ("Copyright © 2026 ...") is no
+  complaint about rights, in all 39 languages. A real complaint, a lock and a date still count, also
+  right beside it, and so does a mail that begins with such a line.
+- The same work that fails again joins its open case and rings once a day: twelve failed runs of
+  one workflow on one branch are one case with twelve mails. Where the title does not name the work
+  ("Backup failed"), the text has to be the same but for times, commits and run numbers. A mail that
+  says more than the failure (a request, a payment, a lock, a deletion, a date) has a case of its own.
+- Later reminders about the same domains, project or invoice join the open case and still ring. The
+  newest title and text show, with the nearest date that still lay ahead. One domain more or less, another
+  project, another product (a certificate, a mail plan) and another trouble have a case of their own,
+  and so has a reminder with a nearer date than the one you set. The three cases that
+  0.0.4 made of three warnings become one, unless you touched them.
+- New terms of a service that you are only asked to review are no case for the day they take effect.
+  With a loss, a price, or anything to sign, send or move by then they are one, as before. The mail stands in Unclear, with its day.
+- "You have at least 30 days after this notice" counts from the mail. The day of the change itself
+  stood there, so the case looked overdue the next morning.
+- "New sign-in. If this was not you, reset your password immediately" is no overdue case and stands in
+  Unclear. A sign-in that is called suspicious or of somebody else, from an unknown device, or with a
+  payment, a changed address or a locked account still opens one. A new app password or key does too,
+  but without an hour that has passed on arrival, in 17 languages.
+- A comment of a program on a pull request ("reviewer[bot]") opens no case for the losses and dates in
+  its review, and code in such notices counts for nobody. A notice that a person pastes there counts. A failed deployment and a request for your
+  review stay in sight.
+- Quotes show the words of a mail without its markup: "B's cart" and not `B&apos;s <code>cart</code>`.
+- "Your project birch-shop will be paused" is a case. The word "shop" in the name was taken for a
+  thing that is not yours, and so were "bot", "budget" and others behind a hyphen.
+- A date or a loss that older rules misread goes from a case when its mail is judged again. A date
+  that you set, or that another mail of the case named, stays.
+- The note that the middle of a long mail was not read leaves its case when the mail is read whole,
+  and the row does not show it beside a loss or a date.
+- Cases that only the old rules opened leave Now once, with the first start: the mail of the last 90
+  days is judged again. A case that you touched, that holds several mails or whose mail still warns
+  of a loss or names a date stays.
+- A case that you closed and took back, or decided about once, does not leave Now by itself.
+- A date that you gave to a case during the first reading of a mailbox could be lost with the case.
+- A designed mail of up to 128 kB is read whole at the first look. The limit was 16 kB, which its
+  styles often fill, so a warning in the text could be missed until the mail was read again.
+- A case without a date says "no date" and no longer "today". It is as urgent as before.
+- The row of a case offers Reply only where answers are read. A reminder of a program offers Open.
+- Czech, Polish, Hungarian, Turkish, Baltic and Greek letters are right in mail whose sender names a
+  wrong alphabet or none, in the text, the subject, names and files. Mail that is stored already is
+  repaired by itself; only such mail is loaded again.
+- A mail that arrives with "?" in place of letters says so in one line: its sender's program lost
+  them. In Czech, Slovak, Polish, Hungarian, Romanian and Turkish Letter fills in words that your own
+  mail knows and that are certain, with dots below; many stay as they came. "Show original" shows the mail as it was sent.
+- The translation of such a mail no longer breaks a sentence at every "?", gets whole words, and says
+  that it may be wrong.
+- Designed mail is no longer cut at the right edge of a narrow column, and a long address in it
+  breaks instead of making all letters small.
+
 ## [0.0.4] - 2026-12-31
 
 Settings in categories, a sidebar that unfolds again, and more one-time codes.

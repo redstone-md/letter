@@ -8,10 +8,15 @@ use super::{
     accept::{Context, Manner},
     relative::Unit,
 };
-use crate::{domain::demand::Span, model::deadline::DeadlineBasis};
+use crate::{
+    domain::demand::{Span, Topic},
+    model::deadline::DeadlineBasis,
+};
 
 /// Whoever renews once a year is told within this time.
 const FAR_DAYS: i64 = 366;
+/// How many words may stand between "failed" and how long it took.
+const BETWEEN: usize = 2;
 
 impl Found {
     /// "Expires: 2028-12-30" two years before is a fact about a thing and asks
@@ -39,9 +44,16 @@ impl Reader<'_> {
         let is_implied = matches!(meaning, Meaning::Span(amount) if amount.is_implied);
         let is_plain = lead == Lead::None && !matches!(meaning, Meaning::Span(_));
         let anchor = context.anchor(words, self.manner(lead, meaning, words))?;
+        if self.is_length(meaning, words) || anchor.is_request && context.starts_terms(words) {
+            return None;
+        }
         let ends = lead == Lead::Ends || (lead == Lead::None && anchor.is_ending);
         let is_today = matches!(meaning, Meaning::Day(day) if self.clock.today() == day.date);
         if is_plain && is_today && anchor.is_event {
+            return None;
+        }
+        // "Issued today and valid until 1 March": today is over with its verb.
+        if is_plain && is_today && anchor.is_expiry && self.joins(words, anchor.words) {
             return None;
         }
         // "To this day we have not received it", "in time".
@@ -106,6 +118,9 @@ impl Reader<'_> {
             other_reading,
             basis,
             is_uncertain,
+            is_start: matches!(meaning, Meaning::Day(day) if day.date <= self.clock.today())
+                && (lead == Lead::Ends || anchor.is_closing)
+                && !context.is_asked_beside(words),
         })
     }
 
@@ -124,6 +139,58 @@ impl Reader<'_> {
             Meaning::Day(day) if day.shape == Shape::Spoken => Manner::Spoken,
             Meaning::Day(_) | Meaning::Moment { .. } => Manner::Plain,
         }
+    }
+
+    /// "The build failed in 3 minutes": so long it took. A comma between them
+    /// begins another thought, "payment failed, in 3 days we close", and so do
+    /// days with more words behind them: "failed in 3 days we close". What is
+    /// still to come has not lasted: "will be aborted after 2 hours".
+    fn is_length(&self, meaning: Meaning, words: Span) -> bool {
+        let Meaning::Span(amount) = meaning else {
+            return false;
+        };
+        let text = self.hits.text;
+        let sentence = text.sentence(text.sentence_of(words));
+        let has_lasted = |at: usize| {
+            text.word(at)
+                .is_some_and(|word| self.words.lasted.has(word))
+        };
+        let is_comma = |at: &usize| text.word(*at) == Some(",");
+        let mut before = (sentence.start..words.first).rev();
+        let clause = before.by_ref().take_while(|at| !is_comma(at));
+        let first = clause.last().unwrap_or(words.first);
+        let is_told =
+            (words.first.saturating_sub(BETWEEN + 1).max(first)..words.first).any(has_lasted);
+        // "Ist nach 12 Minuten fehlgeschlagen."
+        let behind = words.last + 1..sentence.end;
+        let closes = amount.unit <= Unit::Hour && behind.len() <= BETWEEN + 1;
+        let is_told_behind = closes && behind.clone().any(has_lasted);
+        let is_to_come = || {
+            let conditions = self.hits.lexicon.find(Topic::Condition, text);
+            conditions
+                .iter()
+                // The word that leads to the span itself: Polish "po".
+                .filter(|word| word.last + 1 < words.first || words.last < word.first)
+                .any(|word| first <= word.first && word.first < sentence.end)
+        };
+        let goes_on = || {
+            let next = behind.clone().next().and_then(|at| text.word(at));
+            next.is_some_and(|word| {
+                // "In 1 hour 2 minutes", "in 3 hours and 12 minutes".
+                let is_more = word.starts_with(|sign: char| sign.is_ascii_digit());
+                !(is_more || matches!(word, "." | "!" | ",") || self.words.linking.has(word))
+            })
+        };
+        (is_told && (amount.unit == Unit::Minute || !goes_on()) || is_told_behind) && !is_to_come()
+    }
+
+    /// Whether "and" stands between a date and the words behind it.
+    fn joins(&self, date: Span, behind: Span) -> bool {
+        let mut between = date.last + 1..behind.last;
+        between.any(|at| {
+            let word = self.hits.text.word(at);
+            word.is_some_and(|word| self.words.linking.has(word))
+        })
     }
 
     fn is_loose(&self, at: Option<usize>) -> bool {

@@ -201,6 +201,7 @@ mod tests {
                 }),
                 answer_way: AnswerWay::Panel,
                 case_number: None,
+                matter: None,
                 objects: Vec::new(),
                 reasons: vec![Reason {
                     rule: Rule::BrokenPattern,

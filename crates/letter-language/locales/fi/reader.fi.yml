@@ -118,6 +118,13 @@ letter:
   save_as: "Tallenna nimellä…"
   save_files: "Tallenna tiedostot…"
   show_original: "Näytä alkuperäinen"
+  lost_letters: "Lähettäjän ohjelma on kadottanut kirjaimia."
+  arrived_so: "Viesti saapui tällaisena."
+  filled_in:
+    one: "Letter täydensi yhden sanan."
+    other: "Letter täydensi %{count} sanaa."
+  fill_in: "Täydennä sanat"
+  translation_unsure: "Käännös voi olla väärä."
 fold:
   quoted:
     one: "Lainattu teksti, %{count} rivi"

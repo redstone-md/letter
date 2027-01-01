@@ -120,6 +120,14 @@ letter:
   save_as: "Сачувај као…"
   save_files: "Сачувај датотеке…"
   show_original: "Прикажи оригинал"
+  lost_letters: "Програм пошиљаоца изгубио је слова."
+  arrived_so: "Порука је стигла оваква."
+  filled_in:
+    one: "Letter је допунио %{count} реч."
+    few: "Letter је допунио %{count} речи."
+    other: "Letter је допунио %{count} речи."
+  fill_in: "Допуни речи"
+  translation_unsure: "Превод може бити погрешан."
 fold:
   quoted:
     one: "Цитирани текст, %{count} ред"

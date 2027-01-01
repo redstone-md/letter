@@ -33,8 +33,9 @@ pub struct Letters {
     pub(super) signs: HashMap<MessageId, KnownSigns>,
     /// Texts in another language, as far as they are here.
     pub(super) translated: HashMap<MessageId, Alternative>,
-    /// The state of the translations that the views were brought to.
-    pub(super) translated_at: Option<u64>,
+    /// The state of the translations and of the letters put back that the views
+    /// were brought to.
+    pub(super) translated_at: (Option<u64>, Option<u64>),
     /// The address of a link in a text, under the pointer or the keyboard.
     pub(super) pointed: Option<String>,
 }
@@ -114,7 +115,7 @@ impl Reader {
         let marks = if self.is_translated(message.id, cx) {
             Vec::new()
         } else {
-            self.page_marks(message.id)
+            self.page_marks(message.id, cx)
         };
         let (active, wire) = (self.card.active(), self.wire.clone());
         letter.update(cx, |letter, cx| letter.mark(marks, active, &wire, cx));

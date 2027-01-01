@@ -64,8 +64,8 @@ impl CaseChanges<'_> {
         self.0.execute(
             "INSERT INTO cases(party, who, title, account, due, due_from, has_countdown,
                  consequence, consequence_from, answer_way, case_number, invitation, reasons,
-                 state, state_since, opened_at)
-             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?6, ?9, ?10, ?11, ?12, ?13, ?6, ?6)",
+                 state, state_since, opened_at, matter)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?6, ?9, ?10, ?11, ?12, ?13, ?6, ?6, ?14)",
             params![
                 PartyName::text(&draft.party),
                 draft.who,
@@ -80,6 +80,7 @@ impl CaseChanges<'_> {
                 draft.invitation,
                 Json(&draft.reasons),
                 Word(CaseState::NeedsMe),
+                draft.matter,
             ],
         )?;
         Ok(CaseId(self.0.last_insert_rowid()))
@@ -106,7 +107,7 @@ impl CaseChanges<'_> {
             self.0.execute(
                 "UPDATE cases SET party = ?2, who = ?3, account = ?4, answer_way = ?5,
                      title = CASE is_renamed WHEN 0 THEN ?6 ELSE title END,
-                     invitation = COALESCE(?7, invitation),
+                     invitation = COALESCE(?7, invitation), matter = ?9,
                      has_countdown = ?8
                          OR COALESCE(json_extract(due, '$.basis') = 'set_by_user', 0)
                  WHERE id = ?1",
@@ -119,6 +120,7 @@ impl CaseChanges<'_> {
                     draft.title,
                     draft.invitation,
                     draft.has_countdown,
+                    draft.matter,
                 ],
             )?;
             // What the message no longer says goes, unless another one said it.
@@ -168,7 +170,8 @@ impl CaseChanges<'_> {
         };
         self.change_state(id, &voice, update)?;
         let facts = CaseFacts(self.0);
-        facts.change_due(id, at, update.due.as_ref())?;
+        facts.change_title(id, voice.is_latest, update.title.as_deref())?;
+        facts.change_due(id, at, update.due.as_ref(), update.is_nearer)?;
         self.0.execute(
             "UPDATE cases SET consequence = ?2, consequence_from = ?3
              WHERE id = ?1 AND ?2 IS NOT NULL

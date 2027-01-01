@@ -6,9 +6,11 @@
 //! Everything follows `rust_i18n::locale()`, so a new choice counts at once.
 
 mod choice;
+mod lost;
 mod rules;
 mod texts;
 
 pub use choice::{Language, system_language};
+pub use lost::{LostLetters, Mended, Vocabulary, lacks_letters};
 pub use rules::{Rules, Shape, sentence};
 pub use texts::Texts;

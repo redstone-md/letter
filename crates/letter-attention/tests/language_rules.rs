@@ -2,7 +2,7 @@
 
 mod language_support;
 
-use language_support::{RULES, deadlines, evidence, plain, read, sections};
+use language_support::{RULES, corpus::labels, deadlines, evidence, plain, read, sections};
 use letter_attention::{
     AutomaticAnswer, Finding, Language, LanguageRules, Loss, ObjectKind, OwnObject, TextFacts, What,
 };
@@ -253,4 +253,29 @@ fn languages_are_told_apart_and_foreign_ones_are_not_guessed() {
     ] {
         assert_eq!(read(plain("", text)).language, expected, "{text}");
     }
+}
+
+#[test]
+fn a_foot_with_the_owner_of_the_text_hides_no_complaint_loss_or_date() {
+    let found = |text: &str| labels(&read(plain("Notice", text)));
+    let foot = "Your report is ready.\n\n© 2026 Host Nord. All copyright claims reserved.";
+    assert!(!found(foot).contains("abuse"), "{:?}", found(foot));
+    let complaint =
+        found("Copyright complaint of 28 December 2026: remove the film within 24 hours.");
+    assert!(complaint.contains("abuse"), "{complaint:?}");
+    assert!(complaint.contains("at=2026-12-29T10:00"), "{complaint:?}");
+    for mark in [
+        "© 2026 Agence Colin. Votre page viole notre droit d'auteur, retirez la photo.",
+        "Hello,\n\nPhoto © 2024 Mira Holt: used on your site without permission, copyright claim.",
+    ] {
+        assert!(found(mark).contains("abuse"), "{mark}: {:?}", found(mark));
+    }
+    let closing = found("© 2026 Host Nord\nYour domain will be closed on 5 January 2027.");
+    assert!(closing.contains("closed"), "{closing:?}");
+    assert!(
+        closing
+            .iter()
+            .any(|label| label.starts_with("at=2027-01-05")),
+        "{closing:?}"
+    );
 }

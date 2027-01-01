@@ -10,8 +10,9 @@ use crate::domain::{folder::FolderId, health::FolderCoverage};
 #[derive(Default)]
 pub(super) struct Settled(HashMap<FolderId, (Numbers, Range<DateTime<Utc>>)>);
 
-/// Messages on the server and here.
-type Numbers = (u64, u64);
+/// Messages on the server and here, and whether they were compared. Whoever
+/// wants the folder read again takes the comparison back.
+type Numbers = (u64, u64, bool);
 
 impl Settled {
     pub fn insert(&mut self, folder: &FolderCoverage, rest: TimeDelta, now: DateTime<Utc>) {
@@ -27,7 +28,8 @@ impl Settled {
     }
 
     fn numbers(folder: &FolderCoverage) -> Numbers {
-        (folder.remote.total, folder.local)
+        let is_compared = folder.remote.compared_at.is_some();
+        (folder.remote.total, folder.local, is_compared)
     }
 }
 

@@ -42,7 +42,9 @@ impl Reader {
         let (open, point) = Self::link_acts(message, cx);
         let (clicked, opening, said) = (signs.clone(), open.clone(), text.clone());
         let (hovered, pointing) = (signs.clone(), point.clone());
+        let filled = signs.filled.clone();
         let words = InteractiveText::new(id.clone(), styled)
+            .tooltip(filled.tooltip())
             .on_click(signs.ranges(), move |index, _, cx| {
                 if let Some((words, address)) = clicked.link(index, &said) {
                     opening(words, address, cx);
@@ -64,6 +66,7 @@ impl Reader {
         let wire = self.wire.clone();
         div()
             .relative()
+            .children(filled.dots(&layout, &text))
             .when(!marks.is_empty(), |this| {
                 this.child(
                     canvas(

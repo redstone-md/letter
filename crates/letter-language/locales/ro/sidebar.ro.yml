@@ -56,7 +56,6 @@ status:
 due:
   none: "fără dată"
   unsure: "dată incertă"
-  this_day: "astăzi"
   passed: "depășit: %{time}"
   minutes:
     one: "%{count} min."

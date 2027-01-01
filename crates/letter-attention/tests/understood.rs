@@ -20,12 +20,20 @@ mod ledger;
 mod letters;
 #[path = "understood/newsletters.rs"]
 mod newsletters;
+#[path = "understood/notices.rs"]
+mod notices;
 #[path = "understood/people.rs"]
 mod people;
 #[path = "understood/plain_words.rs"]
 mod plain_words;
 #[path = "understood/providers.rs"]
 mod providers;
+#[path = "understood/reminders.rs"]
+mod reminders;
+#[path = "understood/repeated.rs"]
+mod repeated;
+#[path = "understood/reviews.rs"]
+mod reviews;
 #[path = "understood/routine.rs"]
 mod routine;
 #[path = "understood/waiting.rs"]

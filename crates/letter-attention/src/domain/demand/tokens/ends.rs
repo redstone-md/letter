@@ -129,3 +129,9 @@ pub(super) fn begins_with_month(text: &str, stops: &dyn FullStops) -> bool {
     let end = text.find(|sign: char| !sign.is_alphabetic());
     stops.is_capital_month(&plain(&text[..end.unwrap_or(text.len())]))
 }
+
+/// Whether the word that begins here goes on after a hyphen: "birch-shop".
+pub(super) fn is_tied(piece: &str, at: usize) -> bool {
+    let before = piece[..at].strip_suffix(['-', '_']);
+    before.is_some_and(|before| before.ends_with(char::is_alphanumeric))
+}

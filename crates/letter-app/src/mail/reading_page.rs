@@ -117,8 +117,8 @@ impl Reader {
             selected.subject.clone()
         };
         let part = TextPart::Subject;
-        let marks = self.marks_unless_translated(selected.id, part, &subject, cx);
         let subject = self.subject_in_place(selected, cx).unwrap_or(subject);
+        let marks = self.marks_unless_translated(selected.id, part, &subject, cx);
         let id = SharedString::from("subject");
         let signs = Signs::plain(&subject);
         self.marked_text(id, selected.id, subject, marks, signs, cx)

@@ -50,7 +50,6 @@ status:
 due:
   none: "án dags."
   unsure: "dags. óviss"
-  this_day: "í dag"
   passed: "liðið fyrir %{time}"
   minutes:
     one: "%{count} mín."

@@ -2,8 +2,12 @@
 
 use mail_parser::Charset;
 
+use super::latin::{self, is_latin};
+
 /// Bytes that are enough for it.
 const SAMPLE: usize = 8192;
+/// Enough for the beginning of the word in which the sample starts.
+const BEFORE: usize = 64;
 /// The most frequent letters of Russian and Ukrainian. They make up two thirds
 /// of a text, and a quarter of what the wrong character set makes of it.
 const COMMON_CYRILLIC: &str = "оеаинтсрвлі";
@@ -28,6 +32,12 @@ pub(super) enum Verdict {
 
 pub(super) fn check(bytes: &[u8], declared: Charset) -> Verdict {
     let sample = Sample::of(bytes);
+    if is_latin(declared)
+        && !(sample.letters() >= TELLING && sample.is_beyond_latin())
+        && let Some(other) = latin::better(sample.words(bytes), declared)
+    {
+        return Verdict::IsRather(other);
+    }
     if sample.letters() < TELLING {
         return Verdict::Fits;
     }
@@ -45,6 +55,8 @@ pub(super) fn check(bytes: &[u8], declared: Charset) -> Verdict {
         // Names and codes have no usual letters, and Bulgarian or Serbian has
         // others. The sender knows better.
         Verdict::Fits
+    } else if latin::guess(sample.words(bytes)) == Charset::Windows1253 {
+        Verdict::IsRather(Charset::Windows1253)
     } else {
         Verdict::Doubtful
     }
@@ -53,32 +65,23 @@ pub(super) fn check(bytes: &[u8], declared: Charset) -> Verdict {
 /// For bytes without a name, or with one that is certainly wrong.
 pub(super) fn guess(bytes: &[u8]) -> Charset {
     let sample = Sample::of(bytes);
-    if sample.is_beyond_latin() {
-        sample.best()
+    let best = sample.best();
+    if sample.is_beyond_latin() && sample.share(best) >= CONVINCING {
+        return best;
+    }
+    let found = latin::guess(sample.words(bytes));
+    // Short texts may lack the usual letters, and no Latin alphabet makes
+    // whole words of others.
+    if sample.is_beyond_latin() && is_latin(found) {
+        best
     } else {
-        Charset::Windows1250
+        found
     }
 }
 
-/// Alphabets that add some letters to those of ASCII.
-fn is_latin(charset: Charset) -> bool {
-    matches!(
-        charset,
-        Charset::Windows1250
-            | Charset::Windows1252
-            | Charset::Windows1254
-            | Charset::Windows1257
-            | Charset::Windows1258
-            | Charset::Iso8859_2
-            | Charset::Iso8859_3
-            | Charset::Iso8859_4
-            | Charset::Iso8859_9
-            | Charset::Iso8859_10
-            | Charset::Iso8859_13
-            | Charset::Iso8859_14
-            | Charset::Iso8859_15
-            | Charset::Iso8859_16
-    )
+/// The beginning of a text, as far as its first letter beyond ASCII.
+pub(super) fn beginning(bytes: &[u8]) -> &[u8] {
+    Sample::of(bytes).words(bytes)
 }
 
 /// The beginning of a text, from its first letter beyond ASCII.
@@ -89,6 +92,13 @@ impl<'a> Sample<'a> {
         let start = bytes.iter().position(|byte| !byte.is_ascii());
         let sample = &bytes[start.unwrap_or(0)..];
         Self(&sample[..sample.len().min(SAMPLE)])
+    }
+
+    /// The sample with the ASCII letters that stand right before it.
+    fn words(&self, bytes: &'a [u8]) -> &'a [u8] {
+        let start = bytes.iter().position(|byte| !byte.is_ascii());
+        let start = start.unwrap_or(0).saturating_sub(BEFORE);
+        &bytes[start..bytes.len().min(start + SAMPLE)]
     }
 
     fn letters(&self) -> usize {

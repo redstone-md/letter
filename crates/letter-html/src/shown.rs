@@ -13,7 +13,7 @@ use crate::{
 };
 
 /// Smaller pictures only count who opened the message, or keep a distance.
-const SMALLEST_PICTURE: f32 = 3.;
+pub(crate) const SMALLEST_PICTURE: f32 = 3.;
 
 /// A piece of one line in one style, or a picture.
 pub(crate) struct Piece {

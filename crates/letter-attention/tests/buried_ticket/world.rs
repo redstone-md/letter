@@ -36,7 +36,7 @@ impl LanguageRules for NoWords {
 pub struct Mailbox {
     triage: Triage,
     history: Arc<Remembered>,
-    book: Arc<Book>,
+    pub book: Arc<Book>,
 }
 
 impl Mailbox {
@@ -126,6 +126,11 @@ impl Mailbox {
     pub fn case_of(&self, letter: &Letter) -> Case {
         let case = self.book.case_of(&key(letter)).expect("asked");
         case.expect("the mail is in a case")
+    }
+
+    pub fn open_cases(&self) -> Vec<Case> {
+        let end = DateTime::<Utc>::MAX_UTC;
+        self.book.cases(CaseState::NeedsMe, end).expect("asked")
     }
 
     pub fn put(&self, letter: &Letter, state: CaseState, at: DateTime<Utc>) {
