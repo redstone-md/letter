@@ -28,6 +28,8 @@ safety:
   mailboxes_not_read:
     one: "%{count} account is not read"
     other: "%{count} accounts are not read"
+doing:
+  title: "What Letter is doing"
 status:
   no_accounts: "No accounts yet"
   all_read:

@@ -99,6 +99,11 @@ impl Step {
     }
 }
 
+/// The same without its buttons, for a place that only tells.
+pub fn update_words(session: &Session) -> Option<String> {
+    Some(Step::of(&session.updates, session.installation()?)?.text)
+}
+
 impl Act {
     /// The button that goes on is the one that stands out.
     pub fn button(self, session: &Entity<Session>, cx: &App) -> Button {

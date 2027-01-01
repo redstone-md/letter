@@ -7,6 +7,7 @@ use super::{
     icon::{IconName, icon},
     measure::{dp, inner_ring},
     tooltip::{TOOLTIP_DELAY, Tooltip},
+    working::Working,
 };
 use crate::shared::palette::Palette;
 
@@ -21,6 +22,7 @@ pub struct IconButton {
     is_outlined: bool,
     is_on_desk: bool,
     is_disabled: bool,
+    is_working: bool,
     on_click: Option<ClickHandler>,
 }
 
@@ -35,6 +37,7 @@ impl IconButton {
             is_outlined: false,
             is_on_desk: false,
             is_disabled: false,
+            is_working: false,
             on_click: None,
         }
     }
@@ -64,6 +67,12 @@ impl IconButton {
 
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.is_disabled = disabled;
+        self
+    }
+
+    /// What it asked for goes on. It can be asked for again meanwhile.
+    pub fn working(mut self, is_working: bool) -> Self {
+        self.is_working = is_working;
         self
     }
 
@@ -106,6 +115,17 @@ impl RenderOnce for IconButton {
             };
             (color, palette.selected, over, palette.accent)
         };
+        let symbol = if self.is_working {
+            let mark = Working::new("button-working", self.label.clone()).silent_words();
+            let mark = if self.is_on_desk {
+                mark.on_desk()
+            } else {
+                mark
+            };
+            mark.into_any_element()
+        } else {
+            icon(self.icon, dp(16.), color).into_any_element()
+        };
         div()
             .id(self.id)
             .role(gpui::Role::Button)
@@ -134,7 +154,7 @@ impl RenderOnce for IconButton {
             })
             .tooltip_show_delay(TOOLTIP_DELAY)
             .tooltip(Tooltip::of(self.label, self.key))
-            .child(icon(self.icon, dp(16.), color))
+            .child(symbol)
             .when_some(
                 self.on_click.filter(|_| !self.is_disabled),
                 |this, handler| this.on_click(handler),

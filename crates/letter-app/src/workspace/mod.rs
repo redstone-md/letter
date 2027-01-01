@@ -3,6 +3,9 @@
 mod actions;
 mod area_views;
 mod beginning;
+mod doing_panel;
+mod doing_row;
+mod doing_words;
 mod folder_tree;
 mod go_panel;
 mod key_guard;
@@ -33,6 +36,7 @@ pub use actions::{
     Reply, Search, ShowAccounts, ShowFirstLook, ShowLater, ShowMail, ShowMessenger, ShowNow,
     ShowSettings, ShowUnclear, StayVisible, Synchronize, ToggleSidebar, ToggleStar, Undo, Why,
 };
+pub use doing_panel::bind_keys as bind_doing_keys;
 pub use key_guard::Words;
 pub use sidebar::sidebar_width;
 pub use title_bar::TITLE_BAR;

@@ -9,6 +9,7 @@ mod acts;
 mod answering_ahead;
 mod arriving;
 mod asking;
+mod foot;
 mod letters;
 mod meetings;
 mod newsletters;

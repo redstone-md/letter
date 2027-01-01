@@ -10,6 +10,7 @@ use rust_i18n::t;
 use super::{
     Compose, ToggleSidebar,
     nav_row::{NavRow, RowKind, Trailing},
+    status_line::Foot,
     title_bar::TITLE_BAR,
     window_frame::{LEADING_SPACE, draggable},
 };
@@ -37,6 +38,7 @@ pub struct Sidebar {
     pub(super) session: Entity<Session>,
     /// Groups the user opened or closed; `None` is all accounts together.
     folds: HashMap<Option<AccountId>, bool>,
+    pub(super) foot: Foot,
 }
 
 /// How wide the desk stands beside the sheet.
@@ -50,6 +52,7 @@ impl Sidebar {
         Self {
             session,
             folds: HashMap::new(),
+            foot: Foot::default(),
         }
     }
 
@@ -237,6 +240,7 @@ impl Sidebar {
 
 impl Render for Sidebar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let status = self.status_line(self.session.read(cx).has_rail(), cx);
         let session = self.session.read(cx);
         let is_rail = session.has_rail();
         // A window without room for more would ignore it.
@@ -282,6 +286,6 @@ impl Render for Sidebar {
                     .overflow_y_scroll()
                     .children(self.tree(is_rail, cx)),
             )
-            .child(self.status_line(is_rail, cx))
+            .child(status)
     }
 }

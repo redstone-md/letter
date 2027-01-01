@@ -31,6 +31,8 @@ safety:
     one: "%{count} ящик не проверяется"
     few: "%{count} ящика не проверяются"
     many: "%{count} ящиков не проверяются"
+doing:
+  title: "Чем занят Letter"
 status:
   no_accounts: "Ящиков пока нет"
   all_read:

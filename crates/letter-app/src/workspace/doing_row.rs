@@ -1,0 +1,121 @@
+use gpui::{App, Div, Entity, Stateful, div, prelude::*};
+
+use super::doing_words::{Said, words_after, words_of};
+use crate::{
+    accounts::{account_stamp, remedy},
+    bulk::{again_button, pause_button},
+    session::{
+        Session,
+        doing::{Kind, Standing, Work},
+    },
+    shared::{
+        palette::Palette,
+        ui::{Button, IconName, ProgressBar, TOOLTIP_DELAY, Tooltip, TypeScale, dp, icon},
+    },
+};
+
+/// Two lines and a bar, also without the bar.
+const ROW: f32 = 56.;
+const MARK: f32 = 22.;
+
+/// One work in the panel.
+pub(super) struct Row {
+    work: Work,
+    said: Said,
+    is_over: bool,
+}
+
+impl Row {
+    pub fn new(session: &Session, work: Work) -> Self {
+        Self {
+            said: words_of(session, &work),
+            work,
+            is_over: false,
+        }
+    }
+
+    /// Takes what there is to say about it now out of `works`. What is not
+    /// there any more is over.
+    pub fn renew(&mut self, session: &Session, works: &mut Vec<Work>) {
+        let is_it = |it: &Work| it.kind == self.work.kind && it.account == self.work.account;
+        if let Some(at) = works.iter().position(is_it) {
+            *self = Self::new(session, works.remove(at));
+        } else {
+            self.said = words_after(session, &self.work, &self.said);
+            self.is_over = true;
+        }
+    }
+
+    /// The one thing that helps it on.
+    fn button(&self, session: &Entity<Session>, cx: &App) -> Option<Button> {
+        let (state, work) = (session.read(cx), &self.work);
+        match (work.kind, &work.account) {
+            (Kind::Check, Some(id)) => {
+                let (account, mailbox) = (state.account(id)?, state.health.mailbox(id)?);
+                Some(remedy(session, account, &mailbox.state))
+            }
+            (Kind::Bulk(job), _) => Some(match work.standing {
+                Standing::Failed => again_button(session, job),
+                standing => pause_button(session, job, standing == Standing::Going),
+            }),
+            _ => None,
+        }
+    }
+
+    pub fn draw(&self, index: usize, session: &Entity<Session>, cx: &App) -> Stateful<Div> {
+        let palette = Palette::of(cx);
+        let (state, work) = (session.read(cx), &self.work);
+        let mark = match &work.account {
+            Some(id) => div().children(account_stamp(state, id, 22.)),
+            None => div().child(icon(IconName::Postmark, dp(16.), palette.muted)),
+        };
+        let is_well = work
+            .account
+            .as_ref()
+            .is_none_or(|id| state.health.is_read(id));
+        let end = if self.is_over {
+            let symbol = is_well.then(|| icon(IconName::Check, dp(16.), palette.muted));
+            div().children(symbol)
+        } else {
+            div().children(self.button(session, cx))
+        };
+        let has_bar = !self.is_over && work.is_going() && work.total > 0;
+        // A bar belongs to its work, wherever the row stands.
+        let bar = has_bar.then(|| {
+            let id = gpui::SharedString::from(format!("{:?} {:?}", work.kind, work.account));
+            ProgressBar::new(id, self.said.what.clone(), work.done, work.total)
+        });
+        let text = div()
+            .flex_1()
+            .min_w_0()
+            .child(div().truncate().child(self.said.what.clone()))
+            .children(self.said.more.clone().map(|more| {
+                div()
+                    .truncate()
+                    .type_note()
+                    .text_color(palette.muted)
+                    .child(more)
+            }));
+        div()
+            .id(("doing", index))
+            .debug_selector(|| format!("doing {index}"))
+            .tooltip_show_delay(TOOLTIP_DELAY)
+            .tooltip(Tooltip::of(self.said.whole(), None))
+            .h(dp(ROW))
+            .flex()
+            .flex_none()
+            .flex_col()
+            .justify_center()
+            .gap(dp(4.))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(dp(8.))
+                    .child(mark.w(dp(MARK)).flex().flex_none())
+                    .child(text)
+                    .child(end.flex_none()),
+            )
+            .child(div().h(dp(4.)).pl(dp(MARK + 8.)).children(bar))
+    }
+}

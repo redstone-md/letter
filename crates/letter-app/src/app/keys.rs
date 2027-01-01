@@ -65,6 +65,7 @@ pub fn bind_keys(cx: &mut App) {
     text_field::bind_keys(cx);
     designed::bind_keys(cx);
     attention::bind_keys(cx);
+    workspace::bind_doing_keys(cx);
     for area in areas::ALL {
         area.bind_keys(cx);
     }
