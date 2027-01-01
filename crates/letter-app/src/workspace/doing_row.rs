@@ -46,6 +46,18 @@ impl Row {
         }
     }
 
+    /// Whether it came to its end. A download can be stopped or fail as well, and
+    /// a check beside it would say that all of it is here.
+    fn is_done(&self, session: &Session) -> bool {
+        let Work { done, total, .. } = self.work;
+        match (self.work.kind, &self.work.account) {
+            (_, Some(id)) => session.health.is_read(id),
+            (Kind::Language, None) => total > 0 && done == total,
+            (Kind::Update, None) => session.updates.ready.is_some(),
+            _ => true,
+        }
+    }
+
     /// The one thing that helps it on.
     fn button(&self, session: &Entity<Session>, cx: &App) -> Option<Button> {
         let (state, work) = (session.read(cx), &self.work);
@@ -69,12 +81,10 @@ impl Row {
             Some(id) => div().children(account_stamp(state, id, 22.)),
             None => div().child(icon(IconName::Postmark, dp(16.), palette.muted)),
         };
-        let is_well = work
-            .account
-            .as_ref()
-            .is_none_or(|id| state.health.is_read(id));
         let end = if self.is_over {
-            let symbol = is_well.then(|| icon(IconName::Check, dp(16.), palette.muted));
+            let symbol = self
+                .is_done(state)
+                .then(|| icon(IconName::Check, dp(16.), palette.muted));
             div().children(symbol)
         } else {
             div().children(self.button(session, cx))
