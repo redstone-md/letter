@@ -5,7 +5,7 @@ use std::collections::{HashSet, VecDeque};
 use chrono::{DateTime, Utc};
 use letter_mail::{Intake, MessageId};
 
-use super::{Balance, Caretaker, DeskEvent, Fault, repair::Repair};
+use super::{Balance, Caretaker, DeskEvent, Fault, left::as_size, repair::Repair};
 
 /// Messages that are looked up at once.
 const BATCH: usize = 200;
@@ -22,10 +22,16 @@ pub(super) enum Walk {
     Balance,
 }
 
+struct Ahead {
+    walk: Walk,
+    /// How many messages it has to look at, once they were counted.
+    expected: Option<usize>,
+}
+
 /// One after another. A walk goes on until nothing new is found.
 #[derive(Default)]
 pub(super) struct Walks {
-    ahead: VecDeque<Walk>,
+    ahead: VecDeque<Ahead>,
     /// What the first one has been at already.
     handled: HashSet<MessageId>,
 }
@@ -34,10 +40,30 @@ impl Walks {
     /// One that is on its way already finds what came meanwhile.
     pub fn begin(&mut self, walks: impl IntoIterator<Item = Walk>) {
         for walk in walks {
-            if !self.ahead.contains(&walk) {
-                self.ahead.push_back(walk);
-            }
+            self.expect(walk, None);
         }
+    }
+
+    /// The same for a walk whose messages are counted already.
+    pub fn begin_counted(&mut self, walk: Walk, count: usize) {
+        self.expect(walk, Some(count));
+    }
+
+    fn expect(&mut self, walk: Walk, expected: Option<usize>) {
+        if !self.ahead.iter().any(|it| it.walk == walk) {
+            self.ahead.push_back(Ahead { walk, expected });
+        }
+    }
+
+    /// Messages that are still to be looked at. What fails ends its walk and is
+    /// not counted any more.
+    pub fn left(&self) -> usize {
+        let mut handled = self.handled.len();
+        let of = |it: &Ahead| {
+            let handled = std::mem::take(&mut handled);
+            it.expected.unwrap_or_default().saturating_sub(handled)
+        };
+        self.ahead.iter().map(of).sum()
     }
 
     pub fn is_empty(&self) -> bool {
@@ -52,9 +78,14 @@ impl Caretaker {
         if !self.crew.desk.affected.is_idle() {
             self.settle_some().await;
         }
-        let Some(walk) = self.walks.ahead.front().copied() else {
+        let Some(first) = self.walks.ahead.front_mut() else {
             return;
         };
+        let walk = first.walk;
+        if walk == Walk::Waiting && first.expected.is_none() {
+            let count = self.crew.blocking(|desk| Ok(desk.store.waiting_count()?));
+            first.expected = Some(count.await.map_or(0, as_size));
+        }
         if walk == Walk::Balance {
             self.balance().await;
         } else {
@@ -72,7 +103,7 @@ impl Caretaker {
             let (goes_on, handled) = step.await.unwrap_or_default();
             if goes_on {
                 self.walks.handled = handled;
-                return;
+                return self.tell_left();
             }
             if walk == Walk::Waiting {
                 self.crew.desk.affected.release();
@@ -83,6 +114,7 @@ impl Caretaker {
             }
         }
         self.walks.ahead.pop_front();
+        self.tell_left();
     }
 
     async fn balance(&self) {

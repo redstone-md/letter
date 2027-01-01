@@ -120,6 +120,16 @@ fn a_message_waits_in_unclear_and_a_broken_analysis_leaves_it_there() {
         store.outdated(3, since, 10).ok(),
         Some(vec![poison, ticket])
     );
+    assert_eq!(
+        [2, 3].map(|rules| store.outdated_count(rules, since).ok()),
+        [Some(0), Some(2)]
+    );
+    assert_eq!(
+        store
+            .outdated_count(3, Utc::now() + TimeDelta::days(1))
+            .ok(),
+        Some(0)
+    );
 }
 
 #[test]

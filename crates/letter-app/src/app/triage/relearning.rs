@@ -11,7 +11,7 @@ use super::{Desk, Fault, repair::Repair};
 /// The note that the history is not complete. It outlives the program.
 const UNFINISHED: &str = "history/relearn";
 /// Messages of one step.
-const STEP: usize = 50;
+pub(super) const STEP: usize = 50;
 
 impl Desk {
     /// The cases are older than the mail now. The caretaker does it, also after

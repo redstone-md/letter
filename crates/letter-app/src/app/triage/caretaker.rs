@@ -16,6 +16,7 @@ use tokio::{
 use super::{
     Balance, Desk, Fault, Unexamined,
     crew::Crew,
+    left::Left,
     resting::Rest,
     walks::{Walk, Walks},
 };
@@ -25,8 +26,6 @@ const MINUTE: Duration = Duration::from_secs(60);
 const UNNOTED: TimeDelta = TimeDelta::minutes(2);
 /// The first look at everything lets the window be filled before.
 const SETTLING: Duration = Duration::from_secs(10);
-/// So many messages take a time that somebody notices.
-const MANY: usize = 100;
 const HOUR: Duration = Duration::from_secs(3600);
 /// What several messages touch is judged once.
 const GATHERING: Duration = Duration::from_millis(300);
@@ -61,7 +60,7 @@ pub enum DeskEvent {
     WorkDamaged(Option<Recovery>),
     /// So many mails were stored and could not be examined for minutes.
     Stalled(Unexamined),
-    /// So many older mails are still judged again.
+    /// So many mails are still judged, for the first time or again.
     Judging(usize),
     Balanced(Balance),
     Minute,
@@ -84,11 +83,10 @@ pub struct Caretaker {
     pub(super) rest: Rest,
     /// The last message whose lost history was learnt again, until all is.
     pub(super) relearnt: Option<MessageId>,
+    pub(super) left: Left,
     /// What `DeskEvent::Stalled` said last.
     told_stalled: Unexamined,
     pub(super) is_work_broken: bool,
-    /// What `DeskEvent::Judging` said last.
-    told_left: usize,
 }
 
 impl Caretaker {
@@ -103,9 +101,9 @@ impl Caretaker {
             is_behind: false,
             rest: Rest::default(),
             relearnt: None,
+            left: Left::default(),
             told_stalled: Unexamined::default(),
             is_work_broken: false,
-            told_left: 0,
         }
     }
 
@@ -181,7 +179,10 @@ impl Caretaker {
         if let Some(since) = since.flatten() {
             self.crew.tell(DeskEvent::WasClosed(since));
         }
-        self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
+        // What comes below may take long, and the user has to know before that
+        // the places change.
+        self.begin_walks().await;
+        self.begin_relearning().await;
         self.crew.blocking(Desk::credit_the_rest).await;
         self.put_back_kept().await;
         self.bring_due().await;
@@ -191,7 +192,6 @@ impl Caretaker {
                 .blocking(move |desk| desk.decisions.follow_since(since))
                 .await;
         }
-        self.walks.begin([Walk::Waiting, Walk::Outdated]);
     }
 
     /// Judges a few of the messages that wait for it.
@@ -204,19 +204,6 @@ impl Caretaker {
         }
         if handled.is_some_and(|count| count > 0) {
             self.crew.tell(DeskEvent::Changed);
-        }
-    }
-
-    /// How much old mail is left to judge again. Few messages are not worth a
-    /// word.
-    fn tell_left(&mut self) {
-        let left = match self.crew.desk.affected.ready() {
-            left if left >= MANY => left,
-            _ => 0,
-        };
-        if left != self.told_left {
-            self.told_left = left;
-            self.crew.tell(DeskEvent::Judging(left));
         }
     }
 

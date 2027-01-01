@@ -1,6 +1,6 @@
 //! What the caretaker does after a file was found damaged.
 
-use super::{Caretaker, Desk, DeskEvent};
+use super::{Caretaker, DeskEvent};
 
 impl Caretaker {
     pub(super) async fn relearn(&mut self) {
@@ -9,6 +9,8 @@ impl Caretaker {
         };
         let next = self.crew.blocking(move |desk| desk.relearn(last)).await;
         self.relearnt = next.flatten();
+        self.left.learnt_some(self.relearnt.is_some());
+        self.tell_left();
     }
 
     /// Goes on with an empty file, which the servers fill again.
@@ -21,7 +23,7 @@ impl Caretaker {
 
     /// Learns from the mail what a copy does not know.
     pub(super) async fn learn_anew(&mut self) {
-        self.relearnt = self.crew.blocking(Desk::begin_relearning).await.flatten();
+        self.begin_relearning().await;
         self.put_back_kept().await;
         self.check().await;
     }

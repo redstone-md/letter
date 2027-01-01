@@ -10,6 +10,9 @@ use super::{
 };
 use crate::domain::{error::MailError, message::MessageId, placement::AnalysisState};
 
+/// What `outdated` lists and `outdated_count` counts.
+const OUTDATED: &str = "FROM messages WHERE analysis <> 0 AND rule_version < ?1 AND id >= ?2";
+
 impl MailStore {
     pub fn place_of(&self, id: MessageId) -> Result<Place, MailError> {
         self.reader()
@@ -80,11 +83,7 @@ impl MailStore {
 
     /// How many messages wait for their analysis.
     pub fn waiting_count(&self) -> Result<u64, MailError> {
-        let count = "SELECT COUNT(*) FROM messages WHERE analysis = 0";
-        let connection = self.reader();
-        let mut statement = connection.prepare_cached(count)?;
-        let count: i64 = statement.query_row([], |row| row.get(0))?;
-        Ok(u64::try_from(count).unwrap_or_default())
+        self.count("SELECT COUNT(*) FROM messages WHERE analysis = 0", [])
     }
 
     /// Messages since a date that older rules placed, newest first.
@@ -95,10 +94,33 @@ impl MailStore {
         limit: usize,
     ) -> Result<Vec<MessageId>, MailError> {
         self.ids(
-            "SELECT id FROM messages WHERE analysis <> 0 AND rule_version < ?1 AND id >= ?2
-             ORDER BY id DESC LIMIT ?3",
+            &format!("SELECT id {OUTDATED} ORDER BY id DESC LIMIT ?3"),
             params![rule_version, first_at(since), limit as i64],
         )
+    }
+
+    /// How many messages `outdated` would list without a limit.
+    pub fn outdated_count(
+        &self,
+        rule_version: u32,
+        since: DateTime<Utc>,
+    ) -> Result<u64, MailError> {
+        self.count(
+            &format!("SELECT COUNT(*) {OUTDATED}"),
+            params![rule_version, first_at(since)],
+        )
+    }
+
+    /// How many messages `ids_after` would list without a limit.
+    pub fn count_after(&self, id: MessageId) -> Result<u64, MailError> {
+        self.count("SELECT COUNT(*) FROM messages WHERE id > ?1", [id.0])
+    }
+
+    fn count(&self, sql: &str, parameters: impl rusqlite::Params) -> Result<u64, MailError> {
+        let connection = self.reader();
+        let mut statement = connection.prepare_cached(sql)?;
+        let count: i64 = statement.query_row(parameters, |row| row.get(0))?;
+        Ok(u64::try_from(count).unwrap_or_default())
     }
 
     pub(super) fn ids(

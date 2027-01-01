@@ -36,6 +36,7 @@ mod second_reader;
 mod signatures;
 mod stalled;
 mod start_date;
+mod telling;
 mod undo;
 mod waits;
 
@@ -58,8 +59,12 @@ impl Bench {
     }
 
     fn on(work: WorkStore) -> Self {
+        Self::with(MailStore::in_memory().expect("a mail store"), work)
+    }
+
+    fn with(store: MailStore, work: WorkStore) -> Self {
         let bench = Self {
-            store: Arc::new(MailStore::in_memory().expect("a mail store")),
+            store: Arc::new(store),
             work: Arc::new(work),
             runtime: Runtime::new().expect("a runtime"),
             // Nobody listens there.

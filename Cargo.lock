@@ -4842,6 +4842,7 @@ dependencies = [
  "open",
  "pulldown-cmark",
  "regex",
+ "rusqlite",
  "rust-embed",
  "rust-i18n",
  "secrecy",
