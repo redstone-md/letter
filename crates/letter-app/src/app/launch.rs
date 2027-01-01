@@ -3,8 +3,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use anyhow::anyhow;
 use futures::channel::mpsc;
 use gpui::{
-    App, Bounds, Entity, QuitMode, Task, TitlebarOptions, WindowBounds, WindowDecorations,
-    WindowHandle, WindowOptions, WindowingRequest, point, prelude::*, px, size,
+    AnyWindowHandle, App, Bounds, Entity, QuitMode, Task, TitlebarOptions, WindowBounds,
+    WindowDecorations, WindowHandle, WindowOptions, WindowingRequest, point, prelude::*, px, size,
 };
 use letter_core::{AppPaths, Loaded, TomlFile};
 use letter_language::{Language, system_language};
@@ -108,7 +108,7 @@ pub fn run(in_background: bool, link: Option<String>) -> anyhow::Result<()> {
                 }
                 session
             });
-            end_with_window(&session, &wishes, cx);
+            end_with_window(&session, &wishes, small, cx);
             if matches!(wish, Wish::Write(_)) {
                 let _closed = wishes.unbounded_send(wish);
             }
@@ -125,10 +125,18 @@ pub fn run(in_background: bool, link: Option<String>) -> anyhow::Result<()> {
 }
 
 /// Letter ends with its last window, or goes on without one.
-fn end_with_window(session: &Entity<Session>, wishes: &Wishes, cx: &mut App) {
+/// The small window of the start is none that counts: the main one may be just
+/// opening when the user closes it.
+fn end_with_window(
+    session: &Entity<Session>,
+    wishes: &Wishes,
+    small: Option<AnyWindowHandle>,
+    cx: &mut App,
+) {
+    let small = small.map(|window| window.window_id());
     let (watched, quits) = (session.clone(), wishes.clone());
-    cx.on_window_closed(move |cx, _| {
-        if !cx.windows().is_empty() {
+    cx.on_window_closed(move |cx, closed| {
+        if Some(closed) == small || !cx.windows().is_empty() {
             return;
         }
         if watched.read(cx).is_watching_on() {
