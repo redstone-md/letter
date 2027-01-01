@@ -5,10 +5,10 @@ use rust_i18n::t;
 use super::{icon_for, size_label};
 use crate::{
     mail::reader_area::SaveAs,
-    session::{Session, is_program},
+    session::{Part, Session, is_program},
     shared::{
         palette::Palette,
-        ui::{Button, IconButton, IconName, TypeScale, dp, icon, inner_ring},
+        ui::{Button, IconButton, IconName, TypeScale, Working, dp, icon, inner_ring},
     },
 };
 
@@ -21,7 +21,9 @@ pub fn received_files(
     cx: &App,
 ) -> Option<Div> {
     let palette = Palette::of(cx);
-    let is_downloading = session.read(cx).mail.downloading.contains_key(&message.id);
+    let downloads = &session.read(cx).mail.downloading;
+    let is_downloading = downloads.is_for(message.id);
+    let is_whole = downloads.has(message.id, Part::Whole);
     let listed = message.attachments.iter().enumerate();
     let listed: Vec<_> = listed
         .filter(|(_, file)| !file.is_signature())
@@ -61,7 +63,13 @@ pub fn received_files(
             .children(files)
             .children(save_all)
             .children(load_rest)
-            .when(is_downloading, |this| {
+            .when(is_whole, |this| {
+                let id = ("downloading", message.id.0 as u64);
+                let sign = Working::new(id, t!("attachment.downloading"));
+                this.child(sign.patient().of_a_server())
+            })
+            // The mark stands on the file itself.
+            .when(is_downloading && !is_whole, |this| {
                 this.child(
                     div()
                         .type_note()
@@ -99,6 +107,15 @@ fn file(
     } else {
         (icon_for(&attachment.name), palette.ink)
     };
+    let is_coming = session
+        .read(cx)
+        .mail
+        .downloading
+        .has(message.id, Part::File(index));
+    let sign = Working::new(id("fetching"), t!("attachment.downloading"))
+        .silent_words()
+        .of_a_server()
+        .in_place_of(is_coming, icon(name, dp(16.), color));
     div()
         // Nearer than the one of the whole mail.
         .on_action(move |_: &SaveAs, _, cx| save_by_key(cx))
@@ -127,7 +144,7 @@ fn file(
                 .hover(|style| style.bg(palette.hover))
                 .focus_visible(|style| style.shadow(inner_ring(palette.accent)))
                 .on_click(move |_, _, cx| open(index, &name_of_file, cx))
-                .child(icon(name, dp(16.), color))
+                .child(sign)
                 .child(
                     div()
                         .min_w_0()

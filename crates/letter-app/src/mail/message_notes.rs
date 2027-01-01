@@ -16,7 +16,7 @@ use crate::{
     restoring::lost_letters_line,
     shared::{
         palette::Palette,
-        ui::{Button, FaultLine, IconName, TypeScale, dp, icon},
+        ui::{Button, FaultLine, IconName, TypeScale, Working, dp, icon},
     },
     translation::translation_line,
 };
@@ -104,21 +104,15 @@ impl Reader {
         if !letter.has_gap(&Gap::TextMissing) {
             return None;
         }
-        let is_coming = self
-            .session
-            .read(cx)
-            .mail
-            .downloading
-            .contains_key(&message.id);
-        let words = if is_coming {
-            "letter.loading"
-        } else {
-            "letter.offline"
-        };
+        if self.session.read(cx).mail.downloading.is_for(message.id) {
+            let id = ("text-loading", message.id.0 as u64);
+            let sign = Working::new(id, t!("letter.loading")).of_a_server();
+            return Some(div().child(sign.patient()));
+        }
         Some(
             div()
                 .text_color(Palette::of(cx).muted)
-                .child(t!(words).into_owned()),
+                .child(t!("letter.offline").into_owned()),
         )
     }
 

@@ -11,7 +11,7 @@ use letter_mail::{
 };
 
 use super::{
-    Arriving, Holdings, ListChips, ListKey, MailRows, list_hold::ListHold, moves::Moves,
+    Arriving, Downloads, Holdings, ListChips, ListKey, MailRows, list_hold::ListHold, moves::Moves,
     standpoint::Standpoint,
 };
 use crate::shared::patience::LongWait;
@@ -65,8 +65,7 @@ pub struct MailState {
     pub open_chat: Option<OpenChat>,
     /// The chat that is read to be opened.
     pub(super) opening: Option<(Chat, Task<()>)>,
-    /// Downloads in progress, by message.
-    pub downloading: HashMap<MessageId, usize>,
+    pub downloading: Downloads,
     /// Lost messages on their way back into the inbox. A second copy must not
     /// follow, also not until the first one was read there.
     pub restored: HashSet<MessageId>,
@@ -122,7 +121,7 @@ impl Default for MailState {
             readings: 0,
             open_chat: None,
             opening: None,
-            downloading: HashMap::new(),
+            downloading: Downloads::default(),
             restored: HashSet::new(),
             completed: HashSet::new(),
             moves: Moves::default(),

@@ -1,5 +1,6 @@
 //! Opening and saving the files of messages.
 
+mod downloads;
 mod files;
 #[cfg(target_os = "linux")]
 mod opener;
@@ -12,6 +13,7 @@ use gpui::{AppContext as _, Context};
 use letter_mail::{AttachedFile, MailError, Message, MessageId, MimeParser};
 use rust_i18n::t;
 
+pub use downloads::{Downloads, Part};
 pub use files::is_program;
 pub(super) use original::{original_name, source};
 
@@ -44,7 +46,10 @@ impl Session {
 
     /// Fetches the rest of a message known only in part.
     pub fn complete(&mut self, message: &Message, cx: &mut Context<Self>) {
-        self.with_source(message, cx, |_| Ok(()), |_, (), _| {});
+        if self.mail.downloading.has(message.id, Part::Whole) {
+            return;
+        }
+        self.with_source(message, Part::Whole, cx, |_| Ok(()), |_, (), _| {});
     }
 
     /// Opens a file with the program the system uses for it. Programs are
@@ -53,6 +58,9 @@ impl Session {
         let Some(attachment) = message.attachments.get(index) else {
             return;
         };
+        if self.mail.downloading.has(message.id, Part::File(index)) {
+            return;
+        }
         if is_program(&attachment.name) {
             return self.save_attachment(message, index, cx);
         }
@@ -62,9 +70,15 @@ impl Session {
             Ok(files::write_opened(&folder, &file.name, &file.data)?)
         };
         let file = Offer::SaveFile(message.id, index);
-        self.with_source(message, cx, write, |session, path, cx| {
-            session.open_file(path, file, cx);
-        });
+        self.with_source(
+            message,
+            Part::File(index),
+            cx,
+            write,
+            |session, path, cx| {
+                session.open_file(path, file, cx);
+            },
+        );
     }
 
     /// Without a program for it the file is offered for saving: nothing else
@@ -126,6 +140,9 @@ impl Session {
         let Some(attachment) = message.attachments.get(index) else {
             return;
         };
+        if self.mail.downloading.has(message.id, Part::File(index)) {
+            return;
+        }
         let asking = Self::ask_for_file(&attachment.name, cx);
         let message = message.clone();
         cx.spawn(async move |this, cx| {
@@ -137,7 +154,8 @@ impl Session {
                 Ok(place.write(&file.name, &file.data)?)
             };
             this.update(cx, |session, cx| {
-                session.with_source(&message, cx, write, |session, path, cx| {
+                let part = Part::File(index);
+                session.with_source(&message, part, cx, write, |session, path, cx| {
                     session.report_saved(&path, cx);
                 });
             })
@@ -164,7 +182,8 @@ impl Session {
                 Ok(place)
             };
             this.update(cx, |session, cx| {
-                session.with_source(&message, cx, write, |session, place, cx| {
+                let part = Part::Whole;
+                session.with_source(&message, part, cx, write, |session, place, cx| {
                     session.report_saved(place.path(), cx);
                 });
             })
@@ -182,6 +201,7 @@ impl Session {
     fn with_source<T: Send + 'static>(
         &mut self,
         message: &Message,
+        part: Part,
         cx: &mut Context<Self>,
         work: impl FnOnce(Vec<u8>) -> anyhow::Result<T> + Send + 'static,
         finish: impl FnOnce(&mut Self, T, &mut Context<Self>) + 'static,
@@ -191,7 +211,7 @@ impl Session {
         };
         let id: MessageId = message.id;
         let was_partial = message.state.is_partial();
-        *self.mail.downloading.entry(id).or_default() += 1;
+        self.mail.downloading.begin(id, part);
         cx.notify();
         let gateway = self.services.gateway.clone();
         let task = async move {
@@ -199,12 +219,7 @@ impl Session {
             tokio::task::spawn_blocking(move || work(raw)).await?
         };
         self.run(task, cx, move |session, done, cx| {
-            if let Some(count) = session.mail.downloading.get_mut(&id) {
-                *count -= 1;
-                if *count == 0 {
-                    session.mail.downloading.remove(&id);
-                }
-            }
+            session.mail.downloading.end(id, part);
             if was_partial {
                 // The whole text may ask for more than its beginning did.
                 session.send_for(Errand::CatchUp);

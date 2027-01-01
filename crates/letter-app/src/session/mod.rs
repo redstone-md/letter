@@ -57,7 +57,7 @@ pub mod writing;
 
 pub use accounts::Outcome;
 pub use arriving::Arriving;
-pub use attachments::is_program;
+pub use attachments::{Downloads, Part, is_program};
 pub use browser_sign_in::Visitor;
 pub use chips::{ListChip, ListChips};
 pub use first_start::{FirstLook, StartChoice};

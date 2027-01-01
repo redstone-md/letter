@@ -9,7 +9,7 @@ use letter_attention::KeptCopies;
 use letter_mail::Message;
 use rust_i18n::t;
 
-use super::{Session, files};
+use super::{Part, Session, files};
 use crate::app::services::Services;
 
 /// In bytes. Longer names are cut; most systems take 255 and no more.
@@ -70,8 +70,12 @@ impl Session {
         let work = self.original(message, |raw| async move {
             tokio::task::spawn_blocking(move || write(raw)).await?
         });
+        let id = message.id;
         if let Some(work) = work {
-            self.run(work, cx, |session, path, cx| {
+            self.mail.downloading.begin(id, Part::Original);
+            cx.notify();
+            self.run(work, cx, move |session, path, cx| {
+                session.mail.downloading.end(id, Part::Original);
                 if let Some(path) = path {
                     finish(session, path, cx);
                 }
@@ -92,8 +96,10 @@ impl Session {
         if let Some(work) = work
             && self.mail.restored.insert(id)
         {
+            self.mail.downloading.begin(id, Part::Original);
             cx.notify();
             self.run(work, cx, move |session, done, cx| {
+                session.mail.downloading.end(id, Part::Original);
                 if done.is_some() {
                     session.inform(t!("moved.inbox"), cx);
                     session.synchronize(cx);
