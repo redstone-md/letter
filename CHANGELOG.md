@@ -4,8 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-Fewer false cases, and no important mail less. The program judges the mail of the last 90 days again
-after the first start, which takes a few minutes in a large mailbox.
+## [0.0.5] - 2027-01-01
+
+Spam found from the first day, mail without broken letters, tables that stand still, less memory, and
+fewer false cases. The program judges the mail of the last 90 days again after the first start, which
+takes a few minutes in a large mailbox.
 
 ### Added
 
@@ -27,9 +30,27 @@ after the first start, which takes a few minutes in a large mailbox.
 - "Spam" about mail whose answers go elsewhere, such as that of a web form, reaches mail like it and not
   everything from the address.
 - A code from a stranger who offers games or a prize does not ring.
+- Letter needs less memory: on Linux with 60,200 invented mails up to 259 instead of 363 MB during
+  the first reading, 160 instead of 184 MB with its window open and 98 instead of 140 MB after a
+  start in the background.
+- It writes less to the disk, above all while it fetches copies of undecided mail every hour.
+- Without a window no list is read again, and on Windows the graphics card is let go of after two
+  minutes.
 
 ### Fixed
 
+- Tables no longer move by themselves. On Now, Unclear, Later, in lists of mail and in the messenger the
+  rows stay where they are while a mailbox is checked, a fault comes or goes, or mail arrives. What is
+  new is counted on a button in the head, "Show 2 new", and appears with a click, with G T, when mail is
+  asked for by hand (Ctrl+R) or when the page is opened again. The button is blue while a case that needs
+  you waits behind it, and one that is due within four hours stands in the title bar as well. On a page
+  without rows a case appears at once. A case that was settled on another device stays dimmed until then.
+- The journal and the groups of notices and newsletters keep their rows in the same way.
+- Now has one line below its title that is always there: how far the mailboxes were read, or what is
+  wrong and what helps. Several faults open over the list instead of pushing it down.
+- The offer of an update and the questions at the lower edge wait until a page is opened.
+- The rows of the accounts page and the line about the mailboxes in the sidebar keep their height. In an
+  opened mail the text appears together with the notes above it.
 - "Failed in 3 minutes" says how long the work took and is no deadline, in 20 languages. Such builds
   stood on Now as overdue. Nor is the day a deadline on which something was issued: "renewed today
   and valid until 1 March".
@@ -84,6 +105,12 @@ after the first start, which takes a few minutes in a large mailbox.
 - Designed mail is no longer cut at the right edge of a narrow column, and a long address in it
   breaks instead of making all letters small.
 
+### Known limits
+
+- Spam is found by its signs in invented mail only so far: 147 of 172, and none of 280 honest mails that
+  were written to mislead the rules stood under Spam. Expect less from real mail. What looks like honest
+  mail of a stranger, and fraud in the name of a bank, an office or a boss, stays in Unclear.
+
 ## [0.0.4] - 2026-12-31
 
 Settings in categories, a sidebar that unfolds again, and more one-time codes.
@@ -93,28 +120,10 @@ Settings in categories, a sidebar that unfolds again, and more one-time codes.
 - The settings are sorted into ten categories, listed at the left: General, Appearance, Reading,
   Sending, Notifications, Organisations, Sorting mail, Modules, Your data and About. The list of
   organisations has a page of its own and a field to find one.
-- Letter needs less memory: on Linux with 60,200 invented mails up to 259 instead of 363 MB during
-  the first reading, 160 instead of 184 MB with its window open and 98 instead of 140 MB after a
-  start in the background.
-- It writes less to the disk, above all while it fetches copies of undecided mail every hour.
-- Without a window no list is read again, and on Windows the graphics card is let go of after two
-  minutes.
 
 ### Fixed
 
 - A folded sidebar has the button that unfolds it. Until now only Ctrl+B did.
-- Tables no longer move by themselves. On Now, Unclear, Later, in lists of mail and in the messenger the
-  rows stay where they are while a mailbox is checked, a fault comes or goes, or mail arrives. What is
-  new is counted on a button in the head, "Show 2 new", and appears with a click, with G T, when mail is
-  asked for by hand (Ctrl+R) or when the page is opened again. The button is blue while a case that needs
-  you waits behind it, and one that is due within four hours stands in the title bar as well. On a page
-  without rows a case appears at once. A case that was settled on another device stays dimmed until then.
-- The journal and the groups of notices and newsletters keep their rows in the same way.
-- Now has one line below its title that is always there: how far the mailboxes were read, or what is
-  wrong and what helps. Several faults open over the list instead of pushing it down.
-- The offer of an update and the questions at the lower edge wait until a page is opened.
-- The rows of the accounts page and the line about the mailboxes in the sidebar keep their height. In an
-  opened mail the text appears together with the notes above it.
 - More one-time codes are found, in all 39 languages: a number that a mail only asks to type ("Type
   7306 in the app to confirm your e-mail"), codes with letters ("R7KM3Z") as readily as those of
   digits, and codes to reset a password or to get back into an account. A sender's name such as
@@ -365,7 +374,8 @@ The rest:
 - Signing in to Outlook needs a client ID from Microsoft.
 - There is no automatic update.
 
-[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.4...HEAD
+[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.5...HEAD
+[0.0.5]: https://github.com/redstone-md/letter/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/redstone-md/letter/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/redstone-md/letter/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/redstone-md/letter/compare/v0.0.1...v0.0.2
