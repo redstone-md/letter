@@ -152,7 +152,12 @@ impl RenderOnce for Working {
         let white = gpui::white();
         let (ring, arc, words) = match self.ground {
             Ground::Paper => (palette.border_strong, palette.ink, palette.muted),
-            Ground::Desk => (palette.desk_line, palette.desk_text, palette.desk_muted),
+            // A line is too faint for a ring so small.
+            Ground::Desk => (
+                palette.desk_muted.opacity(0.45),
+                palette.desk_text,
+                palette.desk_muted,
+            ),
             Ground::Note => (white.opacity(0.35), white, white),
         };
         let arc = (sign == Sign::Shown).then(|| {
