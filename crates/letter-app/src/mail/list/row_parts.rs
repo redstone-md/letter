@@ -171,8 +171,8 @@ pub(super) fn blank_row(id: MessageId, style: RowStyle, cx: &App) -> AnyElement 
     bare_row(style, cx).child(time).into_any_element()
 }
 
-/// More than any list shows at once would say that there is so much.
-const PLACES: usize = 12;
+/// Enough for the highest window; what does not fit is cut.
+const PLACES_HEIGHT: f32 = 2160.;
 
 /// Where the rows of a list will stand that is on its way.
 pub(super) fn placeholder_rows(style: RowStyle, cx: &App) -> Div {
@@ -191,7 +191,9 @@ pub(super) fn placeholder_rows(style: RowStyle, cx: &App) -> Div {
         .flex()
         .flex_col()
         .child(head)
-        .children((0..PLACES).map(|_| bare_row(style, cx).flex_none()))
+        .children(
+            (0..(PLACES_HEIGHT / style.height()) as usize).map(|_| bare_row(style, cx).flex_none()),
+        )
 }
 
 /// A row without its words.
