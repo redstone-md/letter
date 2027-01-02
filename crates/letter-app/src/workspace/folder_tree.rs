@@ -209,6 +209,7 @@ fn lost(session: &Session, account: &AccountId) -> Trailing {
     let state = session
         .health
         .mailbox(account)
+        .filter(|_| !session.is_asked_anew(account))
         .map(|mailbox| &mailbox.state);
     match state {
         Some(AccountState::NotRead { reason, .. }) => {

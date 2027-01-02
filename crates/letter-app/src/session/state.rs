@@ -193,7 +193,7 @@ impl Session {
         session.watch_modules(cx);
         session.load_health();
         session.start_caretaker(cx);
-        session.start_sync();
+        session.start_sync(cx);
         session.look_after(cx);
         session.prepare_updates(cx);
         if session.services.is_online {

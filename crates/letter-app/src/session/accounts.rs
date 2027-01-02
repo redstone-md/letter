@@ -137,7 +137,7 @@ impl Session {
         }
         self.dismiss_notice(cx);
         self.load_health();
-        self.start_sync();
+        self.start_sync(cx);
         Ok(())
     }
 }

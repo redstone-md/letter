@@ -4,6 +4,8 @@
 mod check_round;
 mod judging;
 #[cfg(test)]
+mod start_tests;
+#[cfg(test)]
 mod tests;
 
 use chrono::{DateTime, Utc};

@@ -1,6 +1,6 @@
 //! A check of the mailboxes that somebody waits for: one that was asked for,
-//! and the first one after the start or a long sleep. What workers do by
-//! themselves all day is none.
+//! the first one of every worker, and the first one after a long sleep. What
+//! workers do by themselves all day is none.
 
 use std::collections::HashMap;
 
@@ -100,18 +100,36 @@ fn is_awaited(mailbox: &Mailbox, now: DateTime<Utc>) -> bool {
 
 impl Session {
     /// Asks all servers for somebody who waits for the answers.
-    pub(in crate::session) fn check_all(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn check_all(&mut self, cx: &mut Context<Self>) {
         self.synchronize(cx);
         let asked: Vec<_> = self.sync_tasks.asked().cloned().collect();
+        self.await_answers(asked, cx);
+    }
+
+    /// Workers begin with a check of their own, and what the last run knew does
+    /// not answer it, however fresh it is.
+    pub(in crate::session) fn await_answers(
+        &mut self,
+        asked: impl IntoIterator<Item = AccountId>,
+        cx: &mut Context<Self>,
+    ) {
         self.check.ask(asked);
         self.listen(cx);
+    }
+
+    /// Whether what is known about a mailbox comes from the last run, and its
+    /// first answer is on its way. Nobody should be told that it fails.
+    pub fn is_asked_anew(&self, account: &AccountId) -> bool {
+        let mailbox = self.health.mailbox(account);
+        mailbox.is_some_and(|it| it.is_remembered)
+            && self.check.waits_for(account)
+            && !self.check.is_silent()
     }
 
     /// The same for one mailbox.
     pub fn check_account(&mut self, account: &AccountId, cx: &mut Context<Self>) {
         if self.synchronize_account(account) {
-            self.check.ask([account.clone()]);
-            self.listen(cx);
+            self.await_answers([account.clone()], cx);
         }
     }
 

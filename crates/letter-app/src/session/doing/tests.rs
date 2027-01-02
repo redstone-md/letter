@@ -12,7 +12,7 @@ use super::*;
 use crate::{app::services::Services, session::mailbox::LATELY, shared::patience::SILENCE};
 
 /// Twelve mailboxes that nobody has read yet.
-fn twelve(cx: &mut TestAppContext) -> (Entity<Session>, Vec<AccountId>) {
+pub(super) fn twelve(cx: &mut TestAppContext) -> (Entity<Session>, Vec<AccountId>) {
     cx.executor().allow_parking();
     let settings = Settings::default();
     let services = Services::demo(&settings).expect("sample mail");
@@ -34,7 +34,7 @@ fn twelve(cx: &mut TestAppContext) -> (Entity<Session>, Vec<AccountId>) {
     (session, ids)
 }
 
-fn inbox(
+pub(super) fn inbox(
     id: &AccountId,
     last_ok: Option<DateTime<Utc>>,
     failure: Option<FailureKind>,
@@ -53,15 +53,15 @@ fn inbox(
     }
 }
 
-fn read_at(id: &AccountId, at: Option<DateTime<Utc>>) -> Mailbox {
+pub(super) fn read_at(id: &AccountId, at: Option<DateTime<Utc>>) -> Mailbox {
     Mailbox::new(vec![inbox(id, at, None)], Utc::now())
 }
 
-fn hear(session: &Entity<Session>, event: SyncEvent, cx: &mut TestAppContext) {
+pub(super) fn hear(session: &Entity<Session>, event: SyncEvent, cx: &mut TestAppContext) {
     session.update(cx, |session, cx| session.hear_sync(&event, Utc::now(), cx));
 }
 
-fn answer(id: &AccountId) -> SyncEvent {
+pub(super) fn answer(id: &AccountId) -> SyncEvent {
     SyncEvent::Health(inbox(id, Some(Utc::now()), None))
 }
 
@@ -69,7 +69,7 @@ fn headline_of(session: &Entity<Session>, cx: &TestAppContext) -> Option<Work> {
     session.read_with(cx, |session, _| headline(session))
 }
 
-fn round_of(session: &Entity<Session>, cx: &TestAppContext) -> (u64, u64) {
+pub(super) fn round_of(session: &Entity<Session>, cx: &TestAppContext) -> (u64, u64) {
     session.read_with(cx, |session, _| {
         (session.check.answered(), session.check.asked())
     })

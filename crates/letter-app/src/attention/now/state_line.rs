@@ -49,7 +49,11 @@ pub fn troubles(session: &Session) -> Vec<Trouble> {
     if session.attention.is_unreadable {
         troubles.push(Trouble::Unreadable);
     }
-    for (reason, accounts) in session.health.summary().faults {
+    for (reason, mut accounts) in session.health.summary().faults {
+        accounts.retain(|id| !session.is_asked_anew(id));
+        if accounts.is_empty() {
+            continue;
+        }
         troubles.push(match accounts.as_slice() {
             [alone] => Trouble::Mailbox(alone.clone()),
             _ => Trouble::Mailboxes(reason, accounts),

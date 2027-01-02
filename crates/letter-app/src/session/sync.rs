@@ -106,7 +106,7 @@ impl Session {
     }
 
     /// Starts a worker for every account that has none yet.
-    pub(super) fn start_sync(&mut self) {
+    pub(super) fn start_sync(&mut self, cx: &mut Context<Self>) {
         self.tell_desk_of_accounts();
         if let Some(couriers) = &mut self.couriers {
             for account in &self.accounts {
@@ -124,6 +124,7 @@ impl Session {
             health: services.work.clone(),
             observer: Arc::new(Reporter(line.synced.clone())),
         };
+        let mut begun = Vec::new();
         for account in &self.accounts {
             if self.sync_tasks.accounts.contains_key(&account.id) {
                 continue;
@@ -134,7 +135,9 @@ impl Session {
                 worker: services.runtime.spawn(sync.run()),
             };
             self.sync_tasks.accounts.insert(account.id.clone(), task);
+            begun.push(account.id.clone());
         }
+        self.await_answers(begun, cx);
     }
 
     pub(super) fn stop_sync(&mut self, id: &AccountId) {
@@ -221,7 +224,7 @@ impl Session {
                         // The workers remember folders and numbers of the old
                         // file.
                         self.sync_tasks.accounts.clear();
-                        self.start_sync();
+                        self.start_sync(cx);
                         self.tell_trouble(FileTrouble::MailLost, cx);
                         has_new_mail = true;
                     }

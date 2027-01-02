@@ -178,6 +178,7 @@ impl HealthState {
             return false;
         };
         mailbox.heard_at = now;
+        mailbox.is_remembered = false;
         let facts = |it: &Mailbox| (it.progress, it.paused_until, it.is_single);
         let before = facts(mailbox);
         change(mailbox);

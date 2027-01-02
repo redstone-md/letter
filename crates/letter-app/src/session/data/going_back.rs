@@ -82,7 +82,7 @@ impl Session {
         cx.spawn(async move |this, cx| {
             let went = act.await.unwrap_or_else(|_| Err(ActLost.into()));
             this.update(cx, |session, cx| {
-                session.start_sync();
+                session.start_sync(cx);
                 match went {
                     Ok(WentBack::Done) => {
                         session.leave_data_sheet(cx);

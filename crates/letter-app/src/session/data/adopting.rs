@@ -64,7 +64,7 @@ impl Session {
         }
         self.accounts = adopted.accounts;
         self.load_health();
-        self.start_sync();
+        self.start_sync(cx);
         for account in &self.accounts {
             self.send_for(Errand::Changed(account.id.clone()));
         }

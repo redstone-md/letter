@@ -166,7 +166,8 @@ impl Sidebar {
         let health = session.health.summary();
         // A server that did not answer for a moment is asked again by itself.
         let is_behind = session.health.inboxes_read(session.health_time()) < health.total;
-        let symbol = if !health.not_read.is_empty() {
+        let mut lost = health.not_read.iter();
+        let symbol = if lost.any(|id| !session.is_asked_anew(id)) {
             IconName::Warning
         } else if is_working || is_behind {
             IconName::Postmark

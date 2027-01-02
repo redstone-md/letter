@@ -23,6 +23,8 @@ pub struct Mailbox {
     pub paused_until: Option<DateTime<Utc>>,
     /// The server lets Letter have one connection only.
     pub is_single: bool,
+    /// Nothing was heard of it since it was read from the disk.
+    pub(super) is_remembered: bool,
     /// The last sign of life of the work on it: a report, the start, or the
     /// end of a sleep.
     pub(super) heard_at: DateTime<Utc>,
@@ -37,6 +39,7 @@ impl Mailbox {
             progress: None,
             paused_until: None,
             is_single: false,
+            is_remembered: true,
             heard_at: now,
             refreshed_at: now,
         }
