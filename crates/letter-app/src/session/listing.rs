@@ -216,7 +216,7 @@ impl Session {
                 .map(|it| Some(it.id))
                 .any(|id| id == self.mail.selected);
         if is_here && is_same {
-            self.mail.thread = snapshot.thread;
+            self.mail.thread = Arc::new(snapshot.thread);
         }
     }
 }

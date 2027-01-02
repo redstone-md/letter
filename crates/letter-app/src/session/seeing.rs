@@ -1,7 +1,7 @@
 //! What counts as read. It changes the mail on the server, so only mail that
 //! was really on the screen does.
 
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use gpui::Context;
 use letter_mail::{MailChange, MessageId};
@@ -47,7 +47,10 @@ impl Session {
         // The screen shows it now; the store follows.
         let chat = self.mail.open_chat.iter_mut();
         let in_chat = chat.flat_map(|open| &mut open.messages);
-        for message in self.mail.thread.iter_mut().chain(in_chat) {
+        for message in Arc::make_mut(&mut self.mail.thread)
+            .iter_mut()
+            .chain(in_chat)
+        {
             message.state.seen |= unseen.contains(&message.id);
         }
         for id in &unseen {

@@ -58,7 +58,8 @@ pub struct MailState {
     /// False while the reader slides away with the last message still in it.
     pub is_reading: bool,
     /// The thread of the selected message, oldest first.
-    pub thread: Vec<Message>,
+    /// Shared, because a page that scrolls takes it for every frame.
+    pub thread: Arc<Vec<Message>>,
     /// Grows whenever the lists were read again, also when they look the same:
     /// more may be known of the mail in them.
     pub readings: u64,
@@ -117,7 +118,7 @@ impl Default for MailState {
             selected: None,
             arriving: None,
             is_reading: false,
-            thread: Vec::new(),
+            thread: Arc::default(),
             readings: 0,
             open_chat: None,
             opening: None,

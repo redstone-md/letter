@@ -1,6 +1,8 @@
 //! A mail from the moment it is chosen until it is on the screen. The store
 //! may be busy or its disk slow, and the window must not wait for either.
 
+use std::sync::Arc;
+
 use gpui::{AppContext as _, Context, Task};
 use letter_core::Place;
 use letter_mail::{MailChange, Message, MessageId};
@@ -66,7 +68,7 @@ impl Session {
             return self.stand_before(id, then, cx);
         }
         self.mail.selected = Some(id);
-        self.mail.thread.clear();
+        self.mail.thread = Arc::default();
         let store = self.services.store.clone();
         let reading = cx.background_spawn(async move { load_thread(&store, id) });
         // The next mail that is asked for drops this one.
@@ -95,7 +97,7 @@ impl Session {
         cx.notify();
         match read {
             Ok(thread) => {
-                self.mail.thread = thread;
+                self.mail.thread = Arc::new(thread);
                 for change in &arrived.changes {
                     self.show_marks(change, &[id]);
                 }
@@ -124,7 +126,7 @@ impl Session {
     pub(crate) fn forget_open(&mut self) {
         self.mail.arriving = None;
         self.mail.selected = None;
-        self.mail.thread.clear();
+        self.mail.thread = Arc::default();
     }
 
     /// Returns to the list. The message stays loaded while it slides away.

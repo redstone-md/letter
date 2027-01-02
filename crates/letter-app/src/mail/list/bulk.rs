@@ -211,7 +211,9 @@ impl Session {
             mail.note(change);
         }
         for id in ids {
-            let open = self.mail.thread.iter_mut().filter(|it| it.id == *id);
+            let open = Arc::make_mut(&mut self.mail.thread)
+                .iter_mut()
+                .filter(|it| it.id == *id);
             let row = self.mail.rows.message_mut(*id).map(|row| &mut row.state);
             for state in open.map(|message| &mut message.state).chain(row) {
                 match flag {
