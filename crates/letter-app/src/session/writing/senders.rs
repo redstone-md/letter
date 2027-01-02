@@ -12,6 +12,7 @@ const KNOWN_PEOPLE: usize = 5000;
 impl Session {
     /// Opens the composer with a new letter.
     pub fn compose(&mut self, cx: &mut Context<Self>) {
+        self.writing.adopting = None;
         self.show(Page::Compose, cx);
         self.read_people(cx);
     }

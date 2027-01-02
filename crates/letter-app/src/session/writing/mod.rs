@@ -63,7 +63,8 @@ pub struct WritingState {
     /// A mail that is read to be passed on. A second key must not make a second
     /// draft.
     forwarding: Option<MessageId>,
-    /// The draft of another program that is fetched to be written on.
+    /// The draft of another program that is fetched to be written on. Whoever
+    /// opens another letter meanwhile does not wait for it any more.
     pub adopting: Option<MessageId>,
     /// The draft that was made of it, until the composer has it.
     pub begun: Option<DraftId>,

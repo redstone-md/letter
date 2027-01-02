@@ -185,4 +185,12 @@ fn the_draft_that_was_chosen_last_is_the_one_that_is_waited_for(cx: &mut TestApp
         assert_eq!(session.writing.adopting, Some(second));
     });
     wait_for(&session, cx, |session| session.writing.adopting.is_none());
+
+    // A letter that was begun meanwhile keeps the composer.
+    session.update(cx, |session, cx| {
+        let account = session.accounts[0].id.clone();
+        session.adopt_draft(&account, first, cx);
+        session.compose(cx);
+        assert_eq!(session.writing.adopting, None);
+    });
 }

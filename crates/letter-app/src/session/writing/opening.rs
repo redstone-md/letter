@@ -25,6 +25,7 @@ enum Unfinished {
 impl Session {
     /// Shows a draft in the composer. Its letter does not go out meanwhile.
     pub fn open_draft(&mut self, id: DraftId, cx: &mut Context<Self>) {
+        self.writing.adopting = None;
         // What was chosen for it when it was sent before.
         let content = self.writing.letter_of(id).map(|letter| &letter.content);
         let wish = content.and_then(|content| content.follow_up.clone());
@@ -68,6 +69,7 @@ impl Session {
         cx: &mut Context<Self>,
         opened: impl FnOnce(bool, &mut App) + 'static,
     ) {
+        self.writing.adopting = None;
         let chosen = (letter.follow_up.clone(), letter.plan);
         let work = move |dispatch: &Dispatch| {
             let id = slot.save(dispatch, &letter)?;
