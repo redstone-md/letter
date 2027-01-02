@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.0.6] - 2027-01-02
+
+Opening a mail no longer stops the window, and every wait says what Letter is doing and how far it is.
+
 ### Added
 
 - The foot of the sidebar says what Letter is doing and how far it is: mailboxes that are checked, older
@@ -24,6 +28,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Opening a mail looked through all the mail of its mailbox. On Linux with 35,000 invented mails the window
+  stood still for up to 1.2 seconds when the files were not in memory; now for less than 0.1.
 - A mail, a conversation and the mail of a notification are read beside the window, which answers keys
   meanwhile. The head stands at once; after 0.3 seconds bars stand where the text will be.
 - Another folder or the first search keeps the old rows for 0.3 seconds and then shows the places of the
@@ -415,7 +421,8 @@ The rest:
 - Signing in to Outlook needs a client ID from Microsoft.
 - There is no automatic update.
 
-[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.5...HEAD
+[Unreleased]: https://github.com/redstone-md/letter/compare/v0.0.6...HEAD
+[0.0.6]: https://github.com/redstone-md/letter/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/redstone-md/letter/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/redstone-md/letter/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/redstone-md/letter/compare/v0.0.2...v0.0.3
