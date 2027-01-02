@@ -23,15 +23,19 @@ impl Session {
     /// mail is clear now. Other mail asks for nothing, and saying so must not
     /// change anything.
     pub fn finish_current(&mut self, cx: &mut Context<Self>) {
-        let Some(item) = self.shown_item() else {
-            return;
-        };
-        if self.is_unsettled(&item) {
-            return self.decide_about(item, Command::Done, cx);
-        }
-        let offer = self.current_message().map(Offer::Archive);
-        self.inform(t!("bar.not_a_case"), cx);
-        self.offer(offer);
+        self.with_shown_item(cx, |session, item, is_open, cx| {
+            match (session.is_unsettled(&item), is_open) {
+                (true, true) => session.decide_about(item, Command::Done, cx),
+                // What is on the screen now has nothing to do with it.
+                (true, false) => session.decide(item, Command::Done, cx),
+                (false, true) => {
+                    let offer = session.current_message().map(Offer::Archive);
+                    session.inform(t!("bar.not_a_case"), cx);
+                    session.offer(offer);
+                }
+                (false, false) => {}
+            }
+        });
     }
 
     /// Whether it is an open case, unclear, or waits for an answer or a date.
@@ -131,9 +135,11 @@ impl Session {
         if self.open_group(cx) {
             return;
         }
-        if let Some(item) = self.shown_item() {
-            self.ask(question(item), cx);
-        }
+        self.with_shown_item(cx, move |session, item, is_open, cx| {
+            if is_open {
+                session.ask(question(item), cx);
+            }
+        });
     }
 
     /// Explains where the current mail stands.
@@ -180,12 +186,16 @@ impl Session {
     /// Opens the address that the user saved for the other side. Letter never
     /// takes it from a mail.
     pub fn open_panel(&mut self, cx: &mut Context<Self>) {
-        let item = self.shown_item();
-        let panel = item.and_then(|item| self.panel_of(&item));
-        match panel {
-            Some(address) => open_page(&address, cx),
-            None => self.inform(t!("bar.no_panel"), cx),
+        if self.shown_item().is_none() {
+            return self.inform(t!("bar.no_panel"), cx);
         }
+        self.with_shown_item(cx, |session, item, is_open, cx| {
+            match session.panel_of(&item).filter(|_| is_open) {
+                Some(address) => open_page(&address, cx),
+                None if is_open => session.inform(t!("bar.no_panel"), cx),
+                None => {}
+            }
+        });
     }
 
     pub fn panel_of(&self, item: &ReturnItem) -> Option<String> {

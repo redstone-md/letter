@@ -9,7 +9,7 @@ use letter_mail::{Flag, FolderRole, MailChange, MessageId};
 use crate::{
     app::dispatch::DELETE_HOLD,
     bulk::BulkAct,
-    session::{Page, Session},
+    session::{Arriving, Page, Session},
 };
 
 impl Session {
@@ -131,8 +131,18 @@ impl Session {
     }
 
     pub fn toggle_seen_of(&mut self, id: MessageId, cx: &mut Context<Self>) {
+        // One that is on its way from a case or a notification has no row.
+        let arriving = self.mail.arriving.as_ref().filter(|it| it.id == id);
+        let is_unknown = arriving.is_some() && self.mail.rows.message(id).is_none();
+        let is_seen = if is_unknown {
+            let told = arriving.and_then(Arriving::told_seen);
+            let stored = || Some(self.services.store.message(id).ok()?.state.seen);
+            told.or_else(stored).unwrap_or_default()
+        } else {
+            self.are_seen(&[id])
+        };
         let act = BulkAct::Change {
-            change: MailChange::Seen(!self.are_seen(&[id])),
+            change: MailChange::Seen(!is_seen),
             folder: None,
         };
         self.carry_out(act, vec![id].into(), cx);
@@ -190,12 +200,16 @@ impl Session {
     }
 
     /// The rows show at once what the store does not know yet.
-    fn show_marks(&mut self, change: &MailChange, ids: &[MessageId]) {
+    pub(crate) fn show_marks(&mut self, change: &MailChange, ids: &[MessageId]) {
         let (flag, on) = match change {
             MailChange::Seen(on) => (Flag::Seen, *on),
             MailChange::Flagged(on) => (Flag::Flagged, *on),
             _ => return,
         };
+        let arriving = self.mail.arriving.as_mut();
+        if let Some(mail) = arriving.filter(|mail| ids.contains(&mail.id)) {
+            mail.note(change);
+        }
         for id in ids {
             let open = self.mail.thread.iter_mut().filter(|it| it.id == *id);
             let row = self.mail.rows.message_mut(*id).map(|row| &mut row.state);

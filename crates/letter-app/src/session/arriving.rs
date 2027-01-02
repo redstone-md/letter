@@ -3,7 +3,7 @@
 
 use gpui::{AppContext as _, Context, Task};
 use letter_core::Place;
-use letter_mail::{Message, MessageId};
+use letter_mail::{MailChange, Message, MessageId};
 
 use super::{Session, list_request::load_thread};
 use crate::shared::motion::leaving_time;
@@ -22,7 +22,28 @@ pub(super) enum Then {
 pub struct Arriving {
     pub id: MessageId,
     then: Then,
+    /// What the user did to it meanwhile. The thread may have been read before
+    /// that was written down.
+    changes: Vec<MailChange>,
     _reading: Task<()>,
+}
+
+impl Arriving {
+    /// Who marks it as unread means that it stays so.
+    pub(crate) fn note(&mut self, change: &MailChange) {
+        if *change == MailChange::Seen(false) {
+            self.then = Then::Nothing;
+        }
+        self.changes.push(change.clone());
+    }
+
+    /// Whether the user said that it is read, or unread.
+    pub(crate) fn told_seen(&self) -> Option<bool> {
+        self.changes.iter().rev().find_map(|change| match change {
+            MailChange::Seen(is_seen) => Some(*is_seen),
+            _ => None,
+        })
+    }
 }
 
 impl Session {
@@ -57,6 +78,7 @@ impl Session {
         self.mail.arriving = Some(Arriving {
             id,
             then,
+            changes: Vec::new(),
             _reading: reading,
         });
     }
@@ -74,6 +96,9 @@ impl Session {
         match read {
             Ok(thread) => {
                 self.mail.thread = thread;
+                for change in &arrived.changes {
+                    self.show_marks(change, &[id]);
+                }
                 self.stand_before(id, arrived.then, cx);
                 self.complete_selected(cx);
             }

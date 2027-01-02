@@ -125,12 +125,7 @@ impl Session {
             Some(flagged) => !flagged,
             None => !self.services.store.message(id).ok()?.state.flagged,
         };
-        if let Some(row) = self.mail.rows.message_mut(id) {
-            row.state.flagged = flagged;
-        }
-        for message in self.mail.thread.iter_mut().filter(|it| it.id == id) {
-            message.state.flagged = flagged;
-        }
+        self.show_marks(&MailChange::Flagged(flagged), &[id]);
         Some(flagged)
     }
 

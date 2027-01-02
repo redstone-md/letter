@@ -2,9 +2,11 @@
 
 use std::{cmp::Reverse, collections::HashMap};
 
+use gpui::{AppContext as _, Context};
 use letter_attention::{MessageKey, ReturnItem};
+use letter_mail::{Message, MessageId};
 
-use super::super::{Session, attention_state::AttentionState};
+use super::super::{Session, attention_state::AttentionState, list_request::load_thread};
 
 impl AttentionState {
     /// The case that a thread speaks of, from its mails with the newest last
@@ -44,11 +46,53 @@ impl Session {
         if self.attention.asking.is_some() || !self.mail.is_reading || !self.page.is_ground() {
             return self.current_item();
         }
-        let opened = self.mail.selected;
-        let thread = self.mail.thread.iter();
-        let thread = thread.map(|message| (&message.key, opened == Some(message.id)));
-        let case = self.attention.case_among(thread);
+        let case = self.case_in(&self.mail.thread, self.mail.selected);
         case.or_else(|| self.current_item())
+    }
+
+    fn case_in(&self, thread: &[Message], opened: Option<MessageId>) -> Option<ReturnItem> {
+        let thread = thread.iter();
+        let thread = thread.map(|message| (&message.key, opened == Some(message.id)));
+        self.attention.case_among(thread)
+    }
+
+    /// Hands `shown_item` to `act`, and whether the mail that it was asked
+    /// about is still open. While that mail is on its way nobody knows yet
+    /// whose case its thread is, so the key waits for it, also when the user
+    /// goes on meanwhile.
+    pub(super) fn with_shown_item(
+        &mut self,
+        cx: &mut Context<Self>,
+        act: impl FnOnce(&mut Self, ReturnItem, bool, &mut Context<Self>) + 'static,
+    ) {
+        let arriving = self.mail.arriving.as_ref().map(|it| it.id);
+        let asks_thread = self.attention.asking.is_none() && self.page.is_ground();
+        let Some(id) = arriving.filter(|_| asks_thread) else {
+            if let Some(item) = self.shown_item() {
+                act(self, item, true, cx);
+            }
+            return;
+        };
+        let store = self.services.store.clone();
+        let reading = cx.background_spawn(async move { load_thread(&store, id) });
+        cx.spawn(async move |this, cx| {
+            let read = reading.await;
+            this.update(cx, |session, cx| {
+                let thread = match read {
+                    Ok(thread) => thread,
+                    Err(error) => return session.report(error),
+                };
+                let item = session.case_in(&thread, Some(id));
+                let mail = &session.mail;
+                let is_open = mail.is_reading
+                    && (mail.selected == Some(id) || mail.thread.iter().any(|it| it.id == id));
+                if let Some(item) = item.or_else(|| session.item_of(id)) {
+                    act(session, item, is_open, cx);
+                }
+            })
+            .ok();
+        })
+        .detach();
     }
 
     /// Whether Done would settle something here.
