@@ -4,7 +4,8 @@ use rust_i18n::t;
 
 use super::{
     account_stamp,
-    health_words::{detail_words, remedy, sign_in_again, state_words},
+    health_words::{detail_words, state_words},
+    remedy::Remedy,
     space_words::space_words,
 };
 use crate::{
@@ -43,7 +44,7 @@ impl RenderOnce for HealthRow {
             .map_or_else(|| self.account.imap.host.clone(), |it| it.name.to_owned());
         let repair = mailbox
             .filter(|_| is_lost)
-            .map(|mailbox| remedy(&self.session, &self.account, &mailbox.state));
+            .map(|mailbox| Remedy::of(&self.session, &self.account, &mailbox.state).button());
         let older = reading_old(session, &self.account.id).filter(|work| work.total > 0);
         let older = older.map(|work| {
             let id = gpui::SharedString::from(format!("older {}", self.account.id.as_str()));
@@ -56,7 +57,7 @@ impl RenderOnce for HealthRow {
             .map(|it| it.short.clone());
         let repair = repair.or_else(|| {
             cannot_send.as_ref()?;
-            Some(sign_in_again(&self.session, &self.account))
+            Some(Remedy::sign_in_again(&self.session, &self.account).button())
         });
         let facts = [
             Some(&state),

@@ -117,7 +117,6 @@ fn standstill(session: &Session, account: &AccountId, standing: Standing) -> Sai
     let address = session.account(account);
     let address = address.map(|it| short_address(it, &session.accounts));
     if standing == Standing::Silent {
-        // The button beside it leaves little room for the larger line.
         return Said::new(address.unwrap_or_default(), no_answer());
     }
     let Some(mailbox) = session.health.mailbox(account) else {

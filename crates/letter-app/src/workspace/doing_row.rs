@@ -1,16 +1,17 @@
-use gpui::{AnyView, App, Div, Entity, Stateful, Window, div, prelude::*};
+use gpui::{AnyElement, AnyView, App, Div, Entity, Stateful, Window, div, prelude::*};
+use letter_mail::AccountState;
 
 use super::doing_words::{Said, words_after, words_of};
 use crate::{
-    accounts::{account_stamp, remedy},
+    accounts::{Remedy, account_stamp},
     bulk::{again_button, pause_button},
     session::{
-        Session,
+        Mailbox, Session,
         doing::{Kind, Standing, Work, doing},
     },
     shared::{
         palette::Palette,
-        ui::{Button, IconName, ProgressBar, TOOLTIP_DELAY, Tooltip, TypeScale, dp, icon},
+        ui::{IconName, ProgressBar, TOOLTIP_DELAY, Tooltip, TypeScale, dp, icon},
     },
 };
 
@@ -49,8 +50,14 @@ impl Row {
     /// a check beside it would say that all of it is here.
     fn is_done(&self, session: &Session) -> bool {
         let Work { done, total, .. } = self.work;
+        // One that is asked again later was not read either.
+        let answers = |mailbox: &Mailbox| {
+            use AccountState::{NotRead, Waiting};
+            !matches!(mailbox.state, NotRead { .. } | Waiting { .. })
+        };
         match (self.work.kind, &self.work.account) {
-            (_, Some(id)) => session.health.is_read(id),
+            (_, Some(id)) => session.health.mailbox(id).is_some_and(answers),
+            (Kind::Check, None) => session.health.mailboxes.values().all(answers),
             (Kind::Language, None) => total > 0 && done == total,
             (Kind::Update, None) => session.updates.ready.is_some(),
             _ => true,
@@ -58,17 +65,21 @@ impl Row {
     }
 
     /// The one thing that helps it on.
-    fn button(&self, session: &Entity<Session>, cx: &App) -> Option<Button> {
+    fn button(&self, session: &Entity<Session>, cx: &App) -> Option<AnyElement> {
         let (state, work) = (session.read(cx), &self.work);
         match (work.kind, &work.account) {
             (Kind::Check, Some(id)) => {
                 let (account, mailbox) = (state.account(id)?, state.health.mailbox(id)?);
-                Some(remedy(session, account, &mailbox.state))
+                let remedy = Remedy::of(session, account, &mailbox.state);
+                Some(remedy.icon_button().into_any_element())
             }
-            (Kind::Bulk(job), _) => Some(match work.standing {
-                Standing::Failed => again_button(session, job),
-                standing => pause_button(session, job, standing == Standing::Going),
-            }),
+            (Kind::Bulk(job), _) => {
+                let button = match work.standing {
+                    Standing::Failed => again_button(session, job),
+                    standing => pause_button(session, job, standing == Standing::Going),
+                };
+                Some(button.into_any_element())
+            }
             _ => None,
         }
     }
@@ -106,10 +117,17 @@ impl Row {
             let id = gpui::SharedString::from(format!("{:?} {:?}", work.kind, work.account));
             ProgressBar::new(id, self.said.what.clone(), work.done, work.total)
         });
+        let is_standstill = work.kind == Kind::Check && work.account.is_some() && !has_bar;
         let text = div()
             .flex_1()
             .min_w_0()
-            .child(div().truncate().child(self.said.what.clone()))
+            .child(if is_standstill {
+                // The word that decides stands at the end in many languages.
+                // It has the room of the bar, which a mailbox at rest has not.
+                div().line_clamp(2).child(self.said.what.clone())
+            } else {
+                div().truncate().child(self.said.what.clone())
+            })
             .children(self.said.more.clone().map(|more| {
                 div()
                     .truncate()
@@ -137,6 +155,8 @@ impl Row {
                     .child(text)
                     .child(end.flex_none()),
             )
-            .child(div().h(dp(4.)).pl(dp(MARK + 8.)).children(bar))
+            .when(!is_standstill, |row| {
+                row.child(div().h(dp(4.)).pl(dp(MARK + 8.)).children(bar))
+            })
     }
 }

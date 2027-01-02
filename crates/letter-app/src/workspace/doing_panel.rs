@@ -20,7 +20,8 @@ use crate::{
 
 /// "Sheet" keeps the letters of the page away: they decide about mail.
 const CONTEXT: &str = "Doing Sheet";
-const WIDTH: f32 = 324.;
+/// The longest fault of a server fits into two lines, in nearly every language.
+const WIDTH: f32 = 380.;
 /// How much of the window it may cover.
 const TALLEST: f32 = 0.6;
 const TITLE: f32 = 40.;

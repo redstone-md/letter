@@ -6,7 +6,7 @@ use letter_accounts::{Account, AccountId, SignIn};
 use letter_mail::{AccountState, FailureKind, SpaceLevel};
 use rust_i18n::t;
 
-use super::import_list::usual_service;
+use super::{import_list::usual_service, remedy::Remedy};
 use crate::{
     session::{Mailbox, Session},
     shared::{
@@ -14,7 +14,7 @@ use crate::{
         due::span,
         phrase::colon,
         plural::{grouped, plural},
-        ui::{Button, FaultLine},
+        ui::FaultLine,
     },
 };
 
@@ -30,56 +30,8 @@ pub fn fault_line(session: &Entity<Session>, id: &AccountId, cx: &App) -> Option
     if !causes.is_empty() {
         text = colon(&text, causes.join(", "));
     }
-    let remedy = remedy(session, &account, &mailbox.state);
+    let remedy = Remedy::of(session, &account, &mailbox.state).button();
     Some(FaultLine::new(text).action(remedy))
-}
-
-/// The one thing that helps a mailbox that is not read: a new sign-in, where
-/// also the servers can be corrected, or only another try.
-pub fn remedy(session: &Entity<Session>, account: &Account, state: &AccountState) -> Button {
-    let needs_form = matches!(
-        state,
-        AccountState::NotRead { reason, .. }
-            if reason.needs_user() || *reason == FailureKind::ServerNotFound
-    );
-    let is_new = matches!(
-        state,
-        AccountState::NotRead {
-            reason: FailureKind::NotSignedIn,
-            ..
-        }
-    );
-    let label = if is_new {
-        t!("sign_in.first")
-    } else if needs_form {
-        t!("sign_in.again")
-    } else {
-        t!("health.try_again")
-    };
-    let id = gpui::SharedString::from(format!("repair {}", account.address));
-    let (session, account) = (session.clone(), account.clone());
-    Button::new(id, label).small().on_click(move |_, _, cx| {
-        // The row below would open the choices of the mailbox.
-        cx.stop_propagation();
-        session.update(cx, |session, cx| {
-            if needs_form {
-                session.repair_account(&account, cx);
-            } else {
-                session.check_account(&account.id, cx);
-            }
-        });
-    })
-}
-
-/// For a mailbox that is read and cannot send.
-pub(super) fn sign_in_again(session: &Entity<Session>, account: &Account) -> Button {
-    let id = gpui::SharedString::from(format!("repair {}", account.address));
-    let (session, account) = (session.clone(), account.clone());
-    let button = Button::new(id, t!("sign_in.again")).small();
-    button.on_click(move |_, _, cx| {
-        cx.stop_propagation();
-        session.update(cx, |session, cx| session.repair_account(&account, cx));
-    })
 }
 
 const NEVER_ASKED: AccountState = AccountState::NotRead {
