@@ -137,16 +137,23 @@ impl Reader {
         cx: &mut Context<Self>,
     ) -> Div {
         let last = thread.len().saturating_sub(1);
-        let messages: Vec<AnyElement> = thread
-            .iter()
-            .enumerate()
-            .map(|(index, message)| {
-                let is_open = index == last || message.id == selected.id;
-                if is_open || self.unfolded.contains(&message.id) {
-                    self.open_message(index, message, window, cx)
+        let is_open = |index: usize| {
+            let id = thread[index].id;
+            index == last || id == selected.id || self.unfolded.contains(&id)
+        };
+        let places: Vec<_> = (0..thread.len()).collect();
+        let runs = places.chunk_by(|one, next| !is_open(*one) && !is_open(*next));
+        let runs: Vec<_> = runs
+            .map(|run| (run[0], run.len(), is_open(run[0])))
+            .collect();
+        let messages: Vec<AnyElement> = runs
+            .into_iter()
+            .map(|(index, count, is_open)| {
+                if is_open {
+                    self.open_message(index, &thread[index], window, cx)
                         .into_any_element()
                 } else {
-                    self.folded_message(index, message, cx)
+                    Self::folded_messages(index..index + count, cx)
                 }
             })
             .collect();

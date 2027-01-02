@@ -1,4 +1,4 @@
-use std::rc::Rc;
+use std::{ops::Range, rc::Rc};
 
 use gpui::{AnyElement, Context, Div, SharedString, Window, div, prelude::*};
 use letter_core::{Alternative, AlternativeKind, TextPart};
@@ -15,7 +15,7 @@ use crate::{
         dates::DateLabel,
         palette::Palette,
         patience::Sign,
-        ui::{Avatar, FilledIn, TypeScale, dp, inner_ring, linked_text},
+        ui::{Avatar, FilledIn, TypeScale, dp, inner_ring, linked_text, rows_in_sight},
     },
     translation::kept_line,
 };
@@ -23,9 +23,27 @@ use crate::{
 /// Longer lines are tiring to read.
 pub(super) const TEXT: f32 = 680.;
 
+/// A folded message.
+const FOLDED: f32 = 44.;
+
 impl Reader {
-    /// An earlier message of the thread on one line.
-    pub(super) fn folded_message(
+    /// Messages of the thread on one line each. A long conversation has
+    /// hundreds.
+    pub(super) fn folded_messages(places: Range<usize>, cx: &Context<Self>) -> AnyElement {
+        let (start, count) = (places.start, places.len());
+        rows_in_sight(cx.entity(), count, dp(FOLDED), move |this, shown, cx| {
+            let shown = start + shown.start..start + shown.end;
+            let thread = this.session.read(cx).mail.thread.clone();
+            let messages = thread.get(shown.clone()).unwrap_or_default();
+            let messages = shown.zip(messages);
+            messages
+                .map(|(index, message)| this.folded_message(index, message, cx))
+                .collect()
+        })
+        .into_any_element()
+    }
+
+    fn folded_message(
         &mut self,
         index: usize,
         message: &Message,
@@ -41,7 +59,7 @@ impl Reader {
             .id(id)
             .role(gpui::Role::Button)
             .aria_label(t!("mail.expand").into_owned())
-            .h(dp(44.))
+            .h(dp(FOLDED))
             .flex()
             .items_center()
             .gap(dp(12.))
