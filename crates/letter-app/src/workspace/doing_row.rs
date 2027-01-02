@@ -1,4 +1,4 @@
-use gpui::{App, Div, Entity, Stateful, div, prelude::*};
+use gpui::{AnyView, App, Div, Entity, Stateful, Window, div, prelude::*};
 
 use super::doing_words::{Said, words_after, words_of};
 use crate::{
@@ -6,7 +6,7 @@ use crate::{
     bulk::{again_button, pause_button},
     session::{
         Session,
-        doing::{Kind, Standing, Work},
+        doing::{Kind, Standing, Work, doing},
     },
     shared::{
         palette::Palette,
@@ -37,8 +37,7 @@ impl Row {
     /// Takes what there is to say about it now out of `works`. What is not
     /// there any more is over.
     pub fn renew(&mut self, session: &Session, works: &mut Vec<Work>) {
-        let is_it = |it: &Work| it.kind == self.work.kind && it.account == self.work.account;
-        if let Some(at) = works.iter().position(is_it) {
+        if let Some(at) = works.iter().position(|it| it.is_same(&self.work)) {
             *self = Self::new(session, works.remove(at));
         } else {
             self.said = words_after(session, &self.work, &self.said);
@@ -72,6 +71,18 @@ impl Row {
             }),
             _ => None,
         }
+    }
+
+    fn tooltip(
+        &self,
+        session: &Entity<Session>,
+    ) -> impl Fn(&mut Window, &mut App) -> AnyView + use<> + 'static {
+        let (work, last) = (self.work.clone(), self.said.whole());
+        Tooltip::following(session, move |session| {
+            let now = doing(session).into_iter().find(|it| it.is_same(&work));
+            let said = now.map(|work| words_of(session, &work).whole());
+            said.unwrap_or_else(|| last.clone())
+        })
     }
 
     pub fn draw(&self, index: usize, session: &Entity<Session>, cx: &App) -> Stateful<Div> {
@@ -110,7 +121,7 @@ impl Row {
             .id(("doing", index))
             .debug_selector(|| format!("doing {index}"))
             .tooltip_show_delay(TOOLTIP_DELAY)
-            .tooltip(Tooltip::of(self.said.whole(), None))
+            .tooltip(self.tooltip(session))
             .h(dp(ROW))
             .flex()
             .flex_none()

@@ -38,3 +38,26 @@ fn what_the_last_run_knew_is_no_answer_and_no_fault_until_silence(cx: &mut TestA
     hear(&session, SyncEvent::Health(refused), cx);
     assert!(!is_asked(cx), "it is a fault of this run");
 }
+
+#[gpui::test]
+fn the_line_stays_with_older_mail_while_mail_is_judged_in_between(cx: &mut TestAppContext) {
+    let (session, ids) = twelve(cx);
+    session.update(cx, |session, _| {
+        let mailbox = session.health.mailboxes.get_mut(&ids[0]);
+        let mailbox = mailbox.expect("a mailbox");
+        *mailbox = read_at(&ids[0], Some(Utc::now()));
+        mailbox.progress = Some(Progress {
+            read: 5,
+            total: 90,
+            is_over: false,
+        });
+        session.attention.judging.tell(80);
+        let kind = |spoken| headline(session, spoken).map(|work| work.kind);
+        assert_eq!(kind(None), Some(Kind::Judging));
+        assert_eq!(kind(Some(Kind::History)), Some(Kind::History));
+        assert_eq!(kind(Some(Kind::Judging)), Some(Kind::Judging));
+        session.health.mailboxes.clear();
+        let kind = |spoken| headline(session, spoken).map(|work| work.kind);
+        assert_eq!(kind(Some(Kind::History)), Some(Kind::Judging));
+    });
+}

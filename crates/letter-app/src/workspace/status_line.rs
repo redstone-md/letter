@@ -1,4 +1,4 @@
-use gpui::{AnyElement, Context, Div, Entity, Window, div, prelude::*, px};
+use gpui::{AnyElement, AnyView, App, Context, Div, Entity, Window, div, prelude::*, px};
 use rust_i18n::t;
 
 use super::{
@@ -32,6 +32,12 @@ pub(super) struct Foot {
     panel: Option<Entity<DoingPanel>>,
 }
 
+impl Foot {
+    fn spoken(&self) -> Option<Kind> {
+        self.shown.as_ref().map(|work| work.kind)
+    }
+}
+
 /// What stands there.
 struct Status {
     first: String,
@@ -61,12 +67,23 @@ impl Status {
             whole: summary(session),
         }
     }
+
+    /// As it is now, also while somebody reads it.
+    fn tooltip(
+        session: &Entity<Session>,
+        spoken: Option<Kind>,
+    ) -> impl Fn(&mut Window, &mut App) -> AnyView + use<> + 'static {
+        Tooltip::following(session, move |session| {
+            Self::of(session, headline(session, spoken).as_ref()).whole
+        })
+    }
 }
 
 impl Sidebar {
     /// The work that is worth a word. A check that is over at once is none.
     fn work_shown(&mut self, cx: &mut Context<Self>) -> Option<Work> {
-        let work = headline(self.session.read(cx));
+        let spoken = self.foot.spoken();
+        let work = headline(self.session.read(cx), spoken);
         let sign = self.foot.patience.sign(work.is_some(), cx);
         if sign == Sign::None {
             self.foot.shown = None;
@@ -135,7 +152,7 @@ impl Sidebar {
                 .child(column.child(sign).child(buttons));
         }
         line.children(self.foot.panel.clone())
-            .child(Self::status_words(status, self.foot.panel.is_some(), cx))
+            .child(self.status_words(status, cx))
             .child(buttons)
     }
 
@@ -176,6 +193,13 @@ impl Sidebar {
         };
         let button = IconButton::new("status", symbol, words)
             .on_desk()
+            // The panel says more, and a tooltip would lie over it.
+            .tooltip(
+                self.foot
+                    .panel
+                    .is_none()
+                    .then(|| Status::tooltip(&self.session, self.foot.spoken())),
+            )
             .on_click(cx.listener(|this, _, window, cx| this.open_doing(window, cx)));
         div()
             .debug_selector(|| "status".into())
@@ -183,18 +207,17 @@ impl Sidebar {
             .into_any_element()
     }
 
-    fn status_words(status: Status, is_open: bool, cx: &Context<Self>) -> AnyElement {
+    fn status_words(&self, status: Status, cx: &Context<Self>) -> AnyElement {
         let palette = Palette::of(cx);
         div()
             .id("status")
             .debug_selector(|| "status".into())
             .role(gpui::Role::Button)
             .aria_label(status.whole.clone())
-            // The panel says more, and a tooltip would lie over it.
-            .when(!is_open, |words| {
+            .when(self.foot.panel.is_none(), |words| {
                 words
                     .tooltip_show_delay(TOOLTIP_DELAY)
-                    .tooltip(Tooltip::of(status.whole, None))
+                    .tooltip(Status::tooltip(&self.session, self.foot.spoken()))
             })
             .flex_1()
             .min_w_0()

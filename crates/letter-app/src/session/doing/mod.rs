@@ -77,6 +77,11 @@ impl Work {
         self.total - self.done
     }
 
+    /// Whether it is this work, however far it was then.
+    pub fn is_same(&self, other: &Self) -> bool {
+        self.kind == other.kind && self.account == other.account
+    }
+
     pub fn is_going(&self) -> bool {
         self.standing == Standing::Going
     }
@@ -147,14 +152,19 @@ pub fn reading_old(session: &Session, id: &AccountId) -> Option<Work> {
 /// The one that the foot of the sidebar speaks of. What has a line at another
 /// place already is not spoken of twice, and a server that does not answer
 /// steps back behind what goes on.
-pub fn headline(session: &Session) -> Option<Work> {
+///
+/// Mail is judged while older mail is read, in many short turns. What is spoken
+/// of already stays until it is over, or the line would change all the time.
+pub fn headline(session: &Session, spoken: Option<Kind>) -> Option<Work> {
     let check = check(session);
     let silent = check.clone().filter(|work| !work.is_going());
-    check
-        .filter(Work::is_going)
-        .or_else(|| judging(session))
-        .or_else(|| all_history(session))
-        .or(silent)
+    let history = all_history(session);
+    let stays = spoken == Some(Kind::History);
+    let (first, second) = match history {
+        history @ Some(_) if stays => (history, None),
+        history => (judging(session), history),
+    };
+    check.filter(Work::is_going).or(first).or(second).or(silent)
 }
 
 fn check(session: &Session) -> Option<Work> {

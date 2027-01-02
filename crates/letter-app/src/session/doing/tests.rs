@@ -66,7 +66,7 @@ pub(super) fn answer(id: &AccountId) -> SyncEvent {
 }
 
 fn headline_of(session: &Entity<Session>, cx: &TestAppContext) -> Option<Work> {
-    session.read_with(cx, |session, _| headline(session))
+    session.read_with(cx, |session, _| headline(session, None))
 }
 
 pub(super) fn round_of(session: &Entity<Session>, cx: &TestAppContext) -> (u64, u64) {
@@ -198,7 +198,10 @@ fn works_stand_in_one_order_and_only_what_goes_on_is_counted(cx: &mut TestAppCon
             since: None,
             reason: FailureKind::Timeout,
         };
-        assert_eq!(old(headline(session)), Some((Kind::History, 350, 500)));
+        assert_eq!(
+            old(headline(session, None)),
+            Some((Kind::History, 350, 500))
+        );
         session.attention.judging.tell(80);
         session.attention.judging.tell(60);
     });
@@ -227,7 +230,7 @@ fn works_stand_in_one_order_and_only_what_goes_on_is_counted(cx: &mut TestAppCon
             .get_mut(&ids[4])
             .expect("a mailbox");
         new.progress = Some(progress(0, 0, false));
-        assert_eq!(old(headline(session)), Some((Kind::History, 0, 0)));
+        assert_eq!(old(headline(session, None)), Some((Kind::History, 0, 0)));
         for at in [0, 4] {
             let mailbox = session
                 .health
@@ -237,7 +240,7 @@ fn works_stand_in_one_order_and_only_what_goes_on_is_counted(cx: &mut TestAppCon
             mailbox.progress = Some(progress(200, 200, true));
         }
         // Only the one that is paused for the day is left.
-        assert_eq!(headline(session), None);
+        assert_eq!(headline(session, None), None);
     });
 }
 

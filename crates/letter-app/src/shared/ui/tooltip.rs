@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use gpui::{AnyView, App, SharedString, Window, div, prelude::*, px};
+use gpui::{AnyView, App, Entity, SharedString, Window, div, prelude::*, px};
 
 use super::measure::{TypeScale, dp};
 use crate::shared::{assets::FONT_FAMILY, palette::Palette};
@@ -25,6 +25,31 @@ impl Tooltip {
                 key: key.clone(),
             };
             cx.new(|_| tooltip).into()
+        }
+    }
+
+    /// What changes while somebody reads it, a number for example. GPUI builds
+    /// a tooltip once, when it appears.
+    pub fn following<T: 'static, W: Fn(&T) -> String + Clone + 'static>(
+        source: &Entity<T>,
+        words: W,
+    ) -> impl Fn(&mut Window, &mut App) -> AnyView + use<T, W> + 'static {
+        let source = source.clone();
+        move |_, cx| {
+            let (source, words) = (source.clone(), words.clone());
+            let tooltip = cx.new(|cx| {
+                let text = words(source.read(cx)).into();
+                cx.observe(&source, move |tooltip: &mut Self, source, cx| {
+                    let now = words(source.read(cx));
+                    if *tooltip.text != *now {
+                        tooltip.text = now.into();
+                        cx.notify();
+                    }
+                })
+                .detach();
+                Self { text, key: None }
+            });
+            tooltip.into()
         }
     }
 }

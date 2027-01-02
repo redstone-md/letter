@@ -1,5 +1,6 @@
 use gpui::{
-    App, ClickEvent, ElementId, IntoElement, RenderOnce, SharedString, Window, div, prelude::*, px,
+    AnyView, App, ClickEvent, ElementId, IntoElement, RenderOnce, SharedString, Window, div,
+    prelude::*, px,
 };
 
 use super::{
@@ -24,6 +25,15 @@ pub struct IconButton {
     is_disabled: bool,
     is_working: bool,
     on_click: Option<ClickHandler>,
+    tooltip: OwnTooltip,
+}
+
+type BuildTooltip = Box<dyn Fn(&mut Window, &mut App) -> AnyView>;
+
+enum OwnTooltip {
+    Label,
+    Other(BuildTooltip),
+    None,
 }
 
 impl IconButton {
@@ -39,6 +49,7 @@ impl IconButton {
             is_disabled: false,
             is_working: false,
             on_click: None,
+            tooltip: OwnTooltip::Label,
         }
     }
 
@@ -73,6 +84,15 @@ impl IconButton {
     /// What it asked for goes on. It can be asked for again meanwhile.
     pub fn working(mut self, is_working: bool) -> Self {
         self.is_working = is_working;
+        self
+    }
+
+    /// In place of the label; `None` while something lies there that says more.
+    pub fn tooltip(
+        mut self,
+        tooltip: Option<impl Fn(&mut Window, &mut App) -> AnyView + 'static>,
+    ) -> Self {
+        self.tooltip = tooltip.map_or(OwnTooltip::None, |it| OwnTooltip::Other(Box::new(it)));
         self
     }
 
@@ -153,7 +173,11 @@ impl RenderOnce for IconButton {
                     .focus_visible(|style| style.shadow(inner_ring(ring)))
             })
             .tooltip_show_delay(TOOLTIP_DELAY)
-            .tooltip(Tooltip::of(self.label, self.key))
+            .map(|this| match self.tooltip {
+                OwnTooltip::Label => this.tooltip(Tooltip::of(self.label, self.key)),
+                OwnTooltip::Other(tooltip) => this.tooltip(tooltip),
+                OwnTooltip::None => this,
+            })
             .child(symbol)
             .when_some(
                 self.on_click.filter(|_| !self.is_disabled),
