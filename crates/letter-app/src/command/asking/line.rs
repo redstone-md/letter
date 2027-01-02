@@ -9,7 +9,7 @@ use crate::{
     shared::{
         palette::Palette,
         plural::plural,
-        ui::{Button, IconName, ProgressBar, TypeScale, dp},
+        ui::{Button, IconName, ProgressBar, TypeScale, Working, dp},
     },
 };
 
@@ -89,21 +89,29 @@ pub fn server_words(session: &Session, text: &str) -> Option<String> {
     Some(words.join(" "))
 }
 
-/// How many servers have answered, while others have not. The words beside it
-/// say the same.
-pub fn asking_bar(session: &Session, text: &str) -> Option<ProgressBar> {
+/// How many servers have answered, while others have not, and that Letter still
+/// waits for them. The words beside it say the same.
+pub fn asking_sign(session: &Session, text: &str) -> Option<Div> {
     let answers = session.answers(text);
-    let is_waiting = answers.iter().any(|it| matches!(it.reply, Reply::Waiting));
+    if !answers.iter().any(|it| matches!(it.reply, Reply::Waiting)) {
+        return None;
+    }
     let found = answers.iter();
-    let found = found
-        .filter(|it| matches!(it.reply, Reply::Found(_)))
-        .count();
-    let (count, total) = (found as u64, answers.len() as u64);
-    is_waiting.then(|| {
-        let words = t!("command.server.asking", count = count, total = total);
-        let id = SharedString::from(format!("asking {text}"));
-        ProgressBar::new(id, words, count, total).width(dp(120.))
-    })
+    let found = found.filter(|it| matches!(it.reply, Reply::Found(_)));
+    let (count, total) = (found.count() as u64, answers.len() as u64);
+    let words = t!("command.server.asking", count = count, total = total);
+    let id = |part| SharedString::from(format!("asking {part} {text}"));
+    let bar = ProgressBar::new(id("bar"), words.clone(), count, total).width(dp(120.));
+    let mark = Working::new(id("mark"), words).silent_words();
+    Some(
+        div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(dp(8.))
+            .child(mark.patient().of_a_server())
+            .child(bar),
+    )
 }
 
 /// Below the words of a search in the list of Mail.
@@ -111,7 +119,7 @@ pub fn server_line(session: &Entity<Session>, cx: &App) -> Option<Div> {
     let state = session.read(cx);
     let text = state.mail.query.clone();
     let words = server_words(state, &text);
-    let bar = asking_bar(state, &text);
+    let sign = asking_sign(state, &text);
     let press = state.server_press(&text);
     if words.is_none() && press.is_none() {
         return None;
@@ -137,7 +145,7 @@ pub fn server_line(session: &Entity<Session>, cx: &App) -> Option<Div> {
             .type_note()
             .text_color(Palette::of(cx).muted)
             .children(words.map(|words| div().min_w_0().child(words)))
-            .children(bar)
+            .children(sign)
             .children(button),
     )
 }

@@ -6,7 +6,7 @@ use rust_i18n::t;
 
 use super::{
     Close, NextLine, PreviousLine, RunLine, SaveLine,
-    asking::{asking_bar, server_words},
+    asking::{asking_sign, server_words},
     chip_view::removable_chip,
     chips::{Suggestion, chip_label, suggestions, without},
     field::{COMMANDS_ONLY, CommandField},
@@ -172,14 +172,13 @@ impl CommandField {
                 .text_color(palette.muted)
                 .child(reach)
                 .children(servers.map(|words| {
-                    let bar = asking_bar(session, &self.text(cx));
-                    let bar = bar.map(|bar| div().flex_none().child(bar));
+                    let sign = asking_sign(session, &self.text(cx));
                     div()
                         .flex()
                         .items_center()
                         .gap(dp(8.))
                         .child(div().min_w_0().child(words))
-                        .children(bar)
+                        .children(sign)
                 })),
         )
     }

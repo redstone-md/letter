@@ -15,7 +15,7 @@ use crate::{
     shared::{errors::describe, phrase::colon},
 };
 
-pub use line::{asking_bar, button_label, server_line, server_words};
+pub use line::{asking_sign, button_label, server_line, server_words};
 
 /// Mails that one account brings at first, and at most.
 const FIRST: usize = 50;
