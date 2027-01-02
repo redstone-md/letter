@@ -12,7 +12,7 @@ use letter_accounts::{Credential, Endpoint};
 use super::{
     folders::RemoteFolder,
     login::login,
-    patience::{Line, Patience},
+    patience::{Line, Patience, Received},
     transport::{BoxedStream, connect},
     wire::Refusal,
 };
@@ -223,6 +223,11 @@ impl ImapConnection {
     /// Bytes received since the last call.
     pub(crate) fn take_traffic(&self) -> u64 {
         self.line.take_received()
+    }
+
+    /// Counts what comes from now on in `received` as well.
+    pub(crate) fn tell(&self, received: &Received) {
+        self.line.tell(received.clone());
     }
 
     pub async fn close(mut self) {

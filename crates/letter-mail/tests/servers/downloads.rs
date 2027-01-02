@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use letter_mail::{Downloads, FolderRole, MailError, MimeParser, Patience};
+use letter_mail::{Downloads, FolderRole, MailError, MimeParser, Patience, Received};
 
 use crate::support::{Dovecot, Mailbox, Proxy, USER, letter, quick};
 
@@ -76,7 +76,17 @@ async fn a_slow_download_that_moves_is_not_cut_and_a_silent_one_is() {
 
     line.slow_down(32 * 1024);
     let start = Instant::now();
-    let raw = download().await.expect("the whole message");
+    let received = Received::default();
+    let (account, credential) = (&mailbox.account, &mailbox.credential);
+    let download = downloads.source_counted(account, credential, id, &received);
+    let half_way = async {
+        tokio::time::sleep(2 * patience.silence).await;
+        received.bytes()
+    };
+    let (raw, early) = tokio::join!(download, half_way);
+    let raw = raw.expect("the whole message");
+    let whole = received.bytes();
+    assert!(early > 0 && early < whole && whole >= raw.len() as u64);
     assert!(start.elapsed() > 2 * patience.silence);
     assert!(raw.len() > 1024 * 1024);
 }

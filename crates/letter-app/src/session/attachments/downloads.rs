@@ -1,8 +1,18 @@
 //! What is being fetched from a server, and for what.
 
-use std::collections::HashMap;
+use std::{
+    collections::HashMap,
+    time::{Duration, Instant},
+};
 
-use letter_mail::MessageId;
+use gpui::{Context, Task};
+use letter_mail::{MessageId, Received};
+use rust_i18n::t;
+
+use crate::{
+    session::Session,
+    shared::{patience::SILENCE, size::size},
+};
 
 /// What the user waits for. The server always sends the whole mail.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -15,54 +25,173 @@ pub enum Part {
     Original,
 }
 
+/// What is written about it changes no oftener.
+const LISTENING: Duration = Duration::from_millis(250);
+
+#[derive(Debug)]
+struct Download {
+    /// How often it is waited for.
+    waiting: usize,
+    received: Received,
+    /// Of `received`, when somebody looked last.
+    bytes: u64,
+    heard_at: Instant,
+    is_silent: bool,
+}
+
+impl Download {
+    /// Whether there is something else to say than before.
+    fn listen(&mut self, now: Instant) -> bool {
+        let before = (size(self.bytes), self.is_silent);
+        let bytes = self.received.bytes();
+        if bytes != self.bytes {
+            (self.bytes, self.heard_at) = (bytes, now);
+        }
+        self.is_silent = now.saturating_duration_since(self.heard_at) >= SILENCE;
+        before != (size(self.bytes), self.is_silent)
+    }
+}
+
+/// How far some of them are together.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Fetched {
+    bytes: u64,
+    /// The server has said nothing for a long time.
+    pub is_silent: bool,
+}
+
+impl Fetched {
+    /// The size of a mail is not known before, so nothing says how much is
+    /// left. Whether it is silent is said by whoever draws it.
+    pub fn words(self) -> String {
+        let words = t!("attachment.downloading");
+        if self.bytes == 0 {
+            return words.into_owned();
+        }
+        format!("{words} {}", size(self.bytes))
+    }
+}
+
 #[derive(Debug, Default)]
-pub struct Downloads(HashMap<(MessageId, Part), usize>);
+pub struct Downloads {
+    going: HashMap<(MessageId, Part), Download>,
+    listening: Option<Task<()>>,
+}
 
 impl Downloads {
     pub fn has(&self, mail: MessageId, part: Part) -> bool {
-        self.0.contains_key(&(mail, part))
+        self.going.contains_key(&(mail, part))
     }
 
-    /// Whether anything is fetched that will stand in the mail itself.
-    pub fn is_for(&self, mail: MessageId) -> bool {
-        let mut parts = self.0.keys();
-        parts.any(|(of, part)| *of == mail && *part != Part::Original)
+    /// What is fetched that will stand in the mail itself.
+    pub fn of(&self, mail: MessageId) -> Option<Fetched> {
+        self.fetched(|of, part| of == mail && part != Part::Original)
     }
 
-    pub fn has_original(&self) -> bool {
-        self.0.keys().any(|(_, part)| *part == Part::Original)
+    pub fn original(&self) -> Option<Fetched> {
+        self.fetched(|_, part| part == Part::Original)
     }
 
-    pub(super) fn begin(&mut self, mail: MessageId, part: Part) {
-        *self.0.entry((mail, part)).or_default() += 1;
+    fn fetched(&self, is_meant: impl Fn(MessageId, Part) -> bool) -> Option<Fetched> {
+        let all = self.going.iter();
+        let meant = all.filter(|((mail, part), _)| is_meant(*mail, *part));
+        let meant = meant.map(|(_, it)| Fetched {
+            bytes: it.bytes,
+            is_silent: it.is_silent,
+        });
+        meant.reduce(|one, other| Fetched {
+            bytes: one.bytes + other.bytes,
+            is_silent: one.is_silent && other.is_silent,
+        })
     }
 
-    pub(super) fn end(&mut self, mail: MessageId, part: Part) {
-        let Some(count) = self.0.get_mut(&(mail, part)) else {
+    fn end(&mut self, mail: MessageId, part: Part) {
+        let Some(download) = self.going.get_mut(&(mail, part)) else {
             return;
         };
-        *count -= 1;
-        if *count == 0 {
-            self.0.remove(&(mail, part));
+        download.waiting -= 1;
+        if download.waiting == 0 {
+            self.going.remove(&(mail, part));
+        }
+        if self.going.is_empty() {
+            self.listening = None;
         }
     }
 }
 
+impl Session {
+    /// Has to be told when it is over. The answer counts what comes.
+    pub(in crate::session) fn begin_download(
+        &mut self,
+        mail: MessageId,
+        part: Part,
+        cx: &mut Context<Self>,
+    ) -> Received {
+        let now = cx.background_executor().now();
+        let downloads = &mut self.mail.downloading;
+        let download = downloads.going.entry((mail, part));
+        let download = download.or_insert_with(|| Download {
+            waiting: 0,
+            received: Received::default(),
+            bytes: 0,
+            heard_at: now,
+            is_silent: false,
+        });
+        download.waiting += 1;
+        let received = download.received.clone();
+        if downloads.listening.is_none() {
+            downloads.listening = Some(Self::listen_to_downloads(cx));
+        }
+        cx.notify();
+        received
+    }
+
+    pub(in crate::session) fn end_download(&mut self, mail: MessageId, part: Part) {
+        self.mail.downloading.end(mail, part);
+    }
+
+    /// Ends with the last download, which drops it.
+    fn listen_to_downloads(cx: &Context<Self>) -> Task<()> {
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor().timer(LISTENING).await;
+                let now = cx.background_executor().now();
+                let listened = this.update(cx, |session, cx| {
+                    let mut has_news = false;
+                    for download in session.mail.downloading.going.values_mut() {
+                        has_news |= download.listen(now);
+                    }
+                    if has_news {
+                        cx.notify();
+                    }
+                });
+                if listened.is_err() {
+                    return;
+                }
+            }
+        })
+    }
+}
+
 #[cfg(test)]
-impl crate::session::Session {
+impl Session {
     /// As if the server took its time.
     pub(crate) fn hold_file(
         &mut self,
         (mail, part): (MessageId, Part),
         is_held: bool,
-        cx: &mut gpui::Context<Self>,
+        cx: &mut Context<Self>,
     ) {
-        let downloads = &mut self.mail.downloading;
         if is_held {
-            downloads.begin(mail, part);
+            self.begin_download(mail, part, cx);
         } else {
-            downloads.end(mail, part);
+            self.end_download(mail, part);
         }
         cx.notify();
+    }
+
+    /// As if so many bytes had come for a file that is held.
+    pub(crate) fn receive(&self, what: (MessageId, Part), bytes: u64) {
+        self.mail.downloading.going[&what].received.add(bytes);
     }
 }

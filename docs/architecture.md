@@ -224,7 +224,8 @@ card draws, and it only fades in a window in the background.
 
 `shared/patience.rs` decides when: nothing in the first 300 ms, then at least 400 ms, and after 20 s
 without an answer of a server nothing turns. `Working` keeps this clock itself: `patient()` for a mark
-whose place the content takes, `in_place_of()` for one that takes the place of an icon. `LongWait` is
+whose place the content takes, `in_place_of()` for one that takes the place of an icon. A download
+counts its bytes (`session/attachments/downloads.rs`), and its 20 s begin again with every one that comes. `LongWait` is
 the same for a state that has to know it, such as `session/list_wait.rs`, where no key may act on rows
 that left the screen.
 

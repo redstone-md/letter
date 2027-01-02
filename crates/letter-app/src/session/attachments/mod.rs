@@ -211,15 +211,14 @@ impl Session {
         };
         let id: MessageId = message.id;
         let was_partial = message.state.is_partial();
-        self.mail.downloading.begin(id, part);
-        cx.notify();
+        let received = self.begin_download(id, part, cx);
         let gateway = self.services.gateway.clone();
         let task = async move {
-            let raw = gateway.source(&account, id).await?;
+            let raw = gateway.source(&account, id, &received).await?;
             tokio::task::spawn_blocking(move || work(raw)).await?
         };
         self.run(task, cx, move |session, done, cx| {
-            session.mail.downloading.end(id, part);
+            session.end_download(id, part);
             if was_partial {
                 // The whole text may ask for more than its beginning did.
                 session.send_for(Errand::CatchUp);

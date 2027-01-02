@@ -2,14 +2,20 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use letter_accounts::{Account, Credentials};
-use letter_mail::{Downloads, MailError, MailStore, MessageId, Outbox};
+use letter_mail::{Downloads, MailError, MailStore, MessageId, Outbox, Received};
 
 /// What is asked of a server at once, while the user waits. Everything else goes
 /// through `Dispatch`.
 #[async_trait]
 pub trait MailGateway: Send + Sync {
-    /// The complete source of a message, with its attachments.
-    async fn source(&self, account: &Account, id: MessageId) -> Result<Vec<u8>, MailError>;
+    /// The complete source of a message, with its attachments. `received` says
+    /// meanwhile how much of it is here.
+    async fn source(
+        &self,
+        account: &Account,
+        id: MessageId,
+        received: &Received,
+    ) -> Result<Vec<u8>, MailError>;
     /// Fetches the sources of several messages and keeps them in the store. One
     /// that the server does not deliver is left out.
     async fn keep_sources(&self, account: &Account, ids: &[MessageId]) -> Result<(), MailError>;
@@ -36,9 +42,16 @@ impl OnlineGateway {
 
 #[async_trait]
 impl MailGateway for OnlineGateway {
-    async fn source(&self, account: &Account, id: MessageId) -> Result<Vec<u8>, MailError> {
+    async fn source(
+        &self,
+        account: &Account,
+        id: MessageId,
+        received: &Received,
+    ) -> Result<Vec<u8>, MailError> {
         let credential = self.credentials.of(account).await?;
-        self.downloads.source(account, &credential, id).await
+        self.downloads
+            .source_counted(account, &credential, id, received)
+            .await
     }
 
     async fn keep_sources(&self, account: &Account, ids: &[MessageId]) -> Result<(), MailError> {
@@ -72,7 +85,7 @@ impl LocalGateway {
 
 #[async_trait]
 impl MailGateway for LocalGateway {
-    async fn source(&self, _: &Account, id: MessageId) -> Result<Vec<u8>, MailError> {
+    async fn source(&self, _: &Account, id: MessageId, _: &Received) -> Result<Vec<u8>, MailError> {
         self.store.source(id)?.ok_or(MailError::NotOnServer)
     }
 

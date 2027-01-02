@@ -8,7 +8,7 @@ use letter_accounts::{
 };
 use letter_attention::Party;
 use letter_core::AppPaths;
-use letter_mail::{FolderRole, MailScope};
+use letter_mail::{FolderRole, MailScope, Received};
 use letter_settings::Settings;
 use tempfile::TempDir;
 use tokio::runtime::Handle;
@@ -210,7 +210,8 @@ b",
         .await;
 
     assert!(refused.is_err());
-    assert!(gateway.source(account, id).await.is_ok());
+    let source = gateway.source(account, id, &Received::default()).await;
+    assert!(source.is_ok());
     assert_eq!(server.state(), before);
     server.assert_only_read();
 }

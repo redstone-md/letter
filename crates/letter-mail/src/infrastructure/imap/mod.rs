@@ -27,7 +27,7 @@ pub(crate) use copied::Copied;
 pub(crate) use criteria::Criteria;
 pub(crate) use folders::{INBOX, RemoteFolder};
 pub(crate) use moves::Command;
-pub use patience::Patience;
+pub use patience::{Patience, Received};
 pub(crate) use ranges::{Comparison, FlagsByUid, windows};
 pub(crate) use reading::Depth;
 pub(crate) use remote_message::RemoteMessage;

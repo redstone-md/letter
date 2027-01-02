@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use gpui::Context;
 use letter_accounts::Account;
 use letter_attention::KeptCopies;
-use letter_mail::Message;
+use letter_mail::{Message, Received};
 use rust_i18n::t;
 
 use super::{Part, Session, files};
@@ -67,15 +67,13 @@ impl Session {
         cx: &mut Context<Self>,
         finish: impl FnOnce(&mut Self, PathBuf, &mut Context<Self>) + 'static,
     ) {
-        let work = self.original(message, |raw| async move {
+        let work = self.original(message, cx, |raw| async move {
             tokio::task::spawn_blocking(move || write(raw)).await?
         });
         let id = message.id;
         if let Some(work) = work {
-            self.mail.downloading.begin(id, Part::Original);
-            cx.notify();
             self.run(work, cx, move |session, path, cx| {
-                session.mail.downloading.end(id, Part::Original);
+                session.end_download(id, Part::Original);
                 if let Some(path) = path {
                     finish(session, path, cx);
                 }
@@ -89,17 +87,16 @@ impl Session {
         let Some(account) = self.account(&message.account).cloned() else {
             return;
         };
-        let work = self.original(message, |raw| async move {
+        let id = message.id;
+        if !self.mail.restored.insert(id) {
+            return;
+        }
+        let work = self.original(message, cx, |raw| async move {
             Ok(gateway.restore_to_inbox(&account, &raw).await?)
         });
-        let id = message.id;
-        if let Some(work) = work
-            && self.mail.restored.insert(id)
-        {
-            self.mail.downloading.begin(id, Part::Original);
-            cx.notify();
+        if let Some(work) = work {
             self.run(work, cx, move |session, done, cx| {
-                session.mail.downloading.end(id, Part::Original);
+                session.end_download(id, Part::Original);
                 if done.is_some() {
                     session.inform(t!("moved.inbox"), cx);
                     session.synchronize(cx);
@@ -111,10 +108,11 @@ impl Session {
     }
 
     /// Does something with the source: the copy that was kept, or what the
-    /// server has.
+    /// server has. Whoever runs it says when the download is over.
     fn original<A, T, F>(
-        &self,
+        &mut self,
         message: &Message,
+        cx: &mut Context<Self>,
         act: A,
     ) -> Option<impl Future<Output = anyhow::Result<T>> + Send + use<A, T, F>>
     where
@@ -123,8 +121,9 @@ impl Session {
         F: Future<Output = anyhow::Result<T>> + Send,
     {
         let account = self.account(&message.account).cloned()?;
+        let received = self.begin_download(message.id, Part::Original, cx);
         let (services, message) = (self.services.clone(), message.clone());
-        Some(async move { act(source(&services, &account, message).await?).await })
+        Some(async move { act(source(&services, &account, message, &received).await?).await })
     }
 }
 
@@ -132,12 +131,16 @@ pub(in crate::session) async fn source(
     services: &Services,
     account: &Account,
     message: Message,
+    received: &Received,
 ) -> anyhow::Result<Vec<u8>> {
     let (work, key) = (services.work.clone(), message.key);
     let kept = tokio::task::spawn_blocking(move || work.copy(&key)).await??;
     match kept.filter(|copy| copy.is_complete) {
         Some(copy) => Ok(copy.source),
-        None => Ok(services.gateway.source(account, message.id).await?),
+        None => {
+            let source = services.gateway.source(account, message.id, received);
+            Ok(source.await?)
+        }
     }
 }
 

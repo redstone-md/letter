@@ -83,7 +83,7 @@ pub use domain::{
 pub use infrastructure::{
     composing::{DraftCopy, MimeComposer},
     documents::{DocumentLimits, DocumentReader, read_document},
-    imap::{ImapConnection, Patience},
+    imap::{ImapConnection, Patience, Received},
     one_click::HttpsOneClick,
     parsing::MimeParser,
     signatures::{DnsServers, SignatureVerifier, Voucher, Vouchers},

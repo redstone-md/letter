@@ -19,7 +19,7 @@ use super::{
 use crate::{
     app::services::Services,
     session::{
-        Session,
+        Part, Session,
         attachments::{original_name, source},
     },
 };
@@ -52,12 +52,13 @@ impl Session {
         }
         writing.forwarding = Some(message.id);
         self.notice = None;
-        cx.notify();
+        let id = message.id;
+        let received = self.begin_download(id, Part::Original, cx);
         let (services, message) = (self.services.clone(), message.clone());
         let owner = account.id.clone();
         let work = async move {
             // The mail may have been cut when it was stored.
-            let raw = source(&services, &account, message.clone()).await;
+            let raw = source(&services, &account, message.clone(), &received).await;
             if let Err(error) = &raw {
                 tracing::warn!(%error, "a forwarded mail is not complete");
             }
@@ -71,6 +72,7 @@ impl Session {
             Ok((draft, quote, files))
         };
         self.run(work, cx, move |session, built, cx| {
+            session.end_download(id, Part::Original);
             let Some((mut draft, quote, files)) = built else {
                 session.writing.forwarding = None;
                 return;

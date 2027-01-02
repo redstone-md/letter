@@ -9,7 +9,7 @@ use crate::{
         message::{Message, MessageId, ReadStage},
     },
     infrastructure::{
-        imap::{ImapConnection, Patience},
+        imap::{ImapConnection, Patience, Received},
         parsing::MimeParser,
         storage::{MailStore, Whole},
     },
@@ -40,10 +40,23 @@ impl Downloads {
         credential: &Credential,
         id: MessageId,
     ) -> Result<Vec<u8>, MailError> {
+        let nobody = Received::default();
+        self.source_counted(account, credential, id, &nobody).await
+    }
+
+    /// The same for somebody who watches how much of it has come.
+    pub async fn source_counted(
+        &self,
+        account: &Account,
+        credential: &Credential,
+        id: MessageId,
+        received: &Received,
+    ) -> Result<Vec<u8>, MailError> {
         if let Some(raw) = with_store(&self.store, move |store| store.source(id)).await? {
             return Ok(raw);
         }
         let mut connection = self.open(account, credential).await?;
+        connection.tell(received);
         let fetched = self.fetch(&mut connection, id).await;
         connection.close().await;
         let mut kept = self.keep(vec![fetched?]).await?;

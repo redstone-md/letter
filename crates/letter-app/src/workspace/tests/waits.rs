@@ -9,7 +9,7 @@ use crate::{
         Part,
         writing::{Letter, Sending, Slot, is_leaving},
     },
-    shared::patience::PATIENCE,
+    shared::patience::{PATIENCE, SILENCE},
 };
 
 const AT_LAST: Duration = Duration::from_millis(1);
@@ -120,6 +120,34 @@ fn a_file_that_does_not_come_is_waited_for_no_longer(cx: &mut TestAppContext) {
     session.read_with(cx, |session, _| {
         assert!(!is_awaited(session) && session.notice.is_some());
     });
+}
+
+#[gpui::test]
+fn a_download_says_how_much_came_and_falls_silent_only_without_bytes(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    let (mail, _) = open_with_file(&session, cx);
+    let file = (mail.id, Part::File(0));
+    let fetched = |cx: &mut VisualTestContext| {
+        let fetched = session.read_with(cx, |session, _| session.mail.downloading.of(mail.id));
+        fetched.expect("it is fetched")
+    };
+    hold(&session, file, true, cx);
+    for kilobytes in 1..=4 {
+        session.update(cx, |session, _| session.receive(file, 1024));
+        cx.executor().advance_clock(SILENCE - AFTERWARDS);
+        assert!(fetched(cx).words().contains(&format!(" {kilobytes}")));
+        assert!(!fetched(cx).is_silent && has("working", cx));
+    }
+    cx.executor().advance_clock(2 * AFTERWARDS);
+    assert!(
+        fetched(cx).is_silent && !has("working", cx),
+        "nothing turns"
+    );
+
+    session.update(cx, |session, _| session.receive(file, 1));
+    cx.executor().advance_clock(AFTERWARDS);
+    assert!(!fetched(cx).is_silent && has("working", cx));
+    hold(&session, file, false, cx);
 }
 
 #[gpui::test]

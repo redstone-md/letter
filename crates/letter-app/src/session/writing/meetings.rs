@@ -8,7 +8,7 @@ use chrono::Utc;
 use gpui::Context;
 use letter_attention::CaseId;
 use letter_core::Attendance;
-use letter_mail::{AnswerError, MeetingAnswer, Message, MessageId, OutgoingId};
+use letter_mail::{AnswerError, MeetingAnswer, Message, MessageId, OutgoingId, Received};
 use rust_i18n::t;
 
 use super::Recallable;
@@ -87,7 +87,10 @@ impl Session {
         cx.notify();
         let gateway = self.services.gateway.clone();
         let of = account.clone();
-        let source = async move { Ok(gateway.source(&of, id).await.map(drop)?) };
+        let source = async move {
+            let source = gateway.source(&of, id, &Received::default()).await;
+            Ok(source.map(drop)?)
+        };
         self.run(source, cx, move |session, source, cx| {
             if source.is_none() {
                 return session.note_answer(id, before);

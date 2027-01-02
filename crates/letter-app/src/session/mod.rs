@@ -78,5 +78,6 @@ pub use standpoint::Standpoint;
 pub use start::Start;
 pub use state::{Page, Session};
 pub use tour::TourStop;
+pub use under_way::not_answered;
 pub use way_back::WayBack;
 pub use welcome::{DARK, LIGHT, Layer};

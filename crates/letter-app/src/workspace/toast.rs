@@ -2,7 +2,7 @@ use gpui::{Context, Div, Entity, FontWeight, Stateful, Window, div, prelude::*, 
 use rust_i18n::t;
 
 use crate::{
-    session::{Offer, Session},
+    session::{Offer, Session, not_answered},
     shared::{
         keys::shortcut,
         palette::Palette,
@@ -123,14 +123,17 @@ impl Toast {
     fn under_way(&mut self, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
         let session = self.session.read(cx);
         let is_free = session.notice.is_none() && session.writing.recallable.is_none();
-        let words = session.under_way().filter(|_| is_free);
-        let sign = self.patience.sign(words.is_some(), cx);
-        let words = words.filter(|_| sign != Sign::None)?;
-        let mark = Working::new("under-way-mark", words.clone()).silent_words();
-        let mark = match sign {
-            Sign::Silent => mark.standing(),
-            _ => mark,
-        };
+        let work = session.under_way().filter(|_| is_free);
+        let sign = self.patience.sign(work.is_some(), cx);
+        let work = work.filter(|_| sign != Sign::None)?;
+        let is_silent = work.is_silent.unwrap_or(sign == Sign::Silent);
+        let (mut words, mark) = (work.words, Working::new("under-way-mark", ""));
+        if is_silent {
+            words = not_answered(&words);
+        }
+        // The frame around it says the words.
+        let mark = mark.silent_words();
+        let mark = if is_silent { mark.standing() } else { mark };
         let frame = notice_frame("under-way", &words, Palette::of(cx)).pr(dp(12.));
         Some(
             frame

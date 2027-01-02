@@ -14,6 +14,7 @@ use super::{
 use crate::{
     at_hand::{at_hand_line, sender_domain},
     restoring::lost_letters_line,
+    session::not_answered,
     shared::{
         palette::Palette,
         ui::{Button, FaultLine, IconName, TypeScale, Working, dp, icon},
@@ -104,10 +105,15 @@ impl Reader {
         if !letter.has_gap(&Gap::TextMissing) {
             return None;
         }
-        if self.session.read(cx).mail.downloading.is_for(message.id) {
+        if let Some(fetched) = self.session.read(cx).mail.downloading.of(message.id) {
             let id = ("text-loading", message.id.0 as u64);
-            let sign = Working::new(id, t!("letter.loading")).of_a_server();
-            return Some(div().child(sign.patient()));
+            let words = t!("letter.loading");
+            let sign = if fetched.is_silent {
+                Working::new(id, not_answered(&words)).standing()
+            } else {
+                Working::new(id, words).patient()
+            };
+            return Some(div().child(sign));
         }
         Some(
             div()

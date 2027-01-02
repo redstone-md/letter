@@ -5,7 +5,7 @@ use rust_i18n::t;
 use super::{icon_for, size_label};
 use crate::{
     mail::reader_area::SaveAs,
-    session::{Part, Session, is_program},
+    session::{Part, Session, is_program, not_answered},
     shared::{
         palette::Palette,
         ui::{Button, IconButton, IconName, TypeScale, Working, dp, icon, inner_ring},
@@ -22,7 +22,13 @@ pub fn received_files(
 ) -> Option<Div> {
     let palette = Palette::of(cx);
     let downloads = &session.read(cx).mail.downloading;
-    let is_downloading = downloads.is_for(message.id);
+    let fetched = downloads.of(message.id);
+    let is_downloading = fetched.is_some();
+    let is_silent = fetched.is_some_and(|it| it.is_silent);
+    let coming = fetched.map(|it| match is_silent {
+        true => not_answered(&it.words()),
+        false => it.words(),
+    });
     let is_whole = downloads.has(message.id, Part::Whole);
     let listed = message.attachments.iter().enumerate();
     let listed: Vec<_> = listed
@@ -63,20 +69,19 @@ pub fn received_files(
             .children(files)
             .children(save_all)
             .children(load_rest)
-            .when(is_whole, |this| {
-                let id = ("downloading", message.id.0 as u64);
-                let sign = Working::new(id, t!("attachment.downloading"));
-                this.child(sign.patient().of_a_server())
-            })
-            // The mark stands on the file itself.
-            .when(is_downloading && !is_whole, |this| {
-                this.child(
-                    div()
-                        .type_note()
-                        .text_color(palette.muted)
-                        .child(t!("attachment.downloading").into_owned()),
-                )
-            }),
+            .children(coming.map(|words| {
+                // Otherwise the mark stands on the file itself.
+                if !is_whole {
+                    let words = div().type_note().text_color(palette.muted).child(words);
+                    return words.into_any_element();
+                }
+                let sign = Working::new(("downloading", message.id.0 as u64), words);
+                let sign = match is_silent {
+                    true => sign.standing(),
+                    false => sign.patient(),
+                };
+                sign.into_any_element()
+            })),
     )
 }
 
@@ -107,14 +112,11 @@ fn file(
     } else {
         (icon_for(&attachment.name), palette.ink)
     };
-    let is_coming = session
-        .read(cx)
-        .mail
-        .downloading
-        .has(message.id, Part::File(index));
+    let downloads = &session.read(cx).mail.downloading;
+    let is_silent = downloads.of(message.id).is_some_and(|it| it.is_silent);
+    let is_coming = downloads.has(message.id, Part::File(index)) && !is_silent;
     let sign = Working::new(id("fetching"), t!("attachment.downloading"))
         .silent_words()
-        .of_a_server()
         .in_place_of(is_coming, icon(name, dp(16.), color));
     div()
         // Nearer than the one of the whole mail.

@@ -3,7 +3,7 @@
 
 use std::time::{Duration, Instant};
 
-use gpui::{App, BackgroundExecutor, Context, Task};
+use gpui::{BackgroundExecutor, Context, Task};
 
 /// Nothing is shown before.
 pub const PATIENCE: Duration = Duration::from_millis(300);
@@ -71,7 +71,8 @@ impl LongWait {
 #[derive(Default)]
 pub struct Patience {
     stage: Option<Stage>,
-    heard: Option<Instant>,
+    /// When the wait began, once its sign is shown.
+    asked: Option<Instant>,
     is_replaced: bool,
     is_of_a_server: bool,
     waking: Option<(Instant, Task<()>)>,
@@ -88,12 +89,6 @@ impl Patience {
     pub fn of_a_server(mut self) -> Self {
         self.is_of_a_server = true;
         self
-    }
-
-    /// The work said something.
-    #[cfg_attr(not(test), expect(dead_code, reason = "no server tells how far it is"))]
-    pub fn heard(&mut self, cx: &App) {
-        self.heard = Some(cx.background_executor().now());
     }
 
     /// Called in `render` with whether the work goes on. It draws the view
@@ -118,19 +113,19 @@ impl Patience {
             }
             Stage::Waiting(since) if waits => {
                 self.stage = Some(Stage::Shown(now));
-                self.heard.get_or_insert(since);
+                self.asked = Some(since);
             }
             Stage::Shown(since) if !waits && !self.is_replaced && now < since + LEAST => {
                 return (Sign::Shown, Some(since + LEAST));
             }
             Stage::Shown(_) if waits => {}
             _ => {
-                (self.stage, self.heard) = (None, None);
+                (self.stage, self.asked) = (None, None);
                 return (Sign::None, None);
             }
         }
-        let silent_at = self.heard.filter(|_| self.is_of_a_server);
-        match silent_at.map(|heard| heard + SILENCE) {
+        let silent_at = self.asked.filter(|_| self.is_of_a_server);
+        match silent_at.map(|asked| asked + SILENCE) {
             Some(at) if now >= at => (Sign::Silent, None),
             at => (Sign::Shown, at),
         }
@@ -214,7 +209,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn only_a_server_falls_silent_and_comes_back(cx: &mut TestAppContext) {
+    fn only_a_server_falls_silent(cx: &mut TestAppContext) {
         let (local, cx) = view(Patience::default(), cx);
         after(&local, 300, cx);
         assert_eq!(after(&local, 60_000, cx), Sign::Shown);
@@ -225,11 +220,5 @@ mod tests {
         assert_eq!(after(&remote, 19_699, cx), Sign::Shown);
         assert_eq!(after(&remote, 1, cx), Sign::Silent);
         rests(&remote, cx);
-        remote.update(cx, |view, cx| {
-            view.patience.heard(cx);
-            cx.notify();
-        });
-        assert_eq!(after(&remote, 0, cx), Sign::Shown);
-        assert_eq!(after(&remote, 20_000, cx), Sign::Silent);
     }
 }
