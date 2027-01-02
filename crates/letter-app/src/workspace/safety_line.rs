@@ -77,7 +77,9 @@ fn unread_mailboxes(session: &Session, cx: &Context<Workspace>) -> Option<AnyEle
             && mailbox.last_read().is_none()
             && session.health.syncing.contains(&account.id);
         match mailbox.state {
-            AccountState::NotRead { since, .. } if !is_first_look => {
+            AccountState::NotRead { since, .. }
+                if !is_first_look && !session.is_asked_anew(&account.id) =>
+            {
                 Some((account, since, mailbox))
             }
             _ => None,
@@ -86,7 +88,9 @@ fn unread_mailboxes(session: &Session, cx: &Context<Workspace>) -> Option<AnyEle
     let (account, since, mailbox) = unread.next()?;
     let address = &account.address;
     let others = unread.count() as u64;
+    let is_every = others + 1 == session.accounts.len() as u64;
     let common = session.health.summary().common_reason();
+    let common = common.filter(|_| is_every);
     let text = if let Some(reason) = common {
         let reason = reason_words(reason, &session.accounts);
         t!("safety.none_read", reason = reason).into_owned()

@@ -6,7 +6,7 @@ use gpui::TestAppContext;
 use letter_mail::{FailureKind, SyncEvent};
 
 use super::{tests::*, *};
-use crate::shared::patience::SILENCE;
+use crate::{session::attention::Claim, shared::patience::SILENCE};
 
 #[gpui::test]
 fn what_the_last_run_knew_is_no_answer_and_no_fault_until_silence(cx: &mut TestAppContext) {
@@ -20,17 +20,28 @@ fn what_the_last_run_knew_is_no_answer_and_no_fault_until_silence(cx: &mut TestA
         let dead = inbox(&ids[0], None, Some(FailureKind::Timeout));
         boxes.insert(ids[0].clone(), Mailbox::new(vec![dead], now));
         session.await_answers(ids.clone(), cx);
+        session.attention.closed_since = Some(now);
     });
     // However short ago the last run was.
     assert_eq!(round_of(&session, cx), (0, 12));
     let is_asked =
         |cx: &TestAppContext| session.read_with(cx, |session, _| session.is_asked_anew(&ids[0]));
     assert!(is_asked(cx));
+    let claim = |cx: &mut TestAppContext| {
+        session.update(cx, |session, _| {
+            session.attention.is_read = true;
+            // The sample mail has cases, which would be said instead.
+            session.attention.board = Default::default();
+            session.claim()
+        })
+    };
+    assert!(matches!(claim(cx), Some(Claim::WasClosed { .. })));
 
     cx.executor()
         .advance_clock(SILENCE + Duration::from_secs(1));
     cx.run_until_parked();
     assert!(!is_asked(cx), "the fault is all that is known");
+    assert!(matches!(claim(cx), Some(Claim::NotRead { .. })));
 
     hear(&session, answer(&ids[1]), cx);
     assert!(is_asked(cx));

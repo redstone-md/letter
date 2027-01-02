@@ -242,7 +242,9 @@ impl Render for ListPane {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let bar = self.bulk_bar(window, cx);
         self.place.follow_end(self.has_bar);
-        let filter = self.session.read(cx).mail.account_filter.clone();
+        let session = self.session.read(cx);
+        let filter = session.mail.account_filter.clone();
+        let filter = filter.filter(|id| !session.is_asked_anew(id));
         let fault = filter.and_then(|id| fault_line(&self.session, &id, cx));
         div()
             .size_full()

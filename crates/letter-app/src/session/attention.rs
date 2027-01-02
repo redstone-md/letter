@@ -204,6 +204,15 @@ impl Session {
 
     fn claim_without_unclear(&self) -> Claim {
         let health = self.health.summary();
+        // Of these only the last run knows a fault. How far the check is can be
+        // said instead, and nothing better.
+        let is_asked = |id| self.is_asked_anew(id);
+        if !health.not_read.is_empty()
+            && health.not_read.iter().all(is_asked)
+            && let Some(claim) = self.catching_up()
+        {
+            return claim;
+        }
         // Without a mailbox nothing is read, and nothing is proved.
         if !health.not_read.is_empty() || health.total == 0 {
             return Claim::NotRead {
