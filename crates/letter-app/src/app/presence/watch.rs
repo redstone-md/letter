@@ -113,7 +113,7 @@ impl Desk {
                     });
                 }
                 Wish::CheckMail => {
-                    cx.update(|cx| self.session.update(cx, Session::synchronize));
+                    cx.update(|cx| self.session.update(cx, Session::check_all));
                 }
                 Wish::Test => {
                     let _closed = self.errands.unbounded_send(Errand::Test);
