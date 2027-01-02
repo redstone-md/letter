@@ -85,14 +85,20 @@ impl Downloads {
 
     /// What is fetched that will stand in the mail itself.
     pub fn of(&self, mail: MessageId) -> Option<Fetched> {
-        self.fetched(|of, part| of == mail && part != Part::Original)
+        let is_meant = |of, part| of == mail && part != Part::Original;
+        // Each of them fetches the whole mail.
+        self.fetched(is_meant, u64::max)
     }
 
     pub fn original(&self) -> Option<Fetched> {
-        self.fetched(|_, part| part == Part::Original)
+        self.fetched(|_, part| part == Part::Original, |one, other| one + other)
     }
 
-    fn fetched(&self, is_meant: impl Fn(MessageId, Part) -> bool) -> Option<Fetched> {
+    fn fetched(
+        &self,
+        is_meant: impl Fn(MessageId, Part) -> bool,
+        together: impl Fn(u64, u64) -> u64,
+    ) -> Option<Fetched> {
         let all = self.going.iter();
         let meant = all.filter(|((mail, part), _)| is_meant(*mail, *part));
         let meant = meant.map(|(_, it)| Fetched {
@@ -100,7 +106,7 @@ impl Downloads {
             is_silent: it.is_silent,
         });
         meant.reduce(|one, other| Fetched {
-            bytes: one.bytes + other.bytes,
+            bytes: together(one.bytes, other.bytes),
             is_silent: one.is_silent && other.is_silent,
         })
     }

@@ -79,11 +79,16 @@ impl Reader {
         }
         let id = SharedString::from(format!("restore-{}", message.id.0));
         let message = message.id;
-        let is_on_its_way = self.session.read(cx).mail.restored.contains(&message);
+        let mail = &self.session.read(cx).mail;
+        let (is_restored, is_busy) = (
+            mail.restored.contains(&message),
+            mail.restoring.contains(&message),
+        );
         line.action(
             Button::new(id, t!("letter.restore"))
                 .small()
-                .disabled(is_on_its_way)
+                .disabled(is_restored)
+                .busy(is_busy)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.with_message(message, cx, |session, message, cx| {
                         session.restore_to_inbox(message, cx);

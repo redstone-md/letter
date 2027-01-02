@@ -128,7 +128,8 @@ impl Toast {
         let work = work.filter(|_| sign != Sign::None)?;
         let is_silent = work.is_silent.unwrap_or(sign == Sign::Silent);
         let (mut words, mark) = (work.words, Working::new("under-way-mark", ""));
-        if is_silent {
+        // That time passed says nothing about a large letter that is going out.
+        if work.is_silent == Some(true) {
             words = not_answered(&words);
         }
         // The frame around it says the words.

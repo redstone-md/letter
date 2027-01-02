@@ -70,6 +70,8 @@ pub struct MailState {
     /// Lost messages on their way back into the inbox. A second copy must not
     /// follow, also not until the first one was read there.
     pub restored: HashSet<MessageId>,
+    /// Those of them that are not there yet.
+    pub restoring: HashSet<MessageId>,
     /// Large messages whose rest was asked for since the start.
     pub(super) completed: HashSet<MessageId>,
     /// Messages already gone from the lists while the server still moves them.
@@ -124,6 +126,7 @@ impl Default for MailState {
             opening: None,
             downloading: Downloads::default(),
             restored: HashSet::new(),
+            restoring: HashSet::new(),
             completed: HashSet::new(),
             moves: Moves::default(),
             reloading: None,

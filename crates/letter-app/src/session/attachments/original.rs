@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use gpui::Context;
 use letter_accounts::Account;
 use letter_attention::KeptCopies;
-use letter_mail::{Message, Received};
+use letter_mail::{Message, MessageId, Received};
 use rust_i18n::t;
 
 use super::{Part, Session, files};
@@ -83,7 +83,6 @@ impl Session {
 
     /// Puts a message that the server lost back into its inbox.
     pub fn restore_to_inbox(&mut self, message: &Message, cx: &mut Context<Self>) {
-        let gateway = self.services.gateway.clone();
         let Some(account) = self.account(&message.account).cloned() else {
             return;
         };
@@ -91,19 +90,41 @@ impl Session {
         if !self.mail.restored.insert(id) {
             return;
         }
-        let work = self.original(message, cx, |raw| async move {
-            Ok(gateway.restore_to_inbox(&account, &raw).await?)
+        let Some(work) = self.original(message, cx, |raw| async move { Ok(raw) }) else {
+            return;
+        };
+        self.mail.restoring.insert(id);
+        self.run(work, cx, move |session, raw, cx| {
+            session.end_download(id, Part::Original);
+            match raw {
+                Some(raw) => session.put_into_inbox(id, account, raw, cx),
+                None => session.end_restoring(id, false),
+            }
         });
-        if let Some(work) = work {
-            self.run(work, cx, move |session, done, cx| {
-                session.end_download(id, Part::Original);
-                if done.is_some() {
-                    session.inform(t!("moved.inbox"), cx);
-                    session.synchronize(cx);
-                } else {
-                    session.mail.restored.remove(&id);
-                }
-            });
+    }
+
+    fn put_into_inbox(
+        &mut self,
+        id: MessageId,
+        account: Account,
+        raw: Vec<u8>,
+        cx: &mut Context<Self>,
+    ) {
+        let gateway = self.services.gateway.clone();
+        let work = async move { Ok(gateway.restore_to_inbox(&account, &raw).await?) };
+        self.run(work, cx, move |session, done, cx| {
+            session.end_restoring(id, done.is_some());
+            if done.is_some() {
+                session.inform(t!("moved.inbox"), cx);
+                session.synchronize(cx);
+            }
+        });
+    }
+
+    fn end_restoring(&mut self, id: MessageId, is_done: bool) {
+        self.mail.restoring.remove(&id);
+        if !is_done {
+            self.mail.restored.remove(&id);
         }
     }
 

@@ -147,6 +147,14 @@ fn a_download_says_how_much_came_and_falls_silent_only_without_bytes(cx: &mut Te
     session.update(cx, |session, _| session.receive(file, 1));
     cx.executor().advance_clock(AFTERWARDS);
     assert!(!fetched(cx).is_silent && has("working", cx));
+
+    // Two files of one mail fetch it twice, and it is no larger for that.
+    let other = (mail.id, Part::File(1));
+    hold(&session, other, true, cx);
+    session.update(cx, |session, _| session.receive(other, 2048));
+    cx.executor().advance_clock(AFTERWARDS);
+    assert!(fetched(cx).words().contains(" 4"));
+    hold(&session, other, false, cx);
     hold(&session, file, false, cx);
 }
 
