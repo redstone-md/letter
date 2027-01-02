@@ -12,7 +12,10 @@ use super::{
 use crate::{
     accounts::fault_line,
     session::{ListKey, Session},
-    shared::ui::{LongList, SmoothScroll, TypeScale, dp},
+    shared::{
+        patience::LongWait,
+        ui::{LongList, SmoothScroll, TypeScale, dp},
+    },
 };
 
 /// Messages or chats, under a head that says which.
@@ -32,6 +35,9 @@ pub struct ListPane {
     shows_account: bool,
     cursor: Option<MessageId>,
     visit: u64,
+    /// Since an open mail stands over the rows. Once it has faded in nobody
+    /// sees them, and they would be half of the work of every frame.
+    covered: Option<LongWait>,
     /// The button that says yes to a question about many messages.
     pub(super) has_bar: bool,
     pub(super) is_bar_moving: bool,
@@ -55,6 +61,7 @@ impl ListPane {
             shows_account: false,
             cursor: None,
             visit: 0,
+            covered: None,
             has_bar: false,
             is_bar_moving: false,
             width: None,
@@ -65,6 +72,11 @@ impl ListPane {
 
     fn follow_session(&mut self, session: Entity<Session>, cx: &mut Context<Self>) {
         self.arrange(session.read(cx));
+        self.covered = match self.covered.take() {
+            _ if !session.read(cx).is_list_covered() => None,
+            None => Some(LongWait::begin(cx)),
+            since => since,
+        };
         if session.read(cx).is_list_coming() {
             // The list begins at its top in the frame that brings its rows.
             return cx.notify();
@@ -161,6 +173,9 @@ impl ListPane {
         let style = self.style(cx);
         let rows = self.place.show(style.height(), cx, move |this, range, cx| {
             this.follow_view(&range, cx);
+            if this.covered.as_ref().is_some_and(LongWait::is_long) {
+                return Vec::new();
+            }
             this.draw(range, style, cx)
         });
         div()

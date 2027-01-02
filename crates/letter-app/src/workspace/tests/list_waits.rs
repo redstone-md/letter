@@ -1,6 +1,6 @@
 //! What stands in the list while another one is read.
 
-use gpui::Context;
+use gpui::{Context, Modifiers};
 use letter_mail::{FolderRole, MailScope, MessageId};
 
 use super::{arriving::press_at_once, *};
@@ -142,4 +142,29 @@ fn no_key_acts_on_a_row_that_left_the_screen(cx: &mut TestAppContext) {
         assert!(session.mail.moves.is_empty() && !session.mail.is_reading);
         assert_eq!(session.mail.rows.len(), count);
     });
+}
+
+#[gpui::test]
+fn rows_below_an_open_mail_are_not_built_and_stand_there_when_it_closes(cx: &mut TestAppContext) {
+    let (session, cx) = open(cx);
+    open_list(&session, cx);
+    let row = first_row(&session, cx);
+    let place = cx.debug_bounds(row);
+    assert!(place.is_some());
+    cx.simulate_click(place.expect("a row").center(), Modifiers::default());
+    settle(&session, cx);
+    cx.executor().advance_clock(PATIENCE);
+    session.read_with(cx, |session, _| assert!(session.is_list_covered()));
+    assert!(!has(row, cx));
+
+    // The row that had the focus is gone, and keys act all the same.
+    let opened = session.read_with(cx, |session, _| session.mail.selected);
+    sleep(BURST + BURST / 4);
+    press_at_once(&["j"], cx);
+    settle(&session, cx);
+    session.read_with(cx, |session, _| assert_ne!(session.mail.selected, opened));
+    press_at_once(&["escape"], cx);
+    settle(&session, cx);
+    session.read_with(cx, |session, _| assert!(!session.is_list_covered()));
+    assert_eq!(cx.debug_bounds(row), place);
 }
