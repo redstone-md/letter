@@ -7,8 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - The foot of the sidebar says what Letter is doing and how far it is: mailboxes that are checked, older
-  mail, mail that is judged again. A click shows all of it, with what was asked of a server that does
-  not answer. At rest the line says how long ago the mailboxes were read, and nothing moves.
+  mail, mail that is judged again. A click opens a list of all of it, which also names every mailbox
+  whose server does not answer, and why. At rest the line says how long ago the mailboxes were read, and nothing moves.
 - One sign for work whose end is not known, a postmark with a turning arc, always beside words. It
   appears after 0.3 seconds, so what is quick does not flash, and it stops turning when a server has
   said nothing for 20 seconds. It stands at a file that is fetched, at the rest of a large mail, at the
@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - After the time to take a letter back, the title bar says that it is being sent, until it is out or for
   one minute. The same place says that a mail is read to be passed on, or its original fetched.
 - A translation of several paragraphs says how many of them are here.
+- A file, the rest of a mail and an original say while they are fetched how much has come. The mark turns
+  as long as something comes.
 - A start that takes longer than 0.8 seconds opens a small window that says so.
 
 ### Changed
@@ -33,6 +35,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - A list, a search or a chat said that it was empty while it was still being read.
 - A second click on a file that is being fetched opened it twice.
+- A key pressed while a mail is on its way means the case of its conversation, and a mail marked as unread
+  meanwhile stays unread.
+- A draft of another program that was still being fetched took the place of a letter begun meanwhile.
+- After a quick restart the foot says at once that the mailboxes are checked. A fault of the last run is
+  shown only when it is one of this run, too, or when nothing answers for 20 seconds.
+- "Check mail" in the menu of the tray shows how far the check is, like the button.
+- A conversation with hundreds of mails scrolls without drawing those that are out of sight.
+- A date with its year has room in search results.
 
 ## [0.0.5] - 2027-01-01
 
